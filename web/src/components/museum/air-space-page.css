@@ -73,27 +73,25 @@
 /* ── Upper-left heading ─── */
 .asa-hero-heading {
   position: absolute;
-  top: calc(72px + 52px); left: 28px;
+  top: calc(72px + 36px);
+  left: 32px;
   z-index: 10;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   pointer-events: none;
-  max-width: 220px;
 }
 .asa-hero-h1 {
   font-family: "Newsreader", Georgia, serif;
-  font-size: clamp(28px, 3.8vw, 58px);
-  font-weight: 400;
+  font-size: clamp(32px, 4.5vw, 72px);
+  font-weight: 300;
+  font-style: italic;
   line-height: 1.0;
   letter-spacing: -.03em;
   color: #1a1a1a;
   margin: 0;
 }
-.asa-hero-h1 em {
-  font-style: italic;
-  font-weight: 300;
-}
+.asa-title-gap { height: 0.1em; }
 .asa-hero-journey {
   display: inline-flex;
   align-items: center;
@@ -130,19 +128,93 @@
   gap: 10px;
 }
 .asa-hero-right-label {
-  font-size: 12px; color: #888; letter-spacing: .05em; margin: 0;
+  font-size: 11px; color: #555; letter-spacing: .12em; margin: 0;
+  text-transform: uppercase; font-family: "Courier New", monospace; font-weight: 600;
 }
 .asa-hero-right-desc {
-  font-size: 13px; color: #333; line-height: 1.55; margin: 0;
+  font-size: 15px; color: #1a1a1a; line-height: 1.6; margin: 0; font-weight: 400;
+}
+
+/* ── Mid-left stats ─── */
+.asa-hero-stats {
+  position: absolute;
+  left: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  pointer-events: none;
+}
+.asa-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.asa-stat-n {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(32px, 4.2vw, 64px);
+  font-weight: 300;
+  font-style: italic;
+  color: #111;
+  letter-spacing: -.03em;
+  line-height: 1;
+}
+.asa-stat-label {
+  font-size: 11px;
+  font-family: "Courier New", monospace;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #3a3a3a;
+  font-weight: 600;
 }
 
 /* ── Bottom-left blurb ─── */
 .asa-hero-para {
   position: absolute;
-  bottom: 44px; left: 28px;
-  max-width: 220px;
-  font-size: 12px; line-height: 1.65; color: #666;
+  bottom: 44px; left: 32px;
+  max-width: 260px;
+  font-size: 14px; line-height: 1.7; color: #2a2a2a;
   z-index: 10; pointer-events: none; margin: 0;
+  font-weight: 400;
+}
+
+/* ── Mid-right: exhibition list ─── */
+.asa-hero-right-list {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+}
+.asa-right-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(0,0,0,0.12);
+}
+.asa-right-list-item:last-child { border-bottom: 1px solid rgba(0,0,0,0.12); }
+.asa-right-list-tag {
+  font-size: 10px;
+  font-family: "Courier New", monospace;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #3a3a3a;
+  font-weight: 600;
+}
+.asa-right-list-name {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 400;
+  color: #111;
+  line-height: 1.3;
 }
 
 /* ── Bottom-right decorative ─── */
@@ -169,12 +241,13 @@
 
 /* ── TABLET ──────────────────────────────────────────── */
 @media (max-width: 1100px) {
-  .asa-hero-h1 { font-size: clamp(32px, 6vw, 60px); }
+  .asa-hero-h1 { font-size: clamp(28px, 5.5vw, 60px); }
 }
 
 /* ── PHONE ───────────────────────────────────────────── */
 @media (max-width: 760px) {
-  .asa-hero-h1 { font-size: 36px; }
+  .asa-hero-h1 { font-size: clamp(22px, 7vw, 40px); white-space: normal; }
+  .asa-hero-heading { top: calc(72px + 32px); transform: none; }
   .asa-globe-wrapper { width: 92vw; height: 92vw; }
   .asa-hero-right-text { display: none; }
   .asa-hero-para { max-width: 160px; font-size: 11px; }

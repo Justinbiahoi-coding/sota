@@ -5,6 +5,7 @@ import { useRef, useEffect, useState } from "react"
 import type * as ThreeTypes from "three"
 import { motion, AnimatePresence } from "framer-motion"
 import { ArrowUpRight } from "lucide-react"
+import { FloralCanvas } from "./floral-canvas"
 
 // ── Globe textures (12 bright aerospace images — 1 per card, cycling) ────────
 const GLOBE_IMAGES = [
@@ -273,6 +274,48 @@ function DetailPanel({ artifact: a }: { artifact: ASArtifact }) {
         <span>{a.origin}</span>
       </div>
     </article>
+  )
+}
+
+// ── ASA Title with floral effect ─────────────────────────────────────────────
+const ASA_LINE1 = "Bảo tàng".split("")
+const ASA_LINE2 = "Hàng không & Vũ trụ".split("")
+
+function TitleLine({ chars, delay }: { chars: string[]; delay: number }) {
+  return (
+    <div className="whitespace-nowrap">
+      {chars.map((ch, i) => (
+        <motion.span
+          key={i}
+          className={`inline-block${ch !== " " ? " flor-letter" : ""}`}
+          variants={{
+            initial: { opacity: 0, y: "0.08em" },
+            animate: { opacity: 1, y: 0, transition: { duration: 0.2, ease: "easeOut", delay: delay + i * 0.06 } },
+          }}
+        >
+          {ch === " " ? " " : ch}
+        </motion.span>
+      ))}
+    </div>
+  )
+}
+
+function ASATitle() {
+  const h1Ref = useRef<HTMLHeadingElement>(null)
+  return (
+    <>
+      <motion.h1
+        ref={h1Ref}
+        className="asa-hero-h1 relative z-[1] select-none"
+        initial="initial" animate="animate"
+        variants={{ animate: { transition: { staggerChildren: 0 } } }}
+      >
+        <TitleLine chars={ASA_LINE1} delay={0.05} />
+        <div className="asa-title-gap" />
+        <TitleLine chars={ASA_LINE2} delay={0.35} />
+      </motion.h1>
+      <FloralCanvas titleRef={h1Ref} />
+    </>
   )
 }
 
@@ -613,14 +656,13 @@ function GlobeHero() {
       {/* Top bar */}
       <div className="asa-hero-topbar" aria-hidden>
         <span className="asa-hero-brand">⊚ SMITHSONIAN</span>
-        <span className="asa-hero-counter">01&thinsp;/&thinsp;05</span>
       </div>
 
-      {/* Upper-left heading */}
+      {/* Upper-left heading with floral effect */}
       <div className="asa-hero-heading">
-        <h1 className="asa-hero-h1">
-          <em>Hàng không</em><br />& Vũ trụ
-        </h1>
+        <div className="relative">
+          <ASATitle />
+        </div>
         <button className="asa-hero-journey" aria-label="Khám phá hiện vật">
           <span className="asa-journey-dot" aria-hidden />
           Tham quan 3D
@@ -631,6 +673,34 @@ function GlobeHero() {
       <div className="asa-hero-right-text" aria-hidden>
         <p className="asa-hero-right-label">Lịch sử &amp; Khám phá</p>
         <p className="asa-hero-right-desc">Chạm vào từng hiện vật trong chuyến hành trình vũ trụ bất tận của nhân loại</p>
+      </div>
+
+      {/* Mid-right: exhibition list */}
+      <div className="asa-hero-right-list" aria-hidden>
+        {[
+          { tag: "Trưng bày", name: "Wright Flyer gốc bản 1903" },
+          { tag: "Hiện vật", name: "Bộ đồ phi hành Apollo 11" },
+          { tag: "Triển lãm", name: "Khám phá Sao Hỏa" },
+        ].map(({ tag, name }) => (
+          <div key={name} className="asa-right-list-item">
+            <span className="asa-right-list-tag">{tag}</span>
+            <span className="asa-right-list-name">{name}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Mid-left stats */}
+      <div className="asa-hero-stats" aria-hidden>
+        {[
+          { n: "1903", label: "Năm bay đầu tiên" },
+          { n: "12 s",  label: "Chuyến bay của Wright" },
+          { n: "Apollo", label: "Đổ bộ Mặt Trăng" },
+        ].map(({ n, label }) => (
+          <div key={n} className="asa-stat-item">
+            <span className="asa-stat-n">{n}</span>
+            <span className="asa-stat-label">{label}</span>
+          </div>
+        ))}
       </div>
 
       {/* Bottom-left blurb */}
