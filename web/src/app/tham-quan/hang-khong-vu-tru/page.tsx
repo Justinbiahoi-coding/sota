@@ -1,13 +1,11 @@
 import type { Metadata } from "next"
-import { AirModelGallery } from "@/components/museum/air-space/model-gallery"
-import "@/components/museum/natural-history-page.css"
-import "@/components/museum/air-space/air-space.css"
+import AirSpacePage from "@/components/museum/air-space-page"
 
 export const metadata: Metadata = {
-  title: "Phòng 3D — Hàng không & Vũ trụ",
-  description: "Xoay và phóng to các bản quét Smithsonian và mô hình NASA, từ Wright Flyer và Bell X-1 đến Eagle, Discovery và James Webb.",
+  title: "Tham quan — Hàng không & Vũ trụ | Sota",
+  description: "Khám phá các hiện vật 3D của Bảo tàng Hàng không và Vũ trụ Quốc gia Smithsonian.",
 }
 
 export default function Page() {
-  return <AirModelGallery />
+  return <AirSpacePage />
 }

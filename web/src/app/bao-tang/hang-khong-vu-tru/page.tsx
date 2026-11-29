@@ -1,12 +1,11 @@
 import type { Metadata } from "next"
-import { AirMuseumStory } from "@/components/museum/air-space/air-hero"
-import "@/components/museum/air-space/air-space.css"
+import AirSpacePage from "@/components/museum/air-space-page"
 
 export const metadata: Metadata = {
-  title: "Bảo tàng Hàng không & Vũ trụ",
-  description: "Khám phá lịch sử bay qua phim tư liệu Apollo và phòng hiện vật 3D của Sota.",
+  title: "Bảo tàng Hàng không & Vũ trụ | Sota",
+  description: "Khám phá các hiện vật 3D của Bảo tàng Hàng không và Vũ trụ Quốc gia Smithsonian.",
 }
 
-export default function AirMuseumPage() {
-  return <AirMuseumStory />
+export default function Page() {
+  return <AirSpacePage />
 }

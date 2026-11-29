@@ -2,6 +2,42 @@
 
 ---
 
+## Phiên 2026-11-29 16:57 +07
+
+- **Thời gian:** 2026-11-29 ~16:00–16:57 +07
+- **Làm việc gì:** Nâng cấp globe sang SphereGeometry curved tiles, thêm idle rotation, đồng đều kích thước tile, thêm 2 section bên dưới (Khám phá + Chương)
+- **Ứng dụng/module:** `web/src/components/museum/air-space-page.tsx`, `air-space-page.css`
+- **Tác dụng:** Globe hàng không dùng SphereGeometry patches thực sự cong theo mặt cầu (thay PlaneGeometry phẳng); rim fade về nền `#c7cdd6`; tile đều hơn (variance 3%); cầu xoay 0.22 rad/s liên tục; trang có thêm section 2 (Vươn Tới Vì Sao) và section 3 (5 chương lịch sử tối tương tự NHM)
+- **Làm như thế nào:** Thay toàn bộ useEffect của GlobeHero: 9 bands Park-Miller RNG, `THREE.SphereGeometry(r, segPhi, segTheta, phiStart, phiLen, thetaStart, thetaLen)` cho từng tile, vertex shader tính `vFacing = vn.z` (view-space), fragment shader mix rim fade; thêm `ExploreSection` + `ChapterSection` dùng framer-motion + AnimatePresence, same layout NHM
+
+---
+
+## Phiên 2026-11-29 15:10 +07 (bổ sung)
+
+- **Thời gian:** Chủ nhật, 29/11/2026, 15:10 ICT
+- **Làm việc gì:** Fix globe Air & Space: (1) card mặt sau hiện ảnh — đổi sang DoubleSide, bỏ backMesh riêng; (2) thêm 12 ảnh sáng thay 8 ảnh cũ có nhiều ảnh tối; (3) đổi sang full-image UV thay quadrant crop; (4) background = `#f4ede0` giống NHM
+- **Ứng dụng/module:** `web/src/components/museum/air-space-page.tsx`, `web/src/components/museum/air-space-page.css`
+- **Tác dụng:** Globe giờ hiện đầy đủ ảnh 360° — xoay từ bất kỳ hướng nào đều thấy ảnh; không còn card trắng/đen; nền khớp màu NHM
+- **Làm như thế nào:** `THREE.FrontSide` → `THREE.DoubleSide` trên frontMesh, xóa backMesh hoàn toàn, bỏ toàn bộ `bMat` refs trong render loop; đổi UV quadrant → `(0,0,1,1)` full image; thay GLOBE_IMAGES từ 8 → 12 ảnh sáng
+
+## Phiên 2026-11-29 00:35 +07 (bổ sung)
+
+- **Thời gian:** Chủ nhật, 29/11/2026, 00:35 ICT
+- **Làm việc gì:** Redesign hero section bảo tàng Hàng không & Vũ trụ — đổi từ dark navy sang light linen theo thiết kế tham khảo Orbit
+- **Ứng dụng/module:** `web/src/components/museum/air-space-page.tsx`, `web/src/components/museum/air-space-page.css`
+- **Tác dụng:** Hero section nay có nền ấm sáng (`#e8e3d8`), text bố cục ở 4 góc giống thiết kế mẫu — heading italic serif trên-trái, counter trên-phải, blurb dưới-trái, pill CTA dưới-giữa, decorative text dưới-phải. Card mặt sau quả cầu đổi sang light stone (`#dbd6cc`) thay vì navy. Globe lớn hơn (`74vw`).
+- **Làm như thế nào:** Sửa `backFrag` GLSL shader (3 dòng màu), đổi shadow texture sang đen thuần, thay toàn bộ JSX của `GlobeHero` return và rewrite CSS hero section. TypeScript check pass 0 lỗi.
+
+## Phiên 2026-11-29 00:16 +07
+
+- **Thời gian:** Chủ nhật, 29/11/2026, 00:16 ICT
+- **Làm việc gì:** Xây dựng trang tham quan ảo Bảo tàng Hàng không và Vũ trụ (`/tham-quan/hang-khong-vu-tru`)
+- **Ứng dụng/module:** `web/src/app/tham-quan/hang-khong-vu-tru/page.tsx`, `web/src/components/museum/air-space-page.tsx`, `web/src/components/museum/air-space-page.css`
+- **Tác dụng:** Thêm trang tham quan ảo đầy đủ cho bảo tàng thứ 2 — gồm 2 phần cuộn: (1) hero full-screen với quả cầu ảnh 3D bằng Three.js (36 card ảnh hàng không vũ trụ từ Unsplash trải đều trên hình cầu, có kéo-xoay và scroll coupling), (2) artifact browser 3-panel theo mẫu NHM gồm sidebar lọc, Sketchfab iframe viewer, và panel chi tiết — hiển thị 5 hiện vật 3D thật của Smithsonian (Wright Flyer, Bell X-1, Apollo 11 CM, Space Shuttle Discovery, Apollo 11 Hatch).
+- **Làm như thế nào:** Chuyển thể globe từ `ostra-for-noor/index.html` sang React hook với pattern async `import("three")` (giống `shop-gallery-3d.tsx`); dùng `cleanupRef` để xử lý cleanup qua ranh giới Promise; CSS namespace `.asa-` tách biệt với NHM (`.nha-`); theme dark navy (`#060d1f`) phù hợp màu accent `#818cf8` trong mock-data; TypeScript type-safe với `import type * as ThreeTypes`.
+
+---
+
 ## Phiên 2026-11-24 13:48 +07
 
 - **Thời gian:** Thứ Ba, 24/11/2026, 13:48 ICT

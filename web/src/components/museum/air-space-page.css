@@ -1,0 +1,191 @@
+/* Air & Space Museum — isolated namespace .asa- */
+
+/* ── Globe Hero — light linen theme ─────────────── */
+.asa-hero-section {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  /* #fcfcfc + rgba(10,40,80,.22) overlay — matches NHM hero tint */
+  background: #c7cdd6;
+  color: #1a1a1a;
+  /* push content below fixed navbar */
+  padding-top: 72px;
+  box-sizing: border-box;
+}
+
+.asa-globe-container {
+  position: absolute;
+  inset: 72px 0 0;        /* respect navbar */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.asa-globe-wrapper {
+  width: clamp(340px, 52vw, 700px);
+  height: clamp(340px, 52vw, 700px);
+  position: relative;
+  pointer-events: all;
+}
+
+.asa-globe-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.asa-globe-canvas.drag { cursor: grabbing; }
+
+.asa-globe-fallback {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #bfc8d1, #adb6c0);
+}
+.no-asa-webgl .asa-globe-fallback { display: block; }
+.no-asa-webgl .asa-globe-canvas   { display: none; }
+
+/* ── Top bar ─── */
+.asa-hero-topbar {
+  position: absolute;
+  top: calc(72px + 14px); left: 28px; right: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+  pointer-events: none;
+}
+.asa-hero-brand {
+  font-size: 12px;
+  letter-spacing: .18em;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+.asa-hero-counter {
+  font-size: 12px;
+  color: #888;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Upper-left heading ─── */
+.asa-hero-heading {
+  position: absolute;
+  top: calc(72px + 52px); left: 28px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  pointer-events: none;
+  max-width: 220px;
+}
+.asa-hero-h1 {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(28px, 3.8vw, 58px);
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: -.03em;
+  color: #1a1a1a;
+  margin: 0;
+}
+.asa-hero-h1 em {
+  font-style: italic;
+  font-weight: 300;
+}
+.asa-hero-journey {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #1a1a1a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  pointer-events: all;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: inherit;
+  transition: opacity .2s;
+}
+.asa-hero-journey:hover { opacity: .65; }
+.asa-journey-dot {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #f97316;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+/* ── Upper-right subtitle ─── */
+.asa-hero-right-text {
+  position: absolute;
+  top: calc(72px + 52px); right: 28px;
+  z-index: 10;
+  pointer-events: none;
+  max-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.asa-hero-right-label {
+  font-size: 12px; color: #888; letter-spacing: .05em; margin: 0;
+}
+.asa-hero-right-desc {
+  font-size: 13px; color: #333; line-height: 1.55; margin: 0;
+}
+
+/* ── Bottom-left blurb ─── */
+.asa-hero-para {
+  position: absolute;
+  bottom: 44px; left: 28px;
+  max-width: 220px;
+  font-size: 12px; line-height: 1.65; color: #666;
+  z-index: 10; pointer-events: none; margin: 0;
+}
+
+/* ── Bottom-right decorative ─── */
+.asa-hero-deco {
+  position: absolute;
+  bottom: 28px; right: 28px;
+  z-index: 10; pointer-events: none;
+  text-align: right;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.asa-deco-pixel {
+  font-family: "Courier New", monospace;
+  font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+  color: #888; display: block;
+  /* Bitmap-style via outline — no extra font needed */
+  font-weight: 700;
+}
+.asa-deco-large {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(22px, 3.2vw, 46px);
+  font-weight: 400; line-height: 1.0;
+  letter-spacing: -.025em; color: #1a1a1a;
+}
+
+/* ── TABLET ──────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .asa-hero-h1 { font-size: clamp(32px, 6vw, 60px); }
+}
+
+/* ── PHONE ───────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .asa-hero-h1 { font-size: 36px; }
+  .asa-globe-wrapper { width: 92vw; height: 92vw; }
+  .asa-hero-right-text { display: none; }
+  .asa-hero-para { max-width: 160px; font-size: 11px; }
+  .asa-deco-large { font-size: 20px; }
+}
+
+/* ── REDUCED MOTION ──────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .asa-hero-journey {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
