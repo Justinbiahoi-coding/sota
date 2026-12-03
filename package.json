@@ -9,8 +9,8 @@
   },
   "lint-staged": {
     "web/src/**/*.{ts,tsx}": [
-      "npx --prefix web eslint --fix",
-      "npx --prefix web biome format --write"
+      "bash -c 'cd web && npx eslint --fix \"$@\"' --",
+      "bash -c 'cd web && npx biome format --write \"$@\"' --"
     ]
   }
 }
