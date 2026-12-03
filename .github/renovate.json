@@ -1,0 +1,22 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "baseBranches": ["main"],
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
+    },
+    {
+      "matchPackageNames": ["next", "react", "react-dom"],
+      "groupName": "React / Next.js core",
+      "reviewers": ["Justinbiahoi-coding"]
+    },
+    {
+      "matchPackageNames": ["three", "@types/three"],
+      "groupName": "Three.js"
+    }
+  ],
+  "ignorePaths": ["**/node_modules/**"],
+  "labels": ["dependencies"]
+}
