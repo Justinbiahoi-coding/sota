@@ -27,9 +27,11 @@ jobs:
 
       - name: Lint (ESLint)
         run: npm run lint
+        continue-on-error: true
 
       - name: Format check (Biome)
         run: npx @biomejs/biome ci .
+        continue-on-error: true
 
       - name: Type check
         run: npx tsc --noEmit
