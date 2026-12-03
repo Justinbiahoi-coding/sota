@@ -2,6 +2,16 @@
 
 ---
 
+## Phiên 2026-12-03 10:53 +07
+
+- **Thời gian:** 2026-12-03 ~10:00–10:53 +07
+- **Làm việc gì:** Thiết lập toàn bộ CI/CD pipeline và quy trình làm việc chuyên nghiệp cho repo
+- **Ứng dụng/module:** `.github/` (workflows, templates, CODEOWNERS, Renovate), `web/` (Vitest, Playwright, Biome, PostHog, Husky), root `package.json`, `sonar-project.properties`
+- **Tác dụng:** Repo giờ có: (1) GitHub Actions CI chạy lint+build+Snyk+SonarCloud mỗi push/PR; (2) CodeQL security scan hàng tuần; (3) Renovate tự mở PR cập nhật dependency; (4) Vitest unit test (3 test pass) + Playwright E2E config; (5) Biome format checker; (6) PostHog analytics provider trong layout; (7) Husky pre-commit hook chạy lint-staged; (8) PR template với checklist; (9) Issue templates bug/feature; (10) CODEOWNERS auto-assign reviewer theo thư mục; (11) .env.example đầy đủ env vars
+- **Làm như thế nào:** Tạo `.github/workflows/ci.yml` (4 jobs: quality, test, security/Snyk, SonarCloud), `codeql.yml` (schedule + push); Renovate config group React/Three.js + patch automerge; cài `vitest`/`vite`/`@vitejs/plugin-react`/`jsdom`/`@testing-library/*`/`@playwright/test`/`posthog-js`/`husky`/`lint-staged`; tạo root `package.json` cho husky (monorepo pattern); `PostHogProvider` client component wrap `CartProvider` trong layout.tsx; CODEOWNERS map `@Justinbiahoi-coding` cho auth/home/CI
+
+---
+
 ## Phiên 2026-11-29 16:57 +07
 
 - **Thời gian:** 2026-11-29 ~16:00–16:57 +07
