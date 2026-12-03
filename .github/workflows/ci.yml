@@ -92,6 +92,7 @@ jobs:
     name: SonarCloud
     runs-on: ubuntu-latest
     needs: quality
+    if: secrets.SONAR_TOKEN != ''
 
     steps:
       - uses: actions/checkout@v4
