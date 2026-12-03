@@ -87,7 +87,7 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK }}
         with:
-          args: --severity-threshold=high --file=web/package.json
+          args: --severity-threshold=high --file=package.json
 
   sonarcloud:
     name: SonarCloud
