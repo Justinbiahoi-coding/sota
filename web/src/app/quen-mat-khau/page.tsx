@@ -45,7 +45,7 @@ export default function Page() {
               />
             </label>
             {note && <p role="status" className="text-sm text-rose-800">{note}</p>}
-            <button disabled={loading} className="gallery-action mt-2 disabled:opacity-60">
+            <button type="submit" disabled={loading} className="gallery-action mt-2 disabled:opacity-60">
               {loading ? "Đang gửi…" : "Gửi liên kết đặt lại"}
             </button>
           </form>

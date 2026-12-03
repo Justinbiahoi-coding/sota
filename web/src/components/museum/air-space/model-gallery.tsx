@@ -75,7 +75,7 @@ function ModelViewer({ exhibit, closeup }: { exhibit: AirExhibit; closeup: boole
 
   return (
     <div className="air-viewer flight-local-viewer" data-renderer={state}>
-      <div ref={host} className="air-canvas" tabIndex={ready ? 0 : -1} role="group"
+      <div ref={host} className="air-canvas" tabIndex={ready ? 0 : undefined} role="application"
         aria-label={"Điều khiển mô hình " + exhibit.name} aria-describedby="air-viewer-help" onKeyDown={keyControls} />
       {!ready && (
         <div className="air-viewer-fallback">
@@ -189,7 +189,7 @@ export function AirModelGallery() {
 
   return (
     <div className={"nha-hero flight-tour" + (expanded ? " is-expanded" : "") + (filtersOpen ? " filters-open" : "")}
-      data-theme={theme} onKeyDown={(event) => { if (event.key === "Escape") setExpanded(false) }}>
+      data-theme={theme} role="region" aria-label="Triển lãm mô hình 3D" onKeyDown={(event) => { if (event.key === "Escape") setExpanded(false) }}>
       {airExhibits.map(({ id }) => <span key={id} id={id} className="nha-exhibit-anchor" aria-hidden="true" />)}
       <aside className="nha-sidebar">
         <Link href={AIR_MUSEUM} className="nha-brand"><Landmark size={18} /> <span>Hàng không &amp; Vũ trụ</span></Link>
@@ -225,7 +225,7 @@ export function AirModelGallery() {
           <Link href={AIR_MUSEUM}><ArrowLeft size={16} /> Bảo tàng</Link>
           <button type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>{filtersOpen ? "Ẩn bộ lọc" : "Lọc hiện vật"}</button>
         </div>
-        <div ref={tablist} className="nha-tabs" role="tablist" aria-label="Chọn mô hình" onKeyDown={tabKeys}>
+        <div ref={tablist} className="nha-tabs" role="tablist" tabIndex={0} aria-label="Chọn mô hình" onKeyDown={tabKeys}>
           {matched.map((item) => (
             <button key={item.id} id={"flight-tab-" + item.id} type="button" role="tab" aria-controls="flight-stage"
               aria-selected={item.id === active?.id} tabIndex={item.id === active?.id ? 0 : -1}

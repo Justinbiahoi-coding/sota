@@ -52,7 +52,7 @@ export function AdminAccess({ store }: { store: AdminBackendStore }) {
                 <h2 className="font-semibold">Tạo bảo tàng đầu tiên</h2>
                 <label>Tên<input className="border p-2 w-full" name="name" required maxLength={160} /></label>
                 <label>Slug<input className="border p-2 w-full" name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" /></label>
-                <button disabled={busy} className="bg-[#184c40] text-white p-3">{busy ? "Đang lưu…" : "Tạo bảo tàng"}</button>
+                <button type="submit" disabled={busy} className="bg-[#184c40] text-white p-3">{busy ? "Đang lưu…" : "Tạo bảo tàng"}</button>
               </form>
             )}
           </>

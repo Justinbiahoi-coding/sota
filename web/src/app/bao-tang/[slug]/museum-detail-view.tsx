@@ -261,7 +261,7 @@ export function MuseumDetailView({
         }
       }
     }
-    loadLiveMuseumData()
+    void loadLiveMuseumData()
     return () => {
       active = false
     }

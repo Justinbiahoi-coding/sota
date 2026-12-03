@@ -24,7 +24,7 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
 
     // Seeded PRNG (mulberry32)
     let _s = 42
-    const rnd = () => { _s |= 0; _s = _s + 0x6D2B79F5 | 0; let t = Math.imul(_s ^ _s >>> 15, 1 | _s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+    const rnd = () => { _s = Math.trunc(_s); _s = Math.trunc(_s + 0x6D2B79F5); let t = Math.imul(_s ^ _s >>> 15, 1 | _s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
     const rng = (a: number, b: number) => a + rnd() * (b - a)
     const TAU = Math.PI * 2
 
@@ -147,10 +147,10 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
 
     const boilAmt = Math.max(0.8, S * 0.01)
     function boil(id: number, frame: number): V {
-      let h = (id * 2654435761 + frame * 1597334677) | 0
-      h = ((h >>> 16) ^ h) * 0x45d9f3b | 0; h = ((h >>> 16) ^ h) * 0x45d9f3b | 0
+      let h = Math.trunc(id * 2654435761 + frame * 1597334677)
+      h = Math.trunc(((h >>> 16) ^ h) * 0x45d9f3b); h = Math.trunc(((h >>> 16) ^ h) * 0x45d9f3b)
       const x = (((h >>> 16) ^ h) >>> 0) / 2147483648 - 1
-      h = (h * 0x85ebca6b) | 0
+      h = Math.trunc(h * 0x85ebca6b)
       return [x * boilAmt, (((h >>> 16) ^ h) >>> 0) / 2147483648 * boilAmt - boilAmt]
     }
 

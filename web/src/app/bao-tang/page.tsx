@@ -67,7 +67,7 @@ export default function MuseumListPage() {
         if (active) setLoading(false)
       }
     }
-    loadMuseums()
+    void loadMuseums()
     return () => {
       active = false
     }

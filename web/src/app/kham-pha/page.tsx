@@ -70,7 +70,7 @@ export default function KhamPhaPage() {
         // Fallback remains initialMockMuseums
       }
     }
-    loadMuseums()
+    void loadMuseums()
     return () => {
       active = false
     }

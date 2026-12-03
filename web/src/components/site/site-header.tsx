@@ -48,6 +48,8 @@ function NavDropdown({ navIndex }: { navIndex: number }) {
   return (
     <div
       className="relative"
+      role="navigation"
+      aria-label={item.label}
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={(event) => {
         if (!event.currentTarget.contains(document.activeElement)) setOpen(false)

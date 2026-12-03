@@ -210,7 +210,7 @@ function SearchContentInner({
             return null
           }
 
-          Promise.all(
+          void Promise.all(
             allArts.slice(0, 8).map(async (art) => {
               const url = await resolveMediaUrl("artifact", art.id)
               return url ? { id: art.id, url } : null
@@ -223,7 +223,7 @@ function SearchContentInner({
             }
           })
 
-          Promise.all(
+          void Promise.all(
             allProds.slice(0, 8).map(async (prod) => {
               const url = await resolveMediaUrl("souvenir", prod.id)
               return url ? { id: prod.id, url } : null
@@ -243,7 +243,7 @@ function SearchContentInner({
       }
     }
 
-    loadData()
+    void loadData()
     return () => {
       active = false
     }

@@ -92,8 +92,8 @@ function isUuid(str: string) {
 }
 
 export function formatVndOrPrice(centsOrAmount: number | string, free = "Miễn phí") {
-  const num = typeof centsOrAmount === "string" ? parseFloat(centsOrAmount) : centsOrAmount
-  if (isNaN(num) || num === 0) return free
+  const num = typeof centsOrAmount === "string" ? Number.parseFloat(centsOrAmount) : centsOrAmount
+  if (Number.isNaN(num) || num === 0) return free
   if (num >= 1000) return `${Math.round(num).toLocaleString("vi-VN")}₫`
   return formatPrice(num, free)
 }
@@ -256,10 +256,9 @@ function ShopContent() {
   const [visibleCount, setVisibleCount] = useState(CHUNK_SIZE)
   const loadMoreRef = useRef<HTMLDivElement>(null)
 
-  // Reset chunk count whenever filters change
-  useEffect(() => {
-    setVisibleCount(CHUNK_SIZE)
-  }, [selectedMuseum, category, searchQuery, sortBy])
+  // Reset chunk count whenever filters change — sync state reset, not an effect side-effect
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setVisibleCount(CHUNK_SIZE) }, [selectedMuseum, category, searchQuery, sortBy])
 
   // Non-blocking background loader: immediate display, fetch API in parallel
   useEffect(() => {
@@ -326,7 +325,7 @@ function ShopContent() {
       }
     }
 
-    loadLiveProducts()
+    void loadLiveProducts()
     return () => {
       active = false
     }
@@ -389,7 +388,7 @@ function ShopContent() {
 
     toFetch.forEach((p) => fetchedMediaIds.add(p.id))
 
-    Promise.all(
+    void Promise.all(
       toFetch.map(async (item) => {
         try {
           const mediaRes = await api.media("souvenir", item.id)

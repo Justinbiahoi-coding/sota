@@ -78,7 +78,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
     const canvas = canvasRef.current
     let disposed = false
 
-    import("three").then((THREE) => {
+    void import("three").then((THREE) => {
       if (disposed) return
 
       // ── renderer / scene / camera ──────────────────────────
@@ -278,6 +278,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       rafId = requestAnimationFrame(frame)
 
       // cleanup stored on canvas for effect cleanup
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ;(canvas as any).__sotaCleanup = () => {
         disposed = true
         cancelAnimationFrame(rafId)
@@ -296,6 +297,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
 
     return () => {
       disposed = true
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ;(canvas as any).__sotaCleanup?.()
     }
   }, [products])

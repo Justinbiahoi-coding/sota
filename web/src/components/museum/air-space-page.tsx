@@ -333,7 +333,7 @@ function GlobeHero() {
     let cancelled = false
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    import("three").then((THREE: any) => {
+    void import("three").then((THREE: any) => {
       if (cancelled) return
       const canvas = canvasRef.current!
       const wrapper = wrapperRef.current!

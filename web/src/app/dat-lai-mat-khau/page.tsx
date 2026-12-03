@@ -44,7 +44,7 @@ export default function Page() {
               className="gallery-control w-full px-3 text-base" />
           </label>
           {note && <p role="status" className="text-sm text-rose-800">{note}</p>}
-          <button disabled={loading} className="gallery-action mt-2 disabled:opacity-60">
+          <button type="submit" disabled={loading} className="gallery-action mt-2 disabled:opacity-60">
             {loading ? "Đang lưu…" : "Lưu mật khẩu mới"}
           </button>
         </form>

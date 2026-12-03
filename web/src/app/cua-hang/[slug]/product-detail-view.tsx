@@ -106,7 +106,7 @@ export function ProductDetailView({
         if (active) setLoading(false)
       }
     }
-    loadLiveProduct()
+    void loadLiveProduct()
     return () => {
       active = false
     }

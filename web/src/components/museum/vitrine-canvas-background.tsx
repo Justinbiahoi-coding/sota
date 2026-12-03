@@ -216,7 +216,7 @@ export function VitrineCanvasBackground() {
     <canvas
       ref={bgCanvasRef}
       className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-      aria-hidden="true"
+      role="presentation"
     />
   )
 }

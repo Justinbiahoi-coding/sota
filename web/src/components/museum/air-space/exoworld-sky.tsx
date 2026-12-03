@@ -73,5 +73,5 @@ export function ExoworldSky({ lit = false }: { lit?: boolean }) {
     }
   }, [lit])
 
-  return <canvas ref={canvas} className="air-stars" aria-hidden="true" />
+  return <canvas ref={canvas} className="air-stars" role="presentation" />
 }

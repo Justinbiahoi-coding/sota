@@ -43,7 +43,7 @@ export function Hall({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     let dead = false, cleanup = () => {}
-    import("three").then((THREE) => {
+    void import("three").then((THREE) => {
       if (dead) return
       const cv = canvas.current!
       const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "high-performance" })

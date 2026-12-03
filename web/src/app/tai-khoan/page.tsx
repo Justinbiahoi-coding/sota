@@ -180,7 +180,7 @@ function AccountContent() {
             time: t.time_slot,
             adults: t.items?.reduce((s, it) => s + it.quantity, 0),
             children: 0,
-            total: parseFloat(t.total_amount || "0"),
+            total: Number.parseFloat(t.total_amount || "0"),
             status: t.status,
           }))
           if (active) setTickets(serverTickets)
@@ -210,7 +210,7 @@ function AccountContent() {
       }
     }
 
-    loadBackendData()
+    void loadBackendData()
     return () => {
       active = false
     }
