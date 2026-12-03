@@ -1,0 +1,25 @@
+# Mỗi PR đụng vào đường dẫn dưới đây sẽ tự assign reviewer tương ứng.
+# Thêm GitHub username từng thành viên khi họ join repo.
+
+# Frontend base, auth, account, search — Thiên
+web/src/app/dang-nhap/     @Justinbiahoi-coding
+web/src/app/dang-ky/       @Justinbiahoi-coding
+web/src/app/tai-khoan/     @Justinbiahoi-coding
+web/src/app/tim-kiem/      @Justinbiahoi-coding
+web/src/app/page.tsx       @Justinbiahoi-coding
+web/src/components/home/   @Justinbiahoi-coding
+web/src/components/site/   @Justinbiahoi-coding
+
+# Admin — Phúc (thêm @username khi có)
+web/src/app/admin/
+
+# Backend — Tân
+# web/src/app/auth/         @TanUsername
+
+# Tickets, souvenirs — Tuấn
+web/src/app/dat-ve/
+web/src/app/cua-hang/
+web/src/app/gio-hang/
+
+# CI/DevOps — cần approval của Thiên
+.github/                   @Justinbiahoi-coding
