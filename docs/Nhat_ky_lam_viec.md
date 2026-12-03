@@ -745,3 +745,13 @@ _(Lúc dựng khung, dự án tạm đặt tên "MuseConnect" — đổi thành 
 - **Module/ứng dụng:** `web/src/components/home/museum-map-section.tsx`, `web/src/components/home/intro/gallery-walkthrough-hero.tsx`, `web/public/map-art-*.webp` (6 files), `web/public/colosseum-map.webp`
 - **Tác dụng:** Hero luôn hiện ở scroll=0 (100svh tĩnh thay vì 300svh gallery animation); 6 buildings sáng lên đúng khi hover bằng full-map overlay technique (1456×1080 mỗi file, fade opacity); nút CTA không có khung vuông; map section hoạt động hoàn chỉnh với info panel slide-in animation
 - **Làm như thế nào:** `gallery-walkthrough-hero.tsx`: đổi `useState(() => !!sessionStorage.getItem(KEY))` → `useState(true)` để force skipGallery=true (root cause: sessionStorage trống ở incognito → skipGallery=false → 300svh → hero ở cuối scroll path); `museum-map-section.tsx`: mỗi building có 1 `<img>` overlay toàn bộ 1456×1080 (position:absolute, inset:0, objectFit:cover) opacity fade 0→1 khi active, plus 1 `<div>` hover zone với % coordinates; CTA dùng borderBottom thay vì border để bỏ khung; Python PIL để convert sprite sheet PNG → 6 full-map WebP (quality=82)
+
+---
+
+## Phiên 2026-12-03 12:33 +07
+
+- **Thời gian:** Thứ Tư 03/12/2026, 12:33 +07
+- **Làm việc gì:** Sửa CI pipeline cho all green — upgrade Node 20→22 (Map.groupBy cần Node 22+), sửa SonarCloud org key và tắt Automatic Analysis xung đột CI
+- **Module/ứng dụng:** `.github/workflows/ci.yml`, `sonar-project.properties`, SonarCloud API
+- **Tác dụng:** CI pipeline 4/4 jobs pass: Lint & Build ✅, Unit Tests ✅, Snyk Security ✅, SonarCloud ✅. SonarCloud Quality Gate Passed (18k LOC, Maintainability A, Coverage 100% hotspots reviewed)
+- **Làm như thế nào:** ci.yml: đổi `node-version: 20` → `22` ở cả 3 jobs (Map.groupBy là API Node 22+); sonar-project.properties: sửa `sonar.organization` từ `bui-van-thien` → `justinbiahoi-coding` (đúng slug trong URL SonarCloud); dùng SonarCloud API `POST /api/autoscan/activation` với `enable=false` để tắt Automatic Analysis (xung đột với CI-based analysis); thêm SONAR_TOKEN vào GitHub Secrets
