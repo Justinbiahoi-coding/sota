@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu, Search, X } from "lucide-react"
@@ -65,20 +65,32 @@ const WALKTHROUGH_KEY = "sota-gallery-played"
 export function SiteHeader() {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
-  // Tracks whether the walkthrough has been completed (persists via sessionStorage)
-  const [walkthroughDone, setWalkthroughDone] = useState(() => {
-    try { return sessionStorage.getItem(WALKTHROUGH_KEY) === "1" } catch { return false }
-  })
+  const headerRef = useRef<HTMLElement>(null)
 
-  // Derived: visible unless on home page with unseen walkthrough
-  const visible = pathname !== "/" || walkthroughDone
-
+  // DOM-based visibility: avoids SSR hydration mismatch entirely.
+  // SSR always renders data-hidden="false"; useEffect corrects it on the client.
   useEffect(() => {
-    if (pathname !== "/" || walkthroughDone) return
-    const onDone = () => setWalkthroughDone(true)
+    const el = headerRef.current
+    if (!el) return
+
+    if (pathname !== "/") {
+      el.dataset.hidden = "false"
+      return
+    }
+
+    const seen = (() => { try { return sessionStorage.getItem(WALKTHROUGH_KEY) === "1" } catch { return false } })()
+    if (seen) { el.dataset.hidden = "false"; return }
+
+    // First visit to "/": hide during walkthrough
+    el.style.transition = "none" // suppress animate-in flash
+    el.dataset.hidden = "true"
+    requestAnimationFrame(() => { el.style.transition = "" })
+
+    const onDone = () => { el.dataset.hidden = "false" }
     window.addEventListener("sota:gallery-done", onDone)
     return () => window.removeEventListener("sota:gallery-done", onDone)
-  }, [pathname, walkthroughDone])
+  }, [pathname])
+
 
   if (pathname?.startsWith("/admin")) return null
 
@@ -197,7 +209,7 @@ export function SiteHeader() {
         }
       `}</style>
 
-      <header className="sh-root" data-hidden={!visible ? "true" : "false"}>
+      <header ref={headerRef} className="sh-root" data-hidden="false">
         {/* Masthead row */}
         <div className="sh-masthead">
           <div className="sh-left">
