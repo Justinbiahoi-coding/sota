@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 export function PfReviewsSection() {
   return (
     <div className="pf-rv-root">
@@ -100,7 +102,7 @@ export function PfReviewsSection() {
         <section className="pf-rv-section">
           <div className="pf-rv-section__head">
             <h2 className="pf-rv-section__title">Hiện vật nổi bật</h2>
-            <a className="pf-rv-section__more" href="/bao-tang">Xem kho lưu trữ →</a>
+            <Link className="pf-rv-section__more" href="/kham-pha">Xem cẩm nang bảo tàng →</Link>
           </div>
 
           <div className="pf-rv-grid">
@@ -170,7 +172,7 @@ export function PfReviewsSection() {
           </div>
 
           <div className="pf-rv-see-more">
-            <a className="pf-rv-btn-dark" href="/bao-tang">Khám phá kho lưu trữ</a>
+            <Link className="pf-rv-btn-dark" href="/kham-pha">Khám phá cụm bảo tàng</Link>
           </div>
         </section>
       </div>

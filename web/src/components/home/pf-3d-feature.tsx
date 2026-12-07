@@ -1,31 +1,43 @@
+"use client"
+
+import Image from "next/image"
+import Link from "next/link"
+import { useState } from "react"
+
 const MINI_MODELS = [
   {
     uid: "62c596640dad4f15b36e751225bf6fca",
     nameVi: "Khủng long T-rex",
     museum: "Lịch sử Tự nhiên",
     href: "/tham-quan/lich-su-tu-nhien",
+    preview: "/nhm/01.png",
   },
   {
     uid: "c91467735c6743af872e65107a79beda",
     nameVi: "Wright Flyer",
     museum: "Hàng không & Vũ trụ",
     href: "/tham-quan/hang-khong-vu-tru",
+    preview: "/air-space/first-flight.webp",
   },
   {
     uid: "229976b3db4646b39c44e57a7e3d8744",
     nameVi: "Voi ma mút lông mịn",
     museum: "Lịch sử Tự nhiên",
     href: "/tham-quan/lich-su-tu-nhien",
+    preview: "/nhm/02.png",
   },
   {
     uid: "372bb6781922471cada4e0a9bd5c61fb",
     nameVi: "Module Apollo 11",
     museum: "Hàng không & Vũ trụ",
     href: "/tham-quan/hang-khong-vu-tru",
+    preview: "/air-space/columbia-preview.webp",
   },
 ]
 
 export function Pf3dFeature() {
+  const [activeUid, setActiveUid] = useState<string | null>(null)
+
   return (
     <div className="pf-3d-root">
       <style>{`
@@ -50,10 +62,17 @@ export function Pf3dFeature() {
         }
         .pf-3d-cell iframe {
           width: 100%; height: 100%; border: none; display: block;
-          pointer-events: none; /* enable on hover */
           transition: opacity 0.2s;
         }
-        .pf-3d-cell:hover iframe { pointer-events: auto; }
+        .pf-3d-preview-img {
+          width: 100%; height: 100%; object-fit: cover;
+          filter: brightness(0.86) contrast(1.05);
+          transition: transform 0.5s ease, filter 0.3s ease;
+        }
+        .pf-3d-cell:hover .pf-3d-preview-img {
+          transform: scale(1.04);
+          filter: brightness(0.96);
+        }
         .pf-3d-cell__label {
           position: absolute; bottom: 0; left: 0; right: 0;
           padding: 0.5rem 0.6rem 0.5rem;
@@ -61,7 +80,6 @@ export function Pf3dFeature() {
           pointer-events: none;
           transition: opacity 0.2s;
         }
-        .pf-3d-cell:hover .pf-3d-cell__label { opacity: 0; }
         .pf-3d-cell__name {
           font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em;
           text-transform: uppercase; color: #fff; line-height: 1.3;
@@ -69,26 +87,28 @@ export function Pf3dFeature() {
         }
         .pf-3d-cell__museum {
           font-size: 0.58rem; letter-spacing: 0.05em;
-          color: rgba(255,255,255,0.5); display: block; margin-top: 0.1rem;
+          color: rgba(255,255,255,0.65); display: block; margin-top: 0.1rem;
         }
-        .pf-3d-cell__link {
+        .pf-3d-cell__actions {
           position: absolute; inset: 0; z-index: 2;
-          display: flex; align-items: center; justify-content: center;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.45rem;
           opacity: 0; transition: opacity 0.2s;
-          text-decoration: none;
+          background: rgba(0,0,0,0.35);
         }
-        .pf-3d-cell:hover .pf-3d-cell__link { opacity: 1; }
+        .pf-3d-cell:hover .pf-3d-cell__actions,
+        .pf-3d-cell:focus-within .pf-3d-cell__actions { opacity: 1; }
         .pf-3d-cell__link-btn {
-          background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+          background: rgba(0,0,0,0.78); border: 1px solid rgba(255,255,255,0.45);
           color: #fff; font-size: 0.65rem; font-weight: 700;
           letter-spacing: 0.1em; text-transform: uppercase;
-          padding: 0.4rem 0.8rem; backdrop-filter: blur(8px);
-          pointer-events: none;
+          padding: 0.42rem 0.85rem; text-decoration: none;
+          cursor: pointer; transition: background-color 0.15s, border-color 0.15s;
         }
+        .pf-3d-cell__link-btn:hover { background: #eb0400; border-color: #eb0400; }
         .pf-3d-badge {
           position: absolute; top: 0.5rem; left: 0.5rem; z-index: 3;
           display: flex; align-items: center; gap: 0.3rem;
-          background: rgba(0,0,0,0.6);
+          background: rgba(0,0,0,0.65);
           padding: 0.2rem 0.5rem; font-size: 0.55rem;
           font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #fff;
           pointer-events: none;
@@ -161,31 +181,59 @@ export function Pf3dFeature() {
       `}</style>
 
       <div className="pf-3d-wrap">
-        {/* 2×2 mini 3D model grid */}
+        {/* 2×2 mini 3D model grid — renders instant static preview until activated */}
         <div className="pf-3d-grid">
-          {MINI_MODELS.map((m, i) => (
-            <div key={m.uid} className="pf-3d-cell">
-              {i === 0 && (
-                <div className="pf-3d-badge">
-                  <span className="pf-3d-badge__dot" />
-                  3D Live
-                </div>
-              )}
-              <iframe
-                src={`https://sketchfab.com/models/${m.uid}/embed?autostart=1&preload=1&ui_infos=0&ui_watermark=0&ui_ar=0&ui_theme=dark&ui_annotations=0`}
-                title={m.nameVi}
-                loading="lazy"
-                allow="autoplay; fullscreen; xr-spatial-tracking"
-              />
-              <div className="pf-3d-cell__label">
-                <span className="pf-3d-cell__name">{m.nameVi}</span>
-                <span className="pf-3d-cell__museum">{m.museum}</span>
+          {MINI_MODELS.map((m, i) => {
+            const live = activeUid === m.uid
+            return (
+              <div key={m.uid} className="pf-3d-cell">
+                {i === 0 && (
+                  <div className="pf-3d-badge">
+                    <span className="pf-3d-badge__dot" />
+                    3D Live
+                  </div>
+                )}
+
+                {live ? (
+                  <iframe
+                    src={`https://sketchfab.com/models/${m.uid}/embed?autostart=1&preload=1&ui_infos=0&ui_watermark=0&ui_ar=0&ui_theme=dark&ui_annotations=0`}
+                    title={m.nameVi}
+                    allow="autoplay; fullscreen; xr-spatial-tracking"
+                  />
+                ) : (
+                  <>
+                    <Image
+                      src={m.preview}
+                      alt={m.nameVi}
+                      fill
+                      sizes="(max-width: 640px) 48vw, 24vw"
+                      className="pf-3d-preview-img"
+                    />
+                    <div className="pf-3d-cell__label">
+                      <span className="pf-3d-cell__name">{m.nameVi}</span>
+                      <span className="pf-3d-cell__museum">{m.museum}</span>
+                    </div>
+                    <div className="pf-3d-cell__actions">
+                      <button
+                        type="button"
+                        onClick={() => setActiveUid(m.uid)}
+                        className="pf-3d-cell__link-btn"
+                      >
+                        Xoay 3D tại đây
+                      </button>
+                      <Link
+                        href={m.href}
+                        className="pf-3d-cell__link-btn"
+                        aria-label={`Xem ${m.nameVi} 3D đầy đủ`}
+                      >
+                        Mở phòng 3D →
+                      </Link>
+                    </div>
+                  </>
+                )}
               </div>
-              <a href={m.href} className="pf-3d-cell__link" aria-label={`Xem ${m.nameVi} 3D đầy đủ`}>
-                <span className="pf-3d-cell__link-btn">Xem đầy đủ →</span>
-              </a>
-            </div>
-          ))}
+            )
+          })}
         </div>
 
         {/* Text */}
@@ -229,11 +277,13 @@ export function Pf3dFeature() {
           </ul>
 
           <div className="pf-3d-actions">
-            <a href="/tham-quan/lich-su-tu-nhien" className="pf-3d-btn">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+            <Link href="/tham-quan/lich-su-tu-nhien" className="pf-3d-btn">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.14v14l11-7-11-7z" />
+              </svg>
               Bắt đầu tham quan 3D
-            </a>
-            <a href="/tham-quan" className="pf-3d-link">Xem tất cả tour →</a>
+            </Link>
+            <Link href="/kham-pha" className="pf-3d-link">Xem tất cả bảo tàng →</Link>
           </div>
         </div>
       </div>

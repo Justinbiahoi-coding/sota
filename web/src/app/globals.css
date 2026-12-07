@@ -456,43 +456,42 @@
 .lb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(110px);
   will-change: transform;
 }
 
-/* blob 1 — large cyan, top-left of page */
+/* blob 1 — large cyan, top-left of page (pre-feathered gradient replaces heavy GPU blur) */
 .lb1 {
-  width: 60vw; height: 60vw;
-  background: radial-gradient(circle, rgba(0, 229, 255, 0.28) 0%, transparent 68%);
-  top: -10vh; left: -10vw;
+  width: 68vw; height: 68vw;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.22) 0%, rgba(0, 229, 255, 0.08) 38%, transparent 70%);
+  top: -12vh; left: -12vw;
   animation: lb1 24s ease-in-out infinite;
 }
 /* blob 2 — electric blue, right side */
 .lb2 {
-  width: 50vw; height: 50vw;
-  background: radial-gradient(circle, rgba(0, 100, 255, 0.22) 0%, transparent 68%);
-  top: 20vh; right: -12vw;
+  width: 58vw; height: 58vw;
+  background: radial-gradient(circle, rgba(0, 100, 255, 0.18) 0%, rgba(0, 100, 255, 0.06) 40%, transparent 70%);
+  top: 18vh; right: -14vw;
   animation: lb2 31s ease-in-out infinite;
 }
 /* blob 3 — sky, center */
 .lb3 {
-  width: 38vw; height: 38vw;
-  background: radial-gradient(circle, rgba(80, 210, 255, 0.18) 0%, transparent 68%);
-  top: 55vh; left: 30vw;
+  width: 46vw; height: 46vw;
+  background: radial-gradient(circle, rgba(80, 210, 255, 0.15) 0%, rgba(80, 210, 255, 0.05) 40%, transparent 70%);
+  top: 52vh; left: 26vw;
   animation: lb3 38s ease-in-out infinite;
 }
 /* blob 4 — deep violet-blue, lower-left */
 .lb4 {
-  width: 45vw; height: 45vw;
-  background: radial-gradient(circle, rgba(60, 80, 255, 0.16) 0%, transparent 68%);
-  bottom: 5vh; left: -8vw;
+  width: 52vw; height: 52vw;
+  background: radial-gradient(circle, rgba(60, 80, 255, 0.14) 0%, rgba(60, 80, 255, 0.04) 40%, transparent 70%);
+  bottom: 2vh; left: -10vw;
   animation: lb4 28s ease-in-out infinite;
 }
 /* blob 5 — pale aqua, upper-right */
 .lb5 {
-  width: 32vw; height: 32vw;
-  background: radial-gradient(circle, rgba(150, 230, 255, 0.14) 0%, transparent 68%);
-  top: 5vh; right: 15vw;
+  width: 40vw; height: 40vw;
+  background: radial-gradient(circle, rgba(150, 230, 255, 0.12) 0%, rgba(150, 230, 255, 0.04) 40%, transparent 70%);
+  top: 2vh; right: 12vw;
   animation: lb5 20s ease-in-out infinite;
 }
 

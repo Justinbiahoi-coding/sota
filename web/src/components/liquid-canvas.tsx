@@ -1,8 +1,16 @@
 "use client"
 
-// Fixed full-page liquid background — rendered once, sits at z-index -1.
-// All sections above it are glass panels (very low opacity background).
+import { usePathname } from "next/navigation"
+
+const AMBIENT_ROUTES = new Set(["/", "/kham-pha"])
+
+// Fixed full-page liquid background — rendered only on ambient routes to preserve GPU budget.
 export function LiquidCanvas() {
+  const pathname = usePathname() ?? "/"
+  if (!AMBIENT_ROUTES.has(pathname)) {
+    return null
+  }
+
   return (
     <div
       aria-hidden="true"

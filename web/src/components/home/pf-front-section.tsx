@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+
 export function PfFrontSection() {
   return (
     <div className="pf-root">
@@ -147,7 +149,7 @@ export function PfFrontSection() {
       <div className="pf-promo">
         <div className="pf-promo__inner">
           <p className="pf-promo__text"><strong>KHÁM PHÁ MIỄN PHÍ:</strong> Vào cửa tự do tại 6 bảo tàng Smithsonian.</p>
-          <a className="pf-promo__btn" href="/dat-ve">Đặt vé tham quan</a>
+          <Link className="pf-promo__btn" href="/dat-ve">Đặt vé tham quan</Link>
         </div>
       </div>
 
@@ -158,23 +160,23 @@ export function PfFrontSection() {
           {/* col-left: 2 feed cards — 2 bảo tàng nhỏ */}
           <div className="pf-col-left">
             <article className="pf-feed-card">
-              <a href="/bao-tang/hang-khong-vu-tru" className="pf-feed-card__video">
+              <Link href="/bao-tang/hang-khong-vu-tru" className="pf-feed-card__video">
                 <video autoPlay muted loop playsInline preload="metadata">
                   <source src="/air-space/hkvt-loop.mp4" type="video/mp4" />
                 </video>
-              </a>
+              </Link>
               <p className="pf-rubric">Hàng không &amp; Vũ trụ</p>
-              <h2 className="pf-feed-hed"><a href="/bao-tang/hang-khong-vu-tru">National Air and Space Museum</a></h2>
+              <h2 className="pf-feed-hed"><Link href="/bao-tang/hang-khong-vu-tru">National Air and Space Museum</Link></h2>
               <p className="pf-meta">Flyer của anh em Wright, Apollo 11 và những hiện vật hàng đầu về lịch sử hàng không vũ trụ nhân loại.</p>
               <p className="pf-meta pf-meta--date">Washington D.C. · Mở cửa 10:00 — 17:30</p>
             </article>
             <article className="pf-feed-card">
-              <a href="/bao-tang/lich-su-hoa-ky" className="pf-feed-card__img">
+              <Link href="/kham-pha" className="pf-feed-card__img">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/pf/poll.svg" alt="" loading="lazy" />
-              </a>
+              </Link>
               <p className="pf-rubric">Lịch sử Hoa Kỳ</p>
-              <h2 className="pf-feed-hed"><a href="/bao-tang/lich-su-hoa-ky">National Museum of American History</a></h2>
+              <h2 className="pf-feed-hed"><Link href="/kham-pha">National Museum of American History</Link></h2>
               <p className="pf-meta">Từ lá cờ Star-Spangled Banner đến máy Atari — kho tàng hiện vật định hình bản sắc văn hóa Mỹ.</p>
               <p className="pf-meta pf-meta--date">Washington D.C. · Mở cửa 10:00 — 17:30</p>
             </article>
@@ -183,15 +185,15 @@ export function PfFrontSection() {
           {/* col-center: bảo tàng nổi bật + thông tin chung */}
           <div className="pf-col-center">
             <article className="pf-feature-lead">
-              <a href="/bao-tang/lich-su-tu-nhien" className="pf-dino-banner" aria-label="Khám phá Bảo tàng Lịch sử Tự nhiên">
+              <Link href="/bao-tang/lich-su-tu-nhien" className="pf-dino-banner" aria-label="Khám phá Bảo tàng Lịch sử Tự nhiên">
                 <video autoPlay muted loop playsInline preload="metadata">
                   <source src="/nhm/dino-loop.mp4" type="video/mp4" />
                 </video>
                 <span className="pf-dino-label">Scale 1:10 · Fossil Hall</span>
                 <span className="pf-dino-fig">Fig. 01</span>
-              </a>
+              </Link>
               <p className="pf-rubric">Lịch sử Tự nhiên</p>
-              <h1 className="pf-feature-hed"><a href="/bao-tang/lich-su-tu-nhien">National Museum of Natural History</a></h1>
+              <h1 className="pf-feature-hed"><Link href="/bao-tang/lich-su-tu-nhien">National Museum of Natural History</Link></h1>
               <p className="pf-meta">Một trong những bảo tàng được ghé thăm nhiều nhất thế giới — hóa thạch khủng long, thiên thạch, kim cương Hope và hơn 145 triệu mẫu vật.</p>
               <p className="pf-meta pf-meta--date">Washington D.C. · Vào cửa miễn phí</p>
             </article>
@@ -200,25 +202,25 @@ export function PfFrontSection() {
               <h2 className="pf-section-label">Triển lãm đang diễn ra</h2>
               <article className="pf-split-card">
                 <div className="pf-split-card__text">
-                  <h3 className="pf-split-hed"><a href="/bao-tang/lich-su-tu-nhien">Hóa thạch: Dòng thời gian sâu</a></h3>
+                  <h3 className="pf-split-hed"><Link href="/bao-tang/lich-su-tu-nhien">Hóa thạch: Dòng thời gian sâu</Link></h3>
                   <p className="pf-meta">Lịch sử Tự nhiên</p>
                   <p className="pf-meta pf-meta--date">Đến 30 tháng 6, 2027</p>
                 </div>
-                <a href="/bao-tang/lich-su-tu-nhien" className="pf-split-card__img">
+                <Link href="/bao-tang/lich-su-tu-nhien" className="pf-split-card__img">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/pf/film.svg" alt="" loading="lazy" />
-                </a>
+                </Link>
               </article>
               <article className="pf-split-card">
                 <div className="pf-split-card__text">
-                  <h3 className="pf-split-hed"><a href="/bao-tang/hang-khong-vu-tru">Bước ra quỹ đạo: Kỷ nguyên vũ trụ mới</a></h3>
+                  <h3 className="pf-split-hed"><Link href="/bao-tang/hang-khong-vu-tru">Bước ra quỹ đạo: Kỷ nguyên vũ trụ mới</Link></h3>
                   <p className="pf-meta">Hàng không &amp; Vũ trụ</p>
                   <p className="pf-meta pf-meta--date">Đến 15 tháng 9, 2027</p>
                 </div>
-                <a href="/bao-tang/hang-khong-vu-tru" className="pf-split-card__img">
+                <Link href="/bao-tang/hang-khong-vu-tru" className="pf-split-card__img">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/pf/cover-0.svg" alt="" loading="lazy" />
-                </a>
+                </Link>
               </article>
             </section>
           </div>

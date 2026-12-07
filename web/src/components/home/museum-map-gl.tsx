@@ -265,9 +265,17 @@ export function MuseumMapGL() {
     const uGlow     = gl.getUniformLocation(progLayer, "uGlow")
 
     let lastT = 0
+    let inView = false
+    let initialized = false
+
     function startLoop() {
+      if (rafId) return
+      lastT = performance.now()
       function frame(t: number) {
-        if (disposed) return
+        if (disposed || !inView) {
+          rafId = 0
+          return
+        }
         const dt = Math.min((t - lastT) / 1000, 0.05)
         lastT = t
 
@@ -310,10 +318,31 @@ export function MuseumMapGL() {
       rafId = requestAnimationFrame(frame)
     }
 
-    init().catch(() => { /* images failed to load — stay in loading state */ })
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? false
+        inView = visible
+        if (visible) {
+          if (!initialized) {
+            initialized = true
+            init().catch(() => { /* images failed to load — stay in loading state */ })
+          } else {
+            startLoop()
+          }
+        } else if (rafId) {
+          cancelAnimationFrame(rafId)
+          rafId = 0
+        }
+      },
+      { rootMargin: "350px 0px" }
+    )
+    observer.observe(canvas)
+
     return () => {
       disposed = true
-      cancelAnimationFrame(rafId)
+      inView = false
+      observer.disconnect()
+      if (rafId) cancelAnimationFrame(rafId)
       // Free GPU resources explicitly to avoid leaking WebGL memory on remount
       if (baseTex) gl.deleteTexture(baseTex)
       gl.deleteBuffer(baseQuad)
