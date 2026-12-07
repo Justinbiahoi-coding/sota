@@ -58,7 +58,7 @@ export function Pf3dFeature() {
         }
         .pf-3d-cell {
           position: relative; overflow: hidden; background: #0c0c10;
-          aspect-ratio: 1/1;
+          aspect-ratio: 4/3;
         }
         .pf-3d-cell iframe {
           width: 100%; height: 100%; border: none; display: block;
