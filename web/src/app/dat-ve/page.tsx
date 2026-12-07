@@ -1,10 +1,22 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { Check } from "lucide-react"
 import { api, ApiClientError } from "@/lib/api/client"
-import { TIME_SLOTS, type Museum as ApiMuseum, type TimeSlot } from "@/lib/api/types"
-import { formatPrice, museums, ticketSlotsByMuseum } from "@/lib/mock-data"
+import { TIME_SLOTS, type TimeSlot } from "@/lib/api/types"
+import {
+  buildVisitIcsContent,
+  DEFAULT_MUSEUMS,
+  formatTicketPrice,
+  formatVisitDate,
+  getTodayUtcPlus7,
+  isSelectionValid,
+  museumFromApi,
+  resolveInitialMuseumSlug,
+  type PassMuseum,
+} from "@/lib/booking-utils"
+import { ticketSlotsByMuseum } from "@/lib/mock-data"
 import {
   ConfirmStep,
   MuseumStep,
@@ -14,61 +26,14 @@ import {
 } from "@/components/booking/booking-steps"
 import {
   TicketPassPreview,
-  type PassMuseum,
   type PassReceipt,
 } from "@/components/booking/ticket-pass-preview"
 import "@/components/booking/booking-editorial.css"
 
-const translations: Record<string, number> = {
-  "national-museum-of-natural-history": 0,
-  "national-air-and-space-museum": 1,
-  "national-museum-of-american-history": 2,
-  "national-portrait-gallery": 3,
-  "hirshhorn-museum-and-sculpture-garden": 4,
-  "national-museum-of-asian-art": 5,
-}
-
-const DEFAULT_MUSEUMS: PassMuseum[] = museums.map((m) => ({
-  slug: m.slug,
-  name: m.name,
-  nameEn: m.nameEn,
-  image: m.image,
-  address: m.address,
-  opens: m.opens,
-  closes: m.closes,
-}))
-
 const STEPS = ["Bảo tàng", "Ngày & giờ", "Loại vé", "Vé điện tử"]
-const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" })
-const dayFmt = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeZone: "UTC" })
-
-function museumFromApi(result: ApiMuseum): PassMuseum {
-  const local = museums[translations[result.slug]] ?? museums[0]
-  return {
-    id: result.id,
-    slug: local?.slug ?? result.slug,
-    name: local?.name ?? result.name,
-    nameEn: result.name,
-    image: local?.image ?? "/fossil-hall.webp",
-    address: result.address ?? local?.address ?? "National Mall, Washington, D.C.",
-    opens: local?.opens ?? "10:00",
-    closes: local?.closes ?? "17:30",
-  }
-}
-
-function formatTicketPrice(value: number, live: boolean) {
-  return value === 0 ? "Miễn phí" : live ? money.format(value) : formatPrice(value)
-}
-
-function formatDate(value: string) {
-  return value ? dayFmt.format(new Date(`${value}T00:00:00Z`)) : ""
-}
-
-function getTodayUtcPlus7() {
-  return new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10)
-}
 
 export default function DatVePage() {
+  const reduceMotion = useReducedMotion()
   const [step, setStep] = useState(0)
   const [options, setOptions] = useState<PassMuseum[]>(DEFAULT_MUSEUMS)
   const [loadingMuseums, setLoadingMuseums] = useState(true)
@@ -98,7 +63,7 @@ export default function DatVePage() {
     const selected = new URLSearchParams(window.location.search).get("museum")
     if (selected) {
       queueMicrotask(() => {
-        if (active) setSelection(museums[translations[selected]]?.slug ?? selected)
+        if (active) setSelection(resolveInitialMuseumSlug(selected))
       })
     }
 
@@ -141,7 +106,7 @@ export default function DatVePage() {
     }
   }, [museumId])
 
-  const demoPrice = visit ? ticketSlotsByMuseum(visit.slug)[0]?.price ?? 0 : 0
+  const demoPrice = visit ? (ticketSlotsByMuseum(visit.slug)[0]?.price ?? 0) : 0
   const tiers: BookingTier[] = museumId
     ? priceList?.museumId === museumId
       ? priceList.tiers
@@ -152,7 +117,10 @@ export default function DatVePage() {
       ]
 
   const selectedTiers = tiers.filter(({ id }) => (quantities[id] ?? 0) > 0)
-  const total = selectedTiers.reduce((sum, tier) => sum + tier.price * (quantities[tier.id] ?? 0), 0)
+  const total = selectedTiers.reduce(
+    (sum, tier) => sum + tier.price * (quantities[tier.id] ?? 0),
+    0
+  )
   const totalTickets = selectedTiers.reduce((sum, tier) => sum + (quantities[tier.id] ?? 0), 0)
 
   const tierLines = selectedTiers.map((tier) => {
@@ -167,6 +135,7 @@ export default function DatVePage() {
 
   function go(nextStep: number) {
     if (nextStep === 1) {
+      if (!isSelectionValid(options, selection)) return
       const currentDay = getTodayUtcPlus7()
       setToday(currentDay)
       if (!date || date < currentDay) setDate(currentDay)
@@ -213,7 +182,7 @@ export default function DatVePage() {
           demo: false,
         })
       } else {
-        const code = "BK-" + crypto.randomUUID().slice(0, 8).toUpperCase()
+        const code = `BK-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
         let saved: unknown = []
         try {
           saved = JSON.parse(localStorage.getItem("sota_tickets") ?? "[]")
@@ -258,12 +227,35 @@ export default function DatVePage() {
 
   function handleCopyCode() {
     if (!receipt?.code) return
-    navigator.clipboard?.writeText(receipt.code).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }).catch(() => {
-      // Ignore clipboard permission denials
+    navigator.clipboard
+      ?.writeText(receipt.code)
+      .then(() => {
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2000)
+      })
+      .catch(() => {
+        // Ignore clipboard permission denials
+      })
+  }
+
+  function handleDownloadIcs() {
+    if (!visit || !date || !slot || !receipt) return
+    const ics = buildVisitIcsContent({
+      museumName: visit.name,
+      address: visit.address,
+      date,
+      slot,
+      code: receipt.code,
     })
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `sota-pass-${receipt.code}.ics`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
   }
 
   function handleReset() {
@@ -294,9 +286,14 @@ export default function DatVePage() {
           </div>
 
           <div className="sota-bk-hero-grid">
-            <h1 className="sota-bk-title">
+            <motion.h1
+              className="sota-bk-title"
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            >
               Đặt vé <em>tham quan.</em>
-            </h1>
+            </motion.h1>
             <p className="sota-bk-lead">
               Cấp mã QR vào cổng theo khung giờ cho cả 6 bảo tàng Smithsonian tại National Mall.
               Miễn phí vào cửa thường trực, xuất trình trực tiếp trên điện thoại hoặc bản in.
@@ -310,7 +307,7 @@ export default function DatVePage() {
           {STEPS.map((label, index) => {
             const active = step === index
             const done = index < step
-            const clickable = index < step && step < 3
+            const clickable = index < step && step < 3 && !submitting
             return (
               <button
                 key={label}
@@ -348,53 +345,65 @@ export default function DatVePage() {
               <span className="sota-bk-section-index">Bước 0{step + 1} / 04</span>
             </div>
 
-            {step === 0 && (
-              <MuseumStep
-                options={options}
-                loading={loadingMuseums}
-                selection={selection}
-                onSelect={chooseMuseum}
-                onNext={() => go(1)}
-              />
-            )}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={step}
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
+              >
+                {step === 0 && (
+                  <MuseumStep
+                    options={options}
+                    loading={loadingMuseums}
+                    selection={selection}
+                    onSelect={chooseMuseum}
+                    onNext={() => go(1)}
+                  />
+                )}
 
-            {step === 1 && (
-              <ScheduleStep
-                today={today}
-                date={date}
-                onDateChange={setDate}
-                slot={slot}
-                onSlotChange={setSlot}
-                hasMuseumId={Boolean(museumId)}
-                tiersCount={tiers.length}
-                priceListLoadedForMuseum={priceList?.museumId === museumId}
-                priceListFailed={Boolean(priceList?.failed)}
-                onBack={() => go(0)}
-                onNext={continueFromSchedule}
-              />
-            )}
+                {step === 1 && (
+                  <ScheduleStep
+                    today={today}
+                    date={date}
+                    onDateChange={setDate}
+                    slot={slot}
+                    onSlotChange={setSlot}
+                    hasMuseumId={Boolean(museumId)}
+                    tiersCount={tiers.length}
+                    priceListLoadedForMuseum={priceList?.museumId === museumId}
+                    priceListFailed={Boolean(priceList?.failed)}
+                    onBack={() => go(0)}
+                    onNext={continueFromSchedule}
+                  />
+                )}
 
-            {step === 2 && (
-              <TierStep
-                tiers={tiers}
-                quantities={quantities}
-                hasMuseumId={Boolean(museumId)}
-                submitting={submitting}
-                totalTickets={totalTickets}
-                error={error}
-                formatTicketPrice={formatTicketPrice}
-                onChangeQuantity={(id, nextQty) => setQuantities({ ...quantities, [id]: nextQty })}
-                onBack={() => go(1)}
-                onConfirm={confirm}
-              />
-            )}
+                {step === 2 && (
+                  <TierStep
+                    tiers={tiers}
+                    quantities={quantities}
+                    hasMuseumId={Boolean(museumId)}
+                    submitting={submitting}
+                    totalTickets={totalTickets}
+                    error={error}
+                    formatTicketPrice={formatTicketPrice}
+                    onChangeQuantity={(id, nextQty) =>
+                      setQuantities({ ...quantities, [id]: nextQty })
+                    }
+                    onBack={() => go(1)}
+                    onConfirm={confirm}
+                  />
+                )}
 
-            {step === 3 && receipt && <ConfirmStep receipt={receipt} onReset={handleReset} />}
+                {step === 3 && receipt && <ConfirmStep receipt={receipt} onReset={handleReset} />}
+              </motion.div>
+            </AnimatePresence>
           </section>
 
           <TicketPassPreview
             museum={visit}
-            formattedDate={formatDate(date)}
+            formattedDate={formatVisitDate(date)}
             slot={slot}
             tierLines={tierLines}
             totalTickets={totalTickets}
@@ -404,6 +413,7 @@ export default function DatVePage() {
             copied={copied}
             onCopyCode={handleCopyCode}
             onPrint={() => window.print()}
+            onDownloadIcs={receipt ? handleDownloadIcs : undefined}
           />
         </div>
       </div>
