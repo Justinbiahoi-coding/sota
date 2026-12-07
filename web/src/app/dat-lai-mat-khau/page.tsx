@@ -1,54 +1,177 @@
 "use client"
 
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
-import { GalleryMasthead } from "@/components/site/gallery-masthead"
-import { RenaissanceCorners } from "@/components/renaissance/deco-assets"
+import { useState, type FormEvent } from "react"
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock } from "lucide-react"
+import { AuthShowcase } from "@/components/auth/auth-showcase"
+import { evaluatePasswordStrength, translateAuthError } from "@/lib/auth-errors"
 import { createClient } from "@/lib/supabase/client"
+import "@/components/auth/auth-editorial.css"
+
+const STRENGTH_COLORS: Record<number, string> = {
+  1: "#eb0400",
+  2: "#d97706",
+  3: "#16a34a",
+  4: "#000000",
+}
+
+const METER_SLOTS = ["slot-1", "slot-2", "slot-3", "slot-4"] as const
 
 export default function Page() {
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
   const [note, setNote] = useState("")
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
-  const send = async (e: React.FormEvent) => {
+  const strength = evaluatePasswordStrength(password)
+  const mismatch = confirm.length > 0 && password !== confirm
+
+  const send = async (e: FormEvent) => {
     e.preventDefault()
-    if (password !== confirm) { setNote("Hai mật khẩu chưa khớp nhau."); return }
+    if (password !== confirm) {
+      setNote("Hai mật khẩu chưa khớp nhau. Vui lòng nhập lại.")
+      return
+    }
     setLoading(true)
     setNote("")
-    const supabase = createClient()
-    const { error } = await supabase.auth.updateUser({ password })
-    setLoading(false)
-    if (error) { setNote(error.message); return }
-    router.push("/dang-nhap")
+    try {
+      const supabase = createClient()
+      const { error } = await supabase.auth.updateUser({ password })
+      setLoading(false)
+      if (error) {
+        setNote(translateAuthError(error.message))
+        return
+      }
+      router.push("/dang-nhap")
+    } catch {
+      setLoading(false)
+      setNote("Không thể cập nhật mật khẩu lúc này. Vui lòng thử lại.")
+    }
   }
 
   return (
-    <div className="gallery-page pb-16">
-      <GalleryMasthead label="Bảo mật" title="Đặt lại mật khẩu" />
-      <div className="gallery-sheet relative mx-auto mt-10 w-[calc(100%-2rem)] max-w-lg rounded-md p-6 sm:p-9">
-        <RenaissanceCorners />
-        <form onSubmit={send} className="mt-6 flex flex-col gap-4">
-          <label className="flex flex-col gap-1.5 text-sm text-stone-700">
-            Mật khẩu mới
-            <input type="password" required minLength={8} autoComplete="new-password"
-              value={password} onChange={e => setPassword(e.target.value)}
-              className="gallery-control w-full px-3 text-base" />
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm text-stone-700">
-            Nhập lại mật khẩu
-            <input type="password" required minLength={8} autoComplete="new-password"
-              value={confirm} onChange={e => setConfirm(e.target.value)}
-              className="gallery-control w-full px-3 text-base" />
-          </label>
-          {note && <p role="status" className="text-sm text-rose-800">{note}</p>}
-          <button type="submit" disabled={loading} className="gallery-action mt-2 disabled:opacity-60">
-            {loading ? "Đang lưu…" : "Lưu mật khẩu mới"}
-          </button>
-        </form>
+    <section className="sota-auth-shell" aria-label="Đặt lại mật khẩu">
+      <AuthShowcase mode="recovery" previewName="" previewEmail="" />
+
+      <div className="sota-auth-panel">
+        <div className="sota-auth-inner">
+          <div className="sota-auth-header">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#eb0400]">
+              Cập nhật khóa bảo mật · Hồ sơ Sota
+            </p>
+            <h1 className="sota-auth-title mt-3">Đặt lại mật khẩu.</h1>
+            <p className="sota-auth-lead">
+              Thiết lập mật khẩu mới dài tối thiểu 8 ký tự để tiếp tục truy cập vé và đơn hàng của bạn.
+            </p>
+          </div>
+
+          <form onSubmit={send} className="mt-7 grid gap-4" aria-busy={loading}>
+            <div>
+              <label htmlFor="reset-password" className="sota-auth-field-label">
+                Mật khẩu mới
+              </label>
+              <div className="relative mt-1.5">
+                <Lock
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-stone-500"
+                />
+                <input
+                  id="reset-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="sota-auth-input ps-10 pe-12"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  className="absolute inset-y-0 right-0 flex min-w-11 items-center justify-center text-stone-500 hover:text-black"
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
+              {password.length > 0 && (
+                <div className="mt-2" aria-live="polite">
+                  <div className="grid grid-cols-4 gap-1">
+                    {METER_SLOTS.map((slot, idx) => (
+                      <span
+                        key={slot}
+                        className="h-1 transition-colors"
+                        style={{
+                          backgroundColor:
+                            idx < strength.score
+                              ? STRENGTH_COLORS[strength.score]
+                              : "#e5e5e5",
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-stone-600">
+                    Độ mạnh: {strength.label}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="reset-confirm" className="sota-auth-field-label">
+                Nhập lại mật khẩu mới
+              </label>
+              <div className="relative mt-1.5">
+                <Lock
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-stone-500"
+                />
+                <input
+                  id="reset-confirm"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  placeholder="••••••••"
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  className="sota-auth-input ps-10 pe-4"
+                />
+              </div>
+              {mismatch && (
+                <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[#eb0400]">
+                  Mật khẩu xác nhận chưa trùng khớp
+                </p>
+              )}
+            </div>
+
+            {note && (
+              <p role="alert" className="sota-auth-alert">
+                {note}
+              </p>
+            )}
+
+            <button type="submit" disabled={loading} className="sota-auth-btn-primary mt-1">
+              <span>{loading ? "Đang lưu…" : "Lưu mật khẩu mới"}</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </button>
+          </form>
+
+          <div className="mt-7 border-t border-[#e5e5e5] pt-5">
+            <Link
+              href="/dang-nhap"
+              className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#eb0400]"
+            >
+              <ArrowLeft className="size-3.5" aria-hidden="true" />
+              Quay lại đăng nhập
+            </Link>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   )
 }
