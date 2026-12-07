@@ -22,7 +22,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 28rem;
+  min-height: 29rem;
   overflow: hidden;
   background: #0a0a0c;
   color: #ffffff;
@@ -71,7 +71,7 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(10, 10, 12, 0.84) 0%, rgba(10, 10, 12, 0.25) 45%, rgba(10, 10, 12, 0.94) 100%);
+    linear-gradient(180deg, rgba(10, 10, 12, 0.85) 0%, rgba(10, 10, 12, 0.24) 45%, rgba(10, 10, 12, 0.94) 100%);
 }
 
 .sota-auth-ticker {
@@ -170,16 +170,31 @@
   color: rgba(255, 255, 255, 0.68);
 }
 
-/* ── Live Patron Folio Card ──────────────────────────────────────────────── */
+/* ── Live Patron Folio Card (3D Perspective + Foil Glare) ────────────────── */
+.sota-patron-perspective {
+  perspective: 1100px;
+}
+
 .sota-patron-card {
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.26);
   border-radius: 2px;
-  background: rgba(12, 12, 14, 0.78);
+  background: linear-gradient(145deg, rgba(16, 16, 20, 0.88) 0%, rgba(10, 10, 12, 0.82) 100%);
   backdrop-filter: blur(12px);
   padding: 1.15rem 1.25rem;
   display: grid;
   gap: 0.9rem;
+  transform-style: preserve-3d;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.sota-patron-glare {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: radial-gradient(circle 220px at center, rgba(255, 255, 255, 0.16), transparent 68%);
+  mix-blend-mode: screen;
 }
 
 .sota-patron-card-top {
@@ -465,3 +480,14 @@
   color: #525252;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .sota-auth-stage-media video,
+  .sota-auth-stage-media img {
+    transition: none;
+  }
+
+  .sota-auth-stage:hover .sota-auth-stage-media video,
+  .sota-auth-stage:hover .sota-auth-stage-media img {
+    transform: none;
+  }
+}
