@@ -105,7 +105,7 @@ export function NHMPage() {
         style={{ background: "rgba(10, 40, 80, 0.22)" }} />
 
       {/* ══ SECTION 1: HERO ══════════════════════════════════════════════════ */}
-      <section className="relative w-full min-h-screen flex flex-col overflow-hidden pt-[72px]">
+      <section className="relative w-full min-h-screen flex flex-col overflow-hidden mt-[-112px] pt-[112px]">
 
         {/* Background video */}
         {showVideo && (

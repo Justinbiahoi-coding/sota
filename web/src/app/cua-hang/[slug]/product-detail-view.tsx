@@ -169,7 +169,7 @@ export function ProductDetailView({
             {inspiredBy && (
               <p className="mt-4 text-sm text-stone-700">
                 Lấy cảm hứng từ{" "}
-                <Link href={"/tim-kiem?category=artifacts&q=" + encodeURIComponent(inspiredBy.title)} className="text-[#77531c] underline underline-offset-4">{inspiredBy.title}</Link>
+                <Link href="/bao-tang" className="text-[#77531c] underline underline-offset-4">{inspiredBy.title}</Link>
               </p>
             )}
           </div>

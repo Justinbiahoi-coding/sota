@@ -124,6 +124,7 @@ export function GalleryWalkthroughHero() {
 
   function handleSkip() {
     try { sessionStorage.setItem(SESSION_KEY, "1") } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent("sota:gallery-done"))
     const section = sectionRef.current
     if (!section) return
     window.scrollTo({ top: section.offsetTop + section.offsetHeight - window.innerHeight, behavior: "instant" })
@@ -805,6 +806,7 @@ export function GalleryWalkthroughHero() {
           atFinaleRef.current = true
           setAtFinale(true)
           try { sessionStorage.setItem(SESSION_KEY, "1") } catch { /* ignore */ }
+          window.dispatchEvent(new CustomEvent("sota:gallery-done"))
           setTimeout(() => {
             collapseRef.current = true
             setCollapsed(true)

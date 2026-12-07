@@ -1,10 +1,9 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, ChevronDown, Search } from "lucide-react"
-import { NAV } from "./nav"
+import { Menu, Search, X } from "lucide-react"
 import { CartIcon } from "./cart-icon"
 import { AuthActions } from "./auth-actions"
 
@@ -40,184 +39,236 @@ function SmithsonianSeal({ size = 44 }: { size?: number }) {
   )
 }
 
-function NavDropdown({ navIndex }: { navIndex: number }) {
-  const [open, setOpen] = useState(false)
-  const path = usePathname()
-  const item = NAV[navIndex]
+const PRIMARY_NAV = [
+  {
+    label: "Bảo tàng",
+    dropdown: [
+      { label: "Lịch sử Tự nhiên", href: "/bao-tang/lich-su-tu-nhien" },
+      { label: "Hàng không & Vũ trụ", href: "/bao-tang/hang-khong-vu-tru" },
+      { label: "Lịch sử Hoa Kỳ", href: "/bao-tang/lich-su-hoa-ky" },
+    ],
+  },
+  {
+    label: "Tham quan",
+    dropdown: [
+      { label: "Lịch sử Tự nhiên", href: "/tham-quan/lich-su-tu-nhien" },
+      { label: "Hàng không & Vũ trụ", href: "/tham-quan/hang-khong-vu-tru" },
+    ],
+  },
+  { label: "Triển lãm", href: "/dat-ve" },
+  { label: "Cửa hàng", href: "/cua-hang" },
+  { label: "Đặt vé", href: "/dat-ve", accent: true },
+]
 
-  return (
-    <div
-      className="relative"
-      role="navigation"
-      aria-label={item.label}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={(event) => {
-        if (!event.currentTarget.contains(document.activeElement)) setOpen(false)
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && open) {
-          event.currentTarget.querySelector("button")?.focus()
-          setOpen(false)
-        }
-      }}
-    >
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-11 items-center gap-1 text-sm text-stone-300 hover:text-white transition-colors whitespace-nowrap">
-        {item.label}
-        <ChevronDown className={`size-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
-      </button>
-
-      {open && (
-        <div className="absolute left-1/2 top-full z-50 w-64 -translate-x-1/2 pt-3">
-          <div className="rounded-xl border border-white/10 bg-[#08162b]/95 p-2 shadow-2xl backdrop-blur-xl">
-            {item.dropdown?.map((sub) => {
-              const active = path === sub.href || path.startsWith(sub.href + "/")
-              return (
-                <Link
-                  key={sub.href}
-                  href={sub.href}
-                  aria-current={path === sub.href ? "page" : undefined}
-                  onClick={() => setOpen(false)}
-                  className={`flex flex-col gap-0.5 rounded-lg px-3 py-2.5 transition-colors duration-150 ${
-                    active ? "bg-[#d4af37]/15 text-[#d4af37]" : "text-stone-200 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5 text-xs font-medium">
-                    {active && <span className="size-1.5 rounded-full bg-[#d4af37] shadow-[0_0_6px_#d4af37]" />}
-                    {sub.label}
-                  </span>
-                  {sub.desc && <span className="text-[0.68rem] text-stone-400">{sub.desc}</span>}
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-const RIGHT_NAV = NAV.slice(2) // Đặt vé, Cửa hàng
+const WALKTHROUGH_KEY = "sota-gallery-played"
 
 export function SiteHeader() {
   const pathname = usePathname()
-  const mobileMenu = useRef<HTMLDetailsElement>(null)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  // Tracks whether the walkthrough has been completed (persists via sessionStorage)
+  const [walkthroughDone, setWalkthroughDone] = useState(() => {
+    try { return sessionStorage.getItem(WALKTHROUGH_KEY) === "1" } catch { return false }
+  })
+
+  // Derived: visible unless on home page with unseen walkthrough
+  const visible = pathname !== "/" || walkthroughDone
+
+  useEffect(() => {
+    if (pathname !== "/" || walkthroughDone) return
+    const onDone = () => setWalkthroughDone(true)
+    window.addEventListener("sota:gallery-done", onDone)
+    return () => window.removeEventListener("sota:gallery-done", onDone)
+  }, [pathname, walkthroughDone])
+
   if (pathname?.startsWith("/admin")) return null
 
-  const isSearchActive = pathname === "/tim-kiem"
-
-  function closeMenu() {
-    if (mobileMenu.current) mobileMenu.current.open = false
-  }
-
   return (
-    <header className="fixed top-0 left-0 right-0 z-[60] text-[#f8f6f0] bg-[#08162b]/95 backdrop-blur-md border-b border-[#d4af37]/20">
-      <div className="relative mx-auto grid h-[72px] max-w-[1560px] grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6 xl:px-8">
+    <>
+      <style>{`
+        .sh-root {
+          position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+          background: #000; color: #fff;
+          transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .sh-root[data-hidden="true"] {
+          transform: translateY(-100%); opacity: 0; pointer-events: none;
+        }
+        .sh-masthead {
+          display: grid; grid-template-columns: 1fr auto 1fr;
+          align-items: center; height: 72px;
+          padding: 0 2rem; border-bottom: 1px solid #2b2b2b;
+          max-width: 1560px; margin: 0 auto;
+        }
+        .sh-left { display: flex; align-items: center; gap: 0.25rem; }
+        .sh-right { display: flex; align-items: center; justify-content: flex-end; gap: 1.1rem; }
+        .sh-brand {
+          display: flex; align-items: center; justify-content: center; gap: 0.55rem;
+          color: #fff; text-decoration: none;
+        }
+        .sh-brand-word {
+          font-family: "Source Serif 4","PT Serif",Georgia,serif;
+          font-size: 1.3rem; letter-spacing: 0.18em; font-weight: 700;
+          color: #fff; text-transform: uppercase; line-height: 1;
+        }
+        .sh-utility {
+          font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+          text-transform: uppercase; color: #b3b3b3;
+          text-decoration: none; white-space: nowrap;
+          transition: color 0.2s;
+        }
+        .sh-utility:hover { color: #fff; }
+        .sh-btn-ticket {
+          display: inline-flex; align-items: center; justify-content: center;
+          height: 26px; padding: 0 12px;
+          background: #ff3530; color: #fff;
+          font-size: 11px; font-weight: 700;
+          letter-spacing: 0.08em; text-transform: uppercase;
+          border-radius: 2px; text-decoration: none;
+          transition: background 0.2s;
+        }
+        .sh-btn-ticket:hover { background: #cc2a26; }
+        .sh-icon-btn {
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 36px; height: 36px; border-radius: 50%;
+          background: transparent; color: #fff; border: none; cursor: pointer;
+          text-decoration: none; transition: background 0.2s; flex-shrink: 0;
+        }
+        .sh-icon-btn:hover { background: #2b2b2b; }
+        .sh-primary-nav {
+          display: flex; align-items: center; justify-content: center; gap: 2rem;
+          height: 40px; padding: 0 2rem; border-bottom: 1px solid #2b2b2b;
+        }
+        .sh-primary-nav a {
+          font-size: 11px; font-weight: 600;
+          letter-spacing: 0.083em; text-transform: uppercase;
+          color: #b3b3b3; white-space: nowrap;
+          text-decoration: none; transition: color 0.2s;
+        }
+        .sh-primary-nav a:hover, .sh-primary-nav a.sh-active { color: #fff; }
 
-        {/* Left nav: Bảo tàng ▾  Tham quan ▾ */}
-        <nav className="hidden lg:flex items-center justify-end gap-7 pr-7" aria-label="Chính">
-          <NavDropdown navIndex={0} />
-          <NavDropdown navIndex={1} />
-        </nav>
+        /* dropdown */
+        .sh-nav-item { position: relative; display: flex; align-items: center; height: 40px; }
+        .sh-nav-trigger {
+          font-size: 11px; font-weight: 600; letter-spacing: 0.083em; text-transform: uppercase;
+          color: #b3b3b3; white-space: nowrap; background: none; border: none; cursor: pointer;
+          padding: 0; display: flex; align-items: center; gap: 3px; transition: color 0.2s;
+        }
+        .sh-nav-trigger:hover, .sh-nav-item:hover .sh-nav-trigger { color: #fff; }
+        .sh-nav-trigger svg { width: 10px; height: 10px; }
+        .sh-nav-dropdown {
+          display: none; position: absolute; top: 100%; left: 50%;
+          transform: translateX(-50%);
+          background: #111; min-width: 200px;
+          border: 1px solid #2b2b2b; border-top: none;
+          padding: 0.4rem 0; z-index: 70;
+        }
+        .sh-nav-item:hover .sh-nav-dropdown { display: block; }
+        .sh-nav-dropdown a {
+          display: block; padding: 0.6rem 1.2rem;
+          font-size: 11px; font-weight: 600; letter-spacing: 0.083em; text-transform: uppercase;
+          color: #b3b3b3; white-space: nowrap; text-decoration: none; transition: color 0.15s, background 0.15s;
+        }
+        .sh-nav-dropdown a:hover { color: #fff; background: #1a1a1a; }
+        .sh-nav-accent {
+          font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+          color: #ff3530 !important; white-space: nowrap; text-decoration: none; transition: color 0.2s;
+        }
+        .sh-nav-accent:hover { color: #ff6b68 !important; }
+        .sh-mobile-drawer {
+          position: fixed; top: 72px; left: 0; right: 0; bottom: 0;
+          background: #000; overflow-y: auto;
+          border-top: 1px solid #2b2b2b; z-index: 59;
+          padding: 0 1.5rem 2rem;
+        }
+        .sh-mobile-drawer a {
+          display: block; padding: 0.9rem 0;
+          border-bottom: 1px solid #1a1a1a;
+          font-size: 0.8rem; font-weight: 600;
+          letter-spacing: 0.08em; text-transform: uppercase;
+          color: #b3b3b3; text-decoration: none;
+        }
+        .sh-mobile-drawer a:hover { color: #fff; }
+        @media (min-width: 1024px) {
+          .sh-mobile-btn { display: none; }
+        }
+        @media (max-width: 1023px) {
+          .sh-primary-nav { display: none; }
+          .sh-desktop-utility { display: none; }
+        }
+      `}</style>
 
-        {/* Seal */}
-        <Link href="/" className="col-start-2 row-start-1 text-stone-300 hover:text-white transition-colors" aria-label="Sota — Trang chủ">
-          <SmithsonianSeal size={38} />
-        </Link>
-
-        {/* Right nav + utilities */}
-        <div className="hidden lg:flex items-center gap-5 pl-7 xl:gap-8">
-          {RIGHT_NAV.map(n => (
-            <Link key={n.href + n.label} href={n.href}
-              aria-current={pathname === n.href ? "page" : undefined}
-              className={pathname === n.href || pathname.startsWith(n.href + "/")
-                ? "whitespace-nowrap border-b border-[#d4af37] py-1 text-sm text-[#f2d790]"
-                : "whitespace-nowrap text-sm text-stone-300 transition-colors hover:text-white"}>
-              {n.label}
-            </Link>
-          ))}
-          <div className="flex items-center gap-2.5 ml-auto">
-            <Link
-              href="/tim-kiem"
-              aria-label="Tìm kiếm trong kho lưu trữ"
-              title="Tìm kiếm trong kho lưu trữ"
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-all duration-300 whitespace-nowrap ${
-                isSearchActive
-                  ? "border-[#d4af37] bg-[#d4af37]/20 text-[#fbe396]"
-                  : "border-white/15 bg-white/5 text-stone-200 hover:border-[#d4af37]/60 hover:bg-white/10 hover:text-[#fbe396]"
-              }`}
+      <header className="sh-root" data-hidden={!visible ? "true" : "false"}>
+        {/* Masthead row */}
+        <div className="sh-masthead">
+          <div className="sh-left">
+            <button
+              type="button"
+              className="sh-icon-btn sh-mobile-btn"
+              aria-label={mobileOpen ? "Đóng menu" : "Mở menu"}
+              onClick={() => setMobileOpen(!mobileOpen)}
             >
-              <Search className="size-3.5 text-[#d4af37]" />
-              <span className="hidden lg:inline">Tìm kiếm</span>
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
+
+          <Link href="/" className="sh-brand" aria-label="Sota — Trang chủ">
+            <SmithsonianSeal size={32} />
+            <span className="sh-brand-word">Sota</span>
+          </Link>
+
+          <div className="sh-right">
+            <span className="sh-desktop-utility">
+              <AuthActions />
+            </span>
+            <Link href="/dat-ve" className="sh-btn-ticket">Đặt vé</Link>
+            <Link href="/bao-tang" className="sh-icon-btn" aria-label="Tìm kiếm">
+              <Search size={16} />
             </Link>
             <CartIcon />
-            <AuthActions />
           </div>
         </div>
 
-        {/* Mobile menu */}
-        <div className="col-start-1 row-start-1 lg:hidden"><CartIcon /></div>
-        <details ref={mobileMenu} className="group relative col-start-3 row-start-1 justify-self-end lg:hidden"
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              closeMenu()
-              event.currentTarget.querySelector("summary")?.focus()
+        {/* Primary nav row (desktop only) */}
+        <nav className="sh-primary-nav" aria-label="Điều hướng chính">
+          {PRIMARY_NAV.map(n => {
+            if (n.dropdown) {
+              const active = n.dropdown.some(s => pathname === s.href || pathname.startsWith(s.href + "/"))
+              return (
+                <div key={n.label} className="sh-nav-item">
+                  <button type="button" className={`sh-nav-trigger${active ? " sh-active" : ""}`}>
+                    {n.label}
+                    <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M1 1l4 4 4-4"/></svg>
+                  </button>
+                  <div className="sh-nav-dropdown">
+                    {n.dropdown.map(s => (
+                      <Link key={s.href} href={s.href}>{s.label}</Link>
+                    ))}
+                  </div>
+                </div>
+              )
             }
-          }}
-          onClick={(event) => {
-            if ((event.target as HTMLElement).closest("a")) closeMenu()
-          }}
-        >
-          <summary
-            className="list-none cursor-pointer inline-flex size-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-stone-200 hover:text-white [&::-webkit-details-marker]:hidden"
-            aria-label="Mở menu"
-          >
-            <Menu className="size-5" />
-          </summary>
-          <div className="absolute right-0 top-12 w-[min(20rem,calc(100vw-2rem))] max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-md border border-[#d4af37]/25 bg-[#08162b] p-5 shadow-2xl">
-            <nav className="flex flex-col gap-3">
-              <Link href="/tim-kiem"
-                className="flex items-center gap-2 rounded-lg border border-[#d4af37]/30 bg-white/5 px-3 py-2 text-xs font-medium text-[#fbe396] hover:bg-[#d4af37]/15">
-                <Search className="size-3.5" /> Tìm kiếm trong kho lưu trữ
-              </Link>
-              {NAV.flatMap(n =>
-                n.dropdown
-                  ? [
-                      <span key={n.label} className="text-[0.65rem] uppercase tracking-widest text-stone-500 mt-2">{n.label}</span>,
-                      ...n.dropdown.map(sub => (
-                        <Link key={sub.href} href={sub.href}
-                          className="text-sm text-stone-300 hover:text-white transition-colors pl-3 border-l border-white/10">
-                          {sub.label}
-                        </Link>
-                      )),
-                    ]
-                  : [
-                      <Link key={n.href + n.label} href={n.href}
-                        className="text-sm text-stone-200 hover:text-white transition-colors">
-                        {n.label}
-                      </Link>,
-                    ]
-              )}
-              <Link href="/tai-khoan"
-                className="text-sm text-stone-200 hover:text-white transition-colors pt-2 border-t border-white/10">
-                Hồ sơ cá nhân
-              </Link>
-              <Link href="/dang-nhap"
-                className="text-sm text-stone-200 hover:text-white transition-colors">
-                Đăng nhập / Đăng ký
-              </Link>
-            </nav>
-            <div className="mt-4 border-t border-white/10 pt-4">
-              <Link href="/dat-ve"
-                className="flex items-center justify-center rounded-full bg-[#d4af37] py-2 text-xs font-semibold uppercase tracking-wider text-[#08162b] shadow-md hover:bg-[#e0be47]">
-                Đặt vé ngay
-              </Link>
-            </div>
+            const active = pathname === n.href || pathname.startsWith(n.href + "/")
+            return (
+              <Link key={n.label} href={n.href!} className={n.accent ? "sh-nav-accent" : active ? "sh-active" : ""}>{n.label}</Link>
+            )
+          })}
+        </nav>
+
+        {/* Mobile drawer */}
+        {mobileOpen && (
+          <div className="sh-mobile-drawer" onClick={(e) => { if ((e.target as HTMLElement).tagName === "A") setMobileOpen(false) }}>
+            {PRIMARY_NAV.flatMap(n =>
+              n.dropdown
+                ? [
+                    <span key={n.label} style={{ display: "block", padding: "0.9rem 0 0.3rem", fontSize: "0.65rem", letterSpacing: "0.15em", color: "#555", textTransform: "uppercase" }}>{n.label}</span>,
+                    ...n.dropdown.map(s => <Link key={s.href} href={s.href} style={{ paddingLeft: "0.75rem" }}>{s.label}</Link>),
+                  ]
+                : [<Link key={n.href} href={n.href!}>{n.label}</Link>]
+            )}
+            <Link href="/dat-ve" style={{ color: "#ff3530" }}>Đặt vé ngay</Link>
           </div>
-        </details>
-      </div>
-    </header>
+        )}
+      </header>
+    </>
   )
 }

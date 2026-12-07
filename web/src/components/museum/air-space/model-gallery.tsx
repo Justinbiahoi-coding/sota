@@ -217,7 +217,7 @@ export function AirModelGallery() {
           <p className="nha-featured-card__title">{active.name}</p>
           <p className="nha-featured-card__text">{activeEra?.label}</p>
         </div>}
-        <Link href={"/tim-kiem?category=artifacts&museum=hang-khong-vu-tru"} className="flight-sidebar-search"><Search size={16} /> Tra cứu hiện vật</Link>
+        <Link href={"/bao-tang/hang-khong-vu-tru"} className="flight-sidebar-search"><Search size={16} /> Tra cứu hiện vật</Link>
       </aside>
 
       <section className="nha-center" aria-label="Phòng mô hình 3D">

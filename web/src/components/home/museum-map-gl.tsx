@@ -67,7 +67,7 @@ const PINS = [
   },
   {
     slug: "trien-lam",
-    href: "/tim-kiem?category=exhibitions",
+    href: "/bao-tang",
     label: "Triển lãm",
     accent: "#fb923c",
     title: "Triển lãm",

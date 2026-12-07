@@ -109,7 +109,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
   }
 
   return (
-    <section className="gallery-page pt-[72px]">
+    <section className="gallery-page pt-[112px]">
       <div className="grid min-h-[calc(100svh-72px)] lg:grid-cols-[1fr_1fr]">
         <div className="gallery-on-dark relative isolate flex min-h-72 flex-col justify-end overflow-hidden bg-[#08162b] p-7 text-[#f7f4ec] sm:p-12 lg:p-16">
           <Image

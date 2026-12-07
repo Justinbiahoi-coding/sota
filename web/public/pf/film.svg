@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520">
+<defs>
+  <linearGradient id="hall" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0f3a46"/><stop offset="1" stop-color="#061a22"/>
+  </linearGradient>
+  <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<rect width="800" height="520" fill="url(#hall)"/>
+<path d="M 160 0 L 288 374 L 48 374 Z" fill="url(#beam)"/>
+<path d="M 640 0 L 528 374 L 760 374 Z" fill="url(#beam)"/>
+<rect x="0" y="374" width="800" height="146" fill="#04121a"/>
+<g fill="#12262e">
+  <circle cx="400" cy="218" r="29"/>
+  <path d="M 352 385 L 368 260 Q 400 239 432 260 L 448 385 Z"/>
+  <rect x="364" y="276" width="72" height="21" rx="6"/>
+</g>
+<circle cx="400" cy="208" r="83" fill="none" stroke="#7fe3d2" stroke-opacity="0.25" stroke-width="2"/>
+</svg>

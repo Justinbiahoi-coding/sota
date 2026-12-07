@@ -33,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Đến nội dung chính
             </a>
             <Suspense><SiteHeader /></Suspense>
-            <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
+            <main id="main-content" tabIndex={-1} className="flex-1 pt-[112px]">{children}</main>
             <Suspense><SiteFooter /></Suspense>
           </CartProvider>
         </PostHogProvider>

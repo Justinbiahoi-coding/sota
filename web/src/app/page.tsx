@@ -2,6 +2,8 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowUpRight, CalendarDays, Clock3, MapPin } from "lucide-react"
 import { GalleryWalkthroughHero } from "@/components/home/intro/gallery-walkthrough-hero"
+import { PfFrontSection } from "@/components/home/pf-front-section"
+import { PfReviewsSection } from "@/components/home/pf-reviews-section"
 import { VideoSection } from "@/components/home/video-section"
 import { MuseumMapGL } from "@/components/home/museum-map-gl"
 import { exhibitions, museums } from "@/lib/mock-data"
@@ -18,6 +20,12 @@ export default function Home() {
           MỞ ĐẦU — 3D gallery walkthrough
       ════════════════════════════════════════════════════════ */}
       <GalleryWalkthroughHero />
+
+      {/* ════════════════════════════════════════════════════════
+          PITCHFORK FRONT SECTION (prototype — chưa adapt)
+      ════════════════════════════════════════════════════════ */}
+      <PfFrontSection />
+      <PfReviewsSection />
 
       {/* ════════════════════════════════════════════════════════
           ABOUT — "Welcome to the World's Fair"
@@ -43,7 +51,7 @@ export default function Home() {
               Sota mang di sản nhân loại đến gần hơn với mọi người trên toàn thế giới.
             </p>
             <div className="flex flex-wrap gap-3">
-              <MuseumButton href="/tim-kiem" variant="outline" size="sm" icon>
+              <MuseumButton href="/bao-tang" variant="outline" size="sm" icon>
                 Tìm kiếm kho lưu trữ
               </MuseumButton>
               <MuseumButton href="/bao-tang" variant="primary" size="sm" icon>
@@ -84,7 +92,7 @@ export default function Home() {
             <h2 className="font-heading text-4xl md:text-5xl font-light text-white leading-tight">
               Cơ hội<br /><em>khám phá</em>
             </h2>
-            <MuseumButton href="/tim-kiem?category=exhibitions" variant="outline" size="sm" icon>Lịch triển lãm</MuseumButton>
+            <MuseumButton href="/bao-tang" variant="outline" size="sm" icon>Lịch triển lãm</MuseumButton>
           </div>
 
           {/* grand prize — featured exhibition */}
@@ -178,7 +186,7 @@ export default function Home() {
           <div className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-3">
             <p className="flex items-center gap-3 text-stone-700"><MapPin className="size-5 shrink-0 text-[#77531c]" /> National Mall, Washington D.C.</p>
             <p className="flex items-center gap-3 text-stone-700"><Clock3 className="size-5 shrink-0 text-[#77531c]" /> <Link href="/bao-tang" className="underline underline-offset-4">Xem giờ mở cửa từng bảo tàng</Link></p>
-            <p className="flex items-center gap-3 text-stone-700"><CalendarDays className="size-5 shrink-0 text-[#77531c]" /> <Link href="/tim-kiem?category=exhibitions" className="underline underline-offset-4">Xem lịch triển lãm</Link></p>
+            <p className="flex items-center gap-3 text-stone-700"><CalendarDays className="size-5 shrink-0 text-[#77531c]" /> <Link href="/bao-tang" className="underline underline-offset-4">Xem lịch triển lãm</Link></p>
           </div>
         </div>
       </section>
