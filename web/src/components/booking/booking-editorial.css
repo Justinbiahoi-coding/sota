@@ -317,6 +317,18 @@
   text-transform: uppercase;
 }
 
+.sota-bk-museum-highlights {
+  margin-top: 0.55rem;
+  display: inline-block;
+  border-left: 2px solid #eb0400;
+  padding-left: 0.5rem;
+  font-family: var(--font-label), monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #525252;
+}
+
 /* ── Date Strip & Time Slots ─────────────────────────────────────────────── */
 .sota-bk-day-strip {
   display: grid;
@@ -331,6 +343,7 @@
 }
 
 .sota-bk-day-btn {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -357,15 +370,21 @@
 
 .sota-bk-slot-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(1, minmax(0, 1fr));
   gap: 0.75rem;
+}
+
+@media (min-width: 560px) {
+  .sota-bk-slot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .sota-bk-slot-btn {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.25rem;
+  gap: 0.35rem;
   padding: 0.9rem 1rem;
   border: 1px solid #d7d7d7;
   border-radius: 2px;
@@ -383,6 +402,31 @@
   border-color: #000000;
   background: #000000;
   color: #ffffff;
+}
+
+.sota-bk-crowd-row {
+  margin-top: 0.25rem;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-label), monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sota-bk-crowd-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sota-bk-crowd-tick {
+  width: 10px;
+  height: 4px;
+  border-radius: 1px;
 }
 
 /* ── Action Buttons ──────────────────────────────────────────────────────── */
@@ -450,6 +494,7 @@
 /* ── Physical Letterpress Admission Pass (Right Sticky Rail) ─────────────── */
 .sota-pass-aside {
   position: static;
+  perspective: 1200px;
 }
 
 @media (min-width: 1024px) {
@@ -467,6 +512,14 @@
   color: #1a1a1a;
   box-shadow: 6px 6px 0 #000000;
   overflow: hidden;
+  transform-style: preserve-3d;
+}
+
+.sota-pass-foil {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: radial-gradient(circle 220px at center, rgba(235, 4, 0, 0.06), transparent 68%);
 }
 
 .sota-pass-head {
@@ -526,7 +579,17 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  transform: rotate(-4deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sota-bk-museum-thumb img,
+  .sota-bk-museum-card {
+    transition: none;
+  }
+
+  .sota-bk-museum-card:hover {
+    transform: none;
+  }
 }
 
 /* ── Print Mode: Output ONLY the clean museum admission pass ─────────────── */
@@ -536,7 +599,8 @@
   .sota-bk-hero,
   .sota-bk-rail,
   .sota-bk-no-print,
-  .sota-bk-main-col {
+  .sota-bk-main-col,
+  .sota-pass-foil {
     display: none !important;
   }
 
@@ -557,6 +621,6 @@
 
   .sota-pass {
     box-shadow: none !important;
+    transform: none !important;
   }
 }
-

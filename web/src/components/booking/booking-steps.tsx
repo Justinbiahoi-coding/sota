@@ -14,7 +14,13 @@ import {
   RotateCcw,
 } from "lucide-react"
 import { TIME_SLOTS, type TimeSlot } from "@/lib/api/types"
-import type { PassMuseum, PassReceipt } from "./ticket-pass-preview"
+import {
+  buildUpcomingDays,
+  isSelectionValid,
+  SLOT_META,
+  type PassMuseum,
+} from "@/lib/booking-utils"
+import type { PassReceipt } from "./ticket-pass-preview"
 
 export type BookingTier = {
   id: string
@@ -22,30 +28,7 @@ export type BookingTier = {
   price: number
 }
 
-const SLOT_DESCRIPTIONS: Record<TimeSlot, string> = {
-  "09:00-11:00": "Sáng sớm · Không gian thoáng, ít khách",
-  "11:00-13:00": "Giữa trưa · Ánh sáng tự nhiên đẹp nhất",
-  "14:00-16:00": "Đầu chiều · Khung giờ tiêu chuẩn",
-  "16:00-18:00": "Cuối chiều · Yên tĩnh trước giờ đóng cửa",
-}
-
-const WEEKDAYS_VI = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] as const
-
-function buildUpcomingDays(baseDateStr: string, count = 7) {
-  if (!baseDateStr) return []
-  const [y, m, d] = baseDateStr.split("-").map(Number)
-  if (!y || !m || !d) return []
-  const items: Array<{ iso: string; weekday: string; dayNum: string; monthLabel: string }> = []
-  for (let i = 0; i < count; i += 1) {
-    const dt = new Date(Date.UTC(y, m - 1, d + i))
-    const iso = dt.toISOString().slice(0, 10)
-    const weekday = WEEKDAYS_VI[dt.getUTCDay()]
-    const dayNum = String(dt.getUTCDate()).padStart(2, "0")
-    const monthLabel = `TH${dt.getUTCMonth() + 1}`
-    items.push({ iso, weekday, dayNum, monthLabel })
-  }
-  return items
-}
+const CROWD_TICKS = ["t1", "t2", "t3", "t4", "t5"] as const
 
 export function MuseumStep({
   options,
@@ -60,6 +43,8 @@ export function MuseumStep({
   onSelect: (slug: string) => void
   onNext: () => void
 }) {
+  const hasValidSelection = isSelectionValid(options, selection)
+
   return (
     <div>
       {loading && (
@@ -108,6 +93,7 @@ export function MuseumStep({
                   {museum.nameEn !== museum.name && (
                     <p className="mt-1 text-xs text-stone-500">{museum.nameEn}</p>
                   )}
+                  <span className="sota-bk-museum-highlights">{museum.highlights}</span>
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-[#e5e5e5] pt-2.5 font-mono text-[10px] uppercase tracking-wider text-stone-600">
@@ -125,7 +111,7 @@ export function MuseumStep({
       <div className="mt-7 flex items-center justify-end border-t border-[#e5e5e5] pt-5">
         <button
           type="button"
-          disabled={!selection || loading}
+          disabled={!hasValidSelection || loading}
           onClick={onNext}
           className="sota-bk-btn-primary"
         >
@@ -222,6 +208,7 @@ export function ScheduleStep({
         <div className="sota-bk-slot-grid">
           {TIME_SLOTS.map((time) => {
             const active = slot === time
+            const meta = SLOT_META[time]
             return (
               <button
                 key={time}
@@ -239,13 +226,36 @@ export function ScheduleStep({
                     <span className="size-2 rounded-full bg-[#eb0400]" aria-hidden="true" />
                   )}
                 </div>
-                <span
-                  className={
-                    active ? "text-xs text-stone-300" : "text-xs text-stone-500"
-                  }
-                >
-                  {SLOT_DESCRIPTIONS[time]}
+
+                <span className={active ? "text-xs text-stone-300" : "text-xs text-stone-500"}>
+                  {meta.label}
                 </span>
+
+                <div
+                  className={`sota-bk-crowd-row ${active ? "text-stone-300" : "text-stone-500"}`}
+                >
+                  <span>Mật độ: {meta.crowdText}</span>
+                  <span className="sota-bk-crowd-bars" aria-hidden="true">
+                    {CROWD_TICKS.map((tickId, tickIdx) => {
+                      const filled = tickIdx < meta.crowdLevel
+                      return (
+                        <span
+                          key={tickId}
+                          className="sota-bk-crowd-tick"
+                          style={{
+                            backgroundColor: filled
+                              ? active
+                                ? "#eb0400"
+                                : "#000000"
+                              : active
+                                ? "rgba(255,255,255,0.22)"
+                                : "#e5e5e5",
+                          }}
+                        />
+                      )
+                    })}
+                  </span>
+                </div>
               </button>
             )
           })}
@@ -418,7 +428,7 @@ export function ConfirmStep({
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-stone-600">
           {receipt.demo
-            ? "Vé được lưu cục bộ trong phiên thử nghiệm. Hãy dùng mã QR bên cạnh để xem lại luồng soát vé."
+            ? "Vé được lưu cục bộ trong phiên thử nghiệm. Hãy dùng mã QR hoặc nút In vé bên cạnh để xem lại luồng soát vé."
             : "Vé đã được lưu vào hồ sơ cá nhân của bạn. Vui lòng xuất trình mã QR ở thẻ vé bên cạnh (hoặc bản in) tại cổng an ninh bảo tàng."}
         </p>
       </div>
@@ -430,7 +440,13 @@ export function ConfirmStep({
         <ul className="mt-3 grid gap-2 text-sm text-stone-600">
           <li>• Có mặt trước khung giờ đã chọn tối thiểu 15 phút để làm thủ tục kiểm tra an ninh.</li>
           <li>• Toàn bộ các khu trưng bày thường trực tại cụm Smithsonian đều miễn phí vào cửa.</li>
-          <li>• Có thể mở lại mã QR bất kỳ lúc nào tại trang Hồ sơ cá nhân.</li>
+          {receipt.demo ? (
+            <li>
+              • Vé thử nghiệm chỉ lưu cục bộ trên trình duyệt này; hãy in vé hoặc lưu mã QR ngay.
+            </li>
+          ) : (
+            <li>• Có thể mở lại mã QR bất kỳ lúc nào tại trang Hồ sơ cá nhân.</li>
+          )}
         </ul>
       </div>
 
@@ -447,4 +463,3 @@ export function ConfirmStep({
     </div>
   )
 }
-

@@ -1,19 +1,19 @@
 "use client"
 
 import Image from "next/image"
-import { CalendarDays, Check, Copy, MapPin, Printer, Ticket } from "lucide-react"
+import type { PointerEvent } from "react"
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion"
+import { CalendarDays, CalendarPlus, Check, Copy, MapPin, Printer, Ticket } from "lucide-react"
 import { EntryQr } from "@/components/site/entry-qr"
+import type { PassMuseum } from "@/lib/booking-utils"
 
-export type PassMuseum = {
-  id?: string
-  slug: string
-  name: string
-  nameEn: string
-  image: string
-  address: string
-  opens: string
-  closes: string
-}
+export type { PassMuseum }
 
 export type PassTierLine = {
   id: string
@@ -41,6 +41,7 @@ export function TicketPassPreview({
   copied,
   onCopyCode,
   onPrint,
+  onDownloadIcs,
 }: {
   museum?: PassMuseum
   formattedDate: string
@@ -53,12 +54,50 @@ export function TicketPassPreview({
   copied: boolean
   onCopyCode: () => void
   onPrint: () => void
+  onDownloadIcs?: () => void
 }) {
   const confirmed = step === 3 && Boolean(receipt)
+  const reduceMotion = useReducedMotion()
+
+  const px = useMotionValue(0.5)
+  const py = useMotionValue(0.5)
+  const sx = useSpring(px, { stiffness: 190, damping: 24 })
+  const sy = useSpring(py, { stiffness: 190, damping: 24 })
+
+  const rotateX = useTransform(sy, [0, 1], [4.5, -4.5])
+  const rotateY = useTransform(sx, [0, 1], [-5.5, 5.5])
+  const foilX = useTransform(sx, [0, 1], ["-20%", "20%"])
+  const foilY = useTransform(sy, [0, 1], ["-20%", "20%"])
+
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (reduceMotion) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    px.set((event.clientX - rect.left) / rect.width)
+    py.set((event.clientY - rect.top) / rect.height)
+  }
+
+  function handlePointerLeave() {
+    px.set(0.5)
+    py.set(0.5)
+  }
 
   return (
     <aside aria-label="Bản xem trước vé vào cửa" className="sota-pass-aside">
-      <div className="sota-pass">
+      <motion.div
+        className="sota-pass"
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        style={reduceMotion ? undefined : { rotateX, rotateY }}
+      >
+        {!reduceMotion && (
+          <motion.div
+            aria-hidden="true"
+            className="sota-pass-foil"
+            style={{ x: foilX, y: foilY }}
+          />
+        )}
+
         <div className="sota-pass-head">
           <span>SMITHSONIAN · TIMED-ENTRY</span>
           <span className="text-[#ff3530]">{confirmed ? "ISSUED" : `BƯỚC ${step + 1}/4`}</span>
@@ -66,7 +105,7 @@ export function TicketPassPreview({
 
         <div className="sota-pass-body">
           {museum ? (
-            <div className="flex items-start gap-3 pb-3 border-b border-[#e5e5e5]">
+            <div className="flex items-start gap-3 border-b border-[#e5e5e5] pb-3">
               <div className="relative size-14 shrink-0 overflow-hidden border border-[#d7d7d7] bg-stone-100">
                 <Image
                   src={museum.image}
@@ -90,11 +129,11 @@ export function TicketPassPreview({
               </div>
             </div>
           ) : (
-            <div className="pb-3 border-b border-[#e5e5e5]">
+            <div className="border-b border-[#e5e5e5] pb-3">
               <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-stone-500">
                 Chưa chọn bảo tàng
               </p>
-              <p className="mt-1 font-heading text-xl text-stone-400 italic">
+              <p className="mt-1 font-heading text-xl italic text-stone-400">
                 Vui lòng chọn bảo tàng ở bước 01
               </p>
             </div>
@@ -155,9 +194,14 @@ export function TicketPassPreview({
           {confirmed && receipt ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="sota-pass-stamp">
+                <motion.span
+                  className="sota-pass-stamp"
+                  initial={reduceMotion ? { rotate: -4 } : { scale: 1.45, opacity: 0, rotate: -14 }}
+                  animate={{ scale: 1, opacity: 1, rotate: -4 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 18 }}
+                >
                   {receipt.demo ? "BẢN THỬ NGHIỆM" : "ĐÃ PHÁT HÀNH · HỢP LỆ"}
-                </span>
+                </motion.span>
                 {receipt.invoice && (
                   <span className="font-mono text-[11px] font-semibold text-stone-600">
                     {receipt.invoice}
@@ -194,14 +238,22 @@ export function TicketPassPreview({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={onPrint}
-                className="sota-bk-btn-secondary sota-bk-no-print w-full"
-              >
-                <Printer className="size-4" aria-hidden="true" />
-                In vé / Lưu PDF
-              </button>
+              <div className="sota-bk-no-print grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <button type="button" onClick={onPrint} className="sota-bk-btn-secondary w-full">
+                  <Printer className="size-4" aria-hidden="true" />
+                  In vé / PDF
+                </button>
+                {onDownloadIcs && (
+                  <button
+                    type="button"
+                    onClick={onDownloadIcs}
+                    className="sota-bk-btn-secondary w-full"
+                  >
+                    <CalendarPlus className="size-4" aria-hidden="true" />
+                    Lưu vào Lịch
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div className="flex items-center justify-between gap-3 border border-dashed border-[#cccccc] bg-[#fafafa] px-3 py-3 text-xs text-stone-600">
@@ -219,8 +271,7 @@ export function TicketPassPreview({
             </div>
           )}
         </div>
-      </div>
+      </motion.div>
     </aside>
   )
 }
-
