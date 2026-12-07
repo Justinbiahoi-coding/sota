@@ -2,6 +2,24 @@
 
 ---
 
+## Phiên 2026-12-07 09:56 +07
+
+- **Thời gian:** 2026-12-07 ~09:00–09:56 +07
+- **Làm việc gì:** Thêm 3 section mới vào trang chủ: đánh giá khách tham quan (carousel), tính năng 3D tour (split layout + mini model grid), xóa 4 section cũ (About, VideoSection, Exhibitions, Shop/Schedule)
+- **Ứng dụng/module:** `web/src/components/home/pf-visitor-reviews.tsx` (new), `web/src/components/home/pf-3d-feature.tsx` (new), `web/src/app/page.tsx`
+- **Tác dụng:** (1) Section "Đánh giá từ khách tham quan" Pitchfork-style, carousel 2 trang với 8 review, hỗ trợ wheel scroll ngang; (2) Section "Tham quan 3D" split layout: trái là 2×2 grid mini Sketchfab iframe (T-rex, Wright Flyer, Voi ma mút, Apollo 11), phải là feature text + CTA; (3) Dọn trang chủ bớt section thừa, giữ lại MuseumMapGL + Accelerator
+- **Làm như thế nào:** Tạo component mới với scoped CSS inline; carousel dùng useState + Array.slice, wheel handler phân biệt scroll ngang/dọc bằng deltaX/deltaY vector; Sketchfab iframe dùng autostart=1 + loading=lazy, pointer-events:none mặc định để không nuốt scroll trang
+
+## Phiên 2026-12-07 08:39 +07
+
+- **Thời gian:** 2026-12-07 ~07:00–08:39 +07
+- **Làm việc gì:** Redesign navbar Pitchfork 2 tầng, thêm dropdown nav, fix header offset, thêm section hiện vật nổi bật, dọn dẹp trang không cần thiết
+- **Ứng dụng/module:** `web/src/components/site/site-header.tsx`, `web/src/components/home/pf-front-section.tsx`, `web/src/components/home/pf-reviews-section.tsx`, `web/src/app/layout.tsx`, `web/src/components/museum/nhm-page.tsx`, `web/src/components/home/intro/gallery-walkthrough.css`
+- **Tác dụng:** (1) Navbar đen Pitchfork 2 tầng (masthead + primary-nav); (2) Ẩn navbar trong gallery walkthrough, hiện lại ở finale qua custom DOM event `sota:gallery-done`; (3) Primary nav có dropdown hover cho Bảo tàng và Tham quan; (4) Thêm "Đặt vé" đỏ trên nav bar; (5) Fix header offset 112px cho tất cả trang; (6) Section "Hiện vật nổi bật" Pitchfork-style với ảnh thật từ Wikimedia Commons/NMNH/NASM; (7) Xóa /tim-kiem, /bao-tang/[slug]/cua-hang, /bao-tang/[slug], /bao-tang
+- **Làm như thế nào:** CSS `:hover` cho dropdown (không dùng JS state); `window.dispatchEvent(new CustomEvent("sota:gallery-done"))` trong walkthrough → header lắng nghe; `sessionStorage` check để returning visitor thấy header ngay; `mt-[-112px]` cho full-screen hero pages để pull-up đè layout padding; ảnh Wikimedia Commons lấy qua API `commons.wikimedia.org/w/api.php`
+
+---
+
 ## Phiên 2026-12-03 10:53 +07
 
 - **Thời gian:** 2026-12-03 ~10:00–10:53 +07
@@ -755,3 +773,13 @@ _(Lúc dựng khung, dự án tạm đặt tên "MuseConnect" — đổi thành 
 - **Module/ứng dụng:** `.github/workflows/ci.yml`, `sonar-project.properties`, SonarCloud API
 - **Tác dụng:** CI pipeline 4/4 jobs pass: Lint & Build ✅, Unit Tests ✅, Snyk Security ✅, SonarCloud ✅. SonarCloud Quality Gate Passed (18k LOC, Maintainability A, Coverage 100% hotspots reviewed)
 - **Làm như thế nào:** ci.yml: đổi `node-version: 20` → `22` ở cả 3 jobs (Map.groupBy là API Node 22+); sonar-project.properties: sửa `sonar.organization` từ `bui-van-thien` → `justinbiahoi-coding` (đúng slug trong URL SonarCloud); dùng SonarCloud API `POST /api/autoscan/activation` với `enable=false` để tắt Automatic Analysis (xung đột với CI-based analysis); thêm SONAR_TOKEN vào GitHub Secrets
+
+---
+
+## Phiên 2026-12-06 16:57 +07
+
+- **Thời gian:** 2026-12-06 ~15:00–16:57 +07
+- **Làm việc gì:** Redesign landing page (page.tsx) phần dưới GalleryWalkthroughHero theo phong cách Pitchfork.com editorial; thêm video loop cho NHM (dino) và Air&Space (globe); redesign navbar thành Pitchfork-style 2-tier header
+- **Ứng dụng/module:** `web/src/components/home/pf-front-section.tsx` (mới), `web/src/components/site/site-header.tsx`, `web/public/nhm/dino-loop.mp4`, `web/public/air-space/hkvt-loop.mp4`
+- **Tác dụng:** Landing page có editorial section 3-cột (col-left=2 feed cards, col-center=NHM feature+triển lãm, col-right=tin tức mới nhất) với video loop; navbar chuyển từ dark navy (#08162b) sang black (#000), 2 tầng: masthead (brand+utilities) + primary-nav (6 links), mobile drawer thay hamburger details
+- **Làm như thế nào:** Đọc source pitchfork-clone (HTML+CSS), trích xuất exact CSS values (.pf- prefix scoped styles), xử lý video bằng ffmpeg (crop N badge + macOS notifications, CRF 28, scale 1280px → ~1MB), navbar dùng useState thay <details> để quản lý mobile drawer, inline <style> tag với .sh- prefix để không conflict Tailwind
