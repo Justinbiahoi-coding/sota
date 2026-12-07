@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useState, type FormEvent } from "react"
+import { motion, useReducedMotion } from "framer-motion"
 import { ArrowLeft, ArrowRight, AtSign, CheckCircle2 } from "lucide-react"
 import { AuthShowcase } from "@/components/auth/auth-showcase"
 import { translateAuthError } from "@/lib/auth-errors"
@@ -9,6 +10,7 @@ import { createClient } from "@/lib/supabase/client"
 import "@/components/auth/auth-editorial.css"
 
 export default function Page() {
+  const reduceMotion = useReducedMotion()
   const [email, setEmail] = useState("")
   const [note, setNote] = useState("")
   const [loading, setLoading] = useState(false)
@@ -46,14 +48,26 @@ export default function Page() {
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#eb0400]">
               Khôi phục truy cập · Bảo mật Sota
             </p>
-            <h1 className="sota-auth-title mt-3">Quên mật khẩu.</h1>
+            <motion.h1
+              className="sota-auth-title mt-3"
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            >
+              Quên mật khẩu.
+            </motion.h1>
             <p className="sota-auth-lead">
               Nhập địa chỉ email đã đăng ký với hệ thống Sota để nhận liên kết đặt lại mật khẩu mới.
             </p>
           </div>
 
           {sent ? (
-            <div className="sota-auth-success mt-7 flex items-start gap-3">
+            <motion.div
+              className="sota-auth-success mt-7 flex items-start gap-3"
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+            >
               <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-black" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-black">Đã gửi liên kết khôi phục</p>
@@ -62,7 +76,7 @@ export default function Page() {
                   Vui lòng kiểm tra hộp thư (kể cả thư mục spam) trong vòng 15 phút.
                 </p>
               </div>
-            </div>
+            </motion.div>
           ) : (
             <form onSubmit={send} className="mt-7 grid gap-4" aria-busy={loading}>
               <div>

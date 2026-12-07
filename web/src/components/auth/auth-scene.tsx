@@ -2,10 +2,12 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { ArrowRight, AtSign, Eye, EyeOff, Lock, UserRound } from "lucide-react"
 import { AuthShowcase } from "@/components/auth/auth-showcase"
 import {
+  buildAuthHref,
   evaluatePasswordStrength,
   getSafeRedirect,
   translateAuthError,
@@ -23,7 +25,7 @@ const COPY: Record<
     cta: string
     switchPrompt: string
     switchLabel: string
-    switchHref: string
+    switchTarget: "/dang-nhap" | "/dang-ky"
   }
 > = {
   login: {
@@ -32,7 +34,7 @@ const COPY: Record<
     cta: "Đăng nhập vào Sota",
     switchPrompt: "Chưa có hồ sơ hội viên?",
     switchLabel: "Đăng ký tài khoản mới",
-    switchHref: "/dang-ky",
+    switchTarget: "/dang-ky",
   },
   register: {
     title: "Đăng ký hội viên.",
@@ -40,7 +42,7 @@ const COPY: Record<
     cta: "Tạo tài khoản Sota",
     switchPrompt: "Đã có tài khoản Sota?",
     switchLabel: "Đăng nhập ngay",
-    switchHref: "/dang-nhap",
+    switchTarget: "/dang-nhap",
   },
 }
 
@@ -55,18 +57,37 @@ const METER_SLOTS = ["slot-1", "slot-2", "slot-3", "slot-4"] as const
 
 export function AuthScene({ mode }: { mode: Mode }) {
   const router = useRouter()
+  const reduceMotion = useReducedMotion()
   const [nameValue, setNameValue] = useState("")
   const [emailValue, setEmailValue] = useState("")
   const [passwordValue, setPasswordValue] = useState("")
   const [confirmValue, setConfirmValue] = useState("")
+  const [nextParam, setNextParam] = useState<string | null>(null)
+  const [capsLockOn, setCapsLockOn] = useState(false)
   const [note, setNote] = useState<{ kind: "error" | "success"; text: string } | null>(null)
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+
+  useEffect(() => {
+    const rawNext = new URLSearchParams(window.location.search).get("next")
+    if (rawNext) {
+      queueMicrotask(() => setNextParam(rawNext))
+    }
+  }, [])
 
   const copy = COPY[mode]
   const strength = evaluatePasswordStrength(passwordValue)
   const passwordsMismatch =
     mode === "register" && confirmValue.length > 0 && passwordValue !== confirmValue
+  const loginHref = buildAuthHref("/dang-nhap", nextParam)
+  const registerHref = buildAuthHref("/dang-ky", nextParam)
+  const switchHref = copy.switchTarget === "/dang-ky" ? registerHref : loginHref
+
+  function handlePasswordKeyState(event: KeyboardEvent<HTMLInputElement>) {
+    if (typeof event.getModifierState === "function") {
+      setCapsLockOn(event.getModifierState("CapsLock"))
+    }
+  }
 
   const send = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -83,11 +104,12 @@ export function AuthScene({ mode }: { mode: Mode }) {
     setLoading(true)
     setNote(null)
 
-    const nextTarget = getSafeRedirect(
-      typeof window !== "undefined"
+    const rawNext =
+      nextParam ??
+      (typeof window !== "undefined"
         ? new URLSearchParams(window.location.search).get("next")
-        : null
-    )
+        : null)
+    const nextTarget = getSafeRedirect(rawNext)
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -164,14 +186,14 @@ export function AuthScene({ mode }: { mode: Mode }) {
           <div className="sota-auth-header">
             <nav className="sota-auth-tabs" aria-label="Chuyển đổi biểu mẫu tài khoản">
               <Link
-                href="/dang-nhap"
+                href={loginHref}
                 aria-current={mode === "login" ? "page" : undefined}
                 className="sota-auth-tab"
               >
                 01 · Đăng nhập
               </Link>
               <Link
-                href="/dang-ky"
+                href={registerHref}
                 aria-current={mode === "register" ? "page" : undefined}
                 className="sota-auth-tab"
               >
@@ -179,7 +201,15 @@ export function AuthScene({ mode }: { mode: Mode }) {
               </Link>
             </nav>
 
-            <h1 className="sota-auth-title">{copy.title}</h1>
+            <motion.h1
+              key={mode}
+              className="sota-auth-title"
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {copy.title}
+            </motion.h1>
             <p className="sota-auth-lead">{copy.lead}</p>
           </div>
 
@@ -261,6 +291,8 @@ export function AuthScene({ mode }: { mode: Mode }) {
                   placeholder="••••••••"
                   value={passwordValue}
                   onChange={(e) => setPasswordValue(e.target.value)}
+                  onKeyUp={handlePasswordKeyState}
+                  onKeyDown={handlePasswordKeyState}
                   className="sota-auth-input ps-10 pe-12"
                 />
                 <button
@@ -272,6 +304,12 @@ export function AuthScene({ mode }: { mode: Mode }) {
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
+
+              {capsLockOn && (
+                <p className="mt-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-700">
+                  Cảnh báo: Đang bật phím Caps Lock
+                </p>
+              )}
 
               {mode === "register" && passwordValue.length > 0 && (
                 <div className="mt-2" aria-live="polite">
@@ -327,14 +365,21 @@ export function AuthScene({ mode }: { mode: Mode }) {
               </div>
             )}
 
-            {note && (
-              <p
-                role={note.kind === "error" ? "alert" : "status"}
-                className={note.kind === "error" ? "sota-auth-alert" : "sota-auth-success"}
-              >
-                {note.text}
-              </p>
-            )}
+            <AnimatePresence mode="wait">
+              {note && (
+                <motion.p
+                  key={note.text}
+                  initial={reduceMotion ? false : { opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  role={note.kind === "error" ? "alert" : "status"}
+                  className={note.kind === "error" ? "sota-auth-alert" : "sota-auth-success"}
+                >
+                  {note.text}
+                </motion.p>
+              )}
+            </AnimatePresence>
 
             <button type="submit" disabled={loading} className="sota-auth-btn-primary mt-1">
               <span>{loading ? "Đang xử lý…" : copy.cta}</span>
@@ -345,7 +390,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
           <p className="mt-6 text-sm text-stone-600">
             {copy.switchPrompt}{" "}
             <Link
-              href={copy.switchHref}
+              href={switchHref}
               className="font-semibold text-black underline underline-offset-4 hover:text-[#eb0400]"
             >
               {copy.switchLabel}

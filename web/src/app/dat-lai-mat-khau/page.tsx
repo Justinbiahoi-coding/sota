@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
+import { motion, useReducedMotion } from "framer-motion"
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock } from "lucide-react"
 import { AuthShowcase } from "@/components/auth/auth-showcase"
 import { evaluatePasswordStrength, translateAuthError } from "@/lib/auth-errors"
@@ -19,6 +20,7 @@ const STRENGTH_COLORS: Record<number, string> = {
 const METER_SLOTS = ["slot-1", "slot-2", "slot-3", "slot-4"] as const
 
 export default function Page() {
+  const reduceMotion = useReducedMotion()
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -62,7 +64,14 @@ export default function Page() {
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#eb0400]">
               Cập nhật khóa bảo mật · Hồ sơ Sota
             </p>
-            <h1 className="sota-auth-title mt-3">Đặt lại mật khẩu.</h1>
+            <motion.h1
+              className="sota-auth-title mt-3"
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            >
+              Đặt lại mật khẩu.
+            </motion.h1>
             <p className="sota-auth-lead">
               Thiết lập mật khẩu mới dài tối thiểu 8 ký tự để tiếp tục truy cập vé và đơn hàng của bạn.
             </p>
