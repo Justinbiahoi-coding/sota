@@ -522,6 +522,5 @@
 
 /* Glass panel — deep ocean navy overlay */
 .glass-panel {
-  background: rgba(8, 20, 42, 0.92) !important;
-  backdrop-filter: blur(20px);
+  background: rgba(8, 20, 42, 0.97) !important;
 }
