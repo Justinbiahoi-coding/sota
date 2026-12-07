@@ -233,7 +233,7 @@ export function SiteHeader() {
               <AuthActions />
             </span>
             <Link href="/dat-ve" className="sh-btn-ticket">Đặt vé</Link>
-            <Link href="/bao-tang" className="sh-icon-btn" aria-label="Tìm kiếm">
+            <Link href="/kham-pha" className="sh-icon-btn" aria-label="Khám phá bảo tàng">
               <Search size={16} />
             </Link>
             <CartIcon />
