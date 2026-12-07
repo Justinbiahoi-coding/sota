@@ -523,4 +523,11 @@
 /* Glass panel — deep ocean navy overlay */
 .glass-panel {
   background: rgba(8, 20, 42, 0.97) !important;
+  position: relative;
+  z-index: 0;
+}
+
+.bg-water-deep {
+  position: relative;
+  z-index: 0;
 }

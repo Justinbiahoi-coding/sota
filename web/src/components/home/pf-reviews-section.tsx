@@ -5,6 +5,9 @@ export function PfReviewsSection() {
         .pf-rv-root {
           background: #fff; color: #1a1a1a;
           font-family: "Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+          position: relative;
+          isolation: isolate;
+          z-index: 1;
         }
         .pf-rv-root a { color: inherit; text-decoration: none; }
         .pf-rv-root a:hover { color: #eb0400; }
