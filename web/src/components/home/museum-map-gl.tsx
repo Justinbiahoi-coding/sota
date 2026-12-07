@@ -355,32 +355,116 @@ export function MuseumMapGL() {
   const sel = PINS.find(p => p.slug === active)!
 
   return (
-    <section className="bg-water relative" style={{ paddingBlock: "96px 80px" }}>
-      <div style={{ maxWidth: 1440, marginInline: "auto", paddingInline: 32, position: "relative" }}>
+    <div className="mm-root">
+      <style>{`
+        .mm-root {
+          background: #fff; color: #1a1a1a;
+          font-family: "Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+          position: relative; isolation: isolate; z-index: 1;
+        }
+        .mm-wrap { max-width: 1360px; margin: 0 auto; padding: 0 4rem 5rem; }
 
-        {/* Heading */}
-        <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:16, marginBottom:56 }}>
-          <h2 style={{ margin:0, fontWeight:400, lineHeight:1.04, textAlign:"center" }}>
-            <span style={{ display:"block", fontSize:60, letterSpacing:"-.03em", fontStyle:"italic", color:"#d4af37", fontFamily:"var(--font-display)" }}>Khám phá</span>
-            <span style={{ display:"block", fontSize:56, letterSpacing:"-.02em", color:"#f8f6f0", fontFamily:"var(--font-display)" }}>Các Bảo Tàng</span>
-          </h2>
-          <p style={{ margin:0, maxWidth:480, fontSize:17, lineHeight:1.6, textAlign:"center", color:"#94a3b8" }}>
+        .mm-head {
+          display: flex; align-items: baseline; justify-content: space-between;
+          border-top: 2px solid #000; padding-top: 1.4rem; margin-bottom: 3rem;
+          gap: 2rem;
+        }
+        .mm-title {
+          font-family: "Source Serif 4","PT Serif",Georgia,serif;
+          font-size: clamp(1.6rem,2.5vw,2.4rem); font-weight: 700; line-height: 1.08;
+          margin: 0; white-space: nowrap;
+        }
+        .mm-subtitle {
+          font-size: 0.9rem; color: #757575; line-height: 1.6;
+          max-width: 400px; margin: 0; text-align: right;
+        }
+
+        .mm-body {
+          display: grid; grid-template-columns: 60fr 40fr;
+          gap: 2.5rem; align-items: start;
+        }
+
+        /* canvas frame */
+        .mm-canvas-wrap { position: relative; }
+        .mm-ornament-t { position:absolute;top:0;left:0;right:0;height:66px;pointer-events:none;background-repeat:repeat-x;background-size:212px 66px; }
+        .mm-ornament-b { position:absolute;bottom:0;left:0;right:0;height:66px;pointer-events:none;background-repeat:repeat-x;background-size:212px 66px; }
+        .mm-ornament-l { position:absolute;top:66px;bottom:66px;left:0;width:67px;pointer-events:none;background-repeat:repeat-y;background-size:67px 214px; }
+        .mm-ornament-r { position:absolute;top:66px;bottom:66px;right:0;width:67px;pointer-events:none;background-repeat:repeat-y;background-size:67px 214px; }
+        .mm-canvas-inner { padding: 66px 67px; }
+        .mm-canvas-frame {
+          border: 2px solid #d7d7d7; padding: 4px;
+          background: #0d0a14; position: relative; overflow: hidden;
+        }
+
+        /* info panel */
+        .mm-panel {
+          border-top: 3px solid var(--accent, #000);
+          padding: 2rem 0 0;
+          display: flex; flex-direction: column; min-height: 360px;
+        }
+        .mm-panel-label {
+          font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em;
+          text-transform: uppercase; color: #757575; margin: 0 0 1rem;
+        }
+        .mm-panel-title {
+          font-family: "Source Serif 4","PT Serif",Georgia,serif;
+          font-size: clamp(2rem,3.5vw,2.8rem); font-weight: 700;
+          font-style: italic; line-height: 1.08; margin: 0 0 1rem; color: #1a1a1a;
+        }
+        .mm-panel-hours {
+          font-family: "Source Serif 4","PT Serif",Georgia,serif;
+          font-size: 1.5rem; font-style: italic; font-weight: 400;
+          color: var(--accent, #1a1a1a); margin: 0 0 1.2rem; line-height: 1;
+        }
+        .mm-panel-desc {
+          font-size: 0.95rem; line-height: 1.75; color: #3a3a3a; margin: 0 0 2rem;
+        }
+        .mm-panel-cta {
+          font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+          text-transform: uppercase; color: #1a1a1a; text-decoration: none;
+          display: inline-flex; align-items: center; gap: 8px;
+          transition: gap 0.15s, color 0.15s;
+        }
+        .mm-panel-cta:hover { color: #eb0400; gap: 14px; }
+        .mm-panel-dots {
+          display: flex; gap: 6px; margin-top: auto; padding-top: 2rem;
+          flex-wrap: wrap;
+        }
+        .mm-panel-dot {
+          width: 7px; height: 7px; border-radius: 50%;
+          border: none; padding: 0; cursor: pointer;
+          background: #d7d7d7; transition: background 0.2s, transform 0.2s;
+        }
+        .mm-panel-dot.active { background: #000; transform: scale(1.5); }
+
+        @media (max-width: 1024px) {
+          .mm-wrap { padding: 0 2rem 4rem; }
+          .mm-body { grid-template-columns: 1fr; }
+          .mm-head { flex-direction: column; gap: 0.5rem; }
+          .mm-subtitle { text-align: left; }
+        }
+        @media (max-width: 640px) {
+          .mm-wrap { padding: 0 1.1rem 3rem; }
+        }
+      `}</style>
+
+      <div className="mm-wrap">
+        <div className="mm-head">
+          <h2 className="mm-title">Khám phá Các Bảo Tàng</h2>
+          <p className="mm-subtitle">
             Rê chuột vào công trình để xem thông tin — nhấp để đến thẳng địa điểm đó.
           </p>
         </div>
 
-        {/* Body */}
-        <div style={{ display:"grid", gridTemplateColumns:"60fr 40fr", gap:32, alignItems:"stretch" }}>
-
-          {/* WebGL canvas — ornate pixel-art frame */}
-          <div style={{ position:"relative" }}>
-            <div style={{ position:"absolute", top:0, left:0, right:0, height:66, pointerEvents:"none", backgroundImage:`url("${ORNAMENT_TOP}")`, backgroundRepeat:"repeat-x", backgroundSize:"212px 66px" }} />
-            <div style={{ position:"absolute", bottom:0, left:0, right:0, height:66, pointerEvents:"none", backgroundImage:`url("${ORNAMENT_BOTTOM}")`, backgroundRepeat:"repeat-x", backgroundSize:"212px 66px" }} />
-            <div style={{ position:"absolute", top:66, bottom:66, left:0, width:67, pointerEvents:"none", backgroundImage:`url("${ORNAMENT_LEFT}")`, backgroundRepeat:"repeat-y", backgroundSize:"67px 214px" }} />
-            <div style={{ position:"absolute", top:66, bottom:66, right:0, width:67, pointerEvents:"none", backgroundImage:`url("${ORNAMENT_RIGHT}")`, backgroundRepeat:"repeat-y", backgroundSize:"67px 214px" }} />
-
-            <div style={{ padding:"66px 67px" }}>
-              <div style={{ border:"2px solid #4a3f6b", padding:4, backgroundColor:"#0d0a14", position:"relative", overflow:"hidden" }}>
+        <div className="mm-body">
+          {/* WebGL canvas */}
+          <div className="mm-canvas-wrap">
+            <div className="mm-ornament-t" style={{ backgroundImage:`url("${ORNAMENT_TOP}")` }} />
+            <div className="mm-ornament-b" style={{ backgroundImage:`url("${ORNAMENT_BOTTOM}")` }} />
+            <div className="mm-ornament-l" style={{ backgroundImage:`url("${ORNAMENT_LEFT}")` }} />
+            <div className="mm-ornament-r" style={{ backgroundImage:`url("${ORNAMENT_RIGHT}")` }} />
+            <div className="mm-canvas-inner">
+              <div className="mm-canvas-frame">
                 <canvas
                   ref={canvasRef}
                   onMouseMove={handleMouseMove}
@@ -388,7 +472,7 @@ export function MuseumMapGL() {
                   style={{ width:"135%", aspectRatio:"1672/941", display:"block", cursor:"crosshair", opacity:loaded ? 1 : 0, transition:"opacity .5s" }}
                 />
                 {!loaded && (
-                  <div style={{ position:"absolute", inset:4, display:"flex", alignItems:"center", justifyContent:"center", background:"#1C170F", color:"#7A5A3A", fontSize:11, letterSpacing:"0.2em", fontFamily:"var(--font-label)", textTransform:"uppercase" }}>
+                  <div className="font-mono" style={{ position:"absolute", inset:4, display:"flex", alignItems:"center", justifyContent:"center", background:"#0d0a14", color:"#7A5A3A", fontSize:11, letterSpacing:"0.2em", textTransform:"uppercase" }}>
                     Đang tải…
                   </div>
                 )}
@@ -396,65 +480,31 @@ export function MuseumMapGL() {
             </div>
           </div>
 
-          {/* Info panel — frosted glass card */}
-          <div style={{ display:"flex", alignItems:"stretch" }}>
-            <div key={active} style={{
-              width:"100%",
-              animation:"mapPanelSlide .5s cubic-bezier(.22,.68,0,1.2) both",
-              background:"rgba(8,20,42,0.88)",
-              backdropFilter:"blur(22px)",
-              WebkitBackdropFilter:"blur(22px)",
-              borderRadius:14,
-              padding:"40px 44px",
-              border:"1px solid rgba(212,175,55,0.2)",
-              boxShadow:"0 12px 48px rgba(0,0,0,0.4)",
-              display:"flex",
-              flexDirection:"column",
-              justifyContent:"center",
-              minHeight:360,
-            }}>
-              <div style={{ height:3, width:52, background:sel.accent, marginBottom:28 }} />
-
-              <p style={{ margin:"0 0 10px", fontSize:11, letterSpacing:"0.24em", textTransform:"uppercase", color:sel.accent, fontFamily:"var(--font-label)" }}>
-                {sel.hours ? "Mở cửa hàng ngày" : "Smithsonian"}
-              </p>
-
-              <h3 style={{ margin:"0 0 18px", fontSize:52, fontStyle:"italic", fontWeight:400, color:"#f8f6f0", fontFamily:"var(--font-display)", lineHeight:1.02 }}>
-                {sel.title}
-              </h3>
-
-              {sel.hours && (
-                <p style={{ margin:"0 0 20px", fontSize:34, fontStyle:"italic", fontWeight:400, color:sel.accent, fontFamily:"var(--font-display)", lineHeight:1 }}>
-                  {sel.hours}
-                </p>
-              )}
-
-              <p style={{ margin:"0 0 36px", fontSize:16, lineHeight:1.75, color:"#94a3b8" }}>
-                {sel.desc}
-              </p>
-
-              <Link
-                href={sel.href}
-                style={{ display:"inline-flex", alignItems:"center", gap:10, color:sel.accent, fontSize:11, fontFamily:"var(--font-label)", letterSpacing:"0.18em", textTransform:"uppercase", textDecoration:"none", borderBottom:`1px solid ${sel.accent}55`, paddingBottom:3, transition:"border-color .2s, gap .2s", width:"fit-content" }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor=sel.accent; e.currentTarget.style.gap="16px" }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor=sel.accent+"55"; e.currentTarget.style.gap="10px" }}
-              >
-                {sel.cta} →
-              </Link>
-
-              <div style={{ display:"flex", gap:8, marginTop:"auto", paddingTop:36 }}>
-                {PINS.map(p => (
-                  <button key={p.slug} onClick={() => setActive(p.slug)}
-                    style={{ width:7, height:7, borderRadius:"50%", border:"none", padding:0, cursor:"pointer", background:p.slug===active ? p.accent : "rgba(42,26,8,0.2)", transition:"background .2s, transform .2s", transform:p.slug===active ? "scale(1.5)" : "scale(1)" }}
-                    aria-label={p.label}
-                  />
-                ))}
-              </div>
+          {/* Info panel */}
+          <div key={active} className="mm-panel" style={{ "--accent": sel.accent } as React.CSSProperties}>
+            <p className="mm-panel-label font-mono">
+              {sel.hours ? "Mở cửa hàng ngày" : "Smithsonian"}
+            </p>
+            <h3 className="mm-panel-title">{sel.title}</h3>
+            {sel.hours && <p className="mm-panel-hours">{sel.hours}</p>}
+            <p className="mm-panel-desc">{sel.desc}</p>
+            <Link href={sel.href} className="mm-panel-cta font-mono">
+              {sel.cta} →
+            </Link>
+            <div className="mm-panel-dots">
+              {PINS.map(p => (
+                <button
+                  key={p.slug}
+                  type="button"
+                  className={`mm-panel-dot${p.slug === active ? " active" : ""}`}
+                  onClick={() => setActive(p.slug)}
+                  aria-label={p.label}
+                />
+              ))}
             </div>
           </div>
-
         </div>
       </div>
-    </section>
+    </div>
   )
 }
