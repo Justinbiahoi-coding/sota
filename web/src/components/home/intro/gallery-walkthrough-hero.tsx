@@ -109,12 +109,9 @@ export function GalleryWalkthroughHero() {
   const heroOverlayRef = useRef<HTMLDivElement>(null)
   const florCanvasRef = useRef<HTMLCanvasElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
-  // Show walkthrough once per session; skip if already completed
-  const [skipGallery] = useState(() => {
-    try { return sessionStorage.getItem(SESSION_KEY) === "1" } catch { return false }
-  })
-  const [loadProgress, setLoadProgress] = useState(() => skipGallery ? 1 : 0)
-  const [dismissed, setDismissed] = useState(() => skipGallery)
+  const [skipGallery, setSkipGallery] = useState(false)
+  const [loadProgress, setLoadProgress] = useState(0)
+  const [dismissed, setDismissed] = useState(false)
   const [atFinale, setAtFinale] = useState(false)
   const atFinaleRef = useRef(false)
   const [collapsed, setCollapsed] = useState(false)
@@ -125,9 +122,14 @@ export function GalleryWalkthroughHero() {
   function handleSkip() {
     try { sessionStorage.setItem(SESSION_KEY, "1") } catch { /* ignore */ }
     window.dispatchEvent(new CustomEvent("sota:gallery-done"))
-    const section = sectionRef.current
-    if (!section) return
-    window.scrollTo({ top: section.offsetTop + section.offsetHeight - window.innerHeight, behavior: "instant" })
+    collapseRef.current = true
+    atFinaleRef.current = true
+    setLoadProgress(1)
+    setDismissed(true)
+    setAtFinale(true)
+    setCollapsed(true)
+    setSkipGallery(true)
+    window.scrollTo({ top: 0, behavior: "instant" })
   }
 
   useEffect(() => {
@@ -421,24 +423,62 @@ export function GalleryWalkthroughHero() {
         ctx.restore()
       }
 
-      // === Render loop ===
+      // === Render loop (pauses cleanly when scrolled offscreen) ===
+      let florVisible = true
+      let florRaf = 0
+      const florObs = new IntersectionObserver(
+        (entries) => {
+          florVisible = entries[0]?.isIntersecting ?? true
+          if (florVisible && !florRaf && !disposed.current) {
+            florRaf = requestAnimationFrame(florFrame)
+          }
+        },
+        { rootMargin: "200px 0px" }
+      )
+      florObs.observe(fc)
+
       function florFrame() {
-        if (disposed.current) return
+        if (disposed.current) {
+          florObs.disconnect()
+          florRaf = 0
+          return
+        }
+        if (!florVisible) {
+          florRaf = 0
+          return
+        }
         const t = performance.now() - t0, bf = Math.floor(t / 120)
         ctx.clearRect(0, 0, W, H)
         gStems.forEach((s, i) => drawStem(s, t, i, bf))
         gLeaves.forEach((l, i) => drawLeaf(l, t, i + 1000, bf))
         gPods.forEach((p, i) => drawPod(p, t, i + 2000, bf))
         gPoppies.forEach((p, i) => drawPoppy(p, t, i + 3000, bf))
-        requestAnimationFrame(florFrame)
+        florRaf = requestAnimationFrame(florFrame)
       }
-      requestAnimationFrame(florFrame)
+      florRaf = requestAnimationFrame(florFrame)
+      return () => {
+        florObs.disconnect()
+        if (florRaf) cancelAnimationFrame(florRaf)
+      }
     }
 
-    if (skipGallery) {
-       
-      setLoadProgress(1); setDismissed(true) // eslint-disable-line react-hooks/set-state-in-effect
+    let alreadySeen = skipGallery
+    if (!alreadySeen) {
+      try {
+        if (sessionStorage.getItem(SESSION_KEY) === "1") {
+          alreadySeen = true
+          setSkipGallery(true) // eslint-disable-line react-hooks/set-state-in-effect
+        }
+      } catch { /* ignore */ }
+    }
+
+    if (alreadySeen) {
+      queueMicrotask(() => {
+        setLoadProgress(1)
+        setDismissed(true)
+      })
       const disposedRef = { current: false }
+      let stopFlor: (() => void) | undefined
       stage.style.setProperty("--cwf-early", "1")
       stage.style.setProperty("--cwf-late", "1")
       stage.style.setProperty("--intro-opacity", "0")
@@ -447,11 +487,22 @@ export function GalleryWalkthroughHero() {
       heroOverlay.style.width = "100%"; heroOverlay.style.height = "100%"
       heroOverlay.style.opacity = "1"; heroOverlay.style.visibility = "visible"
       stage.classList.add("cwf-letters-active")
-      setTimeout(() => startFlorAnim(disposedRef), 800)
-      return () => { disposedRef.current = true }
+      const timerId = setTimeout(() => { stopFlor = startFlorAnim(disposedRef) }, 350)
+      return () => {
+        disposedRef.current = true
+        clearTimeout(timerId)
+        stopFlor?.()
+      }
     }
     let disposed = false
     const disposedRef = { current: false }
+    let stopFlor: (() => void) | undefined
+    const failsafeTimer = setTimeout(() => {
+      if (!disposed) {
+        setLoadProgress(1)
+        setDismissed(true)
+      }
+    }, 900)
 
     void Promise.all([
       import("three"),
@@ -480,14 +531,22 @@ export function GalleryWalkthroughHero() {
       camera.position.set(0.3, 1.65, 10.35)
 
       // ── loading manager ────────────────────────────────────
+      const finishLoading = () => {
+        clearTimeout(failsafeTimer)
+        if (!disposed) {
+          setLoadProgress(1)
+          setTimeout(() => { if (!disposed) setDismissed(true) }, 250)
+        }
+      }
       const manager = new THREE.LoadingManager()
       manager.onProgress = (_url, loaded, total) => { if (!disposed) setLoadProgress(loaded / total) }
-      manager.onLoad = () => { if (!disposed) { setLoadProgress(1); setTimeout(() => { if (!disposed) setDismissed(true) }, 400) } }
+      manager.onLoad = finishLoading
+      manager.onError = finishLoading
 
       // ── marble floor (procedural, identical to DW) ────────
       const TILE = 4.6
       const textures: T.Texture[] = []
-      const marbleTex = new THREE.TextureLoader(manager).load("/gallery/marble-black-white.png")
+      const marbleTex = new THREE.TextureLoader(manager).load("/gallery/marble-black-white.webp")
       textures.push(marbleTex)
       marbleTex.wrapS = THREE.RepeatWrapping
       marbleTex.wrapT = THREE.RepeatWrapping
@@ -759,7 +818,23 @@ export function GalleryWalkthroughHero() {
       window.addEventListener("scroll", onScroll, { passive: true })
       onScroll()
 
+      let heroVisible = true
+      const heroVisObs = new IntersectionObserver(
+        (entries) => {
+          heroVisible = entries[0]?.isIntersecting ?? true
+          if (heroVisible && !disposed && !collapseRef.current && !rafHandle) {
+            rafHandle = requestAnimationFrame(animate)
+          }
+        },
+        { rootMargin: "200px 0px" }
+      )
+      heroVisObs.observe(section)
+
       const animate = () => {
+        if (disposed || collapseRef.current || !heroVisible) {
+          rafHandle = 0
+          return
+        }
         rafHandle = requestAnimationFrame(animate)
 
         const dampFactor = Math.min(0.05, 1 / 60)
@@ -798,7 +873,7 @@ export function GalleryWalkthroughHero() {
         if (lateOp > 0.08 && !florStarted) {
           florStarted = true
           stage.classList.add("cwf-letters-active")
-          setTimeout(() => startFlorAnim(disposedRef), 600)
+          setTimeout(() => { stopFlor = startFlorAnim(disposedRef) }, 600)
         }
 
         // mark session once fully at finale
@@ -852,7 +927,9 @@ export function GalleryWalkthroughHero() {
       const cleanup = () => {
         disposed = true
         disposedRef.current = true
-        cancelAnimationFrame(rafHandle)
+        stopFlor?.()
+        heroVisObs.disconnect()
+        if (rafHandle) cancelAnimationFrame(rafHandle)
         window.removeEventListener("scroll", onScroll)
         obs.disconnect()
         root.classList.remove("gallery-active")
@@ -872,15 +949,16 @@ export function GalleryWalkthroughHero() {
     return () => {
       disposed = true
       disposedRef.current = true
+      clearTimeout(failsafeTimer)
       ;(canvas as unknown as { __gc?: () => void }).__gc?.()
     }
   }, [skipGallery])
 
   return (
     <>
-      <section ref={sectionRef} className="gallery-journey" style={{ height: (skipGallery || collapsed) ? "100svh" : "300svh" }} aria-labelledby="gallery-title">
+      <section ref={sectionRef} className="gallery-journey" style={{ height: (skipGallery || collapsed) ? "calc(100svh - 112px)" : "300svh" }} aria-labelledby="gallery-title">
         <div
-          className={`gallery-stage${(skipGallery || atFinale) ? " cwf-letters-active" : ""}`}
+          className={`gallery-stage${(skipGallery || atFinale) ? " cwf-letters-active" : ""}${skipGallery ? " cwf-letters-instant" : ""}`}
           ref={stageRef}
           style={{
             "--cwf-early": skipGallery ? "1" : "0",
@@ -897,18 +975,19 @@ export function GalleryWalkthroughHero() {
 
           {!skipGallery && !atFinale && (
             <button
+              type="button"
               onClick={handleSkip}
               style={{
-                position: "absolute", top: 20, right: 24, zIndex: 50,
-                background: "rgba(0,0,0,0.38)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
-                color: "rgba(255,255,255,0.82)", border: "1px solid rgba(255,255,255,0.18)",
-                borderRadius: 20, padding: "7px 18px", fontSize: "0.72rem",
-                fontFamily: "var(--font-mono, monospace)", letterSpacing: "0.12em",
-                cursor: "pointer", pointerEvents: "auto",
+                position: "absolute", top: 20, right: 24, zIndex: 55,
+                background: "rgba(0,0,0,0.78)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
+                color: "#ffffff", border: "1px solid rgba(255,255,255,0.4)",
+                borderRadius: 2, padding: "8px 16px", fontSize: "11px", fontWeight: 700,
+                fontFamily: "var(--font-mono, monospace)", letterSpacing: "0.1em",
+                textTransform: "uppercase", cursor: "pointer", pointerEvents: "auto",
               }}
-              aria-label="Bỏ qua giới thiệu"
+              aria-label="Bỏ qua giới thiệu 3D"
             >
-              SKIP ›
+              Bỏ qua giới thiệu →
             </button>
           )}
 
@@ -954,8 +1033,8 @@ export function GalleryWalkthroughHero() {
             </p>
 
             <div className="cwf-cta-row">
-              <Link href="/bao-tang" className="cwf-cta-btn" style={{ pointerEvents: "auto" }}>
-                ✦&nbsp;KHÁM PHÁ&nbsp;✦
+              <Link href="/kham-pha" className="cwf-cta-btn" style={{ pointerEvents: "auto" }}>
+                Khám phá 6 bảo tàng →
               </Link>
             </div>
 

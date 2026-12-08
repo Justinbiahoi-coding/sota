@@ -106,16 +106,16 @@ export function PfReviewsSection() {
           </div>
 
           <div className="pf-rv-grid">
-            {/* Feature — Hope Diamond */}
+            {/* Feature — Wankel T. Rex & Hope Diamond */}
             <article>
-              <a className="pf-rv-feature__img" href="/hien-vat/hope-diamond">
+              <Link className="pf-rv-feature__img" href="/tham-quan/lich-su-tu-nhien">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="https://upload.wikimedia.org/wikipedia/commons/1/15/Hope_Diamond.jpg" alt="Hope Diamond" loading="lazy" />
-              </a>
+                <img src="/nhm/03.webp" alt="Bộ sưu tập Tiêu bản Lịch sử Tự nhiên" loading="lazy" />
+              </Link>
               <div className="pf-rv-feature__meta">
-                <h3 className="pf-rv-feature__hed"><a href="/hien-vat/hope-diamond"><em>Hope Diamond</em></a></h3>
-                <p className="pf-rv-feature__dek">Viên kim cương 45,52 carat màu xanh huyền thoại — từ hoàng cung Pháp đến Smithsonian, hơn 1 tỷ năm tuổi.</p>
-                <p className="pf-rv-meta">Lịch sử Tự nhiên · Blue diamond, 45.52 ct</p>
+                <h3 className="pf-rv-feature__hed"><Link href="/tham-quan/lich-su-tu-nhien"><em>Bộ sưu tập Fossil &amp; Kim cương Hope</em></Link></h3>
+                <p className="pf-rv-feature__dek">Từ viên kim cương 45,52 carat màu xanh huyền thoại đến tiêu bản hóa thạch Đại Trung sinh — khám phá không gian 3D ngay hôm nay.</p>
+                <p className="pf-rv-meta">Lịch sử Tự nhiên · Bộ sưu tập 3D</p>
               </div>
             </article>
 
@@ -127,45 +127,45 @@ export function PfReviewsSection() {
                   title: "Apollo 11 Command Module Columbia",
                   artist: "NASA / North American Aviation · 1969",
                   dek: "Module chỉ huy đưa Armstrong, Aldrin và Collins đến Mặt Trăng và trở về an toàn — hiện vật biểu tượng của thời đại chinh phục vũ trụ.",
-                  img: "https://upload.wikimedia.org/wikipedia/commons/d/dc/NASM-NASM2013-02663.jpg",
-                  href: "/hien-vat/apollo-11-command-module",
+                  img: "/air-space/columbia-preview.webp",
+                  href: "/tham-quan/hang-khong-vu-tru",
                 },
                 {
                   rubric: "Hàng không & Vũ trụ",
                   title: "1903 Wright Flyer",
                   artist: "Wilbur & Orville Wright · 1903",
                   dek: "Chiếc máy bay thực hiện chuyến bay có động cơ đầu tiên của nhân loại tại Kitty Hawk — 12 giây thay đổi lịch sử.",
-                  img: "https://upload.wikimedia.org/wikipedia/commons/0/08/1903_Wright_Flyer.jpg",
-                  href: "/hien-vat/wright-brothers-flyer",
+                  img: "/air-space/first-flight.webp",
+                  href: "/tham-quan/hang-khong-vu-tru",
                 },
                 {
                   rubric: "Lịch sử Tự nhiên",
                   title: "Triceratops horridus Skull",
-                  artist: "Hoá thạch tự nhiên · ~68 triệu năm trước",
+                  artist: "Hóa thạch tự nhiên · ~68 triệu năm trước",
                   dek: "Hộp sọ Triceratops hoàn chỉnh từ thời Cretaceous muộn — một trong những mẫu vật khủng long được bảo tồn tốt nhất thế giới.",
-                  img: "https://upload.wikimedia.org/wikipedia/commons/5/5e/03.TriceratopsHorridus.NMNH.WDC.17August2011_%286056705978%29.jpg",
-                  href: "/hien-vat/triceratops-skull",
+                  img: "/nhm/02.webp",
+                  href: "/tham-quan/lich-su-tu-nhien",
                 },
                 {
                   rubric: "Nghệ thuật",
-                  title: "Water Lilies",
-                  artist: "Claude Monet · 1906",
-                  dek: "Một trong những tác phẩm nổi bật nhất trong loạt tranh Hoa Súng — ánh sáng buổi chiều phản chiếu trên mặt hồ Giverny.",
-                  img: "https://upload.wikimedia.org/wikipedia/commons/a/aa/Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg",
-                  href: "/hien-vat/water-lilies-monet",
+                  title: "Smithsonian Castle in Bloom",
+                  artist: "Kho lưu trữ Di sản · Washington, D.C.",
+                  dek: "Không gian nghệ thuật và di sản kiến trúc đỏ đặc trưng dọc đại lộ National Mall.",
+                  img: "/gallery/EndOfGallery.webp",
+                  href: "/kham-pha",
                 },
               ].map((item) => (
                 <article key={item.title} className="pf-rv-row">
                   <div>
                     <p className="pf-rv-rubric">{item.rubric}</p>
-                    <h3 className="pf-rv-row__hed"><a href={item.href}><em>{item.title}</em></a></h3>
+                    <h3 className="pf-rv-row__hed"><Link href={item.href}><em>{item.title}</em></Link></h3>
                     <p className="pf-rv-row__artist">{item.artist}</p>
                     <p className="pf-rv-row__dek">{item.dek}</p>
                   </div>
-                  <a className="pf-rv-row__thumb" href={item.href}>
+                  <Link className="pf-rv-row__thumb" href={item.href}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={item.img} alt="" loading="lazy" />
-                  </a>
+                    <img src={item.img} alt={item.title} loading="lazy" />
+                  </Link>
                 </article>
               ))}
             </div>
