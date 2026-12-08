@@ -8,7 +8,7 @@ export function GalleryMasthead({
   image,
   children,
 }: {
-  label: string
+  label?: string
   title: ReactNode
   description?: string
   image?: string
@@ -17,9 +17,9 @@ export function GalleryMasthead({
   return (
     <header className="gallery-masthead">
       <div className="gallery-wrap">
-        <div className="gallery-masthead-rule gallery-masthead-grid">
+        <div className="gallery-masthead-grid">
           <div className="gallery-enter">
-            <p className="gallery-kicker">{label}</p>
+            {label && <p className="gallery-kicker">{label}</p>}
             <h1 className="gallery-title">{title}</h1>
             {description && <p className="gallery-lead">{description}</p>}
             {children}
