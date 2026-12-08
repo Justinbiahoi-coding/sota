@@ -276,6 +276,27 @@ export default function DatVePage() {
     receipt?.demo ? "Vé thử nghiệm đã sẵn sàng" : "Xác nhận phát hành vé",
   ]
 
+  const passPrimaryAction =
+    step === 0
+      ? {
+          label: "Tiếp tục bước 02",
+          disabled: !isSelectionValid(options, selection) || loadingMuseums,
+          onClick: () => go(1),
+        }
+      : step === 1
+        ? {
+            label: "Tiếp tục bước 03",
+            disabled: !date || date < today || !slot || tiers.length === 0,
+            onClick: continueFromSchedule,
+          }
+        : step === 2
+          ? {
+              label: submitting ? "Đang cấp vé…" : "Hoàn tất đặt vé",
+              disabled: !totalTickets || submitting,
+              onClick: confirm,
+            }
+          : undefined
+
   return (
     <div className="sota-bk-root">
       <header className="sota-bk-hero">
@@ -414,6 +435,7 @@ export default function DatVePage() {
             onCopyCode={handleCopyCode}
             onPrint={() => window.print()}
             onDownloadIcs={receipt ? handleDownloadIcs : undefined}
+            primaryAction={passPrimaryAction}
           />
         </div>
       </div>

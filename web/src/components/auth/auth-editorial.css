@@ -71,7 +71,7 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, rgba(10, 10, 12, 0.85) 0%, rgba(10, 10, 12, 0.24) 45%, rgba(10, 10, 12, 0.94) 100%);
+    linear-gradient(180deg, rgba(8, 8, 10, 0.72) 0%, rgba(8, 8, 10, 0.28) 45%, rgba(8, 8, 10, 0.92) 100%);
 }
 
 .sota-auth-ticker {

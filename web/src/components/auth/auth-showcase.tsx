@@ -30,9 +30,8 @@ const PLATES: ExhibitionPlate[] = [
     museum: "National Museum of Natural History",
     caption: "Sảnh Hóa thạch Đại Trung sinh · Tiêu bản Wankel T. Rex",
     galleryCode: "NMNH · HALL 01",
-    kind: "video",
-    src: "/nhm/dino-loop.mp4",
-    poster: "/fossil-hall.webp",
+    kind: "image",
+    src: "/fossil-hall.webp",
   },
   {
     id: "02",
@@ -40,9 +39,8 @@ const PLATES: ExhibitionPlate[] = [
     museum: "National Air and Space Museum",
     caption: "Hành trình Chinh phục Không gian · Apollo 11 Command Module",
     galleryCode: "NASM · BAY 04",
-    kind: "video",
-    src: "/air-space/hkvt-loop.mp4",
-    poster: "/air-space/launch-poster.webp",
+    kind: "image",
+    src: "/air-space/launch-poster.webp",
   },
   {
     id: "03",

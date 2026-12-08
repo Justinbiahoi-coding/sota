@@ -9,7 +9,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion"
-import { CalendarDays, CalendarPlus, Check, Copy, MapPin, Printer, Ticket } from "lucide-react"
+import { ArrowRight, CalendarDays, CalendarPlus, Check, Copy, MapPin, Printer, Ticket } from "lucide-react"
 import { EntryQr } from "@/components/site/entry-qr"
 import type { PassMuseum } from "@/lib/booking-utils"
 
@@ -29,6 +29,12 @@ export type PassReceipt = {
   demo: boolean
 }
 
+export type PassPrimaryAction = {
+  label: string
+  disabled?: boolean
+  onClick: () => void
+}
+
 export function TicketPassPreview({
   museum,
   formattedDate,
@@ -42,6 +48,7 @@ export function TicketPassPreview({
   onCopyCode,
   onPrint,
   onDownloadIcs,
+  primaryAction,
 }: {
   museum?: PassMuseum
   formattedDate: string
@@ -55,6 +62,7 @@ export function TicketPassPreview({
   onCopyCode: () => void
   onPrint: () => void
   onDownloadIcs?: () => void
+  primaryAction?: PassPrimaryAction
 }) {
   const confirmed = step === 3 && Boolean(receipt)
   const reduceMotion = useReducedMotion()
@@ -256,18 +264,31 @@ export function TicketPassPreview({
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-3 border border-dashed border-[#cccccc] bg-[#fafafa] px-3 py-3 text-xs text-stone-600">
-              <div className="flex items-center gap-2.5">
-                <Ticket className="size-4 shrink-0 text-stone-400" aria-hidden="true" />
-                <div>
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-black">
-                    Mã QR vào cổng
-                  </p>
-                  <p className="text-[11px] text-stone-500">
-                    Sẽ được cấp ngay sau khi xác nhận ở bước 03.
-                  </p>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3 border border-dashed border-[#cccccc] bg-[#fafafa] px-3 py-3 text-xs text-stone-600">
+                <div className="flex items-center gap-2.5">
+                  <Ticket className="size-4 shrink-0 text-stone-400" aria-hidden="true" />
+                  <div>
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-black">
+                      Mã QR vào cổng
+                    </p>
+                    <p className="text-[11px] text-stone-500">
+                      Sẽ được cấp ngay sau khi xác nhận ở bước 03.
+                    </p>
+                  </div>
                 </div>
               </div>
+              {primaryAction && (
+                <button
+                  type="button"
+                  disabled={primaryAction.disabled}
+                  onClick={primaryAction.onClick}
+                  className="sota-bk-btn-primary sota-bk-no-print w-full"
+                >
+                  <span>{primaryAction.label}</span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
           )}
         </div>

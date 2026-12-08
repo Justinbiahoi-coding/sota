@@ -124,6 +124,11 @@
   }
 }
 
+.sota-bk-rail-item:disabled:not([data-active="true"]) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .sota-bk-rail-item[data-clickable="true"] {
   cursor: pointer;
 }
