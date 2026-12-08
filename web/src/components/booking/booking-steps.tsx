@@ -59,7 +59,7 @@ export function MuseumStep({
       )}
 
       <div className="sota-bk-museum-grid">
-        {options.map((museum, idx) => {
+        {options.map((museum) => {
           const active = museum.slug === selection
           return (
             <button
@@ -72,12 +72,11 @@ export function MuseumStep({
               <div className="sota-bk-museum-thumb">
                 <Image
                   src={museum.image}
-                  alt={museum.name}
+                  alt=""
                   fill
                   sizes="(max-width: 639px) 100vw, 45vw"
                   className="object-cover"
                 />
-                <span className="sota-bk-museum-num">{String(idx + 1).padStart(2, "0")}</span>
                 {active && (
                   <span className="sota-bk-museum-selected-tag">
                     <Check className="size-3" aria-hidden="true" /> Đã chọn
@@ -100,7 +99,6 @@ export function MuseumStep({
                   <span>
                     {museum.opens} – {museum.closes}
                   </span>
-                  <span>National Mall</span>
                 </div>
               </div>
             </button>
@@ -108,12 +106,13 @@ export function MuseumStep({
         })}
       </div>
 
-      <div className="mt-7 flex items-center justify-end border-t border-[#e5e5e5] pt-5">
+      <div className="sota-bk-museum-actions mt-7 flex items-center justify-end border-t border-[#e5e5e5] pt-5"
+        data-ready={hasValidSelection && !loading}>
         <button
           type="button"
           disabled={!hasValidSelection || loading}
           onClick={onNext}
-          className="sota-bk-btn-primary"
+          className="gallery-action sota-bk-btn-primary"
         >
           <span>Chọn ngày và giờ</span>
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -223,7 +222,7 @@ export function ScheduleStep({
                     {time}
                   </span>
                   {active && (
-                    <span className="size-2 rounded-full bg-[#eb0400]" aria-hidden="true" />
+                    <span className="size-2 rounded-full bg-[#c81e1e]" aria-hidden="true" />
                   )}
                 </div>
 
@@ -245,7 +244,7 @@ export function ScheduleStep({
                           style={{
                             backgroundColor: filled
                               ? active
-                                ? "#eb0400"
+                                ? "#c81e1e"
                                 : "#000000"
                               : active
                                 ? "rgba(255,255,255,0.22)"
@@ -265,7 +264,7 @@ export function ScheduleStep({
       {hasMuseumId && tiersCount === 0 && (
         <p
           role="status"
-          className="border-l-2 border-[#eb0400] bg-[#fafafa] px-4 py-3 text-sm text-stone-700"
+          className="border-l-2 border-[#c81e1e] bg-[#fafafa] px-4 py-3 text-sm text-stone-700"
         >
           {!priceListLoadedForMuseum
             ? "Đang tải biểu giá loại vé từ hệ thống…"
@@ -276,7 +275,7 @@ export function ScheduleStep({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5e5] pt-5">
-        <button type="button" onClick={onBack} className="sota-bk-btn-secondary">
+        <button type="button" onClick={onBack} className="gallery-action gallery-action-muted sota-bk-btn-secondary">
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           Quay lại
         </button>
@@ -284,7 +283,7 @@ export function ScheduleStep({
           type="button"
           disabled={!canContinue}
           onClick={onNext}
-          className="sota-bk-btn-primary"
+          className="gallery-action sota-bk-btn-primary"
         >
           <span>Chọn loại vé</span>
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -371,13 +370,13 @@ export function TierStep({
       {error && (
         <p
           role="alert"
-          className="mt-4 border border-[#fecaca] border-l-[3px] border-l-[#eb0400] bg-[#fff8f8] px-4 py-3 text-sm text-rose-900"
+          className="mt-4 border border-[#fecaca] border-l-[3px] border-l-[#c81e1e] bg-[#fff8f8] px-4 py-3 text-sm text-rose-900"
         >
           {error}{" "}
           {error.includes("đăng nhập") && (
             <Link
               href="/dang-nhap?next=/dat-ve"
-              className="font-semibold text-black underline underline-offset-4 hover:text-[#eb0400]"
+              className="font-semibold text-black underline underline-offset-4 hover:text-[#c81e1e]"
             >
               Đăng nhập ngay →
             </Link>
@@ -390,7 +389,7 @@ export function TierStep({
           type="button"
           onClick={onBack}
           disabled={submitting}
-          className="sota-bk-btn-secondary"
+          className="gallery-action gallery-action-muted sota-bk-btn-secondary"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           Quay lại
@@ -400,7 +399,7 @@ export function TierStep({
           type="button"
           disabled={!totalTickets || submitting}
           onClick={onConfirm}
-          className="sota-bk-btn-primary"
+          className="gallery-action sota-bk-btn-primary"
         >
           <span>{submitting ? "Đang phát hành vé…" : "Xác nhận đặt vé"}</span>
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -420,7 +419,7 @@ export function ConfirmStep({
   return (
     <div className="space-y-6">
       <div className="border border-[#d7d7d7] border-l-[3px] border-l-black bg-[#fafafa] p-5">
-        <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#eb0400]">
+        <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#c81e1e]">
           {receipt.demo ? "Hoàn tất (Thử nghiệm)" : "Phát hành vé thành công"}
         </p>
         <h3 className="mt-1 font-heading text-2xl font-semibold text-black">
@@ -451,11 +450,11 @@ export function ConfirmStep({
       </div>
 
       <div className="sota-bk-no-print flex flex-wrap items-center gap-3 border-t border-[#e5e5e5] pt-5">
-        <Link href="/tai-khoan" className="sota-bk-btn-primary">
+        <Link href="/tai-khoan" className="gallery-action sota-bk-btn-primary">
           <span>Xem vé của tôi</span>
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
-        <button type="button" onClick={onReset} className="sota-bk-btn-secondary">
+        <button type="button" onClick={onReset} className="gallery-action gallery-action-muted sota-bk-btn-secondary">
           <RotateCcw className="size-3.5" aria-hidden="true" />
           Đặt thêm vé khác
         </button>

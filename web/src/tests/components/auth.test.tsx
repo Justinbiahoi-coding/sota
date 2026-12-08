@@ -58,24 +58,10 @@ afterEach(() => {
 })
 
 describe("AuthShowcase", () => {
-  it("switches exhibition plates and updates live patron card preview", async () => {
-    const { container } = render(
-      <AuthShowcase mode="register" previewName="Minh Khôi" previewEmail="khoi@example.com" />
-    )
-
-    expect(screen.getByText("Minh Khôi")).toBeInTheDocument()
-    expect(screen.getByText("HỒ SƠ SẴN SÀNG")).toBeInTheDocument()
-
-    const plate2Btn = screen.getByRole("button", { name: /Hàng không & Vũ trụ/i })
-    fireEvent.click(plate2Btn)
-    expect(plate2Btn).toHaveAttribute("aria-pressed", "true")
-    expect(await screen.findByText(/Apollo 11 Command Module/i)).toBeInTheDocument()
-
-    const card = container.querySelector(".sota-patron-card")
-    if (card) {
-      fireEvent.pointerMove(card, { clientX: 20, clientY: 20 })
-      fireEvent.pointerLeave(card)
-    }
+  it("renders the museum photograph beside the account form", () => {
+    render(<AuthShowcase />)
+    expect(screen.getByRole("img", { name: /Sân trong Kogod/i })).toBeInTheDocument()
+    expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 })
 

@@ -2,7 +2,6 @@
 
 import Link from "next/link"
 import { useState, type FormEvent } from "react"
-import { motion, useReducedMotion } from "framer-motion"
 import { ArrowLeft, ArrowRight, AtSign, CheckCircle2 } from "lucide-react"
 import { AuthShowcase } from "@/components/auth/auth-showcase"
 import { translateAuthError } from "@/lib/auth-errors"
@@ -10,7 +9,6 @@ import { createClient } from "@/lib/supabase/client"
 import "@/components/auth/auth-editorial.css"
 
 export default function Page() {
-  const reduceMotion = useReducedMotion()
   const [email, setEmail] = useState("")
   const [note, setNote] = useState("")
   const [loading, setLoading] = useState(false)
@@ -39,35 +37,24 @@ export default function Page() {
   }
 
   return (
-    <section className="sota-auth-shell" aria-label="Quên mật khẩu">
-      <AuthShowcase mode="recovery" previewName="" previewEmail={email} />
+    <section className="sota-auth-shell gallery-page" aria-label="Quên mật khẩu">
 
       <div className="sota-auth-panel">
         <div className="sota-auth-inner">
           <div className="sota-auth-header">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#eb0400]">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#c81e1e]">
               Khôi phục truy cập · Bảo mật Sota
             </p>
-            <motion.h1
-              className="sota-auth-title mt-3"
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            >
+            <h1 className="sota-auth-title mt-3 gallery-enter" data-enter>
               Quên mật khẩu.
-            </motion.h1>
+            </h1>
             <p className="sota-auth-lead">
               Nhập địa chỉ email đã đăng ký với hệ thống Sota để nhận liên kết đặt lại mật khẩu mới.
             </p>
           </div>
 
           {sent ? (
-            <motion.div
-              className="sota-auth-success mt-7 flex items-start gap-3"
-              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-            >
+            <div className="sota-auth-success mt-7 flex items-start gap-3">
               <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-black" aria-hidden="true" />
               <div>
                 <p className="font-semibold text-black">Đã gửi liên kết khôi phục</p>
@@ -76,7 +63,7 @@ export default function Page() {
                   Vui lòng kiểm tra hộp thư (kể cả thư mục spam) trong vòng 15 phút.
                 </p>
               </div>
-            </motion.div>
+            </div>
           ) : (
             <form onSubmit={send} className="mt-7 grid gap-4" aria-busy={loading}>
               <div>
@@ -107,7 +94,7 @@ export default function Page() {
                 </p>
               )}
 
-              <button type="submit" disabled={loading} className="sota-auth-btn-primary mt-1">
+              <button type="submit" disabled={loading} className="gallery-action sota-auth-btn-primary mt-1">
                 <span>{loading ? "Đang gửi liên kết…" : "Gửi liên kết đặt lại"}</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
               </button>
@@ -117,7 +104,7 @@ export default function Page() {
           <div className="mt-7 border-t border-[#e5e5e5] pt-5">
             <Link
               href="/dang-nhap"
-              className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#eb0400]"
+              className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#c81e1e]"
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
               Quay lại đăng nhập
@@ -125,6 +112,7 @@ export default function Page() {
           </div>
         </div>
       </div>
+      <AuthShowcase />
     </section>
   )
 }

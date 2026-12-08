@@ -1,6 +1,8 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { Suspense, useCallback, useEffect, useRef, useState } from "react"
+import { useSearchParams } from "next/navigation"
+import Image from "next/image"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { Check } from "lucide-react"
 import { api, ApiClientError } from "@/lib/api/client"
@@ -17,6 +19,7 @@ import {
   type PassMuseum,
 } from "@/lib/booking-utils"
 import { ticketSlotsByMuseum } from "@/lib/mock-data"
+import { museumVisits } from "@/lib/museum-visit"
 import {
   ConfirmStep,
   MuseumStep,
@@ -31,6 +34,15 @@ import {
 import "@/components/booking/booking-editorial.css"
 
 const STEPS = ["Bảo tàng", "Ngày & giờ", "Loại vé", "Vé điện tử"]
+const museumOrder = new Map<string, number>(museumVisits.map(({ slug }, index) => [slug, index]))
+
+function BookingLinkSelection({ onMuseum }: { onMuseum: (slug: string) => void }) {
+  const slug = useSearchParams().get("museum")
+  useEffect(() => {
+    if (slug) queueMicrotask(() => onMuseum(resolveInitialMuseumSlug(slug)))
+  }, [slug, onMuseum])
+  return null
+}
 
 export default function DatVePage() {
   const reduceMotion = useReducedMotion()
@@ -60,17 +72,14 @@ export default function DatVePage() {
 
   useEffect(() => {
     let active = true
-    const selected = new URLSearchParams(window.location.search).get("museum")
-    if (selected) {
-      queueMicrotask(() => {
-        if (active) setSelection(resolveInitialMuseumSlug(selected))
-      })
-    }
-
     api.museums
       .list({ limit: 20 })
       .then(({ data }) => {
-        if (active && data.length > 0) setOptions(data.map(museumFromApi))
+        if (!active || data.length === 0) return
+        const museums = data.map(museumFromApi).sort((left, right) =>
+          (museumOrder.get(left.slug) ?? museumOrder.size) - (museumOrder.get(right.slug) ?? museumOrder.size)
+        )
+        setOptions(museums)
       })
       .catch(() => {
         // Fallback smoothly to curated local museum catalogue
@@ -146,12 +155,11 @@ export default function DatVePage() {
     requestAnimationFrame(() => heading.current?.focus())
   }
 
-  function chooseMuseum(slug: string) {
-    if (slug === selection) return
+  const chooseMuseum = useCallback((slug: string) => {
     setSelection(slug)
     setSlot(null)
     setQuantities({})
-  }
+  }, [])
 
   function continueFromSchedule() {
     if (tiers.length === 0) return
@@ -279,13 +287,13 @@ export default function DatVePage() {
   const passPrimaryAction =
     step === 0
       ? {
-          label: "Tiếp tục bước 02",
+          label: "Chọn ngày và giờ",
           disabled: !isSelectionValid(options, selection) || loadingMuseums,
           onClick: () => go(1),
         }
       : step === 1
         ? {
-            label: "Tiếp tục bước 03",
+            label: "Chọn loại vé",
             disabled: !date || date < today || !slot || tiers.length === 0,
             onClick: continueFromSchedule,
           }
@@ -298,27 +306,19 @@ export default function DatVePage() {
           : undefined
 
   return (
-    <div className="sota-bk-root">
+    <div className="sota-bk-root gallery-page">
+      <Suspense><BookingLinkSelection onMuseum={chooseMuseum} /></Suspense>
       <header className="sota-bk-hero">
         <div className="sota-bk-wrap">
-          <div className="sota-bk-hero-top">
-            <span className="sota-bk-kicker">Smithsonian Institution · Timed-Entry Desk</span>
-            <span className="sota-bk-hours-meta">Mở cửa hàng ngày 10:00 — 17:30</span>
-          </div>
-
-          <div className="sota-bk-hero-grid">
-            <motion.h1
-              className="sota-bk-title"
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            >
-              Đặt vé <em>tham quan.</em>
-            </motion.h1>
-            <p className="sota-bk-lead">
-              Cấp mã QR vào cổng theo khung giờ cho cả 6 bảo tàng Smithsonian tại National Mall.
-              Miễn phí vào cửa thường trực, xuất trình trực tiếp trên điện thoại hoặc bản in.
-            </p>
+          <div className="sota-bk-hero-grid gallery-enter" data-enter>
+            <div>
+              <h1 className="sota-bk-title">Đặt vé <em>tham quan</em></h1>
+              <p className="sota-bk-lead">Chọn bảo tàng, ngày và khung giờ để nhận vé điện tử.</p>
+            </div>
+            <div className="sota-bk-hero-window" aria-hidden="true">
+              <Image key={visit?.image} src={visit?.image ?? "/museum-elephant.webp"} alt="" fill
+                sizes="(min-width: 768px) 34vw, 90vw" />
+            </div>
           </div>
         </div>
       </header>
@@ -363,10 +363,9 @@ export default function DatVePage() {
               >
                 {stepTitles[step]}
               </h2>
-              <span className="sota-bk-section-index">Bước 0{step + 1} / 04</span>
             </div>
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={step}
                 initial={reduceMotion ? false : { opacity: 0, y: 8 }}

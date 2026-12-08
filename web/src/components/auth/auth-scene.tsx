@@ -47,7 +47,7 @@ const COPY: Record<
 }
 
 const STRENGTH_COLORS: Record<number, string> = {
-  1: "#eb0400",
+  1: "#c81e1e",
   2: "#d97706",
   3: "#16a34a",
   4: "#000000",
@@ -178,8 +178,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
   }
 
   return (
-    <section className="sota-auth-shell" aria-label={copy.title}>
-      <AuthShowcase mode={mode} previewName={nameValue} previewEmail={emailValue} />
+    <section className="sota-auth-shell gallery-page" aria-label={copy.title}>
 
       <div className="sota-auth-panel">
         <div className="sota-auth-inner">
@@ -190,26 +189,20 @@ export function AuthScene({ mode }: { mode: Mode }) {
                 aria-current={mode === "login" ? "page" : undefined}
                 className="sota-auth-tab"
               >
-                01 · Đăng nhập
+                Đăng nhập
               </Link>
               <Link
                 href={registerHref}
                 aria-current={mode === "register" ? "page" : undefined}
                 className="sota-auth-tab"
               >
-                02 · Đăng ký mới
+                Đăng ký
               </Link>
             </nav>
 
-            <motion.h1
-              key={mode}
-              className="sota-auth-title"
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            >
+            <h1 className="sota-auth-title gallery-enter" data-enter>
               {copy.title}
-            </motion.h1>
+            </h1>
             <p className="sota-auth-lead">{copy.lead}</p>
           </div>
 
@@ -270,7 +263,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
                 {mode === "login" && (
                   <Link
                     href="/quen-mat-khau"
-                    className="font-mono text-[11px] font-semibold uppercase tracking-wider text-stone-600 underline underline-offset-4 hover:text-[#eb0400]"
+                    className="font-mono text-[11px] font-semibold uppercase tracking-wider text-stone-600 underline underline-offset-4 hover:text-[#c81e1e]"
                   >
                     Quên mật khẩu?
                   </Link>
@@ -358,7 +351,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
                   />
                 </div>
                 {passwordsMismatch && (
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[#eb0400]">
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[#c81e1e]">
                     Mật khẩu xác nhận chưa trùng khớp
                   </p>
                 )}
@@ -381,7 +374,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
               )}
             </AnimatePresence>
 
-            <button type="submit" disabled={loading} className="sota-auth-btn-primary mt-1">
+            <button type="submit" disabled={loading} className="gallery-action sota-auth-btn-primary mt-1">
               <span>{loading ? "Đang xử lý…" : copy.cta}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </button>
@@ -391,28 +384,14 @@ export function AuthScene({ mode }: { mode: Mode }) {
             {copy.switchPrompt}{" "}
             <Link
               href={switchHref}
-              className="font-semibold text-black underline underline-offset-4 hover:text-[#eb0400]"
+              className="font-semibold text-black underline underline-offset-4 hover:text-[#c81e1e]"
             >
               {copy.switchLabel}
             </Link>
           </p>
-
-          <div className="sota-auth-ledger" aria-label="Quyền lợi hội viên Sota">
-            <div>
-              <p className="sota-auth-ledger-num">01 / VÉ QR</p>
-              <p className="sota-auth-ledger-text">Xuất trình vé điện tử tại cổng bảo tàng</p>
-            </div>
-            <div>
-              <p className="sota-auth-ledger-num">02 / 6 ĐƠN VỊ</p>
-              <p className="sota-auth-ledger-text">Dùng chung một hồ sơ trên toàn cụm</p>
-            </div>
-            <div>
-              <p className="sota-auth-ledger-num">03 / LƯU NIỆM</p>
-              <p className="sota-auth-ledger-text">Theo dõi hóa đơn và tiến độ giao hàng</p>
-            </div>
-          </div>
         </div>
       </div>
+      <AuthShowcase />
     </section>
   )
 }
