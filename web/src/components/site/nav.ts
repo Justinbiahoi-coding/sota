@@ -1,7 +1,7 @@
 // the site's main sections (header, mobile menu and footer all read this list)
 export const NAV: { href: string; label: string; dropdown?: { href: string; label: string; desc?: string }[] }[] = [
   {
-    href: "/bao-tang",
+    href: "/kham-pha",
     label: "Bảo tàng",
     dropdown: [
       {
@@ -15,14 +15,9 @@ export const NAV: { href: string; label: string; dropdown?: { href: string; labe
         desc: "National Air and Space Museum",
       },
       {
-        href: "/bao-tang/lich-su-hoa-ky",
-        label: "Lịch sử Hoa Kỳ",
-        desc: "National Museum of American History",
-      },
-      {
-        href: "/bao-tang/phong-tranh-chan-dung",
-        label: "Phòng tranh Chân dung",
-        desc: "National Portrait Gallery",
+        href: "/kham-pha",
+        label: "Cẩm nang 6 bảo tàng",
+        desc: "Tất cả điểm đến trên đại lộ National Mall",
       },
     ],
   },

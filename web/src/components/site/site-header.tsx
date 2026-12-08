@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { useState } from "react"
 import { usePathname } from "next/navigation"
 import { Menu, Search, X } from "lucide-react"
 import { CartIcon } from "./cart-icon"
@@ -45,7 +45,7 @@ const PRIMARY_NAV = [
     dropdown: [
       { label: "Lịch sử Tự nhiên", href: "/bao-tang/lich-su-tu-nhien" },
       { label: "Hàng không & Vũ trụ", href: "/bao-tang/hang-khong-vu-tru" },
-      { label: "Lịch sử Hoa Kỳ", href: "/bao-tang/lich-su-hoa-ky" },
+      { label: "Tất cả 6 bảo tàng", href: "/kham-pha" },
     ],
   },
   {
@@ -53,44 +53,17 @@ const PRIMARY_NAV = [
     dropdown: [
       { label: "Lịch sử Tự nhiên", href: "/tham-quan/lich-su-tu-nhien" },
       { label: "Hàng không & Vũ trụ", href: "/tham-quan/hang-khong-vu-tru" },
+      { label: "Cẩm nang & Bản đồ", href: "/kham-pha" },
     ],
   },
-  { label: "Triển lãm", href: "/dat-ve" },
+  { label: "Khám phá", href: "/kham-pha" },
   { label: "Cửa hàng", href: "/cua-hang" },
   { label: "Đặt vé", href: "/dat-ve", accent: true },
 ]
 
-const WALKTHROUGH_KEY = "sota-gallery-played"
-
 export function SiteHeader() {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
-  const headerRef = useRef<HTMLElement>(null)
-
-  // DOM-based visibility: avoids SSR hydration mismatch entirely.
-  // SSR always renders data-hidden="false"; useEffect corrects it on the client.
-  useEffect(() => {
-    const el = headerRef.current
-    if (!el) return
-
-    if (pathname !== "/") {
-      el.dataset.hidden = "false"
-      return
-    }
-
-    const seen = (() => { try { return sessionStorage.getItem(WALKTHROUGH_KEY) === "1" } catch { return false } })()
-    if (seen) { el.dataset.hidden = "false"; return }
-
-    // First visit to "/": hide during walkthrough
-    el.style.transition = "none" // suppress animate-in flash
-    el.dataset.hidden = "true"
-    requestAnimationFrame(() => { el.style.transition = "" })
-
-    const onDone = () => { el.dataset.hidden = "false" }
-    window.addEventListener("sota:gallery-done", onDone)
-    return () => window.removeEventListener("sota:gallery-done", onDone)
-  }, [pathname])
-
 
   if (pathname?.startsWith("/admin")) return null
 
@@ -112,7 +85,7 @@ export function SiteHeader() {
           max-width: 1560px; margin: 0 auto;
         }
         .sh-left { display: flex; align-items: center; gap: 0.25rem; }
-        .sh-right { display: flex; align-items: center; justify-content: flex-end; gap: 1.1rem; }
+        .sh-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; }
         .sh-brand {
           display: flex; align-items: center; justify-content: center; gap: 0.55rem;
           color: #fff; text-decoration: none;
@@ -209,7 +182,7 @@ export function SiteHeader() {
         }
       `}</style>
 
-      <header ref={headerRef} className="sh-root" data-hidden="false">
+      <header className="sh-root">
         {/* Masthead row */}
         <div className="sh-masthead">
           <div className="sh-left">
@@ -253,7 +226,7 @@ export function SiteHeader() {
                   </button>
                   <div className="sh-nav-dropdown">
                     {n.dropdown.map(s => (
-                      <Link key={s.href} href={s.href}>{s.label}</Link>
+                      <Link key={`${n.label}-${s.href}`} href={s.href}>{s.label}</Link>
                     ))}
                   </div>
                 </div>
@@ -273,9 +246,9 @@ export function SiteHeader() {
               n.dropdown
                 ? [
                     <span key={n.label} style={{ display: "block", padding: "0.9rem 0 0.3rem", fontSize: "0.65rem", letterSpacing: "0.15em", color: "#555", textTransform: "uppercase" }}>{n.label}</span>,
-                    ...n.dropdown.map(s => <Link key={s.href} href={s.href} style={{ paddingLeft: "0.75rem" }}>{s.label}</Link>),
+                    ...n.dropdown.map(s => <Link key={`${n.label}-${s.href}`} href={s.href} style={{ paddingLeft: "0.75rem" }}>{s.label}</Link>),
                   ]
-                : [<Link key={n.href} href={n.href!}>{n.label}</Link>]
+                : [<Link key={`${n.label}-${n.href}`} href={n.href!}>{n.label}</Link>]
             )}
             <Link href="/dat-ve" style={{ color: "#ff3530" }}>Đặt vé ngay</Link>
           </div>

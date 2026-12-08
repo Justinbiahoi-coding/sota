@@ -20,14 +20,14 @@ export function CartIcon() {
     <>
       <button
         type="button"
-        className="group relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-[#d4af37]/25 bg-white/5 text-stone-200 transition-colors hover:border-[#d4af37] hover:text-[#f2d790]"
+        className="group relative inline-flex size-9 shrink-0 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-[#2b2b2b] hover:text-white cursor-pointer"
         aria-label={totalQty ? "Giỏ hàng, " + totalQty + " vật phẩm" : "Giỏ hàng"}
         aria-haspopup="dialog"
         onClick={() => drawer.current?.showModal()}
       >
-        <ShoppingBag className="size-[18px]" />
+        <ShoppingBag className="size-[17px]" />
         {totalQty > 0 && (
-          <span aria-hidden="true" className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-[#d4af37] px-1 py-0.5 text-xs font-bold text-[#08162b]">
+          <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex min-w-4 h-4 items-center justify-center rounded-full bg-[#eb0400] px-1 text-[10px] font-bold text-white">
             {totalQty > 99 ? "99+" : totalQty}
           </span>
         )}
@@ -35,22 +35,22 @@ export function CartIcon() {
       <dialog
         ref={drawer}
         aria-label="Xem nhanh giỏ hàng"
-        className="gallery-page gallery-drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-md border-l border-[#d4af37]/50 p-0 shadow-2xl backdrop:bg-[#08162b]/65"
+        className="gallery-page gallery-drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-md border-l border-[#d7d7d7] p-0 shadow-2xl backdrop:bg-black/60"
         onClick={(event) => { if (event.target === event.currentTarget) drawer.current?.close() }}
       >
         <div className="flex h-full flex-col p-5 sm:p-7">
-          <header className="flex items-start justify-between gap-3 border-b border-[#e1d8c7] pb-4">
+          <header className="flex items-start justify-between gap-3 border-b border-[#e5e5e5] pb-4">
             <div>
-              <h2 className="font-heading text-4xl">Giỏ hàng</h2>
-              <p className="mt-1 text-sm text-stone-700">{totalQty} vật phẩm</p>
+              <h2 className="font-heading text-3xl font-semibold text-black">Giỏ hàng</h2>
+              <p className="mt-1 font-mono text-xs uppercase tracking-wider text-stone-600">{totalQty} vật phẩm</p>
             </div>
-            <button type="button" className="gallery-icon-button" aria-label="Đóng giỏ hàng" onClick={() => drawer.current?.close()}><X className="size-5" /></button>
+            <button type="button" className="gallery-icon-button" aria-label="Đóng giỏ hàng" onClick={() => drawer.current?.close()}><X className="size-4" /></button>
           </header>
           {items.length > 0 ? (
-            <ul className="flex-1 divide-y divide-[#e1d8c7] overflow-y-auto">
+            <ul className="flex-1 divide-y divide-[#e5e5e5] overflow-y-auto">
               {items.map((item) => (
                 <li key={item.productId} className="flex items-center gap-4 py-4">
-                  <div className="relative size-14 shrink-0 overflow-hidden rounded-sm bg-[#eadfcb]">
+                  <div className="relative size-14 shrink-0 overflow-hidden rounded-[2px] border border-[#e5e5e5] bg-stone-100">
                     <Image src={item.image} alt="" fill sizes="56px" className="object-cover" />
                   </div>
                   <div className="min-w-0 flex-1">
