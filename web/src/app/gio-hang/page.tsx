@@ -3,7 +3,9 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useRef, useState, type FormEvent } from "react"
-import { Check, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react"
+import { Check, Minus, Plus, Trash2 } from "lucide-react"
+import { ConfirmDialog } from "@/components/site/gallery-dialog"
+import { ContentState } from "@/components/site/content-state"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
 import { useCart, type CartItem } from "@/lib/cart-context"
 import { products, museumBySlug, formatPrice } from "@/lib/mock-data"
@@ -42,6 +44,8 @@ export default function CartPage() {
   const [receipt, setReceipt] = useState<{ code: string; demo: boolean } | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState("")
+  const [pendingRemoval, setPendingRemoval] = useState<CartItem | null>(null)
+  const removeDialog = useRef<HTMLDialogElement>(null)
   const submitLock = useRef(false)
   const groups = Map.groupBy(items, cartGroup)
   const group = groups.has(selectedGroup) ? selectedGroup : (groups.keys().next().value ?? "")
@@ -128,13 +132,15 @@ export default function CartPage() {
   }
 
   return (
-    <div className="gallery-page">
-      <GalleryMasthead label="Cửa hàng Smithsonian" title={<>Giỏ <em>hàng.</em></>} />
-      <div className="gallery-wrap py-12 md:py-16">
+    <div className="gallery-page sota-workspace sota-visitor-cart">
+      <GalleryMasthead title="Giỏ hàng">
+        <Link href="/cua-hang" className="sota-link mt-3">Trở lại cửa hàng lưu niệm</Link>
+      </GalleryMasthead>
+      <div className="gallery-wrap py-7 md:py-10">
         {receipt ? (
           <section className="gallery-sheet relative mx-auto max-w-2xl p-7 text-center sm:p-12" aria-labelledby="receipt-heading">
-            <Check aria-hidden="true" className="mx-auto mb-5 size-10 text-[#eb0400]" />
-            <h2 id="receipt-heading" className="font-heading text-4xl text-black">Đã xác nhận đơn hàng</h2>
+            <Check aria-hidden="true" className="mx-auto mb-5 size-10 text-[#c81e1e]" />
+            <h2 id="receipt-heading" role="status" className="font-heading text-4xl text-black">Đã xác nhận đơn hàng</h2>
             <p className="mt-4 text-stone-600">{receipt.demo ? "Mã đơn thử nghiệm" : "Số hóa đơn"}</p>
             <p className="mt-1 break-all font-mono text-xl font-bold text-black">{receipt.code}</p>
             <p className="mt-4 text-stone-600">Thanh toán mô phỏng đã hoàn tất.</p>
@@ -146,20 +152,18 @@ export default function CartPage() {
             </div>
           </section>
         ) : !hydrated ? (
-          <p role="status">Đang tải giỏ hàng…</p>
+          <ContentState state="loading" title="Đang tải giỏ hàng…" />
         ) : selectedItems.length === 0 ? (
-          <section className="gallery-sheet relative mx-auto max-w-2xl p-7 text-center sm:p-12">
-            <ShoppingBag aria-hidden="true" className="mx-auto mb-5 size-10 text-black" />
-            <h2 className="font-heading text-4xl text-black">Giỏ hàng đang trống</h2>
-            <p className="mt-2 text-sm text-stone-600">Hãy chọn quà lưu niệm, bưu thiếp hoặc sách nghệ thuật từ cửa hàng Sota.</p>
-            <Link className="gallery-action mt-6" href="/cua-hang">Khám phá quà lưu niệm</Link>
-          </section>
+          <ContentState state="empty" title="Giỏ hàng đang trống"
+            action={<Link className="gallery-action" href="/cua-hang">Khám phá quà lưu niệm</Link>}>
+            Tìm bưu thiếp, sách nghệ thuật và quà tặng trong cửa hàng Sota.
+          </ContentState>
         ) : (
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,1fr)] lg:gap-12">
             <section aria-labelledby="cart-items-title">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="cart-items-title" className="font-heading text-3xl font-semibold text-black">Vật phẩm đã chọn</h2>
-                <Link href="/cua-hang" className="font-mono text-xs font-bold uppercase tracking-wider text-black underline underline-offset-4 hover:text-[#eb0400]">Tiếp tục mua sắm</Link>
+                <Link href="/cua-hang" className="sota-link">Tiếp tục mua sắm</Link>
               </div>
               {groups.size > 1 && (
                 <label className="mt-5 grid gap-2 text-sm font-semibold">
@@ -188,7 +192,7 @@ export default function CartPage() {
                         <button type="button" disabled={submitting || item.qty <= 1} onClick={() => updateQty(item.productId, item.qty - 1)} className="gallery-icon-button" aria-label={"Giảm số lượng " + item.name}><Minus className="size-4" /></button>
                         <span className="w-7 text-center font-mono text-sm tabular-nums">{item.qty}</span>
                         <button type="button" disabled={submitting || item.qty >= (item.inventory ?? Infinity)} onClick={() => updateQty(item.productId, item.qty + 1)} className="gallery-icon-button" aria-label={"Tăng số lượng " + item.name}><Plus className="size-4" /></button>
-                        <button type="button" disabled={submitting} onClick={() => removeItem(item.productId)} className="gallery-icon-button ml-1" aria-label={"Xóa " + item.name}><Trash2 className="size-4" /></button>
+                        <button type="button" disabled={submitting} onClick={() => { setPendingRemoval(item); removeDialog.current?.showModal() }} className="gallery-icon-button ml-1" aria-label={"Xóa " + item.name}><Trash2 className="size-4" /></button>
                       </div>
                     </div>
                     <p className="col-start-2 font-mono font-bold text-black sm:col-start-3">{formatShopPrice(item.price * item.qty, item.productId)}</p>
@@ -196,7 +200,7 @@ export default function CartPage() {
                 ))}
               </ul>
             </section>
-            <form onSubmit={submitOrder} className="gallery-sheet relative p-5 sm:p-7 lg:sticky lg:top-32">
+            <form onSubmit={submitOrder} className="gallery-sheet relative !bg-[#f7f7f5] p-5 sm:p-7 lg:sticky lg:top-24">
               <h2 className="font-heading text-3xl font-semibold text-black">Giao hàng</h2>
               <fieldset disabled={submitting} className="mt-5 min-w-0 space-y-4">
                 <label className="grid gap-1.5 text-sm font-semibold">
@@ -213,12 +217,12 @@ export default function CartPage() {
                 </label>
               </fieldset>
               <dl className="mt-6 space-y-2 border-t border-[#e5e5e5] pt-4">
-                <div className="flex justify-between gap-3"><dt>Tạm tính</dt><dd>{formatTotal(subtotal)}</dd></div>
-                <div className="flex justify-between gap-3"><dt>Phí vận chuyển</dt><dd>{formatTotal(shippingFee)}</dd></div>
-                <div className="flex flex-wrap justify-between gap-3 border-t border-[#e5e5e5] pt-3 text-lg font-semibold text-black"><dt>Tổng thanh toán</dt><dd>{formatTotal(subtotal + shippingFee)}</dd></div>
+                <div className="flex justify-between gap-3"><dt>Tạm tính</dt><dd className="tabular-nums">{formatTotal(subtotal)}</dd></div>
+                <div className="flex justify-between gap-3"><dt>Phí vận chuyển</dt><dd className="tabular-nums">{formatTotal(shippingFee)}</dd></div>
+                <div className="flex flex-wrap justify-between gap-3 border-t border-[#e5e5e5] pt-3 text-lg font-semibold text-black"><dt>Tổng thanh toán</dt><dd className="tabular-nums">{formatTotal(subtotal + shippingFee)}</dd></div>
               </dl>
               <p className="mt-3 text-sm text-stone-600">{isDemo ? "Giỏ dữ liệu mẫu · Thanh toán mô phỏng" : "Thanh toán mô phỏng"}</p>
-              {error && <p role="alert" className="mt-4 border-l-2 border-[#eb0400] bg-rose-50 p-3 text-sm text-rose-900">{error} {error.includes("đăng nhập") && <Link href="/dang-nhap" className="font-semibold underline">Đăng nhập</Link>}</p>}
+              {error && <p role="alert" className="mt-4 border-l-2 border-[#c81e1e] bg-rose-50 p-3 text-sm text-rose-900">{error} {error.includes("đăng nhập") && <Link href="/dang-nhap?next=%2Fgio-hang" className="font-semibold underline">Đăng nhập</Link>}</p>}
               <button type="submit" disabled={submitting} className="gallery-action mt-5 min-h-12 w-full disabled:opacity-60">
                 {submitting ? "Đang xác nhận…" : "Xác nhận đặt hàng"}
               </button>
@@ -226,6 +230,11 @@ export default function CartPage() {
           </div>
         )}
       </div>
+      <ConfirmDialog dialogRef={removeDialog} title="Xóa vật phẩm khỏi giỏ?"
+        confirmLabel="Xóa vật phẩm" onClose={() => setPendingRemoval(null)}
+        onConfirm={() => { if (pendingRemoval && !submitLock.current) removeItem(pendingRemoval.productId) }}>
+        {pendingRemoval?.name} sẽ được bỏ khỏi giỏ hàng.
+      </ConfirmDialog>
     </div>
   )
 }

@@ -1,34 +1,36 @@
 "use client"
 
 import Image from "next/image"
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useState, useEffect, useMemo, useRef, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import {
   ShoppingBag,
   Check,
-  LayoutGrid,
   Boxes,
   Search,
   X,
-  Loader2,
-  ArrowUpDown,
-  Landmark,
   ChevronDown,
+  ArrowDown,
 } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import {
-  formatPrice,
   products as initialMockProducts,
   museums as mockMuseums,
   type Product,
   type ProductCategory,
 } from "@/lib/mock-data"
 import { api } from "@/lib/api/client"
-import { cn } from "@/lib/utils"
 import { formatShopPrice } from "@/lib/shop-price"
+import { ContentState } from "@/components/site/content-state"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
-import { Shop3DGallery } from "@/components/shop/shop-gallery-3d"
+import "./shop-editorial.css"
+
+const Shop3DGallery = dynamic(() => import("@/components/shop/shop-gallery-3d").then((module) => module.Shop3DGallery), {
+  ssr: false,
+  loading: () => <ContentState state="loading" title="Đang mở phòng lưu niệm…" />,
+})
 
 const VI_TO_DB_SLUG: Record<string, string> = {
   "lich-su-tu-nhien": "national-museum-of-natural-history",
@@ -85,13 +87,6 @@ function isUuid(str: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str)
 }
 
-export function formatVndOrPrice(centsOrAmount: number | string, free = "Miễn phí") {
-  const num = typeof centsOrAmount === "string" ? Number.parseFloat(centsOrAmount) : centsOrAmount
-  if (Number.isNaN(num) || num === 0) return free
-  if (num >= 1000) return `${Math.round(num).toLocaleString("vi-VN")}₫`
-  return formatPrice(num, free)
-}
-
 function deriveCategory(name: string, sku?: string | null): ProductCategory {
   const text = `${name} ${sku ?? ""}`.toLowerCase()
   if (text.includes("postcard") || text.includes("thiệp") || text.includes("bưu thiếp") || text.includes("print") || text.includes("card")) {
@@ -106,18 +101,15 @@ function deriveCategory(name: string, sku?: string | null): ProductCategory {
   return "Lưu niệm"
 }
 
-function ProductCard({
-  product,
-  onSelectMuseum,
-}: {
-  product: Product
-  onSelectMuseum?: (slug: string) => void
-}) {
+function ProductCard({ product }: { product: Product }) {
   const { addItem, items } = useCart()
-  const available = product.inventory - (items.find((item) => item.productId === product.id)?.qty ?? 0)
-  const [added, setAdded] = useState(false)
+  const quantity = items.find((item) => item.productId === product.id)?.qty ?? 0
+  const [addedAtQuantity, setAddedAtQuantity] = useState(0)
+  const [failedImage, setFailedImage] = useState("")
+  const added = addedAtQuantity > 0 && quantity === addedAtQuantity
 
   function handleAdd() {
+    if (quantity >= product.inventory) return
     addItem({
       productId: product.id,
       name: product.name,
@@ -126,95 +118,36 @@ function ProductCard({
       museumSlug: product.museumSlug,
       inventory: product.inventory,
     })
-    setAdded(true)
-    setTimeout(() => setAdded(false), 1500)
+    setAddedAtQuantity(quantity + 1)
   }
 
-  const museumName = MUSEUM_NAMES[product.museumSlug] ?? "Bảo tàng Smithsonian"
-  const viSlug = DB_TO_VI_SLUG[product.museumSlug] ?? product.museumSlug
-
   return (
-    <div className="gallery-sheet group relative flex flex-col justify-between p-3.5 transition-colors hover:border-black">
-      <div>
-        <Link href={`/cua-hang/${product.slug}`} className="block border border-[#e5e5e5] bg-[#f7f7f5]">
-          <div className="relative aspect-[5/4] w-full overflow-hidden">
-            <Image
-              src={product.image}
-              alt={product.name}
-              fill
-              className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
-              sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,25vw"
-              loading="lazy"
-            />
-          </div>
-        </Link>
-
-        <div className="pt-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#eb0400]">
-              {product.category}
-            </p>
-            {product.museumSlug && (
-              <button
-                type="button"
-                onClick={() => onSelectMuseum?.(viSlug)}
-                title={`Lọc theo ${museumName}`}
-                className="inline-flex items-center gap-1 border border-[#d7d7d7] bg-[#fafafa] px-2 py-0.5 font-mono text-[10px] font-medium text-stone-600 transition-colors hover:border-black hover:text-black cursor-pointer"
-              >
-                <Landmark className="size-2.5" aria-hidden="true" />
-                <span className="line-clamp-1 max-w-[110px]">{museumName}</span>
-              </button>
-            )}
-          </div>
-
-          <Link href={`/cua-hang/${product.slug}`}>
-            <h3 className="mt-2 font-heading text-xl font-semibold leading-snug text-black transition-colors hover:text-[#eb0400]">
-              {product.name}
-            </h3>
-          </Link>
-          <p className="mt-1.5 font-mono text-sm font-bold text-black">
-            {formatShopPrice(product.price, product.id)}
-          </p>
+    <article className="sota-product-card">
+      <Link href={"/cua-hang/" + product.slug} className="sota-product-link">
+        <div className="sota-product-media">
+          {product.image && failedImage !== product.image
+            ? <Image src={product.image} alt="" fill sizes="(max-width: 639px) 45vw, (max-width: 1023px) 31vw, 23vw"
+                className="object-cover" onError={() => setFailedImage(product.image)} />
+            : <span className="text-sm text-[#525252]">Ảnh đang cập nhật</span>}
         </div>
-      </div>
-
-      <div className="pt-4">
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={available <= 0}
-          className={cn(
-            "flex w-full min-h-10 items-center justify-center gap-2 rounded-[2px] px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer",
-            added
-              ? "border border-emerald-700 bg-emerald-50 text-emerald-800"
-              : product.inventory === 0
-                ? "cursor-not-allowed border border-stone-200 bg-stone-50 text-stone-400"
-                : "border border-black bg-black text-white hover:border-[#eb0400] hover:bg-[#eb0400]",
-          )}
-        >
-          {added ? <Check className="size-3.5 text-emerald-700" /> : <ShoppingBag className="size-3.5" />}
-          {added ? "Đã vào giỏ!" : product.inventory === 0 ? "Hết hàng" : available <= 0 ? "Đã chọn hết số lượng" : "Thêm vào giỏ"}
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function ProductSkeleton() {
-  return (
-    <div className="gallery-sheet flex flex-col justify-between p-3.5 animate-pulse">
-      <div>
-        <div className="relative aspect-square w-full bg-stone-200" />
-        <div className="pt-3 space-y-2">
-          <div className="h-3 w-1/3 bg-stone-200" />
-          <div className="h-4 w-3/4 bg-stone-200" />
-          <div className="h-5 w-1/2 bg-stone-200" />
-        </div>
-      </div>
-      <div className="pt-3">
-        <div className="h-10 w-full bg-stone-200" />
-      </div>
-    </div>
+        <p className="sota-meta mt-3">{product.category}</p>
+        <h3>{product.name}</h3>
+      </Link>
+      <p className="mt-2 font-mono text-sm tabular-nums">{formatShopPrice(product.price, product.id)}</p>
+      <button
+        type="button"
+        onClick={handleAdd}
+        disabled={quantity >= product.inventory}
+        className="gallery-action gallery-action-muted mt-4 w-full"
+        aria-label={quantity >= product.inventory
+          ? (product.inventory ? "Đã chọn hết số lượng " : "Hết hàng ") + product.name
+          : "Thêm vào giỏ: " + product.name}
+      >
+        {added ? <Check className="hidden size-4 sm:block" aria-hidden="true" /> : <ShoppingBag className="hidden size-4 sm:block" aria-hidden="true" />}
+        {product.inventory === 0 ? "Hết hàng" : quantity >= product.inventory ? "Đã chọn hết" : added ? "Thêm một món" : "Thêm vào giỏ"}
+      </button>
+      {added && <p className="sr-only" role="status">Đã thêm {product.name} vào giỏ hàng.</p>}
+    </article>
   )
 }
 
@@ -239,6 +172,8 @@ function ShopContent() {
   // Instant render: initialize with cached data or immediate mock products for ZERO wait time
   const [liveProducts, setLiveProducts] = useState<Product[]>(cachedShopProducts ?? initialMockProducts)
   const [isLoading, setIsLoading] = useState(!cachedShopProducts)
+  const [catalogError, setCatalogError] = useState(false)
+  const [request, setRequest] = useState(0)
 
   // Progressive loading chunk limit
   const [visibleCount, setVisibleCount] = useState(CHUNK_SIZE)
@@ -280,10 +215,10 @@ function ShopContent() {
         const flatProducts = productResponses.flat()
         if (active && flatProducts.length > 0) {
           // Immediately map products with instant images
-          const mapped: Product[] = flatProducts.map((p, idx) => {
+          const mapped: Product[] = flatProducts.map((p) => {
             const initialMatch = initialMockProducts.find(
               (m) => m.name.toLowerCase() === p.name.toLowerCase() || m.id === p.id
-            ) ?? initialMockProducts[idx % initialMockProducts.length]
+            )
 
             return {
               id: p.id,
@@ -293,7 +228,7 @@ function ShopContent() {
               image:
                 cachedMediaUrls.get(p.id) ??
                 initialMatch?.image ??
-                "/fossil-hall.webp",
+                "/souvenirs-editorial.webp",
               inventory: p.stock_quantity ?? 0,
               museumSlug: p.museumSlug,
               inspiredByArtifactId: null,
@@ -309,7 +244,10 @@ function ShopContent() {
           setIsLoading(false)
         }
       } catch {
-        if (active) setIsLoading(false)
+        if (active) {
+          setCatalogError(Boolean(process.env.NEXT_PUBLIC_API_URL))
+          setIsLoading(false)
+        }
       }
     }
 
@@ -317,7 +255,7 @@ function ShopContent() {
     return () => {
       active = false
     }
-  }, [])
+  }, [request])
 
   // Filter products by selected museum, category, search, and sort
   const filtered = useMemo(() => {
@@ -462,229 +400,94 @@ function ShopContent() {
   }
 
   return (
-    <div className="gallery-page">
-      <GalleryMasthead
-        label={museumName ?? "Cửa hàng Smithsonian"}
-        title={<>Quà <em>lưu niệm.</em></>}
-        description="Bưu thiếp, sách nghệ thuật và vật phẩm từ các bộ sưu tập Smithsonian."
-        image="/map-art-cua-hang.webp"
-      >
-        <div className="mt-7 flex flex-wrap gap-3">
-          <a href="#bo-suu-tap" className="gallery-action">Xem sản phẩm</a>
-          {museumName && (
-            <Link
-              href={selectedMuseum === "lich-su-tu-nhien" || selectedMuseum === "hang-khong-vu-tru" ? `/bao-tang/${selectedMuseum}` : "/kham-pha"}
-              className="gallery-action gallery-action-muted"
-            >
-              Về bảo tàng
-            </Link>
-          )}
+    <div className="gallery-page sota-shop">
+      <header className="sota-shop-vitrine">
+        <div className="gallery-wrap sota-shop-vitrine__inner">
+          <div className="gallery-enter" data-enter>
+            <h1 className="gallery-title">Cửa hàng <em>lưu niệm</em></h1>
+            <p className="gallery-lead">Bưu thiếp, sách nghệ thuật và quà tặng lấy cảm hứng từ các bộ sưu tập Smithsonian.</p>
+            <a href="#bo-suu-tap" className="gallery-action">Xem bộ sưu tập <ArrowDown size={17} aria-hidden="true" /></a>
+          </div>
+          <div className="sota-shop-vitrine__image">
+            <Image src="/souvenirs-editorial.webp" alt="Bưu thiếp nghệ thuật và sách trưng bày của cửa hàng lưu niệm" fill
+              sizes="(min-width: 768px) 56vw, 92vw" preload />
+          </div>
         </div>
-      </GalleryMasthead>
-
-      <section id="bo-suu-tap" className="gallery-wrap scroll-mt-32 py-12 md:py-16" aria-labelledby="catalog-title">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-t-2 border-black pt-4">
-          <h2 id="catalog-title" className="font-heading text-4xl font-semibold tracking-tight text-black md:text-5xl">Danh mục lưu niệm</h2>
-          <label className="grid w-full gap-1.5 text-sm font-semibold sm:w-auto">
-            Bảo tàng
-            <select
-              value={selectedMuseum}
-              onChange={(event) => setSelectedMuseum(event.target.value)}
-              className="gallery-control w-full px-3 sm:min-w-56"
-            >
+      </header>
+      <section id="bo-suu-tap" className="gallery-wrap sota-shop-catalog" aria-labelledby="catalog-title">
+        <h2 id="catalog-title" className="sr-only">Danh mục lưu niệm</h2>
+        <div className="sota-catalog-toolbar">
+          <div className="sota-catalog-field sota-catalog-search">
+            <Search size={18} aria-hidden="true" />
+            <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)}
+              className="gallery-control w-full" aria-label="Tìm quà lưu niệm" placeholder="Tìm quà lưu niệm…" />
+            {searchQuery && <button type="button" className="sota-search-clear" aria-label="Xóa từ khóa" onClick={() => setSearchQuery("")}><X size={17} /></button>}
+          </div>
+          <label className="sota-catalog-field">
+            <span className="sr-only">Bảo tàng</span>
+            <select value={selectedMuseum} onChange={(event) => setSelectedMuseum(event.target.value)} className="gallery-control">
               {MUSEUM_TABS.map(({ slug, label }) => <option key={slug} value={slug}>{label}</option>)}
               {!MUSEUM_TABS.some(({ slug }) => slug === selectedMuseum) && <option value={selectedMuseum}>{museumName ?? "Bảo tàng đã chọn"}</option>}
             </select>
           </label>
-        </div>
-
-      {/* Controls: Search Bar & View Switch */}
-      <div className="gallery-sheet mb-5 flex flex-wrap items-center justify-between gap-4 p-4">
-        {/* Search Bar */}
-        <div className="relative w-full max-w-md">
-          <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Tìm quà lưu niệm"
-            placeholder="Tìm theo tên vật phẩm…"
-            className="gallery-control w-full pl-10 pr-10 text-base placeholder:text-stone-400 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="Xóa từ khóa"
-              className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center text-stone-600 hover:text-black"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
-
-        {/* View toggle & Sort */}
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Sort Selector */}
-          <div className="gallery-control flex items-center gap-2 px-3 text-sm">
-            <ArrowUpDown className="size-3 text-stone-600" />
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              aria-label="Sắp xếp sản phẩm"
-              className="bg-white text-sm"
-            >
-              <option value="default" >Mặc định</option>
-              <option value="price-asc" >Giá: Thấp đến Cao</option>
-              <option value="price-desc" >Giá: Cao đến Thấp</option>
-              <option value="name-asc" >Tên: A-Z</option>
+          <label className="sota-catalog-field">
+            <span className="sr-only">Sắp xếp sản phẩm</span>
+            <select value={sortBy} onChange={(event) => setSortBy(event.target.value as typeof sortBy)} className="gallery-control">
+              <option value="default">Sắp xếp</option>
+              <option value="price-asc">Giá tăng dần</option>
+              <option value="price-desc">Giá giảm dần</option>
+              <option value="name-asc">Tên A–Z</option>
             </select>
-          </div>
-
-          {/* View toggle */}
-          <div className="flex gap-1.5">
-            <button
-              type="button"
-              onClick={() => setView("grid")}
-              aria-pressed={view === "grid"}
-              className={cn(
-                "flex items-center gap-1.5 min-h-11 rounded-[2px] border px-3 py-2 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer",
-                view === "grid"
-                  ? "border-black bg-black text-white font-bold"
-                  : "border-[#d7d7d7] bg-white text-black hover:border-black"
-              )}
-            >
-              <LayoutGrid className="size-3.5" />
-              Danh sách
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("gallery")}
-              aria-pressed={view === "gallery"}
-              className={cn(
-                "flex items-center gap-1.5 min-h-11 rounded-[2px] border px-3 py-2 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer",
-                view === "gallery"
-                  ? "border-black bg-black text-white font-bold"
-                  : "border-[#d7d7d7] bg-white text-black hover:border-black"
-              )}
-            >
-              <Boxes className="size-3.5" />
-              Phòng trưng bày 3D
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 3D gallery view */}
-      {view === "gallery" && (
-        <Shop3DGallery products={filtered} />
-      )}
-
-      {/* Grid view with Progressive Loading */}
-      {view === "grid" && (
-        <>
-          {/* Category filter pills */}
-          <div className="mb-8 flex flex-wrap gap-2">
-            {CATEGORIES.map((cat) => {
-              const count = categoryCounts[cat.value] ?? 0
-              return (
-                <button
-                  type="button"
-                  key={cat.value}
-                  onClick={() => setCategory(cat.value)}
-                  aria-pressed={category === cat.value}
-                  className={cn(
-                    "min-h-10 rounded-[2px] border px-4 py-2 font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer",
-                    category === cat.value
-                      ? "border-black bg-black text-white font-bold"
-                      : "border-[#d7d7d7] bg-white text-stone-700 hover:border-black hover:text-black"
-                  )}
-                >
-                  {cat.label} {count > 0 && `(${count})`}
-                </button>
-              )
-            })}
-          </div>
-
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 text-sm text-stone-600">
-            <p aria-live="polite">{isLoading ? "Đang tải danh mục…" : `Hiển thị ${visibleProducts.length} / ${filtered.length} vật phẩm`}</p>
-            {filtersActive && (
-              <button type="button" onClick={resetFilters} className="min-h-10 font-mono text-xs font-bold uppercase tracking-wider text-black underline underline-offset-4 hover:text-[#eb0400]">
-                Xóa bộ lọc
-              </button>
-            )}
-          </div>
-
-          {/* Skeletons while initial loading */}
-          {isLoading && !cachedShopProducts ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-6">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <ProductSkeleton key={i} />
+          </label>
+          <label className="sota-catalog-field sota-catalog-category">
+            <span className="sr-only">Danh mục</span>
+            <select value={category} onChange={(event) => setCategory(event.target.value as typeof category)} className="gallery-control">
+              {CATEGORIES.map(({ label, value }) => (
+                <option key={value} value={value}>{value === "all" ? "Mọi danh mục" : label} ({categoryCounts[value] ?? 0})</option>
               ))}
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="gallery-sheet py-24 text-center">
-              <p className="font-heading text-2xl font-semibold text-black">
-                Không tìm thấy vật phẩm nào phù hợp
-              </p>
-              <p className="mt-2 text-sm text-stone-500">
-                {searchQuery
-                  ? `Không có kết quả cho từ khóa "${searchQuery}". Vui lòng thử từ khóa khác.`
-                  : "Không có vật phẩm nào trong bảo tàng hoặc danh mục đã chọn."}
-              </p>
-              {(searchQuery || category !== "all" || selectedMuseum !== "all") && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="gallery-action mt-6"
-                >
-                  Xem tất cả vật phẩm
-                </button>
-              )}
-            </div>
+            </select>
+          </label>
+        </div>
+
+        <div className="sota-catalog-summary">
+          <p role="status">{isLoading ? "Đang kiểm tra danh mục…" : filtered.length + " vật phẩm"}</p>
+          {filtersActive && <button type="button" className="sota-link" onClick={resetFilters}>Xóa bộ lọc</button>}
+          <button type="button" className="sota-link ml-auto" onClick={() => setView(view === "gallery" ? "grid" : "gallery")} aria-pressed={view === "gallery"}>
+            <Boxes size={16} aria-hidden="true" /> {view === "gallery" ? "Về danh mục" : "Xem phòng 3D"}
+          </button>
+        </div>
+
+        {catalogError && (
+          <ContentState state="error" title="Chưa tải được danh mục mới nhất"
+            action={<button type="button" className="gallery-action gallery-action-muted" onClick={() => {
+              setCatalogError(false)
+              setIsLoading(true)
+              setRequest((value) => value + 1)
+            }}>Thử lại</button>}>
+            Bạn vẫn có thể xem danh mục đang lưu.
+          </ContentState>
+        )}
+
+        {view === "gallery" ? <Shop3DGallery products={filtered} />
+          : filtered.length === 0 ? (
+            <ContentState state={isLoading ? "loading" : "empty"} title={isLoading ? "Đang tải sản phẩm…" : "Không tìm thấy vật phẩm"}
+              action={filtersActive && <button type="button" className="gallery-action gallery-action-muted" onClick={resetFilters}>Xóa bộ lọc</button>}>
+              {!isLoading && "Thử tên khác hoặc thay đổi bộ lọc."}
+            </ContentState>
           ) : (
             <>
-              {/* Product Grid */}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-6">
-                {visibleProducts.map((p) => (
-                  <ProductCard
-                    key={p.id}
-                    product={p}
-                    onSelectMuseum={(slug) => setSelectedMuseum(slug)}
-                  />
-                ))}
+              <div className="sota-product-grid">
+                {visibleProducts.map((product) => <ProductCard key={product.id} product={product} />)}
               </div>
-
-              {/* Progressive Load Trigger / Sentinel */}
-              <div
-                ref={loadMoreRef}
-                className="mt-12 flex flex-col items-center justify-center gap-3 py-6 text-xs text-stone-500"
-              >
-                {hasMore ? (
-                  <>
-                    <div className="flex items-center gap-2 text-stone-500">
-                      <Loader2 className="size-4 animate-spin text-black" />
-                      <span>Cuộn xuống để tải thêm hoặc nhấn nút bên dưới...</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setVisibleCount((prev) => Math.min(prev + CHUNK_SIZE, filtered.length))}
-                      className="gallery-action mt-2"
-                    >
-                      <ChevronDown className="size-3.5" />
-                      Tải thêm {Math.min(CHUNK_SIZE, filtered.length - visibleCount)} vật phẩm ({visibleCount}/{filtered.length})
-                    </button>
-                  </>
-                ) : (
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-stone-500">
-                    Đã hiển thị toàn bộ {filtered.length} vật phẩm của cửa hàng
-                  </p>
-                )}
-              </div>
+              {hasMore && (
+                <div className="sota-catalog-more" ref={loadMoreRef}>
+                  <button type="button" className="gallery-action gallery-action-muted" onClick={() => setVisibleCount((value) => Math.min(value + CHUNK_SIZE, filtered.length))}>
+                    Xem thêm vật phẩm <ChevronDown size={16} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </>
           )}
-        </>
-      )}
       </section>
     </div>
   )
@@ -694,8 +497,8 @@ export default function ShopPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-[1560px] px-6 pt-28 pb-16 md:px-12 text-center">
-          <p className="font-heading text-2xl text-stone-400">Đang tải cửa hàng quà lưu niệm...</p>
+        <div className="gallery-page"><GalleryMasthead title="Cửa hàng lưu niệm" />
+          <div className="gallery-wrap py-8"><ContentState state="loading" title="Đang tải cửa hàng…" /></div>
         </div>
       }
     >

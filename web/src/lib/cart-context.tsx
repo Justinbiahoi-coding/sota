@@ -34,16 +34,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   // Hydrate from localStorage once on client
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) {
-        const parsed = JSON.parse(raw)
-        if (Array.isArray(parsed)) {
-          setItems(parsed)
+    queueMicrotask(() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+        if (raw) {
+          const parsed = JSON.parse(raw)
+          if (Array.isArray(parsed)) setItems(parsed)
         }
-      }
-    } catch {}
-    setHydrated(true)
+      } catch {}
+      setHydrated(true)
+    })
   }, [])
 
   // Persist on every change only after initial hydration completes

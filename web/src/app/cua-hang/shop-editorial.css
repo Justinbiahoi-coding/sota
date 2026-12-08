@@ -1,0 +1,54 @@
+.sota-shop { background:#f8efe4; }
+.sota-shop-vitrine { background:#4b2a3e; color:#fff3e6; }
+.sota-shop-vitrine__inner { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr); align-items:center; gap:clamp(1.25rem,5vw,5rem); padding-block:clamp(1.5rem,4.5vw,4.8rem); }
+.sota-shop-vitrine .gallery-title { color:inherit; font-size:clamp(3.05rem,6.5vw,7rem); text-wrap:initial; }
+.sota-shop-vitrine .gallery-title em { color:#ffdbc9; display:block; }
+.sota-shop-vitrine .gallery-lead { color:#efdad3; }
+.sota-shop-vitrine .gallery-action { margin-top:1.3rem; background:#ffe0cb; border-color:#ffe0cb; color:#422438; }
+.sota-shop-vitrine .gallery-action:hover { background:#fff2e4; }
+.sota-shop-vitrine :focus-visible { outline:2px solid #ffe0cb; outline-offset:4px; }
+.sota-shop-vitrine__image { position:relative; aspect-ratio:1.85; overflow:hidden; background:#714e4b; }
+.sota-shop-vitrine__image img { object-fit:cover; object-position:center 56%; }
+.sota-shop-detail { background:#f8efe4; }
+.sota-shop-detail__vitrine { background:#e6d5c6; border:1px solid #ceb7aa; }
+.sota-shop-detail__label { padding:clamp(.25rem,2.25vw,2rem) 0; }
+.sota-shop-catalog { padding-block: 1.65rem 5rem; scroll-margin-top: var(--sota-header-height); }
+.sota-catalog-toolbar { display: grid; grid-template-columns: minmax(12rem, 1.75fr) repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.sota-catalog-field { position: relative; min-width: 0; }
+.sota-catalog-field select { padding-inline: 0.65rem; width: 100%; font-size: 0.95rem; }
+.sota-catalog-search > svg { position: absolute; top: 0.82rem; left: 0.8rem; color: var(--sota-muted); pointer-events: none; }
+.sota-catalog-search input { padding-inline: 2.4rem 2.75rem; }
+.sota-catalog-search input::-webkit-search-cancel-button { display: none; }
+.sota-search-clear { position: absolute; inset: 0 0 0 auto; width: 2.75rem; display: grid; place-items: center; cursor: pointer; }
+.sota-catalog-summary { display: flex; flex-wrap: wrap; gap: 0 0.875rem; align-items: center; min-height: 3.4rem; color: var(--sota-muted); margin-block: 0.25rem 0.65rem; }
+.sota-catalog-summary .sota-link { font-size: 0.9rem; cursor: pointer; }
+.sota-shop-catalog > .sota-state { margin-bottom: 1rem; }
+.sota-product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2.5rem) clamp(0.75rem, 2vw, 1.65rem); }
+.sota-product-card { display: flex; flex-direction: column; align-items: flex-start; border-bottom: 1px solid var(--sota-line); padding-bottom: 1rem; min-width: 0; }
+.sota-product-link { width: 100%; }
+.sota-product-link h3 { font: 510 clamp(1.25rem, 2.3vw, 1.85rem)/1.04 var(--font-display), Georgia, serif; letter-spacing: -0.02em; margin-top: 0.32rem; overflow-wrap: anywhere; }
+.sota-product-link:hover h3 { text-decoration: underline; text-underline-offset: 0.15em; }
+.sota-product-media { position: relative; display: grid; place-items: center; aspect-ratio: 1.08; overflow: hidden; background:#ecdccd; }
+.sota-product-media img { transition: transform 240ms ease-out; }
+.sota-product-link:is(:hover,:focus-visible) img { transform:scale(1.055); }
+.sota-product-card > p:not(.sr-only) { flex: 1; }
+.sota-catalog-more { display: flex; justify-content: center; padding-top: 2rem; }
+@media (max-width: 1023px) { .sota-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 767px) {
+  .sota-shop-vitrine__inner { grid-template-columns:minmax(0,1fr); }
+  .sota-shop-vitrine .gallery-title em { display:inline; }
+  .sota-shop-vitrine__image { aspect-ratio:2.25; }
+  .sota-catalog-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sota-catalog-search { grid-column: 1 / -1; }
+  .sota-catalog-category { grid-column: 1 / -1; }
+  .sota-shop-catalog { padding-top: 1.15rem; }
+}
+@media (max-width: 639px) {
+  .sota-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sota-product-card .gallery-action { padding-inline: 0.45rem; font-size: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .sota-product-media img { transition: none; } }
+@media (prefers-reduced-motion:no-preference) {
+  .sota-shop-vitrine__image img { animation:sota-vitrine-opening .7s cubic-bezier(.2,.58,.35,1); }
+}
+@keyframes sota-vitrine-opening { from { transform:scale(1.055); opacity:.75; } }
