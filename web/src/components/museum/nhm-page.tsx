@@ -8,11 +8,11 @@ import { FloralCanvas } from "./floral-canvas"
 
 // ── Data ────────────────────────────────────────────────────────────────────
 const chapters = [
-  { name: "Thời đại Khủng long",         image: "/nhm/01.png" },
-  { name: "Hóa thạch Sự sống Cổ đại",    image: "/nhm/02.png" },
-  { name: "Bò sát Kỷ Trung sinh",        image: "/nhm/03.png" },
-  { name: "Phòng trưng bày Hóa thạch Biển", image: "/nhm/04.png" },
-  { name: "Những Khổng lồ Tiền sử",      image: "/nhm/05.png" },
+  { name: "Thời đại Khủng long",         image: "/nhm/01.webp" },
+  { name: "Hóa thạch Sự sống Cổ đại",    image: "/nhm/02.webp" },
+  { name: "Bò sát Kỷ Trung sinh",        image: "/nhm/03.webp" },
+  { name: "Phòng trưng bày Hóa thạch Biển", image: "/nhm/04.webp" },
+  { name: "Những Khổng lồ Tiền sử",      image: "/nhm/05.webp" },
 ]
 
 // ── Animation variants ───────────────────────────────────────────────────────
