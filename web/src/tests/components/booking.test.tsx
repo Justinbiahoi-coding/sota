@@ -146,7 +146,10 @@ describe("DatVePage end-to-end flow", () => {
     const nhmCard = await screen.findByRole("button", { name: /Bảo tàng Lịch sử Tự nhiên/i })
     fireEvent.click(nhmCard)
 
-    fireEvent.click(screen.getByRole("button", { name: /Chọn ngày và giờ/i }))
+    // Both step action and sticky pass quick action advance step cleanly
+    const passNextBtn = screen.getByRole("button", { name: /Tiếp tục bước 02/i })
+    expect(passNextBtn).not.toBeDisabled()
+    fireEvent.click(passNextBtn)
     expect(await screen.findByText(/01 · Chọn nhanh 7 ngày tới/i)).toBeInTheDocument()
 
     await waitFor(() => {
