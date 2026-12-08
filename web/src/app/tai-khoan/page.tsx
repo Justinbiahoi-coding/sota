@@ -8,8 +8,6 @@ import { createClient } from "@/lib/supabase/client"
 import { api } from "@/lib/api/client"
 import { formatVndOrPrice } from "@/app/cua-hang/page"
 import { cn } from "@/lib/utils"
-import { SpotlightCard } from "@/components/reactbits/spotlight-card"
-import { MuseumButton } from "@/components/reactbits/museum-button"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
 import { EntryQr } from "@/components/site/entry-qr"
 import { formatPrice } from "@/lib/mock-data"
@@ -325,13 +323,13 @@ function AccountContent() {
       <GalleryMasthead label={roleLabel} title={userName}>
         {(userEmail || userPhone) && <p className="gallery-lead break-words">{[userEmail, userPhone].filter(Boolean).join(" · ")}</p>}
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          {isAdmin && <MuseumButton href="/admin" variant="outline">Bảng điều khiển quản trị</MuseumButton>}
-          <MuseumButton onClick={handleLogout} variant="outline"><LogOut className="size-4" /> Đăng xuất</MuseumButton>
+          {isAdmin && <Link href="/admin" className="gallery-action">Bảng điều khiển quản trị</Link>}
+          <button type="button" onClick={handleLogout} className="gallery-action gallery-action-muted"><LogOut className="size-4" /> Đăng xuất</button>
         </div>
-        {logoutError && <p role="alert" className="mt-3 text-sm text-rose-200">{logoutError}</p>}
+        {logoutError && <p role="alert" className="mt-3 text-sm text-[#eb0400]">{logoutError}</p>}
       </GalleryMasthead>
       <div className="gallery-wrap grid items-start gap-7 py-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 lg:py-14">
-        <nav aria-label="Tài khoản" className="gallery-sheet flex flex-wrap gap-2 rounded-md p-2 lg:sticky lg:top-24 lg:flex-col">
+        <nav aria-label="Tài khoản" className="gallery-sheet flex flex-wrap gap-2 p-2 lg:sticky lg:top-32 lg:flex-col">
           {([
             { key: "tickets", label: "Vé của tôi", count: tickets.length, icon: TicketCheck },
             { key: "orders", label: "Đơn lưu niệm", count: orders.length, icon: ReceiptText },
@@ -342,8 +340,8 @@ function AccountContent() {
               href={"/tai-khoan?tab=" + key}
               scroll={false}
               aria-current={tab === key ? "page" : undefined}
-              className={cn("flex min-h-11 items-center gap-2.5 rounded-sm px-3 text-sm font-semibold transition-colors",
-                tab === key ? "bg-[#08162b] text-[#f7f4ec]" : "hover:bg-[#f7f4ec]")}
+              className={cn("flex min-h-11 items-center gap-2.5 rounded-[2px] px-3 text-sm font-semibold transition-colors",
+                tab === key ? "bg-black text-white" : "text-black hover:bg-[#f5f5f3]")}
             >
               <Icon className="size-4 shrink-0" /> {label}
               {"count" in meta && <span className="ml-auto font-mono text-xs tabular-nums">{meta.count}</span>}
@@ -351,7 +349,7 @@ function AccountContent() {
           ))}
         </nav>
         <section aria-labelledby="account-section">
-          <h2 id="account-section" className="mb-5 font-heading text-4xl">
+          <h2 id="account-section" className="mb-5 font-heading text-4xl font-semibold text-black">
             {tab === "tickets" ? "Vé tham quan" : tab === "orders" ? "Đơn lưu niệm" : "Hồ sơ & bảo mật"}
           </h2>
 
@@ -359,53 +357,54 @@ function AccountContent() {
       {tab === "tickets" && (
         <div>
           {tickets.length === 0 ? (
-            <div className="gallery-sheet rounded-md p-8 text-center">
-              <p className="font-heading text-2xl text-[#08162b]">Bạn chưa có vé tham quan nào.</p>
+            <div className="gallery-sheet p-8 text-center">
+              <p className="font-heading text-2xl text-black">Bạn chưa có vé tham quan nào.</p>
               <div className="mt-5">
-                <MuseumButton href="/dat-ve" variant="primary" size="md" icon>
+                <Link href="/dat-ve" className="gallery-action">
                   Đặt vé ngay
-                </MuseumButton>
+                </Link>
               </div>
             </div>
           ) : (
             <ul className="space-y-4">
               {tickets.map((tk) => (
                 <li key={tk.id ?? tk.code}>
-                  <SpotlightCard className="flex flex-wrap items-center justify-between gap-4 gallery-sheet p-5">
+                  <div className="gallery-sheet flex flex-wrap items-center justify-between gap-4 p-5 transition-colors hover:border-black">
                     <div>
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <p className="font-heading text-xl text-[#08162b] font-light">{tk.museum}</p>
+                        <p className="font-heading text-xl font-semibold text-black">{tk.museum}</p>
                         {tk.status && (
-                          <span className="rounded-full border border-emerald-500/35 bg-emerald-950/60 px-2.5 py-0.5 text-[0.65rem] font-medium text-emerald-300">
+                          <span className="border border-emerald-700/30 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800">
                             {TICKET_STATUS_LABEL[tk.status] ?? tk.status}
                           </span>
                         )}
                       </div>
-                      <p className="placard mt-1.5 text-xs text-stone-700">
+                      <p className="mt-1.5 font-mono text-xs text-stone-600">
                         {tk.date} · {tk.time}
                       </p>
                       <p className="mt-1.5 text-sm text-stone-700">
                         {tk.adults ? `${tk.adults} khách${tk.children ? ` (gồm ${tk.children} trẻ em)` : ""} · ` : ""}
-                        <span className="text-[#77531c] font-medium">
+                        <span className="font-semibold text-black">
                           {tk.demo ? formatPrice(tk.total) : tk.id ? new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(tk.total) : formatVndOrPrice(tk.total)}
                         </span>
                       </p>
-                      <p className="mt-1.5 font-mono text-xs tracking-widest text-stone-700 font-semibold">
+                      <p className="mt-1.5 font-mono text-xs font-bold tracking-widest text-black">
                         {tk.code}{" "}
                         {tk.invoice && (
-                          <span className="text-[0.68rem] font-normal text-emerald-400">· {tk.invoice}</span>
+                          <span className="font-normal text-stone-500">· {tk.invoice}</span>
                         )}
                       </p>
                     </div>
                     {tk.code && <button
+                      type="button"
                       onClick={() => { setQrTicket(tk); ticketDialog.current?.showModal() }}
                       className="gallery-action gallery-action-muted"
                       aria-haspopup="dialog"
                     >
-                      <TicketCheck className="size-5 text-[#08162b]" />
+                      <TicketCheck className="size-4 text-black" />
                       Xem mã QR
                     </button>}
-                  </SpotlightCard>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -417,43 +416,43 @@ function AccountContent() {
       {tab === "orders" && (
         <div>
           {orders.length === 0 ? (
-            <div className="gallery-sheet rounded-md p-8 text-center">
-              <p className="font-heading text-2xl text-[#08162b]">Bạn chưa có đơn hàng lưu niệm nào.</p>
+            <div className="gallery-sheet p-8 text-center">
+              <p className="font-heading text-2xl text-black">Bạn chưa có đơn hàng lưu niệm nào.</p>
               <div className="mt-5">
-                <MuseumButton href="/cua-hang" variant="primary" size="md" icon>
+                <Link href="/cua-hang" className="gallery-action">
                   Ghé cửa hàng
-                </MuseumButton>
+                </Link>
               </div>
             </div>
           ) : (
             <ul className="space-y-5">
               {orders.map((ord) => (
                 <li key={ord.id}>
-                  <details className="gallery-sheet group rounded-md" onToggle={(event) => {
+                  <details className="gallery-sheet group" onToggle={(event) => {
                     if (event.currentTarget.open) void loadOrderDetails(ord)
                   }}>
                     <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
                       <div className="min-w-0">
-                        <p className="break-all font-mono text-sm font-semibold text-[#77531c]">{ord.invoice || ord.id}</p>
-                        <p className="mt-1 text-sm text-stone-700">{new Date(ord.createdAt).toLocaleDateString("vi-VN")}</p>
+                        <p className="break-all font-mono text-sm font-bold text-black">{ord.invoice || ord.id}</p>
+                        <p className="mt-1 text-sm text-stone-600">{new Date(ord.createdAt).toLocaleDateString("vi-VN")}</p>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold">{ord.demo ? formatPrice(ord.total) : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(ord.total)}</p>
-                        <p className="mt-1 text-sm text-stone-700">{ord.demo ? "Đơn thử nghiệm" : ORDER_STATUS_LABEL[ord.status ?? ""] ?? ord.status}</p>
+                        <p className="font-semibold text-black">{ord.demo ? formatPrice(ord.total) : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(ord.total)}</p>
+                        <p className="mt-1 text-sm text-stone-600">{ord.demo ? "Đơn thử nghiệm" : ORDER_STATUS_LABEL[ord.status ?? ""] ?? ord.status}</p>
                       </div>
-                      <span className="text-sm font-semibold text-[#77531c] group-open:hidden">Xem chi tiết</span>
+                      <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#eb0400] group-open:hidden">Xem chi tiết</span>
                     </summary>
-                    <div className="border-t border-[#e1d8c7] p-5">
+                    <div className="border-t border-[#e5e5e5] p-5">
                       {orderDetails[ord.id] === "loading" && <p role="status">Đang tải vật phẩm…</p>}
                       {orderDetails[ord.id] === "error" && <button type="button" onClick={() => loadOrderDetails(ord)} className="gallery-action gallery-action-muted">Tải lại chi tiết đơn</button>}
-                      <ul className="divide-y divide-[#e1d8c7]">
+                      <ul className="divide-y divide-[#e5e5e5]">
                         {ord.items.map((item, idx) => (
                           <li key={item.productId ?? idx} className="flex justify-between gap-3 py-2 text-sm">
                             <span>{item.name}</span><span className="shrink-0 font-mono">× {item.qty}</span>
                           </li>
                         ))}
                       </ul>
-                      <p className="mt-3 text-sm text-stone-700">Người nhận: {ord.name} · {ord.address}</p>
+                      <p className="mt-3 text-sm text-stone-600">Người nhận: {ord.name} · {ord.address}</p>
                     </div>
                   </details>
                 </li>
@@ -466,12 +465,12 @@ function AccountContent() {
       {/* Profile & Security tab (UC09 & UC25) */}
       {tab === "profile" && (
         <div className="grid gap-6 md:grid-cols-2">
-          <SpotlightCard className="gallery-sheet p-6">
-            <h2 className="font-heading text-2xl text-[#08162b]">Thông tin cá nhân</h2>
-            <p className="mt-1 text-xs text-stone-700">Cập nhật tên hiển thị và số điện thoại liên hệ.</p>
+          <div className="gallery-sheet p-6">
+            <h2 className="font-heading text-2xl font-semibold text-black">Thông tin cá nhân</h2>
+            <p className="mt-1 text-xs text-stone-600">Cập nhật tên hiển thị và số điện thoại liên hệ.</p>
             <form onSubmit={handleSaveProfile} className="mt-5 space-y-4">
               <label className="block text-xs text-stone-700">
-                <span className="placard block mb-1.5">Họ và tên hiển thị</span>
+                <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-black">Họ và tên hiển thị</span>
                 <input
                   type="text"
                   required
@@ -481,7 +480,7 @@ function AccountContent() {
                 />
               </label>
               <label className="block text-xs text-stone-700">
-                <span className="placard block mb-1.5">Số điện thoại</span>
+                <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-black">Số điện thoại</span>
                 <input
                   type="tel"
                   value={phoneInput}
@@ -490,7 +489,7 @@ function AccountContent() {
                   className="gallery-control w-full px-3.5 py-2.5 text-base"
                 />
               </label>
-              {profileMsg && <p role="status" className="text-sm text-[#77531c]">{profileMsg}</p>}
+              {profileMsg && <p role="status" className="text-sm font-medium text-black">{profileMsg}</p>}
               <button
                 type="submit"
                 disabled={profileSaving}
@@ -499,17 +498,17 @@ function AccountContent() {
                 {profileSaving ? "Đang lưu…" : "Lưu thay đổi"}
               </button>
             </form>
-          </SpotlightCard>
+          </div>
 
-          <SpotlightCard className="gallery-sheet p-6">
+          <div className="gallery-sheet p-6">
             <div className="flex items-center gap-2">
-              <KeyRound className="size-5 text-[#d4af37]" />
-              <h2 className="font-heading text-2xl text-[#08162b]">Đổi mật khẩu</h2>
+              <KeyRound className="size-4 text-[#eb0400]" />
+              <h2 className="font-heading text-2xl font-semibold text-black">Đổi mật khẩu</h2>
             </div>
-            <p className="mt-1 text-xs text-stone-700">Thiết lập mật khẩu mới có độ dài tối thiểu 8 ký tự.</p>
+            <p className="mt-1 text-xs text-stone-600">Thiết lập mật khẩu mới có độ dài tối thiểu 8 ký tự.</p>
             <form onSubmit={handleChangePassword} className="mt-5 space-y-4">
               <label className="block text-xs text-stone-700">
-                <span className="placard block mb-1.5">Mật khẩu mới</span>
+                <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-black">Mật khẩu mới</span>
                 <input
                   type="password"
                   minLength={8}
@@ -520,7 +519,7 @@ function AccountContent() {
                 />
               </label>
               <label className="block text-xs text-stone-700">
-                <span className="placard block mb-1.5">Nhập lại mật khẩu mới</span>
+                <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-black">Nhập lại mật khẩu mới</span>
                 <input
                   type="password"
                   minLength={8}
@@ -530,7 +529,7 @@ function AccountContent() {
                   className="gallery-control w-full px-3.5 py-2.5 text-base"
                 />
               </label>
-              {pwMsg && <p role="status" className="text-sm text-[#77531c]">{pwMsg}</p>}
+              {pwMsg && <p role="status" className="text-sm font-medium text-black">{pwMsg}</p>}
               <button
                 type="submit"
                 disabled={pwSaving}
@@ -539,21 +538,21 @@ function AccountContent() {
                 {pwSaving ? "Đang cập nhật…" : "Cập nhật mật khẩu"}
               </button>
             </form>
-          </SpotlightCard>
+          </div>
         </div>
       )}
 
         </section>
       </div>
       <dialog ref={ticketDialog} aria-label="Mã vé tham quan" onClose={() => setQrTicket(null)}
-        className="gallery-sheet fixed inset-0 m-auto w-[min(90vw,28rem)] rounded-md p-7 text-center backdrop:bg-[#08162b]/70">
+        className="gallery-sheet fixed inset-0 m-auto w-[min(90vw,28rem)] p-7 text-center backdrop:bg-black/65">
         {qrTicket?.code && <div>
-          <button type="button" className="gallery-icon-button ml-auto flex" onClick={() => ticketDialog.current?.close()} aria-label="Đóng mã vé"><X className="size-5" /></button>
-          <h2 className="mt-4 font-heading text-3xl">{qrTicket.museum}</h2>
-          <p className="mt-1 text-sm text-stone-700">{qrTicket.date} · {qrTicket.time}</p>
-          <div className="mx-auto mt-4 flex w-fit justify-center border border-[#e1d8c7]"><EntryQr value={qrTicket.code} /></div>
-          <p className="mt-4 text-sm text-stone-700">Mã vào cổng</p>
-          <p className="mt-2 break-all border border-[#e1d8c7] bg-[#f7f4ec] p-4 font-mono text-2xl font-semibold text-[#77531c]">{qrTicket.code}</p>
+          <button type="button" className="gallery-icon-button ml-auto flex" onClick={() => ticketDialog.current?.close()} aria-label="Đóng mã vé"><X className="size-4" /></button>
+          <h2 className="mt-4 font-heading text-3xl font-semibold text-black">{qrTicket.museum}</h2>
+          <p className="mt-1 text-sm text-stone-600">{qrTicket.date} · {qrTicket.time}</p>
+          <div className="mx-auto mt-4 flex w-fit justify-center border border-[#d7d7d7] bg-white p-2"><EntryQr value={qrTicket.code} /></div>
+          <p className="mt-4 font-mono text-xs uppercase tracking-wider text-stone-500">Mã vào cổng</p>
+          <p className="mt-2 break-all border border-black bg-[#fafafa] p-4 font-mono text-2xl font-bold text-black">{qrTicket.code}</p>
         </div>}
       </dialog>
     </div>

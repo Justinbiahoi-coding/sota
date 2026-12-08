@@ -5,8 +5,6 @@ import Link from "next/link"
 import { useRef, useState, type FormEvent } from "react"
 import { Check, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
-import { RenaissanceCorners } from "@/components/renaissance/deco-assets"
-import { StarBorder } from "@/components/reactbits/star-border"
 import { useCart, type CartItem } from "@/lib/cart-context"
 import { products, museumBySlug, formatPrice } from "@/lib/mock-data"
 import { api, ApiClientError } from "@/lib/api/client"
@@ -134,35 +132,34 @@ export default function CartPage() {
       <GalleryMasthead label="Cửa hàng Smithsonian" title={<>Giỏ <em>hàng.</em></>} />
       <div className="gallery-wrap py-12 md:py-16">
         {receipt ? (
-          <section className="gallery-sheet relative mx-auto max-w-2xl rounded-md p-7 text-center sm:p-12" aria-labelledby="receipt-heading">
-            <RenaissanceCorners />
-            <Check aria-hidden="true" className="mx-auto mb-5 size-10 text-[#77531c]" />
-            <h2 id="receipt-heading" className="font-heading text-4xl">Đã xác nhận đơn hàng</h2>
-            <p className="mt-4 text-stone-700">{receipt.demo ? "Mã đơn thử nghiệm" : "Số hóa đơn"}</p>
-            <p className="mt-1 break-all font-mono text-xl font-semibold text-[#77531c]">{receipt.code}</p>
-            <p className="mt-4 text-stone-700">Thanh toán mô phỏng đã hoàn tất.</p>
+          <section className="gallery-sheet relative mx-auto max-w-2xl p-7 text-center sm:p-12" aria-labelledby="receipt-heading">
+            <Check aria-hidden="true" className="mx-auto mb-5 size-10 text-[#eb0400]" />
+            <h2 id="receipt-heading" className="font-heading text-4xl text-black">Đã xác nhận đơn hàng</h2>
+            <p className="mt-4 text-stone-600">{receipt.demo ? "Mã đơn thử nghiệm" : "Số hóa đơn"}</p>
+            <p className="mt-1 break-all font-mono text-xl font-bold text-black">{receipt.code}</p>
+            <p className="mt-4 text-stone-600">Thanh toán mô phỏng đã hoàn tất.</p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link className="gallery-action" href="/tai-khoan?tab=orders">Xem lịch sử đơn hàng</Link>
               {items.length > 0
-                ? <button onClick={() => setReceipt(null)} className="gallery-action gallery-action-muted">Về giỏ hàng</button>
+                ? <button type="button" onClick={() => setReceipt(null)} className="gallery-action gallery-action-muted">Về giỏ hàng</button>
                 : <Link href="/cua-hang" className="gallery-action gallery-action-muted">Tiếp tục mua sắm</Link>}
             </div>
           </section>
         ) : !hydrated ? (
           <p role="status">Đang tải giỏ hàng…</p>
         ) : selectedItems.length === 0 ? (
-          <section className="gallery-sheet relative mx-auto max-w-2xl rounded-md p-7 text-center sm:p-12">
-            <RenaissanceCorners />
-            <ShoppingBag aria-hidden="true" className="mx-auto mb-5 size-10 text-[#77531c]" />
-            <h2 className="font-heading text-4xl">Giỏ hàng đang trống</h2>
+          <section className="gallery-sheet relative mx-auto max-w-2xl p-7 text-center sm:p-12">
+            <ShoppingBag aria-hidden="true" className="mx-auto mb-5 size-10 text-black" />
+            <h2 className="font-heading text-4xl text-black">Giỏ hàng đang trống</h2>
+            <p className="mt-2 text-sm text-stone-600">Hãy chọn quà lưu niệm, bưu thiếp hoặc sách nghệ thuật từ cửa hàng Sota.</p>
             <Link className="gallery-action mt-6" href="/cua-hang">Khám phá quà lưu niệm</Link>
           </section>
         ) : (
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(20rem,1fr)] lg:gap-12">
             <section aria-labelledby="cart-items-title">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="cart-items-title" className="font-heading text-4xl">Vật phẩm đã chọn</h2>
-                <Link href="/cua-hang" className="text-sm font-semibold text-[#77531c] underline underline-offset-4">Tiếp tục mua sắm</Link>
+                <h2 id="cart-items-title" className="font-heading text-3xl font-semibold text-black">Vật phẩm đã chọn</h2>
+                <Link href="/cua-hang" className="font-mono text-xs font-bold uppercase tracking-wider text-black underline underline-offset-4 hover:text-[#eb0400]">Tiếp tục mua sắm</Link>
               </div>
               {groups.size > 1 && (
                 <label className="mt-5 grid gap-2 text-sm font-semibold">
@@ -178,15 +175,15 @@ export default function CartPage() {
                   </select>
                 </label>
               )}
-              <ul className="gallery-sheet mt-6 divide-y divide-[#e1d8c7] rounded-md px-4 sm:px-6">
+              <ul className="gallery-sheet mt-6 divide-y divide-[#e5e5e5] px-4 sm:px-6">
                 {selectedItems.map((item) => (
                   <li key={item.productId} className="grid grid-cols-[3.75rem_minmax(0,1fr)] items-start gap-3 py-4 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:gap-4">
-                    <div className="relative aspect-square overflow-hidden rounded-sm bg-[#f7f4ec]">
+                    <div className="relative aspect-square overflow-hidden border border-[#e5e5e5] bg-stone-100">
                       <Image src={item.image} alt="" fill sizes="80px" className="object-cover" />
                     </div>
                     <div>
-                      <p className="break-words font-heading text-xl leading-tight">{item.name}</p>
-                      <p className="mt-1 text-sm text-stone-700">{formatShopPrice(item.price, item.productId)} / món</p>
+                      <p className="break-words font-heading text-xl font-semibold leading-tight text-black">{item.name}</p>
+                      <p className="mt-1 text-sm text-stone-600">{formatShopPrice(item.price, item.productId)} / món</p>
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         <button type="button" disabled={submitting || item.qty <= 1} onClick={() => updateQty(item.productId, item.qty - 1)} className="gallery-icon-button" aria-label={"Giảm số lượng " + item.name}><Minus className="size-4" /></button>
                         <span className="w-7 text-center font-mono text-sm tabular-nums">{item.qty}</span>
@@ -194,14 +191,13 @@ export default function CartPage() {
                         <button type="button" disabled={submitting} onClick={() => removeItem(item.productId)} className="gallery-icon-button ml-1" aria-label={"Xóa " + item.name}><Trash2 className="size-4" /></button>
                       </div>
                     </div>
-                    <p className="col-start-2 font-semibold text-[#77531c] sm:col-start-3">{formatShopPrice(item.price * item.qty, item.productId)}</p>
+                    <p className="col-start-2 font-mono font-bold text-black sm:col-start-3">{formatShopPrice(item.price * item.qty, item.productId)}</p>
                   </li>
                 ))}
               </ul>
             </section>
-            <form onSubmit={submitOrder} className="gallery-sheet relative rounded-md p-5 sm:p-7 lg:sticky lg:top-24">
-              <RenaissanceCorners />
-              <h2 className="font-heading text-3xl">Giao hàng</h2>
+            <form onSubmit={submitOrder} className="gallery-sheet relative p-5 sm:p-7 lg:sticky lg:top-32">
+              <h2 className="font-heading text-3xl font-semibold text-black">Giao hàng</h2>
               <fieldset disabled={submitting} className="mt-5 min-w-0 space-y-4">
                 <label className="grid gap-1.5 text-sm font-semibold">
                   Họ và tên
@@ -216,16 +212,16 @@ export default function CartPage() {
                   <textarea name="address" autoComplete="street-address" rows={2} required className="gallery-control w-full p-3 text-base font-normal" />
                 </label>
               </fieldset>
-              <dl className="mt-6 space-y-2 border-t border-[#e1d8c7] pt-4">
+              <dl className="mt-6 space-y-2 border-t border-[#e5e5e5] pt-4">
                 <div className="flex justify-between gap-3"><dt>Tạm tính</dt><dd>{formatTotal(subtotal)}</dd></div>
                 <div className="flex justify-between gap-3"><dt>Phí vận chuyển</dt><dd>{formatTotal(shippingFee)}</dd></div>
-                <div className="flex flex-wrap justify-between gap-3 border-t border-[#e1d8c7] pt-3 text-lg font-semibold"><dt>Tổng thanh toán</dt><dd>{formatTotal(subtotal + shippingFee)}</dd></div>
+                <div className="flex flex-wrap justify-between gap-3 border-t border-[#e5e5e5] pt-3 text-lg font-semibold text-black"><dt>Tổng thanh toán</dt><dd>{formatTotal(subtotal + shippingFee)}</dd></div>
               </dl>
-              <p className="mt-3 text-sm text-stone-700">{isDemo ? "Giỏ dữ liệu mẫu · Thanh toán mô phỏng" : "Thanh toán mô phỏng"}</p>
-              {error && <p role="alert" className="mt-4 rounded-sm border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900">{error} {error.includes("đăng nhập") && <Link href="/dang-nhap" className="font-semibold underline">Đăng nhập</Link>}</p>}
-              <StarBorder type="submit" disabled={submitting} className="mt-5 min-h-12 w-full bg-[#d4af37] disabled:opacity-60">
+              <p className="mt-3 text-sm text-stone-600">{isDemo ? "Giỏ dữ liệu mẫu · Thanh toán mô phỏng" : "Thanh toán mô phỏng"}</p>
+              {error && <p role="alert" className="mt-4 border-l-2 border-[#eb0400] bg-rose-50 p-3 text-sm text-rose-900">{error} {error.includes("đăng nhập") && <Link href="/dang-nhap" className="font-semibold underline">Đăng nhập</Link>}</p>}
+              <button type="submit" disabled={submitting} className="gallery-action mt-5 min-h-12 w-full disabled:opacity-60">
                 {submitting ? "Đang xác nhận…" : "Xác nhận đặt hàng"}
-              </StarBorder>
+              </button>
             </form>
           </div>
         )}

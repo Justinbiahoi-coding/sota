@@ -28,12 +28,6 @@ import { api } from "@/lib/api/client"
 import { cn } from "@/lib/utils"
 import { formatShopPrice } from "@/lib/shop-price"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
-import { MuseumButton } from "@/components/reactbits/museum-button"
-import {
-  BrassPlacardPin,
-  RenaissanceCorners,
-  GildedMuseumFrame,
-} from "@/components/renaissance/deco-assets"
 import { Shop3DGallery } from "@/components/shop/shop-gallery-3d"
 
 const VI_TO_DB_SLUG: Record<string, string> = {
@@ -140,70 +134,65 @@ function ProductCard({
   const viSlug = DB_TO_VI_SLUG[product.museumSlug] ?? product.museumSlug
 
   return (
-    <div className="gallery-sheet group relative flex flex-col justify-between rounded-md p-3.5 transition-[transform,box-shadow] duration-300 hover:shadow-lg motion-safe:hover:-translate-y-0.5">
-      <RenaissanceCorners />
-
+    <div className="gallery-sheet group relative flex flex-col justify-between p-3.5 transition-colors hover:border-black">
       <div>
-        <Link href={`/cua-hang/${product.slug}`}>
-          <GildedMuseumFrame className="w-full">
-            <div className="relative aspect-[5/4] w-full bg-[#efe7d6]">
-              <Image
-                src={product.image}
-                alt={product.name}
-                fill
-                className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.025]"
-                sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,25vw"
-                loading="lazy"
-              />
-            </div>
-          </GildedMuseumFrame>
+        <Link href={`/cua-hang/${product.slug}`} className="block border border-[#e5e5e5] bg-[#f7f7f5]">
+          <div className="relative aspect-[5/4] w-full overflow-hidden">
+            <Image
+              src={product.image}
+              alt={product.name}
+              fill
+              className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
+              sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,25vw"
+              loading="lazy"
+            />
+          </div>
         </Link>
 
-        <div className="pt-3">
-          <div className="flex flex-wrap items-center justify-between gap-1 text-[0.65rem]">
-            <div className="flex items-center gap-1">
-              <BrassPlacardPin />
-              <p className="placard text-stone-500 font-mono">{product.category}</p>
-            </div>
+        <div className="pt-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#eb0400]">
+              {product.category}
+            </p>
             {product.museumSlug && (
               <button
                 type="button"
                 onClick={() => onSelectMuseum?.(viSlug)}
                 title={`Lọc theo ${museumName}`}
-                className="inline-flex items-center gap-1 rounded-md border border-[#d4af37]/40 bg-[#d4af37]/10 px-2 py-0.5 text-[0.62rem] font-medium text-[#92400e] hover:bg-[#d4af37] hover:text-[#08162b] transition-colors"
+                className="inline-flex items-center gap-1 border border-[#d7d7d7] bg-[#fafafa] px-2 py-0.5 font-mono text-[10px] font-medium text-stone-600 transition-colors hover:border-black hover:text-black cursor-pointer"
               >
-                <Landmark className="size-2.5" />
+                <Landmark className="size-2.5" aria-hidden="true" />
                 <span className="line-clamp-1 max-w-[110px]">{museumName}</span>
               </button>
             )}
           </div>
 
           <Link href={`/cua-hang/${product.slug}`}>
-            <h3 className="mt-2 font-heading text-[1.3rem] leading-snug text-[#08162b] hover:text-[#77531c] transition-colors">
+            <h3 className="mt-2 font-heading text-xl font-semibold leading-snug text-black transition-colors hover:text-[#eb0400]">
               {product.name}
             </h3>
           </Link>
-          <p className="mt-2 font-heading text-lg font-semibold text-[#92400e]">
+          <p className="mt-1.5 font-mono text-sm font-bold text-black">
             {formatShopPrice(product.price, product.id)}
           </p>
         </div>
       </div>
 
-      <div className="pt-3">
+      <div className="pt-4">
         <button
           type="button"
           onClick={handleAdd}
           disabled={available <= 0}
           className={cn(
-            "flex w-full items-center justify-center gap-2 min-h-11 rounded-md px-3 py-2 text-sm font-semibold transition-colors",
+            "flex w-full min-h-10 items-center justify-center gap-2 rounded-[2px] px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] transition-colors cursor-pointer",
             added
-              ? "border border-emerald-600 bg-emerald-50 text-emerald-700 shadow-sm"
+              ? "border border-emerald-700 bg-emerald-50 text-emerald-800"
               : product.inventory === 0
-                ? "cursor-not-allowed border border-stone-200 opacity-40 text-stone-400"
-                : "border border-[#d3c8b5] bg-[#f7f4ec] text-[#08162b] hover:border-[#08162b] hover:bg-[#08162b] hover:text-white",
+                ? "cursor-not-allowed border border-stone-200 bg-stone-50 text-stone-400"
+                : "border border-black bg-black text-white hover:border-[#eb0400] hover:bg-[#eb0400]",
           )}
         >
-          {added ? <Check className="size-3.5 text-emerald-600" /> : <ShoppingBag className="size-3.5" />}
+          {added ? <Check className="size-3.5 text-emerald-700" /> : <ShoppingBag className="size-3.5" />}
           {added ? "Đã vào giỏ!" : product.inventory === 0 ? "Hết hàng" : available <= 0 ? "Đã chọn hết số lượng" : "Thêm vào giỏ"}
         </button>
       </div>
@@ -213,18 +202,17 @@ function ProductCard({
 
 function ProductSkeleton() {
   return (
-    <div className="relative flex flex-col justify-between rounded-xl border border-[#d4af37]/20 bg-white/70 p-3.5 shadow-sm animate-pulse">
-      <RenaissanceCorners />
+    <div className="gallery-sheet flex flex-col justify-between p-3.5 animate-pulse">
       <div>
-        <div className="relative aspect-square w-full rounded-md bg-stone-200/80" />
+        <div className="relative aspect-square w-full bg-stone-200" />
         <div className="pt-3 space-y-2">
-          <div className="h-3 w-1/3 rounded bg-stone-200" />
-          <div className="h-4 w-3/4 rounded bg-stone-200" />
-          <div className="h-5 w-1/2 rounded bg-stone-200" />
+          <div className="h-3 w-1/3 bg-stone-200" />
+          <div className="h-4 w-3/4 bg-stone-200" />
+          <div className="h-5 w-1/2 bg-stone-200" />
         </div>
       </div>
       <div className="pt-3">
-        <div className="h-8 w-full rounded-full bg-stone-200" />
+        <div className="h-10 w-full bg-stone-200" />
       </div>
     </div>
   )
@@ -305,7 +293,7 @@ function ShopContent() {
               image:
                 cachedMediaUrls.get(p.id) ??
                 initialMatch?.image ??
-                "https://images.unsplash.com/photo-1544816155-12df9643f363?w=800&q=80",
+                "/fossil-hall.webp",
               inventory: p.stock_quantity ?? 0,
               museumSlug: p.museumSlug,
               inspiredByArtifactId: null,
@@ -482,18 +470,21 @@ function ShopContent() {
         image="/map-art-cua-hang.webp"
       >
         <div className="mt-7 flex flex-wrap gap-3">
-          <MuseumButton href="#bo-suu-tap" variant="primary" size="md">Xem sản phẩm</MuseumButton>
+          <a href="#bo-suu-tap" className="gallery-action">Xem sản phẩm</a>
           {museumName && (
-            <MuseumButton href={"/bao-tang/" + selectedMuseum} variant="outline" size="md">
+            <Link
+              href={selectedMuseum === "lich-su-tu-nhien" || selectedMuseum === "hang-khong-vu-tru" ? `/bao-tang/${selectedMuseum}` : "/kham-pha"}
+              className="gallery-action gallery-action-muted"
+            >
               Về bảo tàng
-            </MuseumButton>
+            </Link>
           )}
         </div>
       </GalleryMasthead>
 
-      <section id="bo-suu-tap" className="gallery-wrap scroll-mt-24 py-12 md:py-16" aria-labelledby="catalog-title">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <h2 id="catalog-title" className="font-heading text-4xl font-normal tracking-tight md:text-5xl">Danh mục lưu niệm</h2>
+      <section id="bo-suu-tap" className="gallery-wrap scroll-mt-32 py-12 md:py-16" aria-labelledby="catalog-title">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-t-2 border-black pt-4">
+          <h2 id="catalog-title" className="font-heading text-4xl font-semibold tracking-tight text-black md:text-5xl">Danh mục lưu niệm</h2>
           <label className="grid w-full gap-1.5 text-sm font-semibold sm:w-auto">
             Bảo tàng
             <select
@@ -508,7 +499,7 @@ function ShopContent() {
         </div>
 
       {/* Controls: Search Bar & View Switch */}
-      <div className="gallery-sheet mb-5 flex flex-wrap items-center justify-between gap-4 rounded-md p-4">
+      <div className="gallery-sheet mb-5 flex flex-wrap items-center justify-between gap-4 p-4">
         {/* Search Bar */}
         <div className="relative w-full max-w-md">
           <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
@@ -518,13 +509,14 @@ function ShopContent() {
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Tìm quà lưu niệm"
             placeholder="Tìm theo tên vật phẩm…"
-            className="gallery-control w-full pl-10 pr-10 text-base placeholder:text-stone-500 [&::-webkit-search-cancel-button]:hidden"
+            className="gallery-control w-full pl-10 pr-10 text-base placeholder:text-stone-400 [&::-webkit-search-cancel-button]:hidden"
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Xóa từ khóa"
-              className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center text-stone-600 hover:text-[#08162b]"
+              className="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center text-stone-600 hover:text-black"
             >
               <X className="size-4" />
             </button>
@@ -535,7 +527,7 @@ function ShopContent() {
         <div className="flex flex-wrap items-center gap-3">
           {/* Sort Selector */}
           <div className="gallery-control flex items-center gap-2 px-3 text-sm">
-            <ArrowUpDown className="size-3 text-[#d4af37]" />
+            <ArrowUpDown className="size-3 text-stone-600" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
@@ -552,26 +544,28 @@ function ShopContent() {
           {/* View toggle */}
           <div className="flex gap-1.5">
             <button
+              type="button"
               onClick={() => setView("grid")}
               aria-pressed={view === "grid"}
               className={cn(
-                "flex items-center gap-1.5 min-h-11 rounded-md border px-3 py-2 text-sm transition-colors",
+                "flex items-center gap-1.5 min-h-11 rounded-[2px] border px-3 py-2 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer",
                 view === "grid"
-                  ? "border-[#08162b] bg-[#08162b] text-[#f7f4ec] font-semibold"
-                  : "border-[#d3c8b5] bg-white text-[#08162b] hover:border-[#967331]"
+                  ? "border-black bg-black text-white font-bold"
+                  : "border-[#d7d7d7] bg-white text-black hover:border-black"
               )}
             >
               <LayoutGrid className="size-3.5" />
               Danh sách
             </button>
             <button
+              type="button"
               onClick={() => setView("gallery")}
               aria-pressed={view === "gallery"}
               className={cn(
-                "flex items-center gap-1.5 min-h-11 rounded-md border px-3 py-2 text-sm transition-colors",
+                "flex items-center gap-1.5 min-h-11 rounded-[2px] border px-3 py-2 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer",
                 view === "gallery"
-                  ? "border-[#08162b] bg-[#08162b] text-[#f7f4ec] font-semibold"
-                  : "border-[#d3c8b5] bg-white text-[#08162b] hover:border-[#967331]"
+                  ? "border-black bg-black text-white font-bold"
+                  : "border-[#d7d7d7] bg-white text-black hover:border-black"
               )}
             >
               <Boxes className="size-3.5" />
@@ -590,19 +584,20 @@ function ShopContent() {
       {view === "grid" && (
         <>
           {/* Category filter pills */}
-          <div className="mb-8 flex flex-wrap gap-2.5">
+          <div className="mb-8 flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => {
               const count = categoryCounts[cat.value] ?? 0
               return (
                 <button
+                  type="button"
                   key={cat.value}
                   onClick={() => setCategory(cat.value)}
                   aria-pressed={category === cat.value}
                   className={cn(
-                    "min-h-11 rounded-full border px-4 py-2 text-sm transition-colors font-medium",
+                    "min-h-10 rounded-[2px] border px-4 py-2 font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer",
                     category === cat.value
-                      ? "border-[#08162b] bg-[#08162b] text-[#f7f4ec] font-semibold"
-                      : "border-[#d3c8b5] bg-white text-[#08162b] hover:border-[#967331]"
+                      ? "border-black bg-black text-white font-bold"
+                      : "border-[#d7d7d7] bg-white text-stone-700 hover:border-black hover:text-black"
                   )}
                 >
                   {cat.label} {count > 0 && `(${count})`}
@@ -611,10 +606,10 @@ function ShopContent() {
             })}
           </div>
 
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 text-sm text-stone-700">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 text-sm text-stone-600">
             <p aria-live="polite">{isLoading ? "Đang tải danh mục…" : `Hiển thị ${visibleProducts.length} / ${filtered.length} vật phẩm`}</p>
             {filtersActive && (
-              <button type="button" onClick={resetFilters} className="min-h-11 text-[#77531c] underline underline-offset-4">
+              <button type="button" onClick={resetFilters} className="min-h-10 font-mono text-xs font-bold uppercase tracking-wider text-black underline underline-offset-4 hover:text-[#eb0400]">
                 Xóa bộ lọc
               </button>
             )}
@@ -628,9 +623,8 @@ function ShopContent() {
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="relative overflow-hidden rounded-2xl border border-stone-200 bg-white py-24 text-center shadow-sm">
-              <RenaissanceCorners />
-              <p className="font-heading text-2xl font-light text-stone-800">
+            <div className="gallery-sheet py-24 text-center">
+              <p className="font-heading text-2xl font-semibold text-black">
                 Không tìm thấy vật phẩm nào phù hợp
               </p>
               <p className="mt-2 text-sm text-stone-500">
@@ -640,8 +634,9 @@ function ShopContent() {
               </p>
               {(searchQuery || category !== "all" || selectedMuseum !== "all") && (
                 <button
+                  type="button"
                   onClick={resetFilters}
-                  className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#d4af37] bg-[#d4af37] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#08162b] shadow-sm hover:bg-[#e0be47]"
+                  className="gallery-action mt-6"
                 >
                   Xem tất cả vật phẩm
                 </button>
@@ -663,26 +658,26 @@ function ShopContent() {
               {/* Progressive Load Trigger / Sentinel */}
               <div
                 ref={loadMoreRef}
-                className="mt-12 flex flex-col items-center justify-center gap-3 py-6 text-xs text-stone-400"
+                className="mt-12 flex flex-col items-center justify-center gap-3 py-6 text-xs text-stone-500"
               >
                 {hasMore ? (
                   <>
-                    <div className="flex items-center gap-2 text-stone-300">
-                      <Loader2 className="size-4 animate-spin text-[#d4af37]" />
+                    <div className="flex items-center gap-2 text-stone-500">
+                      <Loader2 className="size-4 animate-spin text-black" />
                       <span>Cuộn xuống để tải thêm hoặc nhấn nút bên dưới...</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setVisibleCount((prev) => Math.min(prev + CHUNK_SIZE, filtered.length))}
-                      className="mt-2 inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#08162b]/90 px-6 py-2.5 text-xs font-medium text-[#fbe396] shadow-md hover:border-[#d4af37] hover:bg-[#d4af37] hover:text-[#08162b] transition-all"
+                      className="gallery-action mt-2"
                     >
                       <ChevronDown className="size-3.5" />
                       Tải thêm {Math.min(CHUNK_SIZE, filtered.length - visibleCount)} vật phẩm ({visibleCount}/{filtered.length})
                     </button>
                   </>
                 ) : (
-                  <p className="placard text-[0.72rem] tracking-wider text-stone-500 font-mono">
-                    ✦ Đã hiển thị toàn bộ {filtered.length} vật phẩm của cửa hàng
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-stone-500">
+                    Đã hiển thị toàn bộ {filtered.length} vật phẩm của cửa hàng
                   </p>
                 )}
               </div>
