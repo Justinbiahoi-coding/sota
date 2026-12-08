@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import type * as T from "three"
 import "./gallery-walkthrough.css"
-import { museums } from "@/lib/mock-data"
 
 type ArtworkDef = {
   id: string
@@ -97,40 +96,23 @@ function interpKeyframes(keys: CamKey[], p: number, out: { position: [number, nu
   return out
 }
 
-const SESSION_KEY = "sota-gallery-played"
-
 const FLORAL_COLORS = ["#D9603A", "#EB6F70", "#F28C5B", "#F07A5A", "#C8503A", "#D9C3A0"]
 const SMITHSONIAN_LETTERS = "SMITHSONIAN".split("")
 
-export function GalleryWalkthroughHero() {
-  const sectionRef = useRef<HTMLDivElement>(null)
+export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
+  const sectionRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const heroOverlayRef = useRef<HTMLDivElement>(null)
   const florCanvasRef = useRef<HTMLCanvasElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const [skipGallery, setSkipGallery] = useState(false)
   const [loadProgress, setLoadProgress] = useState(0)
   const [dismissed, setDismissed] = useState(false)
   const [atFinale, setAtFinale] = useState(false)
   const atFinaleRef = useRef(false)
-  const [collapsed, setCollapsed] = useState(false)
-  const collapseRef = useRef(false)
+  const [failed, setFailed] = useState(false)
 
   const finaleArt = ARTWORKS[ARTWORKS.length - 1]
-
-  function handleSkip() {
-    try { sessionStorage.setItem(SESSION_KEY, "1") } catch { /* ignore */ }
-    window.dispatchEvent(new CustomEvent("sota:gallery-done"))
-    collapseRef.current = true
-    atFinaleRef.current = true
-    setLoadProgress(1)
-    setDismissed(true)
-    setAtFinale(true)
-    setCollapsed(true)
-    setSkipGallery(true)
-    window.scrollTo({ top: 0, behavior: "instant" })
-  }
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -462,47 +444,10 @@ export function GalleryWalkthroughHero() {
       }
     }
 
-    let alreadySeen = skipGallery
-    if (!alreadySeen) {
-      try {
-        if (sessionStorage.getItem(SESSION_KEY) === "1") {
-          alreadySeen = true
-          setSkipGallery(true) // eslint-disable-line react-hooks/set-state-in-effect
-        }
-      } catch { /* ignore */ }
-    }
-
-    if (alreadySeen) {
-      queueMicrotask(() => {
-        setLoadProgress(1)
-        setDismissed(true)
-      })
-      const disposedRef = { current: false }
-      let stopFlor: (() => void) | undefined
-      stage.style.setProperty("--cwf-early", "1")
-      stage.style.setProperty("--cwf-late", "1")
-      stage.style.setProperty("--intro-opacity", "0")
-      stage.style.setProperty("--canvas-opacity", "0")
-      heroOverlay.style.transform = "translate3d(0px,0px,0)"
-      heroOverlay.style.width = "100%"; heroOverlay.style.height = "100%"
-      heroOverlay.style.opacity = "1"; heroOverlay.style.visibility = "visible"
-      stage.classList.add("cwf-letters-active")
-      const timerId = setTimeout(() => { stopFlor = startFlorAnim(disposedRef) }, 350)
-      return () => {
-        disposedRef.current = true
-        clearTimeout(timerId)
-        stopFlor?.()
-      }
-    }
     let disposed = false
     const disposedRef = { current: false }
     let stopFlor: (() => void) | undefined
-    const failsafeTimer = setTimeout(() => {
-      if (!disposed) {
-        setLoadProgress(1)
-        setDismissed(true)
-      }
-    }, 900)
+    let revealTimer: ReturnType<typeof setTimeout> | undefined
 
     void Promise.all([
       import("three"),
@@ -514,13 +459,13 @@ export function GalleryWalkthroughHero() {
 
       // ── renderer (matches DW: no alpha, no stencil, capped dpr) ──
       const isMobileDevice = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches
-      const maxDpr = isMobileDevice ? 1.25 : 1.6
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false, powerPreference: "high-performance" })
+      const maxDpr = isMobileDevice ? 1 : 1.45
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobileDevice, alpha: false, stencil: false, powerPreference: "default" })
       renderer.setPixelRatio(Math.min(devicePixelRatio, maxDpr))
       renderer.outputColorSpace = THREE.SRGBColorSpace
       renderer.toneMapping = THREE.ACESFilmicToneMapping
       renderer.toneMappingExposure = 1.05
-      renderer.shadowMap.enabled = true
+      renderer.shadowMap.enabled = !isMobileDevice
       renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
       const scene = new THREE.Scene()
@@ -532,10 +477,10 @@ export function GalleryWalkthroughHero() {
 
       // ── loading manager ────────────────────────────────────
       const finishLoading = () => {
-        clearTimeout(failsafeTimer)
+        clearTimeout(revealTimer)
         if (!disposed) {
           setLoadProgress(1)
-          setTimeout(() => { if (!disposed) setDismissed(true) }, 250)
+          setDismissed(true)
         }
       }
       const manager = new THREE.LoadingManager()
@@ -658,7 +603,6 @@ export function GalleryWalkthroughHero() {
         tex.colorSpace = THREE.SRGBColorSpace
         tex.anisotropy = 8
 
-        const isFinale = !!art.hero
         const fw = art.width, fh = art.height
         const frameThick = art.frameThickness
         const depth = art.frame === "canvas" ? 0.055 : 0.085
@@ -794,26 +738,13 @@ export function GalleryWalkthroughHero() {
 
       let rafHandle = 0
       let florStarted = false
-      let scrollLock = -1
-      let locking = false
-      const root = document.documentElement
+      let florTimer: ReturnType<typeof setTimeout> | undefined
       const onScroll = () => {
-        if (collapseRef.current || locking) return
         const rect = section.getBoundingClientRect()
-        const scrollable = Math.max(rect.height - window.innerHeight, 1)
-        const rawP = Math.min(1, Math.max(0, -rect.top / scrollable))
-        // Record lock position first time gallery completes
-        if (rawP >= 0.99 && scrollLock < 0) scrollLock = window.scrollY
-        // Clamp scroll back to lock position
-        if (scrollLock >= 0 && window.scrollY < scrollLock - 2) {
-          locking = true
-          window.scrollTo({ top: scrollLock, behavior: "instant" })
-          locking = false
-          return
-        }
-        targetProgress = rawP
-        const inGallery = rect.top < 10 && rect.bottom > window.innerHeight
-        root.classList.toggle("gallery-active", inGallery)
+        const stickyTop = parseFloat(getComputedStyle(stage).top) || 0
+        const scrollable = Math.max(section.offsetHeight - stage.offsetHeight, 1)
+        targetProgress = Math.min(1, Math.max(0, (stickyTop - rect.top) / scrollable))
+        stage.style.setProperty("--journey-progress", String(targetProgress))
       }
       window.addEventListener("scroll", onScroll, { passive: true })
       onScroll()
@@ -822,7 +753,13 @@ export function GalleryWalkthroughHero() {
       const heroVisObs = new IntersectionObserver(
         (entries) => {
           heroVisible = entries[0]?.isIntersecting ?? true
-          if (heroVisible && !disposed && !collapseRef.current && !rafHandle) {
+          if (!heroVisible) {
+            clearTimeout(florTimer)
+            stopFlor?.()
+            stopFlor = undefined
+            florStarted = false
+          }
+          if (heroVisible && !disposed && !rafHandle) {
             rafHandle = requestAnimationFrame(animate)
           }
         },
@@ -831,7 +768,7 @@ export function GalleryWalkthroughHero() {
       heroVisObs.observe(section)
 
       const animate = () => {
-        if (disposed || collapseRef.current || !heroVisible) {
+        if (disposed || !heroVisible) {
           rafHandle = 0
           return
         }
@@ -873,20 +810,13 @@ export function GalleryWalkthroughHero() {
         if (lateOp > 0.08 && !florStarted) {
           florStarted = true
           stage.classList.add("cwf-letters-active")
-          setTimeout(() => { stopFlor = startFlorAnim(disposedRef) }, 600)
+          florTimer = setTimeout(() => { stopFlor = startFlorAnim(disposedRef) }, 600)
         }
 
-        // mark session once fully at finale
-        if (p >= 0.99 && !atFinaleRef.current) {
-          atFinaleRef.current = true
-          setAtFinale(true)
-          try { sessionStorage.setItem(SESSION_KEY, "1") } catch { /* ignore */ }
-          window.dispatchEvent(new CustomEvent("sota:gallery-done"))
-          setTimeout(() => {
-            collapseRef.current = true
-            setCollapsed(true)
-            window.scrollTo({ top: 0, behavior: "instant" })
-          }, 150)
+        const finaleVisible = p >= 0.95
+        if (finaleVisible !== atFinaleRef.current) {
+          atFinaleRef.current = finaleVisible
+          setAtFinale(finaleVisible)
         }
 
         // hero projection
@@ -922,17 +852,19 @@ export function GalleryWalkthroughHero() {
         renderer.render(scene, camera)
       }
       animate()
+      revealTimer = setTimeout(finishLoading, 900)
 
       // ── cleanup ────────────────────────────────────────────
       const cleanup = () => {
         disposed = true
         disposedRef.current = true
+        clearTimeout(revealTimer)
+        clearTimeout(florTimer)
         stopFlor?.()
         heroVisObs.disconnect()
         if (rafHandle) cancelAnimationFrame(rafHandle)
         window.removeEventListener("scroll", onScroll)
         obs.disconnect()
-        root.classList.remove("gallery-active")
         renderer.dispose()
         textures.forEach(t => t.dispose())
         scene.traverse((obj) => {
@@ -944,124 +876,58 @@ export function GalleryWalkthroughHero() {
         })
       }
       ;(canvas as unknown as { __gc?: () => void }).__gc = cleanup
+    }).catch(() => {
+      if (!disposed) {
+        setDismissed(true)
+        setFailed(true)
+      }
     })
 
     return () => {
       disposed = true
       disposedRef.current = true
-      clearTimeout(failsafeTimer)
+      clearTimeout(revealTimer)
       ;(canvas as unknown as { __gc?: () => void }).__gc?.()
     }
-  }, [skipGallery])
+  }, [finaleArt])
 
   return (
-    <>
-      <section ref={sectionRef} className="gallery-journey" style={{ height: (skipGallery || collapsed) ? "calc(100svh - 112px)" : "300svh" }} aria-labelledby="gallery-title">
-        <div
-          className={`gallery-stage${(skipGallery || atFinale) ? " cwf-letters-active" : ""}${skipGallery ? " cwf-letters-instant" : ""}`}
-          ref={stageRef}
-          style={{
-            "--cwf-early": skipGallery ? "1" : "0",
-            "--cwf-late": skipGallery ? "1" : "0",
-            "--intro-opacity": skipGallery ? "0" : "1",
-            "--canvas-opacity": skipGallery ? "0" : "1",
-          } as React.CSSProperties}
-        >
-          <div className="gallery-canvas-shell" aria-hidden="true">
-            <canvas ref={canvasRef} />
-          </div>
+    <section ref={sectionRef} className="gallery-journey" data-failed={failed} aria-labelledby="gallery-title">
+      <div className={`gallery-stage${atFinale ? " cwf-letters-active" : ""}`} ref={stageRef}>
+        <div className="gallery-canvas-shell" aria-hidden="true"><canvas ref={canvasRef} /></div>
+        <div className="gallery-exposure" aria-hidden="true" />
+        <button type="button" onClick={onExit} className="gallery-journey__leave">Rời phòng triển lãm</button>
 
-          <div className="gallery-exposure" aria-hidden="true" />
-
-          {!skipGallery && !atFinale && (
-            <button
-              type="button"
-              onClick={handleSkip}
-              style={{
-                position: "absolute", top: 20, right: 24, zIndex: 55,
-                background: "rgba(0,0,0,0.78)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
-                color: "#ffffff", border: "1px solid rgba(255,255,255,0.4)",
-                borderRadius: 2, padding: "8px 16px", fontSize: "11px", fontWeight: 700,
-                fontFamily: "var(--font-mono, monospace)", letterSpacing: "0.1em",
-                textTransform: "uppercase", cursor: "pointer", pointerEvents: "auto",
-              }}
-              aria-label="Bỏ qua giới thiệu 3D"
-            >
-              Bỏ qua giới thiệu →
-            </button>
-          )}
-
-          <div className="gallery-intro">
-            <p className="gallery-intro__eyebrow">Smithsonian Institution · Washington, D.C.</p>
-            <h1 id="gallery-title">
-              An exhibition<br />in motion.
-            </h1>
-            <p className="gallery-intro__location">Washington · 2026</p>
-          </div>
-
-          <div className="scroll-cue" aria-hidden="true">
-            <span>Scroll to enter</span>
-            <i />
-          </div>
-
-          <div
-            ref={heroOverlayRef}
-            className="hero-projection"
-            aria-hidden="true"
-            style={skipGallery ? { opacity: 1, visibility: "visible", width: "100%", height: "100%", transform: "translate3d(0px,0px,0)" } : { opacity: 0, visibility: "hidden" }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={FINALE.image} alt="" />
-          </div>
-
-          <div className="hero-handoff-metadata">
-            {/* floral poppy canvas — letterbloom effect over SMITHSONIAN */}
-            <canvas ref={florCanvasRef} className="cwf-floral-canvas" role="presentation" />
-
-            {/* SMITHSONIAN — typewriter reveal */}
-            <h2 ref={titleRef} className="cwf-main-title">
-              {SMITHSONIAN_LETTERS.map((ch, i) => (
-                <span key={i} className="cwf-letter" style={{ "--i": String(i) } as React.CSSProperties}>
-                  {ch}
-                </span>
-              ))}
-            </h2>
-
-            <p className="cwf-subtitle">
-              Khám phá di sản văn hoá nhân loại<br />
-              qua 6 bảo tàng Smithsonian
-            </p>
-
-            <div className="cwf-cta-row">
-              <Link href="/kham-pha" className="cwf-cta-btn" style={{ pointerEvents: "auto" }}>
-                Khám phá 6 bảo tàng →
-              </Link>
-            </div>
-
-            <p className="cwf-status">Mở cửa hàng ngày · 10:00 — 17:30 · Washington D.C.</p>
-
-            <div className="cwf-scroll-more">
-              <span>Scroll for more</span>
-              <i />
-            </div>
-
-            <div className="cwf-stats">
-              <span>{museums.length} bảo tàng &amp; <strong>37+ hiện vật 3D</strong></span>
-            </div>
-          </div>
+        <div className="gallery-intro">
+          <p className="gallery-intro__eyebrow">Space of the Art · Smithsonian</p>
+          <h2 id="gallery-title">Đi qua từng<br /><em>khung tranh.</em></h2>
+          {failed && <p role="status">Khung nhìn 3D chưa sẵn sàng trên thiết bị này.</p>}
+          {!failed && <p className="gallery-intro__location">Cuộn để đi qua phòng tranh</p>}
         </div>
-      </section>
 
-      <div className={`gallery-loader${(dismissed || skipGallery) ? " is-dismissed" : ""}`} aria-hidden={dismissed || skipGallery}>
-        <div className="gallery-loader__wordmark">Sota</div>
-        <div className="gallery-loader__status">
-          <span>Loading exhibition</span>
-          <span>{Math.round(loadProgress * 100)}%</span>
+        <div className="scroll-cue" aria-hidden="true"><span>Cuộn để đi tiếp</span><i /></div>
+
+        <div ref={heroOverlayRef} className="hero-projection" aria-hidden="true" style={{ opacity: 0, visibility: "hidden" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={FINALE.image} alt="" />
         </div>
-        <div className="gallery-loader__track">
-          <span style={{ transform: `scaleX(${Math.max(loadProgress, 0.02)})` }} />
+
+        <div className="hero-handoff-metadata" aria-hidden={!atFinale}>
+          <canvas ref={florCanvasRef} className="cwf-floral-canvas" role="presentation" />
+          <h2 ref={titleRef} className="cwf-main-title" aria-label="Smithsonian">
+            {SMITHSONIAN_LETTERS.map((ch, i) => (
+              <span aria-hidden="true" key={i} className="cwf-letter" style={{ "--i": String(i) } as React.CSSProperties}>{ch}</span>
+            ))}
+          </h2>
+          <p className="cwf-subtitle">Sáu bảo tàng. Một hành trình qua các bộ sưu tập Smithsonian.</p>
+          {atFinale && <div className="cwf-cta-row"><Link href="#danh-ba" className="cwf-cta-btn">Xem danh sách bảo tàng <span aria-hidden="true">→</span></Link></div>}
         </div>
+        {!dismissed && <div className="gallery-journey__progress" role="status">
+          <span>Đang chuẩn bị phòng tranh</span>
+          <span aria-hidden="true">{Math.round(loadProgress * 100)}%</span>
+        </div>}
+        {dismissed && !failed && <div className="gallery-journey__position" aria-hidden="true"><i /></div>}
       </div>
-    </>
+    </section>
   )
 }
