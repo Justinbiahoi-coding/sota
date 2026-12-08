@@ -9,7 +9,7 @@ export function SandTransitionImage({ src, alt, className }: { src: string; alt:
   const dispRef = useRef<SVGFEDisplacementMapElement>(null)
   const svgRef    = useRef<SVGSVGElement>(null)
   const reactId   = useId().replace(/[^a-zA-Z0-9_-]/g, "")
-  const filterRef = useRef<string>(`sand-${reactId}`)
+  const id = `sand-${reactId}`
   const rafRef    = useRef<number>(0)
 
   useEffect(() => {
@@ -55,7 +55,6 @@ export function SandTransitionImage({ src, alt, className }: { src: string; alt:
     return () => cancelAnimationFrame(rafRef.current)
   }, [isPresent, safeToRemove])
 
-  const id = filterRef.current
   return (
     <>
       <svg ref={svgRef} style={{ position: "absolute", width: 0, height: 0 }}>

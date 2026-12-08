@@ -34,7 +34,7 @@ export function AirMuseumStory() {
   const prefersStill = mounted && reducedMotion === true
   const playing = !paused && !prefersStill
 
-  useEffect(() => setMounted(true), [])
+  useEffect(() => { queueMicrotask(() => setMounted(true)) }, [])
 
   useEffect(() => {
     if (film) void video.current?.play().catch(() => {})
