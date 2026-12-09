@@ -64,6 +64,7 @@ export default function DatVePage() {
   const [error, setError] = useState("")
   const [copied, setCopied] = useState(false)
 
+  const [confirmedMuseum, setConfirmedMuseum] = useState<PassMuseum>()
   const bookingLock = useRef(false)
   const heading = useRef<HTMLHeadingElement>(null)
 
@@ -156,9 +157,12 @@ export default function DatVePage() {
   }
 
   const chooseMuseum = useCallback((slug: string) => {
-    setSelection(slug)
-    setSlot(null)
-    setQuantities({})
+    setSelection((prev) => {
+      if (prev === slug) return prev
+      setSlot(null)
+      setQuantities({})
+      return slug
+    })
   }, [])
 
   function continueFromSchedule() {
@@ -168,7 +172,8 @@ export default function DatVePage() {
   }
 
   async function confirm() {
-    if (!visit || !slot || date < today || !totalTickets || bookingLock.current) return
+    if (step !== 2 || !visit || !slot || date < today || !totalTickets || bookingLock.current) return
+    setConfirmedMuseum(visit)
     bookingLock.current = true
     setSubmitting(true)
     setError("")
@@ -272,6 +277,7 @@ export default function DatVePage() {
     setSlot(null)
     setQuantities({})
     setReceipt(undefined)
+    setConfirmedMuseum(undefined)
     setError("")
     setCopied(false)
     go(0)
@@ -422,7 +428,7 @@ export default function DatVePage() {
           </section>
 
           <TicketPassPreview
-            museum={visit}
+            museum={step === 3 ? (confirmedMuseum ?? visit) : visit}
             formattedDate={formatVisitDate(date)}
             slot={slot}
             tierLines={tierLines}
