@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import type { ReactNode } from "react"
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import DatVePage from "@/app/dat-ve/page"
+import { ApiClientError } from "@/lib/api/client"
+import { BOOKING_RESUME_PATH, BOOKING_SIGN_IN_PATH, readBookingDraft, saveBookingDraft } from "@/lib/booking-draft"
 import { ConfirmStep, MuseumStep, TierStep } from "@/components/booking/booking-steps"
 import { DEFAULT_MUSEUMS } from "@/lib/booking-utils"
 
@@ -38,7 +40,7 @@ vi.mock("@/lib/api/client", async () => {
   class MockApiClientError extends Error {
     status: number
     code: string
-    constructor(status: number, code: string, message: string) {
+    constructor(code: string, message: string, status: number) {
       super(message)
       this.status = status
       this.code = code
@@ -58,9 +60,16 @@ vi.mock("@/lib/api/client", async () => {
   }
 })
 
+beforeEach(() => {
+  vi.setSystemTime(new Date("2026-12-21T15:00:00Z"))
+})
+
 afterEach(() => {
   cleanup()
-  vi.clearAllMocks()
+  vi.resetAllMocks()
+  vi.useRealTimers()
+  sessionStorage.clear()
+  localStorage.clear()
   window.history.replaceState({}, "", "/dat-ve")
 })
 
@@ -74,7 +83,7 @@ describe("Booking steps guards", () => {
     fireEvent.click(screen.getByRole("button", { name: "Giảm Vé người lớn" }))
     fireEvent.click(screen.getByRole("button", { name: "Tăng Vé người lớn" }))
     expect(changeQuantity.mock.calls).toEqual([["adult", 0], ["adult", 2]])
-    expect(within(screen.getByRole("alert")).getByRole("link")).toHaveAttribute("href", "/dang-nhap?next=/dat-ve")
+    expect(within(screen.getByRole("alert")).getByRole("link")).toHaveAttribute("href", BOOKING_SIGN_IN_PATH)
   })
 
   it("blocks invalid museum selection on step 0", () => {
@@ -111,7 +120,7 @@ describe("Booking steps guards", () => {
 
 describe("DatVePage end-to-end flow", () => {
   it("selects the museum from a booking link and enables the next step", async () => {
-    window.history.replaceState({}, "", "/dat-ve?museum=hang-khong-vu-tru")
+    window.history.replaceState({}, "", "/dat-ve?mode=demo&museum=hang-khong-vu-tru")
     museumsListMock.mockResolvedValue({ data: [] })
     render(<DatVePage />)
     await waitFor(() => {
@@ -121,7 +130,7 @@ describe("DatVePage end-to-end flow", () => {
   })
 
 
-  it("completes booking flow, disables step rail while submitting, and supports ICS + copy", async () => {
+  function useApiMuseum() {
     museumsListMock.mockResolvedValue({
       data: [
         {
@@ -153,6 +162,17 @@ describe("DatVePage end-to-end flow", () => {
         },
       ],
     })
+  }
+
+  async function chooseVisitDate() {
+    fireEvent.click(await screen.findByRole("button", { name: /11:00-13:00/ }))
+    fireEvent.click(within(screen.getByRole("complementary")).getByRole("button", { name: /Chọn loại vé/i }))
+    await screen.findByText("Chọn loại vé & số lượng")
+  }
+
+  it("completes booking flow, disables step rail while submitting, and supports ICS + copy", async () => {
+    window.history.replaceState({}, "", "/dat-ve?mode=demo")
+    useApiMuseum()
 
     let resolveCreate: ((value: unknown) => void) | undefined
     ticketOrderCreateMock.mockImplementation(
@@ -179,10 +199,7 @@ describe("DatVePage end-to-end flow", () => {
     fireEvent.click(passNextBtn)
     expect(await screen.findByText(/01 · Chọn nhanh 7 ngày tới/i)).toBeInTheDocument()
 
-    await waitFor(() => {
-      expect(within(screen.getByRole("complementary")).getByRole("button", { name: /Chọn loại vé/i })).not.toBeDisabled()
-    })
-    fireEvent.click(within(screen.getByRole("complementary")).getByRole("button", { name: /Chọn loại vé/i }))
+    await chooseVisitDate()
 
     expect(await screen.findByText("Vé vào cổng miễn phí")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: /Xác nhận đặt vé/i }))
@@ -210,5 +227,56 @@ describe("DatVePage end-to-end flow", () => {
     const resetBtn = await screen.findByRole("button", { name: /Đặt thêm vé khác/i })
     fireEvent.click(resetBtn)
     expect(await screen.findByText(/Chọn bảo tàng điểm đến/i)).toBeInTheDocument()
+  })
+
+  it("restores the complete selection after the sign-in redirect", async () => {
+    useApiMuseum()
+    ticketOrderCreateMock.mockRejectedValueOnce(new ApiClientError("unauthorized", "Sign in", 401))
+    window.history.replaceState({}, "", "/dat-ve?mode=demo&museum=lich-su-tu-nhien")
+    const { unmount } = render(<DatVePage />)
+    const advance = within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn ngày và giờ" })
+    await waitFor(() => expect(advance).toBeEnabled())
+    fireEvent.click(advance)
+    await chooseVisitDate()
+    fireEvent.click(await screen.findByRole("button", { name: "Tăng Vé vào cổng miễn phí" }))
+    fireEvent.click(screen.getByRole("button", { name: "Xác nhận đặt vé" }))
+    expect(await screen.findByRole("link", { name: /Đăng nhập ngay/ })).toHaveAttribute("href", BOOKING_SIGN_IN_PATH)
+    expect(readBookingDraft()).toEqual({ museum: "lich-su-tu-nhien", date: "2026-12-21", slot: "11:00-13:00", quantities: { "tier-adult": 2 } })
+
+    unmount()
+    window.history.replaceState({}, "", BOOKING_RESUME_PATH)
+    render(<DatVePage />)
+    expect(await screen.findByText(/Đã khôi phục lựa chọn/)).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Xác nhận đặt vé" })).toBeEnabled()
+    expect(within(screen.getByRole("complementary")).getByText("2 khách")).toBeInTheDocument()
+    expect(ticketOrderCreateMock).toHaveBeenCalledTimes(1)
+  })
+
+  it("sends stale drafts back to the schedule with an explanation", async () => {
+    useApiMuseum()
+    saveBookingDraft({ museum: "lich-su-tu-nhien", date: "2026-12-25", slot: "11:00-13:00", quantities: { "tier-adult": 2 } })
+    window.history.replaceState({}, "", BOOKING_RESUME_PATH)
+    render(<DatVePage />)
+    expect(await screen.findByText(/Ngày, khung giờ hoặc loại vé trước đó đã thay đổi/)).toBeInTheDocument()
+    expect(await screen.findByText(/Bảo tàng đóng cửa ngày 25\/12/)).toBeInTheDocument()
+    expect(within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn loại vé" })).toBeDisabled()
+    expect(ticketOrderCreateMock).not.toHaveBeenCalled()
+  })
+
+  it("offers retry for a failed tier request and allows a local sample if the catalogue is empty", async () => {
+    useApiMuseum()
+    ticketTypesMock.mockReset().mockRejectedValueOnce(new Error("service unavailable")).mockResolvedValueOnce({ data: [] })
+    window.history.replaceState({}, "", "/dat-ve?mode=demo&museum=lich-su-tu-nhien")
+    render(<DatVePage />)
+    const advance = within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn ngày và giờ" })
+    await waitFor(() => expect(advance).toBeEnabled())
+    fireEvent.click(advance)
+    fireEvent.click(await screen.findByRole("button", { name: "Thử lại" }))
+    expect(await screen.findByText(/SOTA sẽ dùng vé mẫu/)).toBeInTheDocument()
+    await chooseVisitDate()
+    fireEvent.click(await screen.findByRole("button", { name: "Xác nhận đặt vé" }))
+    expect(await screen.findByText("Đã tạo vé thử nghiệm")).toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem("sota_tickets") ?? "[]")).toHaveLength(1)
+    expect(ticketOrderCreateMock).not.toHaveBeenCalled()
   })
 })
