@@ -333,31 +333,6 @@
   color: #ffffff;
 }
 
-.sota-bk-crowd-row {
-  margin-top: 0.25rem;
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-family: var(--font-label), monospace;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.sota-bk-crowd-bars {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.sota-bk-crowd-tick {
-  width: 10px;
-  height: 4px;
-  border-radius: 1px;
-}
-
 /* ── Action Buttons ──────────────────────────────────────────────────────── */
 .sota-pass-aside { position: static; min-width: 0; }
 @media (min-width: 1024px) {
