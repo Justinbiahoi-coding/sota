@@ -69,8 +69,14 @@ export const api = {
         `/museums/${museumId}/artifacts${q.size ? `?${q}` : ""}`,
       )
     },
-    products: (museumId: string) =>
-      request<PaginatedResponse<import("./types").SouvenirProduct>>(`/museums/${museumId}/products`),
+    products: (museumId: string, params?: { limit?: number; offset?: number }) => {
+      const q = new URLSearchParams()
+      if (params?.limit) q.set("limit", String(params.limit))
+      if (params?.offset) q.set("offset", String(params.offset))
+      return request<PaginatedResponse<import("./types").SouvenirProduct>>(
+        `/museums/${museumId}/products${q.size ? `?${q}` : ""}`,
+      )
+    },
     ticketTypes: (museumId: string) =>
       request<PaginatedResponse<import("./types").TicketType>>(`/museums/${museumId}/ticket-types`),
   },
