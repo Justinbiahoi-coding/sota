@@ -15,7 +15,9 @@ export default defineConfig({
       reportsDirectory: "./coverage",
       include: [
         "src/lib/auth-errors.ts",
+        "src/lib/booking-draft.ts",
         "src/lib/booking-utils.ts",
+        "src/lib/visit-schedule.ts",
         "src/lib/middleware-utils.ts",
         "src/lib/cart-context.tsx",
         "src/lib/museum-visit.ts",
@@ -30,6 +32,7 @@ export default defineConfig({
         "src/components/site/content-state.tsx",
         "src/components/site/gallery-dialog.tsx",
         "src/components/site/visit-facts.tsx",
+        "src/components/site/use-visit-clock.ts",
         "src/components/site/gallery-masthead.tsx",
         "src/components/site/nav.ts",
         "src/components/site/site-footer.tsx",
