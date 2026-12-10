@@ -1,6 +1,6 @@
-import type { Museum as ApiMuseum, TimeSlot } from "@/lib/api/types"
+import type { Museum as ApiMuseum } from "@/lib/api/types"
 import { formatPrice, museums } from "@/lib/mock-data"
-import { museumPhotographs, type MuseumVisit } from "@/lib/museum-visit"
+import { museumPhotographs, WASHINGTON_TIME_ZONE, type MuseumVisit } from "@/lib/museum-visit"
 
 export type PassMuseum = {
   id?: string
@@ -42,32 +42,6 @@ export const DEFAULT_MUSEUMS: PassMuseum[] = museums.map((m) => ({
   closes: m.closes,
   highlights: MUSEUM_HIGHLIGHTS[m.slug] ?? "Bộ sưu tập thường trực · Vào cửa tự do",
 }))
-
-export const SLOT_META: Record<
-  TimeSlot,
-  { label: string; crowdLevel: number; crowdText: string }
-> = {
-  "09:00-11:00": {
-    label: "Sáng sớm · Ánh sáng ban mai",
-    crowdLevel: 2,
-    crowdText: "Rất thoáng",
-  },
-  "11:00-13:00": {
-    label: "Giữa trưa · Tham quan trọng điểm",
-    crowdLevel: 4,
-    crowdText: "Đông vừa",
-  },
-  "14:00-16:00": {
-    label: "Đầu chiều · Khung giờ tiêu chuẩn",
-    crowdLevel: 3,
-    crowdText: "Tiêu chuẩn",
-  },
-  "16:00-18:00": {
-    label: "Cuối chiều · Không gian yên tĩnh",
-    crowdLevel: 2,
-    crowdText: "Yên tĩnh",
-  },
-}
 
 const WEEKDAYS_VI = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"] as const
 const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" })
@@ -112,10 +86,6 @@ export function formatVisitDate(value: string): string {
   return value ? dayFmt.format(new Date(`${value}T00:00:00Z`)) : ""
 }
 
-export function getTodayUtcPlus7(nowMs: number = Date.now()): string {
-  return new Date(nowMs + 7 * 60 * 60 * 1000).toISOString().slice(0, 10)
-}
-
 export function buildUpcomingDays(baseDateStr: string, count = 7) {
   if (!baseDateStr) return []
   const [y, m, d] = baseDateStr.split("-").map(Number)
@@ -156,17 +126,37 @@ export function buildVisitIcsContent({
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//SOTA//Smithsonian Timed-Entry Pass//VI",
+    "PRODID:-//SOTA//Lich tham quan thu nghiem//VI",
+    "BEGIN:VTIMEZONE",
+    `TZID:${WASHINGTON_TIME_ZONE}`,
+    "BEGIN:STANDARD",
+    "DTSTART:20071104T020000",
+    "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
+    "TZOFFSETFROM:-0400",
+    "TZOFFSETTO:-0500",
+    "END:STANDARD",
+    "BEGIN:DAYLIGHT",
+    "DTSTART:20070311T020000",
+    "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU",
+    "TZOFFSETFROM:-0500",
+    "TZOFFSETTO:-0400",
+    "END:DAYLIGHT",
+    "END:VTIMEZONE",
     "BEGIN:VEVENT",
     `UID:${uid}`,
     `DTSTAMP:${ymd}T000000Z`,
-    `DTSTART;TZID=America/New_York:${dtStart}`,
-    `DTEND;TZID=America/New_York:${dtEnd}`,
-    `SUMMARY:Tham quan ${museumName} · Vé ${code}`,
-    `LOCATION:${address}`,
-    `DESCRIPTION:Mã vào cổng SOTA: ${code}. Vui lòng có mặt trước khung giờ tham quan 15 phút.`,
+    `DTSTART;TZID=${WASHINGTON_TIME_ZONE}:${dtStart}`,
+    `DTEND;TZID=${WASHINGTON_TIME_ZONE}:${dtEnd}`,
+    `SUMMARY:${escapeCalendarText(`Tham quan thử nghiệm · ${museumName}`)}`,
+    `LOCATION:${escapeCalendarText(address)}`,
+    `DESCRIPTION:${escapeCalendarText(`Mã thử nghiệm SOTA: ${code}. Vé chỉ dùng để minh họa.`)}`,
     "END:VEVENT",
     "END:VCALENDAR",
+    "",
   ].join("\r\n")
+}
+
+function escapeCalendarText(value: string) {
+  return value.replaceAll("\\", "\\\\").replace(/\r?\n|\r/g, "\\n").replaceAll(";", "\\;").replaceAll(",", "\\,")
 }
 
