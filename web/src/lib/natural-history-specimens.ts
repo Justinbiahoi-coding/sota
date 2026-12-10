@@ -49,7 +49,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Creta muộn",
     category: "khung-long",
     sketchfabUid: "62c596640dad4f15b36e751225bf6fca",
-    image: "https://images.unsplash.com/photo-1565008576549-57569a49371d?w=800&q=80",
+    image: "/nhm/specimens/trex.webp",
     tags: ["Theropoda", "Đỉnh sinh thái", "Hoàn chỉnh nhất"],
     description:
       "Tiêu bản hoàn chỉnh nhất của loài T. rex từng được tìm thấy, khai quật tại Montana năm 1988 bởi Kathy Wankel. Với hộp sọ dài 1,5 m và hàm răng sắc bén như dao găm, đây là loài săn mồi thống trị hệ sinh thái Creta muộn Bắc Mỹ.",
@@ -75,7 +75,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Creta muộn",
     category: "khung-long",
     sketchfabUid: "e9c507f179ed4455aac3b208c9e6c973",
-    image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800&q=80",
+    image: "/nhm/specimens/triceratops.webp",
     tags: ["Ceratopsia", "Thực vật", "Có sừng"],
     description:
       "Hộp sọ Triceratops với ba chiếc sừng đặc trưng — hai sừng trán dài đến 1 m — dùng để phòng thủ và cạnh tranh giữa cá thể cùng loài. Cổ dù rộng được đặt ra nhiều giả thuyết về chức năng hiển thị và điều hoà thân nhiệt.",
@@ -101,7 +101,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Creta muộn",
     category: "khung-long",
     sketchfabUid: "e9fa58a7f25645db99b9519073c88b40",
-    image: "https://images.unsplash.com/photo-1565008576549-57569a49371d?w=800&q=80",
+    image: "/nhm/specimens/trex-triceratops-diorama.webp",
     tags: ["Diorama", "Hai loài", "Khủng long nổi tiếng"],
     description:
       "Cảnh tái hiện cuộc chạm trán kinh điển cuối kỷ Creta — T. rex săn mồi đối mặt Triceratops phòng thủ, hai biểu tượng khủng long nổi tiếng nhất lịch sử cổ sinh vật học.",
@@ -127,7 +127,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Creta muộn",
     category: "khung-long",
     sketchfabUid: "250dc8f51ee444679ad7ba6c3010c7a7",
-    image: "https://images.unsplash.com/photo-1565008576549-57569a49371d?w=800&q=80",
+    image: "/nhm/specimens/trex-skull-scale.webp",
     tags: ["Mô hình 3D", "Tỉ lệ 1:20", "Giáo dục"],
     description:
       "Phiên bản thu nhỏ chính xác của hộp sọ Tyrannosaurus rex, scan 3D độ phân giải cao phục vụ nghiên cứu và giáo dục mà không cần tiếp cận mẫu vật gốc dễ vỡ.",
@@ -155,7 +155,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Kỷ Silur",
     category: "co-sinh-vat",
     sketchfabUid: "8909d3307e9544e1ad0d0d9d1b97e1f7",
-    image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=800&q=80",
+    image: "/nhm/specimens/silurian-sea.webp",
     tags: ["Hóa thạch biển", "Bọ ba thùy", "Kỷ Silur"],
     description:
       "Tái hiện hệ sinh thái biển nông kỷ Silur với san hô cổ, bọ ba thùy và các loài không xương sống biển — thời kỳ sự sống trên cạn vừa mới bắt đầu, đại dương đã phong phú đến kinh ngạc.",
@@ -181,7 +181,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Ordovic–Permi",
     category: "co-sinh-vat",
     sketchfabUid: "f24d3cc749674cffaaa25b79ffd87fb8",
-    image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=800&q=80",
+    image: "/nhm/specimens/eurypterid.webp",
     tags: ["Chân khớp cổ đại", "Khổng lồ", "Hóa thạch"],
     description:
       "Eurypterid — \"bọ cạp biển\" cổ đại, một trong những động vật chân khớp lớn nhất từng tồn tại, có loài dài tới 2,5 mét, thống trị các vùng biển cổ sinh từ Ordovic đến Permi.",
@@ -209,7 +209,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Pleistocene–Holocene",
     category: "thu-tien-su",
     sketchfabUid: "229976b3db4646b39c44e57a7e3d8744",
-    image: "https://images.unsplash.com/photo-1584208632869-05fa2b2a5934?w=800&q=80",
+    image: "/nhm/specimens/mammoth.webp",
     tags: ["Proboscidea", "Thảo nguyên", "Băng hà"],
     description:
       "Loài voi khổng lồ thích nghi hoàn hảo với khí hậu băng giá: lớp mỡ dày 10 cm, bộ lông dày 90 cm và ngà cong dài 4 m dùng để gạt tuyết tìm cỏ. Tuyệt chủng do biến đổi khí hậu và săn bắt của người tiền sử.",
@@ -235,7 +235,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Pliocene–Pleistocene",
     category: "thu-tien-su",
     sketchfabUid: "216182910e0345d2a021d56787a63b96",
-    image: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=800&q=80",
+    image: "/nhm/specimens/sloth.webp",
     tags: ["Xenarthra", "Thực vật", "Nam Mỹ"],
     description:
       "Với chiều cao đứng thẳng lên tới 6 m và khối lượng 5 tấn, Eremotherium là một trong những động vật trên cạn lớn nhất từng tồn tại. Móng vuốt khổng lồ dùng để kéo cành, không phải tấn công — loài này hoàn toàn ăn thực vật.",
@@ -261,7 +261,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Pleistocene",
     category: "thu-tien-su",
     sketchfabUid: "a36c8c4c7c764d858d558c8b5fc66eeb",
-    image: "https://images.unsplash.com/photo-1584208632869-05fa2b2a5934?w=800&q=80",
+    image: "/nhm/specimens/rufus.webp",
     tags: ["Proboscidea", "Đồng bằng", "Bắc Mỹ"],
     description:
       "Lớn hơn ma mút lông mịn và không có lớp lông dày, Mammuthus columbi thích nghi với đồng bằng ấm hơn của Bắc Mỹ. Tiêu bản Rufus được tìm thấy ở Hot Springs, South Dakota — nguyên vẹn đến mức còn giữ được nhiều xương nhỏ.",
@@ -289,7 +289,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene–Nay",
     category: "dong-vat-song",
     sketchfabUid: "369fbb83c21f4aeb8358b8738cae460f",
-    image: "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=800&q=80",
+    image: "/nhm/specimens/elephant.webp",
     tags: ["Proboscidea", "Xã hội", "Nguy cấp"],
     description:
       "Tiêu bản trong Rotunda của bảo tàng là con voi đực châu Phi lớn nhất từng được đo đạc, cao 4,04 m tại vai. Voi châu Phi sống theo bầy gia đình do con cái dẫn đầu, với trí nhớ và khả năng giao tiếp phức tạp đáng kinh ngạc.",
@@ -315,7 +315,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "dong-vat-song",
     sketchfabUid: "0bc47e68d77243efa50a22b881970626",
-    image: "https://images.unsplash.com/photo-1584208632869-05fa2b2a5934?w=800&q=80",
+    image: "/nhm/specimens/red-footed-tortoise.webp",
     tags: ["Bò sát", "Nam Mỹ", "Mai hoa văn"],
     description:
       "Geochelone carbonaria — loài rùa cạn vùng Nam Mỹ với mai hoa văn đặc trưng và vảy chân màu đỏ cam, một trong những mẫu vật động vật học tiêu biểu của NMNH.",
@@ -341,7 +341,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "dong-vat-song",
     sketchfabUid: "d7cc2b585ad943ef81274e014e6f745b",
-    image: "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=800&q=80",
+    image: "/nhm/specimens/lobster.webp",
     tags: ["Giáp xác", "Rạn san hô", "Ấn Độ–TBD"],
     description:
       "Panulirus longipes — loài tôm hùm gai Ấn Độ Dương–Thái Bình Dương, không có càng lớn như tôm hùm Đại Tây Dương nhưng bù lại bằng cặp râu dài và gai giáp cứng cáp.",
@@ -367,7 +367,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "dong-vat-song",
     sketchfabUid: "2a21cb5975984e8c86e2d7fa0e7cc773",
-    image: "https://images.unsplash.com/photo-1560275619-4662e36fa65c?w=800&q=80",
+    image: "/nhm/specimens/bignose-shark.webp",
     tags: ["Cá mập", "Biển sâu", "Ven thềm lục địa"],
     description:
       "Carcharhinus altimus sống ở vùng nước sâu ven thềm lục địa nhiệt đới, được nhận diện qua chiếc mũi to bản đặc trưng — một trong các mẫu cá mập nghiên cứu của NMNH.",
@@ -395,7 +395,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "4f08856d40e14a9780a7f7714a4ff5a7",
-    image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=800&q=80",
+    image: "/nhm/specimens/giant-clam.webp",
     tags: ["Nhuyễn thể", "Cộng sinh tảo", "Rạn san hô"],
     description:
       "Tridacna squamosa — một trong các loài sò tai tượng Ấn Độ Dương–Thái Bình Dương, có các vảy xoắn đặc trưng dọc theo mép vỏ, sống cộng sinh với tảo trong mô.",
@@ -421,7 +421,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "b6be88ce19e14e5bb038918d111430d5",
-    image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=800&q=80",
+    image: "/nhm/specimens/seriatopora-hystrix.webp",
     tags: ["San hô cành", "Rạn san hô", "Ấn–TBD"],
     description:
       "San hô cành mảnh với các nhánh gai nhọn đặc trưng, thường gặp ở vùng nước nông Ấn Độ Dương–Thái Bình Dương — một mẫu trong bộ sưu tập Động vật không xương sống NMNH.",
@@ -447,7 +447,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "4f1ddd8352944d16bf3b821b3e71b473",
-    image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=800&q=80",
+    image: "/nhm/specimens/stylaster-sanguineus.webp",
     tags: ["Thủy tức", "San hô sâu", "Màu đỏ rực"],
     description:
       "Một loài san hô thủy tức (hydrocoral) với sắc đỏ rực đặc trưng, thuộc chi Stylaster — nhóm san hô thường mọc ở các rạn sâu hơn so với san hô đá thông thường.",
@@ -473,7 +473,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "526ede8a83f943ee868d6991a6d5a533",
-    image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=800&q=80",
+    image: "/nhm/specimens/goniastrea-favulus.webp",
     tags: ["San hô não", "Dạng khối", "Mê cung"],
     description:
       "San hô dạng khối với các múi hình mê cung gợi nhớ cấu trúc não bộ — kiểu hình thái phổ biến giúp san hô não phân tán sóng và chống chịu dòng chảy mạnh.",
@@ -499,7 +499,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "de7581ed8f664d35a1ee5bd94f518fe4",
-    image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=800&q=80",
+    image: "/nhm/specimens/stylaster-brochi.webp",
     tags: ["Thủy tức", "Phân loại học", "NMNH"],
     description:
       "Một loài san hô thủy tức khác thuộc chi Stylaster, được thu thập và số hóa phục vụ nghiên cứu phân loại các quần thể san hô vùng biển sâu.",
@@ -525,7 +525,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "addc8ad93ace4e999085d6f8151cd694",
-    image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=800&q=80",
+    image: "/nhm/specimens/staghorn-coral.webp",
     tags: ["Nguy cấp", "Caribê", "Xây rạn"],
     description:
       "Acropora cervicornis — san hô gạc nai, từng là loài xây rạn chủ lực vùng Caribê, nay thuộc nhóm nguy cấp do tẩy trắng và biến đổi khí hậu đe dọa các rạn san hô.",
@@ -551,7 +551,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "8db353e299634cf1bfeca6f6d112582d",
-    image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=800&q=80",
+    image: "/nhm/specimens/pseudodiploria-strigosa.webp",
     tags: ["San hô não", "Caribê", "Hình học"],
     description:
       "Pseudodiploria strigosa — san hô não vùng Caribê với các rãnh gần như song song thẳng tắp, khác biệt với kiểu rãnh ngoằn ngoèo của các chi san hô não khác.",
@@ -577,7 +577,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "cbbf64f211f84a7cb62887fec11f54fe",
-    image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=800&q=80",
+    image: "/nhm/specimens/diploria-labyrinthiformis.webp",
     tags: ["San hô não", "Mê cung", "Đại Tây Dương"],
     description:
       "Diploria labyrinthiformis có các rãnh uốn lượn sâu đặc trưng tạo hình mê cung trên bề mặt — một trong những loài san hô não dễ nhận diện nhất vùng Đại Tây Dương.",
@@ -603,7 +603,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "8a93b3e5d6014ee69da1970e296e847c",
-    image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=800&q=80",
+    image: "/nhm/specimens/astraea-favistella.webp",
     tags: ["San hô đá", "Đa giác đều", "Phân loại học"],
     description:
       "Một loài san hô dạng khối với các polyp xếp thành cụm đa giác đều đặn, góp phần vào bộ sưu tập phân loại san hô đá phong phú của NMNH.",
@@ -629,7 +629,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "036e7dd516e348cc8ac5aa3f3933f11c",
-    image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=800&q=80",
+    image: "/nhm/specimens/stylaster-alaskanus.webp",
     tags: ["Biển lạnh", "Alaska", "Thủy tức"],
     description:
       "Loài san hô thủy tức sống ở vùng biển lạnh Bắc Thái Bình Dương gần Alaska — minh chứng cho việc san hô không chỉ giới hạn ở vùng nhiệt đới ấm áp.",
@@ -655,7 +655,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "a220ed5340024b14bb6b494cc49da2ee",
-    image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=800&q=80",
+    image: "/nhm/specimens/merulina-rigida.webp",
     tags: ["San hô phiến", "Gợn sóng", "Ấn–TBD"],
     description:
       "San hô dạng phiến gợn sóng, mọc lan rộng theo kiểu tấm xếp lớp — hình thái thích nghi để tối đa diện tích hấp thụ ánh sáng ở vùng rạn nông.",
@@ -681,7 +681,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "c423e8f191954fb08fd0ace0bf6ba5ef",
-    image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=800&q=80",
+    image: "/nhm/specimens/millepora-alcicornis.webp",
     tags: ["Thủy tức", "Châm rát", "Caribê"],
     description:
       "San hô lửa với tế bào châm mạnh có thể gây rát da khi chạm phải — thực chất thuộc nhóm thủy tức (hydrozoa) chứ không phải san hô đá thật sự.",
@@ -707,7 +707,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "9ff5270cafce4ceab61ce84c41c26faa",
-    image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=800&q=80",
+    image: "/nhm/specimens/madrepora-cytherea.webp",
     tags: ["San hô cành", "Phân nhánh phức tạp", "Acropora họ hàng"],
     description:
       "Loài san hô cành mảnh phân nhánh phức tạp, một trong những mẫu vật minh họa sự đa dạng hình thái đáng kinh ngạc của bộ San hô cứng (Scleractinia).",
@@ -733,7 +733,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "a10e8a28063f4c2685a340a60f40e792",
-    image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=800&q=80",
+    image: "/nhm/specimens/psammocora-columna.webp",
     tags: ["San hô cột", "Chịu đục", "Đa năng"],
     description:
       "San hô dạng cột với bề mặt lấm tấm các polyp nhỏ li ti — một trong những chi san hô chịu đựng tốt điều kiện nước đục và trầm tích cao.",
@@ -759,7 +759,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "fcb2217919ab47f7a57741e3ad2d60ba",
-    image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=800&q=80",
+    image: "/nhm/specimens/leptoseris-gardineri.webp",
     tags: ["San hô phiến", "Biển sâu", "Ánh sáng yếu"],
     description:
       "San hô phiến mỏng thích nghi để sống ở độ sâu lớn hơn, nơi ánh sáng yếu — hình thái dẹt giúp tối ưu hóa diện tích quang hợp của tảo cộng sinh.",
@@ -785,7 +785,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "01b8332d06eb4306b78bc85e66c108b2",
-    image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=800&q=80",
+    image: "/nhm/specimens/distichopora-violacea.webp",
     tags: ["Màu tím", "Thủy tức", "Hiếm gặp"],
     description:
       "Một loài san hô thủy tức với sắc tím đặc trưng hiếm gặp, được các nhà sưu tầm đặc biệt chú ý vì màu sắc nổi bật giữa các rạn đá.",
@@ -811,7 +811,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "95884d3e683a4c51adddea41348f1f34",
-    image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=800&q=80",
+    image: "/nhm/specimens/meandrina-meandrites.webp",
     tags: ["San hô não", "Caribê", "Meander cổ đại"],
     description:
       "Tên loài bắt nguồn từ các rãnh uốn khúc như dòng sông Meander cổ đại — một dạng san hô não đặc trưng của vùng biển Caribê và Đại Tây Dương.",
@@ -837,7 +837,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "san-ho",
     sketchfabUid: "ad2212f48b0047809101354d096a8302",
-    image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=800&q=80",
+    image: "/nhm/specimens/acropora-valenciennesi.webp",
     tags: ["Acropora", "Xây rạn", "Ấn–TBD"],
     description:
       "Một loài san hô thuộc chi Acropora — nhóm san hô xây rạn lớn nhất và đa dạng nhất thế giới, đóng vai trò nền tảng cho hệ sinh thái rạn san hô nhiệt đới.",
@@ -865,7 +865,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocen–Hiện đại",
     category: "dia-chat",
     sketchfabUid: "63608f7c74bc4083a44ceba6a0489871",
-    image: "https://images.unsplash.com/photo-1546587348-d12660c30c50?w=800&q=80",
+    image: "/nhm/specimens/columnar-basalt.webp",
     tags: ["Địa chất", "Núi lửa", "Lục giác"],
     description:
       "Cấu trúc cột đá lục giác hình thành khi dung nham bazan nguội và co lại đồng đều — hiện tượng địa chất nổi tiếng tạo nên các kỳ quan như Giant's Causeway ở Bắc Ireland.",
@@ -893,7 +893,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Holocene",
     category: "thuc-vat",
     sketchfabUid: "05dbf734fe4043d98e8a0a97861924dc",
-    image: "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=800&q=80",
+    image: "/nhm/specimens/embreea-orchid.webp",
     tags: ["Lan quý hiếm", "Nam Mỹ", "Số hóa 3D hoa"],
     description:
       "Một loài lan quý hiếm vùng Nam Mỹ trong bộ sưu tập thực vật học Smithsonian, được số hóa 3D để lưu giữ cấu trúc hoa mỏng manh vốn khó bảo quản lâu dài.",
@@ -921,7 +921,7 @@ export const specimens: NHSpecimen[] = [
     eraRange: "Hậu kỳ Tiền Columbus",
     category: "khao-co",
     sketchfabUid: "6f08e792df9a4d3e9d0acd65456bdeee",
-    image: "https://images.unsplash.com/photo-1599707367072-cd6ada2bc375?w=800&q=80",
+    image: "/nhm/specimens/key-marco-cat.webp",
     tags: ["Điêu khắc gỗ", "Calusa", "Florida"],
     description:
       "Tượng gỗ hình người-báo của người Calusa khai quật tại Key Marco, Florida năm 1896 — một trong những tác phẩm điêu khắc bản địa Bắc Mỹ tinh xảo nhất còn sót lại, cao 15,2 cm.",
