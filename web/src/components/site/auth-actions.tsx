@@ -5,11 +5,11 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { UserRound } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
-import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { User } from "@supabase/supabase-js"
 
-const icon = "inline-flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+const icon = "inline-flex size-9 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-[#2b2b2b] hover:text-white"
+const actionBtn = "inline-flex h-[26px] items-center justify-center rounded-[2px] border border-white/30 bg-transparent px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:border-white hover:bg-white hover:text-black cursor-pointer"
 
 export function AuthActions() {
   const [user, setUser] = useState<User | null | undefined>(undefined) // undefined = loading
@@ -20,7 +20,7 @@ export function AuthActions() {
       if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
         // Chế độ Mock Test độc lập: đọc từ localStorage client
         const localUser = typeof window !== "undefined" ? localStorage.getItem("sota_user_name") : null
-        setUser(localUser ? ({ email: localUser } as unknown as User) : null)
+        queueMicrotask(() => setUser(localUser ? ({ email: localUser } as unknown as User) : null))
         return
       }
 
@@ -38,7 +38,7 @@ export function AuthActions() {
       return () => subscription?.unsubscribe()
     } catch {
       const localUser = typeof window !== "undefined" ? localStorage.getItem("sota_user_name") : null
-      setUser(localUser ? ({ email: localUser } as unknown as User) : null)
+      queueMicrotask(() => setUser(localUser ? ({ email: localUser } as unknown as User) : null))
     }
   }, [])
 
@@ -58,22 +58,22 @@ export function AuthActions() {
     router.refresh()
   }
 
-  // loading — render nothing to avoid layout shift (icon slot stays empty briefly)
-  if (user === undefined) return <span className="size-9" />
+  // loading — reserve exact control width to avoid header shift
+  if (user === undefined) return <span className="inline-block h-[26px] w-[108px]" />
 
   if (user) {
     return (
-      <>
-        <Link href="/tai-khoan" className={cn(icon, "hidden sm:inline-flex")} aria-label="Tài khoản"><UserRound className="size-[18px]" /></Link>
-        <button onClick={signOut} className={cn(buttonVariants({ size: "lg" }), "ml-2 hidden rounded-full px-4 sm:inline-flex")}>Đăng xuất</button>
-      </>
+      <span className="inline-flex items-center gap-2">
+        <Link href="/tai-khoan" className={cn(icon, "hidden sm:inline-flex")} aria-label="Tài khoản"><UserRound className="size-[17px]" /></Link>
+        <button type="button" onClick={signOut} className={cn(actionBtn, "hidden sm:inline-flex")}>Đăng xuất</button>
+      </span>
     )
   }
 
   return (
-    <>
-      <Link href="/tai-khoan" className={cn(icon, "hidden sm:inline-flex")} aria-label="Tài khoản"><UserRound className="size-[18px]" /></Link>
-      <Link href="/dang-nhap" className={cn(buttonVariants({ size: "lg" }), "ml-2 hidden rounded-full px-4 sm:inline-flex")}>Đăng nhập</Link>
-    </>
+    <span className="inline-flex items-center gap-2">
+      <Link href="/tai-khoan" className={cn(icon, "hidden sm:inline-flex")} aria-label="Tài khoản"><UserRound className="size-[17px]" /></Link>
+      <Link href="/dang-nhap" className={cn(actionBtn, "hidden sm:inline-flex")}>Đăng nhập</Link>
+    </span>
   )
 }

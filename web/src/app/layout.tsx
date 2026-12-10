@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import { LiquidCanvas } from "@/components/liquid-canvas"
 import { PostHogProvider } from "@/components/providers/posthog-provider"
 import { Geist_Mono, Hanken_Grotesk, Newsreader, Pinyon_Script } from "next/font/google"
 import { SiteFooter } from "@/components/site/site-footer"
@@ -26,14 +25,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi" className={`${display.variable} ${body.variable} ${mono.variable} ${script.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col relative selection:bg-foreground selection:text-background">
-        <LiquidCanvas />
         <PostHogProvider>
           <CartProvider>
-            <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:bg-[#f7f4ec] focus:p-3 focus:text-[#08162b]">
+            <a href="#main-content" className="sota-skip sr-only focus:not-sr-only focus:fixed">
               Đến nội dung chính
             </a>
             <Suspense><SiteHeader /></Suspense>
-            <main id="main-content" tabIndex={-1} className="flex-1 pt-[112px] bg-white">{children}</main>
+            <main id="main-content" tabIndex={-1} className="flex-1 bg-white">{children}</main>
             <Suspense><SiteFooter /></Suspense>
           </CartProvider>
         </PostHogProvider>

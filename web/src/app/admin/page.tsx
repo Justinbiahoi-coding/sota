@@ -63,8 +63,10 @@ export default function AdminPortalPage() {
   const [modalError, setModalError] = useState<string | null>(null)
 
   useEffect(() => {
-    setReportFrom(getAdminDay(-29))
-    setReportTo(getAdminDay())
+    queueMicrotask(() => {
+      setReportFrom(getAdminDay(-29))
+      setReportTo(getAdminDay())
+    })
     void adminStore.initialize()
     const unsubscribe = adminStore.watchAuth()
     const unsubscribeStore = adminStore.subscribe(() => {

@@ -2,56 +2,48 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { NAV } from "./nav"
+import { ACCOUNT_LINK, CART_LINK, NAV, VISIT_LINK } from "./nav"
 
-const HELP = [
-  { href: "/dat-ve", label: "Đặt vé tham quan" },
-  { href: "/tai-khoan", label: "Vé và đơn hàng của tôi" },
-  { href: "/kham-pha", label: "Bản đồ cụm bảo tàng National Mall" },
+const VISIT = [
+  NAV[0],
+  VISIT_LINK,
+  { href: "/bao-tang/lich-su-tu-nhien", label: "Lịch sử Tự nhiên" },
+  { href: "/bao-tang/hang-khong-vu-tru", label: "Hàng không và Vũ trụ" },
 ]
+
+const SHOP = [NAV[1], CART_LINK, ACCOUNT_LINK]
 
 export function SiteFooter() {
   const pathname = usePathname()
-  if (pathname?.startsWith("/admin")) return null
+  if (pathname.startsWith("/admin")) return null
 
   return (
-    <footer className="mt-auto border-t border-[#d4af37]/20 bg-[#08162b] text-[#f8f6f0]">
-      <div className="mx-auto grid max-w-[1560px] gap-12 px-6 py-14 md:grid-cols-12 md:px-12">
-        <div className="md:col-span-5">
-          <div className="flex items-baseline gap-2">
-            <span className="font-heading text-5xl font-medium italic tracking-tight text-white">Sota</span>
-            <span className="text-[#d4af37] text-sm">✦</span>
-          </div>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-stone-300">
-            Một lối vào chung cho cả cụm bảo tàng Smithsonian: chiêm ngưỡng hiện vật, đặt vé, dạo phòng trưng bày 3D và mua quà lưu niệm giới hạn.
-          </p>
+    <footer className="sota-footer">
+      <div className="gallery-wrap sota-footer-grid">
+        <div>
+          <Link href="/" className="sota-wordmark" aria-label="Sota — Trang chủ">Sota<span aria-hidden="true">.</span></Link>
+          <p className="mt-4 max-w-72 leading-relaxed">Cẩm nang tiếng Việt về sáu bảo tàng Smithsonian tại Washington, D.C.</p>
         </div>
-        <FooterCol title="Tham quan" links={NAV} />
-        <FooterCol title="Hỗ trợ & Hướng dẫn" links={HELP} />
+        <FooterCol title="Tham quan" links={VISIT} />
+        <FooterCol title="Cửa hàng và tài khoản" links={SHOP} />
       </div>
-      <div className="border-t border-white/10 bg-[#061122]">
-        <div className="mx-auto flex max-w-[1560px] flex-col gap-2 px-6 py-5 text-xs text-stone-400 md:flex-row md:justify-between md:px-12">
-          <p>Dữ liệu hiện vật: Smithsonian Open Access (CC0 Public Domain).</p>
-          <p className="text-stone-300">Đồ án Nhập môn Công nghệ phần mềm, HCMUS, 2026 · Nhóm sinh viên thực hiện.</p>
+      <div className="gallery-wrap">
+        <div className="sota-footer-note">
+          <p>Dữ liệu hiện vật từ <a href="https://www.si.edu/openaccess">Smithsonian Open Access</a>. <a href="/museum-photos/credits.txt">Nguồn ảnh bảo tàng</a>.</p>
+          <p>Đồ án Nhập môn Công nghệ phần mềm · HCMUS 2026</p>
         </div>
       </div>
     </footer>
   )
 }
 
-function FooterCol({ title, links }: { title: string; links: { href: string; label: string }[] }) {
+function FooterCol({ title, links }: { title: string; links: readonly { href: string; label: string }[] }) {
   return (
-    <div className="md:col-span-3 md:col-start-auto">
-      <p className="placard text-xs uppercase tracking-widest text-[#d4af37] font-semibold">{title}</p>
-      <ul className="mt-4 space-y-2.5 text-sm">
-        {links.map((l) => (
-          <li key={l.href}>
-            <Link href={l.href} className="text-stone-300 transition-colors hover:text-[#d4af37] hover:underline underline-offset-4">
-              {l.label}
-            </Link>
-          </li>
-        ))}
+    <nav aria-label={title}>
+      <p className="font-semibold text-white">{title}</p>
+      <ul className="mt-3">
+        {links.map(({ label, href }) => <li key={href}><Link href={href}>{label}</Link></li>)}
       </ul>
-    </div>
+    </nav>
   )
 }

@@ -7,23 +7,23 @@ import { ORNAMENT_TOP, ORNAMENT_BOTTOM, ORNAMENT_LEFT, ORNAMENT_RIGHT } from "./
 const PINS = [
   {
     slug: "lich-su-hoa-ky",
-    href: "/bao-tang/lich-su-hoa-ky",
+    href: "/kham-pha",
     label: "Lịch sử Hoa Kỳ",
     accent: "#f87171",
     title: "Lịch sử Hoa Kỳ",
     desc: "Di sản văn hoá và lịch sử dân tộc Mỹ qua các thế kỷ — từ cách mạng đến kỷ nguyên số.",
     hours: "10:00–17:30",
-    cta: "Tham quan",
+    cta: "Xem thông tin",
   },
   {
     slug: "phong-tranh-chan-dung",
-    href: "/bao-tang/phong-tranh-chan-dung",
+    href: "/kham-pha",
     label: "Phòng tranh Chân dung",
     accent: "#f472b6",
     title: "Phòng tranh Chân dung",
     desc: "Hơn 23.000 bức chân dung ghi lại lịch sử và văn hoá Hoa Kỳ từ thế kỷ 18 đến nay.",
     hours: "11:30–19:00",
-    cta: "Tham quan",
+    cta: "Xem thông tin",
   },
   {
     slug: "dat-ve",
@@ -67,13 +67,13 @@ const PINS = [
   },
   {
     slug: "trien-lam",
-    href: "/bao-tang",
+    href: "/dat-ve",
     label: "Triển lãm",
     accent: "#fb923c",
     title: "Triển lãm",
     desc: "Các triển lãm chuyên đề xoay quanh nghệ thuật, lịch sử và khoa học — cập nhật theo mùa và theo sự kiện đặc biệt.",
     hours: "10:00–18:00",
-    cta: "Xem lịch triển lãm",
+    cta: "Đặt vé triển lãm",
   },
   {
     slug: "lien-he",

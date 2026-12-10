@@ -12,15 +12,15 @@
 
 .nha-hero {
   /* day tokens */
-  --nha-bg: #f4ede0;
-  --nha-panel: #faf6ef;
-  --nha-line: #e6dbc8;
-  --nha-ink: #1a1510;
-  --nha-muted: #7a6f5e;
-  --nha-sage: #5a6b3f;
+  --nha-bg: var(--sota-paper);
+  --nha-panel: var(--sota-surface);
+  --nha-line: var(--sota-line);
+  --nha-ink: var(--sota-ink);
+  --nha-muted: var(--sota-muted);
+  --nha-sage: var(--sota-accent);
   --nha-sage-ink: #fff;
-  --nha-sage-tint: #eaecdb;
-  --nha-chip: #ede8dc;
+  --nha-sage-tint: #f9eaea;
+  --nha-chip: #efefed;
   --nha-paleozoic: #5a4a1e;
   --nha-creta: #7c5c2e;
   --nha-pleistocene: #3d5a6b;
@@ -31,30 +31,29 @@
   position: relative;
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr) clamp(300px, 27vw, 360px);
-  height: 100vh;
-  height: 100dvh;
-  padding-top: 72px;
+  height: calc(100dvh - var(--sota-header-height));
+  min-height: 36rem;
   box-sizing: border-box;
   overflow: hidden;
   background: var(--nha-bg);
   color: var(--nha-ink);
-  font-family: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
   transition: background .6s, color .6s;
 }
 
 /* dusk override */
 .nha-hero[data-theme="dusk"] {
-  --nha-bg: #0f1209;
-  --nha-panel: #161b10;
-  --nha-line: #262e1c;
-  --nha-ink: #f0e9d8;
-  --nha-muted: #a09688;
-  --nha-sage: #a0b56e;
-  --nha-sage-ink: #0f1209;
+  --nha-bg: #141414;
+  --nha-panel: #232323;
+  --nha-line: #5b5b5b;
+  --nha-ink: #ffffff;
+  --nha-muted: #dededb;
+  --nha-sage: #f47e7e;
+  --nha-sage-ink: #141414;
   --nha-sage-tint: #1f2a14;
-  --nha-chip: #1c2415;
-  --nha-paleozoic: #b09050;
-  --nha-creta: #c49060;
+  --nha-chip: #303030;
+  --nha-paleozoic: #f47e7e;
+  --nha-creta: #dededb;
   --nha-pleistocene: #7aaccc;
   --nha-recent: #7acca0;
 }
@@ -512,4 +511,33 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+.sota-tour-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  flex-wrap: wrap;
+}
+.sota-tour-toolbar label { display: none; }
+.nha-hero:not(.flight-tour) .nha-center { grid-template-rows: auto auto minmax(0, 1fr); min-width: 0; }
+.nha-tabs { min-width: 0; }
+.nha-tab { border-radius: 2px; }
+.nha-stage { border-radius: 2px; }
+.sota-tour-preview { position: absolute; inset: 0; }
+.sota-tour-preview img { object-fit: cover; }
+.sota-tour-preview > div { position: absolute; left: 0; bottom: 0; background: var(--sota-paper); color: var(--sota-ink); padding: 0.85rem; }
+.sota-tour-preview p { font-weight: 650; margin-bottom: 0.45rem; }
+.nha-hero button:focus-visible, .nha-hero a:focus-visible { outline: 2px solid var(--nha-sage); outline-offset: 2px; }
+.nha-rail-btn { min-height: 44px; min-width: 44px; }
+@media (max-width: 1100px) {
+  .sota-tour-toolbar label { display: block; }
+}
+@media (max-width: 760px) {
+  .nha-hero:not(.flight-tour) { height: auto; overflow: visible; }
+  .nha-hero:not(.flight-tour) .nha-stage { min-height: 23rem; }
+  .nha-hero:not(.flight-tour) .nha-right { display: block; padding: 0.75rem; }
+  .nha-hero:not(.flight-tour) .nha-detail-card { position: static; max-height: none; border-radius: 0; }
+  .nha-hero:not(.flight-tour).is-expanded .nha-right { display: none; }
 }

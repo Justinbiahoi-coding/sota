@@ -1,5 +1,6 @@
 import type { Museum as ApiMuseum, TimeSlot } from "@/lib/api/types"
 import { formatPrice, museums } from "@/lib/mock-data"
+import { museumPhotographs, type MuseumVisit } from "@/lib/museum-visit"
 
 export type PassMuseum = {
   id?: string
@@ -35,7 +36,7 @@ export const DEFAULT_MUSEUMS: PassMuseum[] = museums.map((m) => ({
   slug: m.slug,
   name: m.name,
   nameEn: m.nameEn,
-  image: m.image,
+  image: museumPhotographs[m.slug as MuseumVisit["slug"]]?.src ?? m.image,
   address: m.address,
   opens: m.opens,
   closes: m.closes,
@@ -83,7 +84,7 @@ export function resolveInitialMuseumSlug(selected: string | null): string {
 
 export function museumFromApi(result: ApiMuseum): PassMuseum {
   const mappedIndex = MUSEUM_TRANSLATIONS[result.slug]
-  const local = mappedIndex !== undefined ? museums[mappedIndex] : undefined
+  const local = mappedIndex !== undefined ? DEFAULT_MUSEUMS[mappedIndex] : undefined
   const slug = local?.slug ?? result.slug
 
   return {

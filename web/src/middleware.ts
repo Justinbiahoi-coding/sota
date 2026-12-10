@@ -1,8 +1,6 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
-
-// Các route yêu cầu xác thực khi có Supabase URL được cấu hình
-const PROTECTED = ["/don-hang", "/ve-cua-toi"]
+import { isProtectedRoute, shouldCheckSupabaseSession } from "@/lib/middleware-utils"
 
 export async function middleware(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -12,33 +10,37 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next({ request })
   }
 
+  const path = request.nextUrl.pathname
+  if (!shouldCheckSupabaseSession(path, request.cookies.getAll())) {
+    return NextResponse.next({ request })
+  }
+
   let supabaseResponse = NextResponse.next({ request })
 
   try {
-    const supabase = createServerClient(
-      supabaseUrl,
-      supabaseKey,
-      {
-        cookies: {
-          getAll() { return request.cookies.getAll() },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-            supabaseResponse = NextResponse.next({ request })
-            cookiesToSet.forEach(({ name, value, options }) =>
-              supabaseResponse.cookies.set(name, value, options)
-            )
-          },
+    const supabase = createServerClient(supabaseUrl, supabaseKey, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll()
         },
-      }
-    )
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => {
+            request.cookies.set(name, value)
+          })
+          supabaseResponse = NextResponse.next({ request })
+          cookiesToSet.forEach(({ name, value, options }) => {
+            supabaseResponse.cookies.set(name, value, options)
+          })
+        },
+      },
+    })
 
-    // Refresh session — required for SSR auth to work
-    const { data: { user } } = await supabase.auth.getUser()
+    // Refresh session — only executed when protected route or active auth cookie exists
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
 
-    const path = request.nextUrl.pathname
-    const isProtected = PROTECTED.some(p => path === p || path.startsWith(p + "/"))
-
-    if (isProtected && !user) {
+    if (isProtectedRoute(path) && !user) {
       const url = request.nextUrl.clone()
       url.pathname = "/dang-nhap"
       url.searchParams.set("redirect", path)
@@ -53,5 +55,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|auth/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|auth/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|mp4|webm|glb|gltf|wasm|ico|woff|woff2|ttf)$).*)",
+  ],
 }

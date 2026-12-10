@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "coverage/**",
+    "public/air-space/draco/**",
     "next-env.d.ts",
   ]),
 ]);

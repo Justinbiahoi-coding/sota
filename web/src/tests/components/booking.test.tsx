@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 import type { ReactNode } from "react"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import DatVePage from "@/app/dat-ve/page"
-import { ConfirmStep, MuseumStep } from "@/components/booking/booking-steps"
+import { ConfirmStep, MuseumStep, TierStep } from "@/components/booking/booking-steps"
 import { DEFAULT_MUSEUMS } from "@/lib/booking-utils"
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}))
 
 const museumsListMock = vi.fn()
 const ticketTypesMock = vi.fn()
@@ -61,6 +65,18 @@ afterEach(() => {
 })
 
 describe("Booking steps guards", () => {
+  it("shows a scoped sign-in link and lets visitors adjust a ticket quantity", () => {
+    const changeQuantity = vi.fn()
+    render(<TierStep tiers={[{ id: "adult", name: "Vé người lớn", price: 0 }]}
+      quantities={{ adult: 1 }} hasMuseumId totalTickets={1} submitting={false}
+      error="Vui lòng đăng nhập" formatTicketPrice={() => "Miễn phí"}
+      onChangeQuantity={changeQuantity} onBack={vi.fn()} onConfirm={vi.fn()} />)
+    fireEvent.click(screen.getByRole("button", { name: "Giảm Vé người lớn" }))
+    fireEvent.click(screen.getByRole("button", { name: "Tăng Vé người lớn" }))
+    expect(changeQuantity.mock.calls).toEqual([["adult", 0], ["adult", 2]])
+    expect(within(screen.getByRole("alert")).getByRole("link")).toHaveAttribute("href", "/dang-nhap?next=/dat-ve")
+  })
+
   it("blocks invalid museum selection on step 0", () => {
     const onNext = vi.fn()
     render(
@@ -94,6 +110,17 @@ describe("Booking steps guards", () => {
 })
 
 describe("DatVePage end-to-end flow", () => {
+  it("selects the museum from a booking link and enables the next step", async () => {
+    window.history.replaceState({}, "", "/dat-ve?museum=hang-khong-vu-tru")
+    museumsListMock.mockResolvedValue({ data: [] })
+    render(<DatVePage />)
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Bảo tàng Hàng không và Vũ trụ/i })).toHaveAttribute("aria-pressed", "true")
+      expect(within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn ngày và giờ" })).toBeEnabled()
+    })
+  })
+
+
   it("completes booking flow, disables step rail while submitting, and supports ICS + copy", async () => {
     museumsListMock.mockResolvedValue({
       data: [
@@ -146,13 +173,16 @@ describe("DatVePage end-to-end flow", () => {
     const nhmCard = await screen.findByRole("button", { name: /Bảo tàng Lịch sử Tự nhiên/i })
     fireEvent.click(nhmCard)
 
-    fireEvent.click(screen.getByRole("button", { name: /Chọn ngày và giờ/i }))
+    // Both step action and sticky pass quick action advance step cleanly
+    const passNextBtn = within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn ngày và giờ" })
+    expect(passNextBtn).not.toBeDisabled()
+    fireEvent.click(passNextBtn)
     expect(await screen.findByText(/01 · Chọn nhanh 7 ngày tới/i)).toBeInTheDocument()
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /Chọn loại vé/i })).not.toBeDisabled()
+      expect(within(screen.getByRole("complementary")).getByRole("button", { name: /Chọn loại vé/i })).not.toBeDisabled()
     })
-    fireEvent.click(screen.getByRole("button", { name: /Chọn loại vé/i }))
+    fireEvent.click(within(screen.getByRole("complementary")).getByRole("button", { name: /Chọn loại vé/i }))
 
     expect(await screen.findByText("Vé vào cổng miễn phí")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: /Xác nhận đặt vé/i }))
@@ -176,12 +206,6 @@ describe("DatVePage end-to-end flow", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Lưu vào Lịch/i }))
     expect(URL.createObjectURL).toHaveBeenCalled()
-
-    const passCard = document.querySelector(".sota-pass")
-    if (passCard) {
-      fireEvent.pointerMove(passCard, { clientX: 30, clientY: 40 })
-      fireEvent.pointerLeave(passCard)
-    }
 
     const resetBtn = await screen.findByRole("button", { name: /Đặt thêm vé khác/i })
     fireEvent.click(resetBtn)

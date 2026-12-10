@@ -9,3 +9,10 @@ export function formatShopPrice(amount: number, productId: string) {
     ? new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(amount)
     : formatPrice(amount)
 }
+
+export function formatVndOrPrice(centsOrAmount: number | string, free = "Miễn phí") {
+  const num = typeof centsOrAmount === "string" ? Number.parseFloat(centsOrAmount) : centsOrAmount
+  if (Number.isNaN(num) || num === 0) return free
+  if (num >= 1000) return `${Math.round(num).toLocaleString("vi-VN")}₫`
+  return formatPrice(num, free)
+}

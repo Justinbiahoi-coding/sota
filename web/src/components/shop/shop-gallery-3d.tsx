@@ -319,7 +319,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       </div>
 
       {/* product panel */}
-      <div className={`absolute inset-y-0 right-0 w-72 md:w-80 bg-[#fcfbf9] border-l border-[#d4af37]/35 shadow-xl flex flex-col transition-transform duration-300 ${panel ? "translate-x-0" : "translate-x-full"}`}>
+      <div className={`absolute inset-y-0 right-0 w-72 md:w-80 bg-white border-l border-[#e2e2df] flex flex-col transition-transform duration-300 ${panel ? "translate-x-0" : "translate-x-full"}`}>
         {panel && (
           <>
             <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200">
@@ -337,7 +337,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
               <button
                 onClick={() => { addItem({ productId: panel.id, name: panel.name, price: panel.price, image: panel.image, museumSlug: panel.museumSlug, inventory: panel.inventory }); setPanel(null) }}
                 disabled={!hydrated || panel.inventory <= (items.find((item) => item.productId === panel.id)?.qty ?? 0)}
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-[#d4af37] bg-[#08162b] py-2.5 text-xs font-semibold uppercase tracking-wider text-[#fbe396] transition hover:bg-[#0f2040] disabled:cursor-not-allowed disabled:opacity-40"
+                className="gallery-action w-full"
               >
                 <ShoppingBag className="size-3.5" />
                 Thêm vào giỏ

@@ -1,286 +1,68 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, Search, X } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { Menu, UserRound, X } from "lucide-react"
 import { CartIcon } from "./cart-icon"
-import { AuthActions } from "./auth-actions"
-
-function SmithsonianSeal({ size = 44 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-label="Smithsonian Institution" role="img">
-      <circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" strokeWidth="3.5" />
-      <defs>
-        <path id="top-arc" d="M 10,50 A 40,40 0 0,1 90,50" />
-        <path id="bot-arc" d="M 14,58 A 40,40 0 0,0 86,58" />
-      </defs>
-      <text fontSize="10.5" fontFamily="serif" letterSpacing="2.8" fill="currentColor" fontWeight="500">
-        <textPath href="#top-arc" startOffset="50%" textAnchor="middle">SMITHSONIAN</textPath>
-      </text>
-      <text fontSize="9" fontFamily="serif" letterSpacing="2" fill="currentColor" fontWeight="500">
-        <textPath href="#bot-arc" startOffset="50%" textAnchor="middle">INSTITUTION</textPath>
-      </text>
-      <circle cx="50" cy="47" r="22" fill="#2a8bbf" />
-      {Array.from({ length: 16 }, (_, i) => {
-        const a = (i / 16) * Math.PI * 2
-        const r1 = i % 2 === 0 ? 11 : 8
-        const r2 = i % 2 === 0 ? 20 : 18
-        return (
-          <line key={i}
-            x1={50 + Math.cos(a) * r1} y1={47 + Math.sin(a) * r1}
-            x2={50 + Math.cos(a) * r2} y2={47 + Math.sin(a) * r2}
-            stroke="#f5c518" strokeWidth={i % 2 === 0 ? 2.8 : 1.6} strokeLinecap="round"
-          />
-        )
-      })}
-      <circle cx="50" cy="47" r="7.5" fill="#f5c518" />
-    </svg>
-  )
-}
-
-const PRIMARY_NAV = [
-  {
-    label: "Bảo tàng",
-    dropdown: [
-      { label: "Lịch sử Tự nhiên", href: "/bao-tang/lich-su-tu-nhien" },
-      { label: "Hàng không & Vũ trụ", href: "/bao-tang/hang-khong-vu-tru" },
-      { label: "Lịch sử Hoa Kỳ", href: "/bao-tang/lich-su-hoa-ky" },
-    ],
-  },
-  {
-    label: "Tham quan",
-    dropdown: [
-      { label: "Lịch sử Tự nhiên", href: "/tham-quan/lich-su-tu-nhien" },
-      { label: "Hàng không & Vũ trụ", href: "/tham-quan/hang-khong-vu-tru" },
-    ],
-  },
-  { label: "Triển lãm", href: "/dat-ve" },
-  { label: "Cửa hàng", href: "/cua-hang" },
-  { label: "Đặt vé", href: "/dat-ve", accent: true },
-]
-
-const WALKTHROUGH_KEY = "sota-gallery-played"
+import { ACCOUNT_LINK, CART_LINK, NAV, VISIT_LINK, isNavCurrent } from "./nav"
 
 export function SiteHeader() {
   const pathname = usePathname()
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const headerRef = useRef<HTMLElement>(null)
+  const [openedOn, setOpenedOn] = useState<string | null>(null)
+  const root = useRef<HTMLElement>(null)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const menuOpen = openedOn === pathname
 
-  // DOM-based visibility: avoids SSR hydration mismatch entirely.
-  // SSR always renders data-hidden="false"; useEffect corrects it on the client.
   useEffect(() => {
-    const el = headerRef.current
-    if (!el) return
-
-    if (pathname !== "/") {
-      el.dataset.hidden = "false"
-      return
+    if (!menuOpen) return
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpenedOn(null)
     }
+    document.addEventListener("pointerdown", closeOutside)
+    return () => document.removeEventListener("pointerdown", closeOutside)
+  }, [menuOpen])
 
-    const seen = (() => { try { return sessionStorage.getItem(WALKTHROUGH_KEY) === "1" } catch { return false } })()
-    if (seen) { el.dataset.hidden = "false"; return }
+  if (pathname.startsWith("/admin")) return null
 
-    // First visit to "/": hide during walkthrough
-    el.style.transition = "none" // suppress animate-in flash
-    el.dataset.hidden = "true"
-    requestAnimationFrame(() => { el.style.transition = "" })
-
-    const onDone = () => { el.dataset.hidden = "false" }
-    window.addEventListener("sota:gallery-done", onDone)
-    return () => window.removeEventListener("sota:gallery-done", onDone)
-  }, [pathname])
-
-
-  if (pathname?.startsWith("/admin")) return null
+  const closeMenu = () => setOpenedOn(null)
+  const current = (href: string) => isNavCurrent(pathname, href) ? "page" : undefined
 
   return (
-    <>
-      <style>{`
-        .sh-root {
-          position: fixed; top: 0; left: 0; right: 0; z-index: 60;
-          background: #000; color: #fff;
-          transition: transform 0.3s ease, opacity 0.3s ease;
+    <header
+      ref={root}
+      className="sota-header"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && menuOpen) {
+          closeMenu()
+          menuButton.current?.focus()
         }
-        .sh-root[data-hidden="true"] {
-          transform: translateY(-100%); opacity: 0; pointer-events: none;
-        }
-        .sh-masthead {
-          display: grid; grid-template-columns: 1fr auto 1fr;
-          align-items: center; height: 72px;
-          padding: 0 2rem; border-bottom: 1px solid #2b2b2b;
-          max-width: 1560px; margin: 0 auto;
-        }
-        .sh-left { display: flex; align-items: center; gap: 0.25rem; }
-        .sh-right { display: flex; align-items: center; justify-content: flex-end; gap: 1.1rem; }
-        .sh-brand {
-          display: flex; align-items: center; justify-content: center; gap: 0.55rem;
-          color: #fff; text-decoration: none;
-        }
-        .sh-brand-word {
-          font-family: "Source Serif 4","PT Serif",Georgia,serif;
-          font-size: 1.3rem; letter-spacing: 0.18em; font-weight: 700;
-          color: #fff; text-transform: uppercase; line-height: 1;
-        }
-        .sh-utility {
-          font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
-          text-transform: uppercase; color: #b3b3b3;
-          text-decoration: none; white-space: nowrap;
-          transition: color 0.2s;
-        }
-        .sh-utility:hover { color: #fff; }
-        .sh-btn-ticket {
-          display: inline-flex; align-items: center; justify-content: center;
-          height: 26px; padding: 0 12px;
-          background: #ff3530; color: #fff;
-          font-size: 11px; font-weight: 700;
-          letter-spacing: 0.08em; text-transform: uppercase;
-          border-radius: 2px; text-decoration: none;
-          transition: background 0.2s;
-        }
-        .sh-btn-ticket:hover { background: #cc2a26; }
-        .sh-icon-btn {
-          display: inline-flex; align-items: center; justify-content: center;
-          width: 36px; height: 36px; border-radius: 50%;
-          background: transparent; color: #fff; border: none; cursor: pointer;
-          text-decoration: none; transition: background 0.2s; flex-shrink: 0;
-        }
-        .sh-icon-btn:hover { background: #2b2b2b; }
-        .sh-primary-nav {
-          display: flex; align-items: center; justify-content: center; gap: 2rem;
-          height: 40px; padding: 0 2rem; border-bottom: 1px solid #2b2b2b;
-        }
-        .sh-primary-nav a {
-          font-size: 11px; font-weight: 600;
-          letter-spacing: 0.083em; text-transform: uppercase;
-          color: #b3b3b3; white-space: nowrap;
-          text-decoration: none; transition: color 0.2s;
-        }
-        .sh-primary-nav a:hover, .sh-primary-nav a.sh-active { color: #fff; }
-
-        /* dropdown */
-        .sh-nav-item { position: relative; display: flex; align-items: center; height: 40px; }
-        .sh-nav-trigger {
-          font-size: 11px; font-weight: 600; letter-spacing: 0.083em; text-transform: uppercase;
-          color: #b3b3b3; white-space: nowrap; background: none; border: none; cursor: pointer;
-          padding: 0; display: flex; align-items: center; gap: 3px; transition: color 0.2s;
-        }
-        .sh-nav-trigger:hover, .sh-nav-item:hover .sh-nav-trigger { color: #fff; }
-        .sh-nav-trigger svg { width: 10px; height: 10px; }
-        .sh-nav-dropdown {
-          display: none; position: absolute; top: 100%; left: 50%;
-          transform: translateX(-50%);
-          background: #111; min-width: 200px;
-          border: 1px solid #2b2b2b; border-top: none;
-          padding: 0.4rem 0; z-index: 70;
-        }
-        .sh-nav-item:hover .sh-nav-dropdown { display: block; }
-        .sh-nav-dropdown a {
-          display: block; padding: 0.6rem 1.2rem;
-          font-size: 11px; font-weight: 600; letter-spacing: 0.083em; text-transform: uppercase;
-          color: #b3b3b3; white-space: nowrap; text-decoration: none; transition: color 0.15s, background 0.15s;
-        }
-        .sh-nav-dropdown a:hover { color: #fff; background: #1a1a1a; }
-        .sh-nav-accent {
-          font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-          color: #ff3530 !important; white-space: nowrap; text-decoration: none; transition: color 0.2s;
-        }
-        .sh-nav-accent:hover { color: #ff6b68 !important; }
-        .sh-mobile-drawer {
-          position: fixed; top: 72px; left: 0; right: 0; bottom: 0;
-          background: #000; overflow-y: auto;
-          border-top: 1px solid #2b2b2b; z-index: 59;
-          padding: 0 1.5rem 2rem;
-        }
-        .sh-mobile-drawer a {
-          display: block; padding: 0.9rem 0;
-          border-bottom: 1px solid #1a1a1a;
-          font-size: 0.8rem; font-weight: 600;
-          letter-spacing: 0.08em; text-transform: uppercase;
-          color: #b3b3b3; text-decoration: none;
-        }
-        .sh-mobile-drawer a:hover { color: #fff; }
-        @media (min-width: 1024px) {
-          .sh-mobile-btn { display: none; }
-        }
-        @media (max-width: 1023px) {
-          .sh-primary-nav { display: none; }
-          .sh-desktop-utility { display: none; }
-        }
-      `}</style>
-
-      <header ref={headerRef} className="sh-root" data-hidden="false">
-        {/* Masthead row */}
-        <div className="sh-masthead">
-          <div className="sh-left">
-            <button
-              type="button"
-              className="sh-icon-btn sh-mobile-btn"
-              aria-label={mobileOpen ? "Đóng menu" : "Mở menu"}
-              onClick={() => setMobileOpen(!mobileOpen)}
-            >
-              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          </div>
-
-          <Link href="/" className="sh-brand" aria-label="Sota — Trang chủ">
-            <SmithsonianSeal size={32} />
-            <span className="sh-brand-word">Sota</span>
+      }}
+    >
+      <div className="wrap gallery-wrap sota-header-bar">
+        <Link href="/" className="sota-wordmark" aria-label="Sota — Trang chủ" onClick={closeMenu}>Sota<span aria-hidden="true">.</span></Link>
+        <button
+          ref={menuButton}
+          type="button"
+          className="sota-menu-toggle"
+          aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
+          aria-controls="site-navigation"
+          aria-expanded={menuOpen}
+          onClick={() => setOpenedOn(menuOpen ? null : pathname)}
+        >
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+        <nav className="sota-nav" id="site-navigation" data-open={menuOpen} aria-label="Điều hướng chính">
+          {NAV.map(({ href, label }) => (
+            <Link key={href} href={href} className="sota-nav-link" aria-current={current(href)} onClick={closeMenu}>{label}</Link>
+          ))}
+          <CartIcon current={Boolean(current(CART_LINK.href))} onNavigate={closeMenu} />
+          <Link href={ACCOUNT_LINK.href} className="sota-nav-link" aria-current={current(ACCOUNT_LINK.href)} onClick={closeMenu}>
+            <UserRound size={17} aria-hidden="true" />{ACCOUNT_LINK.label}
           </Link>
-
-          <div className="sh-right">
-            <span className="sh-desktop-utility">
-              <AuthActions />
-            </span>
-            <Link href="/dat-ve" className="sh-btn-ticket">Đặt vé</Link>
-            <Link href="/kham-pha" className="sh-icon-btn" aria-label="Khám phá bảo tàng">
-              <Search size={16} />
-            </Link>
-            <CartIcon />
-          </div>
-        </div>
-
-        {/* Primary nav row (desktop only) */}
-        <nav className="sh-primary-nav" aria-label="Điều hướng chính">
-          {PRIMARY_NAV.map(n => {
-            if (n.dropdown) {
-              const active = n.dropdown.some(s => pathname === s.href || pathname.startsWith(s.href + "/"))
-              return (
-                <div key={n.label} className="sh-nav-item">
-                  <button type="button" className={`sh-nav-trigger${active ? " sh-active" : ""}`}>
-                    {n.label}
-                    <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M1 1l4 4 4-4"/></svg>
-                  </button>
-                  <div className="sh-nav-dropdown">
-                    {n.dropdown.map(s => (
-                      <Link key={s.href} href={s.href}>{s.label}</Link>
-                    ))}
-                  </div>
-                </div>
-              )
-            }
-            const active = pathname === n.href || pathname.startsWith(n.href + "/")
-            return (
-              <Link key={n.label} href={n.href!} className={n.accent ? "sh-nav-accent" : active ? "sh-active" : ""}>{n.label}</Link>
-            )
-          })}
         </nav>
-
-        {/* Mobile drawer */}
-        {mobileOpen && (
-          <div className="sh-mobile-drawer" onClick={(e) => { if ((e.target as HTMLElement).tagName === "A") setMobileOpen(false) }}>
-            {PRIMARY_NAV.flatMap(n =>
-              n.dropdown
-                ? [
-                    <span key={n.label} style={{ display: "block", padding: "0.9rem 0 0.3rem", fontSize: "0.65rem", letterSpacing: "0.15em", color: "#555", textTransform: "uppercase" }}>{n.label}</span>,
-                    ...n.dropdown.map(s => <Link key={s.href} href={s.href} style={{ paddingLeft: "0.75rem" }}>{s.label}</Link>),
-                  ]
-                : [<Link key={n.href} href={n.href!}>{n.label}</Link>]
-            )}
-            <Link href="/dat-ve" style={{ color: "#ff3530" }}>Đặt vé ngay</Link>
-          </div>
-        )}
-      </header>
-    </>
+        <Link href={VISIT_LINK.href} className="gallery-action sota-ticket-link" aria-current={current(VISIT_LINK.href)} onClick={closeMenu}>{VISIT_LINK.label}</Link>
+      </div>
+    </header>
   )
 }

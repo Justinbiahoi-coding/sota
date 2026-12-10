@@ -1,101 +1,28 @@
 /* SOTA Editorial Timed-Entry Booking System */
 
-.sota-bk-root {
-  background: #ffffff;
-  color: #1a1a1a;
-  font-family: var(--font-body), "Hanken Grotesk", sans-serif;
-  min-height: calc(100svh - 112px);
-}
-
 .sota-bk-wrap {
-  max-width: 1360px;
+  max-width: 90rem;
+  width: 100%;
   margin-inline: auto;
-  padding-inline: 1.25rem;
+  padding-inline: var(--sota-gutter);
 }
-
-@media (min-width: 768px) {
-  .sota-bk-wrap {
-    padding-inline: 2.5rem;
-  }
-}
-
-@media (min-width: 1200px) {
-  .sota-bk-wrap {
-    padding-inline: 4rem;
-  }
-}
-
-/* ── Editorial Hero Masthead ─────────────────────────────────────────────── */
-.sota-bk-hero {
-  background: #ffffff;
-  border-bottom: 1px solid #d7d7d7;
-  padding: 2.25rem 0 2.5rem;
-}
-
-.sota-bk-hero-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  border-top: 2px solid #000000;
-  padding-top: 1rem;
-}
-
-.sota-bk-kicker {
-  font-family: var(--font-label), monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #eb0400;
-}
-
-.sota-bk-hours-meta {
-  font-family: var(--font-label), monospace;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #757575;
-}
-
-.sota-bk-hero-grid {
-  margin-top: 1.5rem;
-  display: grid;
-  gap: 1.5rem;
-  align-items: end;
-}
-
-@media (min-width: 900px) {
-  .sota-bk-hero-grid {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-    gap: 3rem;
-  }
-}
-
+.sota-bk-root { background:#f8f0e7; }
+.sota-bk-hero { padding-block:clamp(1.45rem,3vw,3rem); background:#4b252e; color:#fff2e5; }
+.sota-bk-hero-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); align-items:center; gap:clamp(1rem,4vw,4rem); }
+.sota-bk-hero-window { position:relative; aspect-ratio:2.8; background:#714d46; overflow:hidden; }
+.sota-bk-hero-window img { object-fit:cover; object-position:center 45%; }
 .sota-bk-title {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(2.5rem, 4.8vw, 4.25rem);
-  font-weight: 600;
-  line-height: 0.98;
-  letter-spacing: -0.025em;
-  color: #000000;
+  font: 480 clamp(2.9rem, 6.5vw, 6.3rem)/0.96 var(--font-display), Georgia, serif;
+  letter-spacing: -0.048em;
 }
-
-.sota-bk-lead {
-  font-size: 0.975rem;
-  line-height: 1.6;
-  color: #525252;
-  border-left: 2px solid #000000;
-  padding-left: 1rem;
-}
-
+.sota-bk-title em { font-weight:inherit; color:#ffdbc7; }
+.sota-bk-lead { font-size:1.0625rem; line-height:1.5; margin-top:.7rem; color:#f2dad1; }
 /* ── Editorial Step Progress Rail ────────────────────────────────────────── */
 .sota-bk-rail {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-bottom: 1px solid #d7d7d7;
-  background: #fafafa;
+  border-bottom: 1px solid var(--sota-line);
+  background:#eee0d5;
 }
 
 .sota-bk-rail-item {
@@ -105,7 +32,7 @@
   align-items: flex-start;
   gap: 0.25rem;
   padding: 0.9rem 0.75rem;
-  border-right: 1px solid #e5e5e5;
+  border-right: 1px solid #d8c3b9;
   text-align: left;
   background: transparent;
   transition: background-color 0.15s;
@@ -124,16 +51,20 @@
   }
 }
 
+.sota-bk-rail-item:disabled:not([data-active="true"]) {
+  cursor: not-allowed;
+}
+
 .sota-bk-rail-item[data-clickable="true"] {
   cursor: pointer;
 }
 
 .sota-bk-rail-item[data-clickable="true"]:hover {
-  background: #f0f0ee;
+  background:#e8d3c9;
 }
 
 .sota-bk-rail-item[data-active="true"] {
-  background: #ffffff;
+  background:#fff8ef;
 }
 
 .sota-bk-rail-item[data-active="true"]::after {
@@ -143,7 +74,7 @@
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: #eb0400;
+  background: var(--sota-accent);
 }
 
 .sota-bk-rail-num {
@@ -153,23 +84,23 @@
   width: 24px;
   height: 24px;
   border-radius: 2px;
-  border: 1px solid #d7d7d7;
+  border: 1px solid var(--sota-line);
   font-family: var(--font-label), monospace;
   font-size: 11px;
   font-weight: 700;
-  color: #757575;
+  color: var(--sota-muted);
   flex-shrink: 0;
 }
 
 .sota-bk-rail-item[data-done="true"] .sota-bk-rail-num {
-  background: #000000;
-  border-color: #000000;
+  background:#59303c;
+  border-color:#59303c;
   color: #ffffff;
 }
 
 .sota-bk-rail-item[data-active="true"] .sota-bk-rail-num {
-  background: #eb0400;
-  border-color: #eb0400;
+  background: var(--sota-accent);
+  border-color: var(--sota-accent);
   color: #ffffff;
 }
 
@@ -179,7 +110,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #757575;
+  color: var(--sota-muted);
 }
 
 .sota-bk-rail-item[data-active="true"] .sota-bk-rail-label,
@@ -191,7 +122,7 @@
 .sota-bk-workspace {
   display: grid;
   gap: 2.5rem;
-  padding-block: 2.5rem 4.5rem;
+  padding-block: clamp(1.5rem, 3vw, 2.5rem) 4.5rem;
   align-items: start;
 }
 
@@ -208,10 +139,21 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  border-top: 2px solid #000000;
+  border-top: 1px solid #98777c;
   padding-top: 1rem;
   margin-bottom: 1.5rem;
 }
+
+@media (max-width:767px) {
+  .sota-bk-hero-grid { grid-template-columns:minmax(0,1fr); }
+  .sota-bk-hero-window { aspect-ratio:4.6; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sota-bk-hero-window img { animation:sota-ticket-frame .45s ease-out; }
+  .sota-pass-stamp { animation:sota-ticket-stamp .35s cubic-bezier(.22,.63,.32,1) both; }
+}
+@keyframes sota-ticket-frame { from { opacity:.35; transform:scale(1.035); } }
+@keyframes sota-ticket-stamp { from { opacity:.4; transform:rotate(-4deg) scale(1.12); } }
 
 .sota-bk-section-title {
   font-family: var(--font-display), Georgia, serif;
@@ -226,7 +168,7 @@
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #757575;
+  color: var(--sota-muted);
 }
 
 /* ── Museum Cards ────────────────────────────────────────────────────────── */
@@ -246,7 +188,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid #d7d7d7;
+  border: 1px solid var(--sota-line);
   border-radius: 2px;
   background: #ffffff;
   text-align: left;
@@ -261,8 +203,9 @@
 }
 
 .sota-bk-museum-card[aria-pressed="true"] {
-  border: 2px solid #000000;
-  background: #fafafa;
+  border-color: var(--sota-accent);
+  box-shadow: inset 0 0 0 1px var(--sota-accent);
+  background: var(--sota-surface);
 }
 
 .sota-bk-museum-thumb {
@@ -285,20 +228,6 @@
   filter: saturate(1.05);
 }
 
-.sota-bk-museum-num {
-  position: absolute;
-  top: 0.65rem;
-  left: 0.65rem;
-  z-index: 2;
-  background: rgba(0, 0, 0, 0.85);
-  color: #ffffff;
-  padding: 0.2rem 0.45rem;
-  font-family: var(--font-label), monospace;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
-
 .sota-bk-museum-selected-tag {
   position: absolute;
   top: 0.65rem;
@@ -307,7 +236,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  background: #eb0400;
+  background: var(--sota-accent);
   color: #ffffff;
   padding: 0.2rem 0.5rem;
   font-family: var(--font-label), monospace;
@@ -320,7 +249,7 @@
 .sota-bk-museum-highlights {
   margin-top: 0.55rem;
   display: inline-block;
-  border-left: 2px solid #eb0400;
+  border-left: 2px solid var(--sota-accent);
   padding-left: 0.5rem;
   font-family: var(--font-label), monospace;
   font-size: 10px;
@@ -350,7 +279,7 @@
   justify-content: center;
   gap: 0.15rem;
   padding: 0.7rem 0.4rem;
-  border: 1px solid #d7d7d7;
+  border: 1px solid var(--sota-line);
   border-radius: 2px;
   background: #ffffff;
   color: #1a1a1a;
@@ -386,7 +315,7 @@
   align-items: flex-start;
   gap: 0.35rem;
   padding: 0.9rem 1rem;
-  border: 1px solid #d7d7d7;
+  border: 1px solid var(--sota-line);
   border-radius: 2px;
   background: #ffffff;
   text-align: left;
@@ -430,104 +359,23 @@
 }
 
 /* ── Action Buttons ──────────────────────────────────────────────────────── */
-.sota-bk-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 46px;
-  padding: 0 1.5rem;
-  border: 0;
-  border-radius: 2px;
-  background: #000000;
-  color: #ffffff;
-  font-family: var(--font-label), monospace;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.sota-bk-btn-primary:hover:not(:disabled) {
-  background: #eb0400;
-}
-
-.sota-bk-btn-primary:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.sota-bk-btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  min-height: 46px;
-  padding: 0 1.25rem;
-  border: 1px solid #000000;
-  border-radius: 2px;
-  background: #ffffff;
-  color: #000000;
-  font-family: var(--font-label), monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
-}
-
-.sota-bk-btn-secondary:hover:not(:disabled) {
-  background: #000000;
-  color: #ffffff;
-}
-
-.sota-bk-btn-secondary:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* ── Physical Letterpress Admission Pass (Right Sticky Rail) ─────────────── */
-.sota-pass-aside {
-  position: static;
-  perspective: 1200px;
-}
-
+.sota-pass-aside { position: static; min-width: 0; }
 @media (min-width: 1024px) {
-  .sota-pass-aside {
-    position: sticky;
-    top: 132px;
-  }
+  .sota-pass-aside { position: sticky; top: calc(var(--sota-header-height) + 1rem); }
 }
-
 .sota-pass {
-  position: relative;
-  border: 1.5px solid #000000;
+  border: 1px solid #c8aea2;
   border-radius: 2px;
-  background: #ffffff;
-  color: #1a1a1a;
-  box-shadow: 6px 6px 0 #000000;
+  background:#fff9ef;
+  color: var(--sota-ink);
   overflow: hidden;
-  transform-style: preserve-3d;
 }
-
-.sota-pass-foil {
-  position: absolute;
-  inset: -40%;
-  pointer-events: none;
-  background: radial-gradient(circle 220px at center, rgba(235, 4, 0, 0.06), transparent 68%);
-}
-
 .sota-pass-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  background: #000000;
+  background:#482b3e;
   color: #ffffff;
   padding: 0.75rem 1.15rem;
   font-family: var(--font-label), monospace;
@@ -540,12 +388,13 @@
 .sota-pass-body {
   padding: 1.15rem 1.15rem 1rem;
 }
+.sota-pass[data-issued="true"] { border-color:#95717f; }
 
 .sota-pass-tear {
   position: relative;
   margin-inline: -1.15rem;
   margin-block: 1rem;
-  border-top: 1px dashed #bdbdbd;
+  border-top: 1px dashed #a58789;
   height: 1px;
 }
 
@@ -557,8 +406,8 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 1.5px solid #000000;
+  background:#f8f0e7;
+  border:1px solid #a58789;
 }
 
 .sota-pass-tear::before {
@@ -571,8 +420,8 @@
 
 .sota-pass-stamp {
   display: inline-block;
-  border: 2px solid #eb0400;
-  color: #eb0400;
+  border: 2px solid var(--sota-accent);
+  color: var(--sota-accent);
   padding: 0.18rem 0.5rem;
   font-family: var(--font-label), monospace;
   font-size: 10px;
@@ -594,13 +443,13 @@
 
 /* ── Print Mode: Output ONLY the clean museum admission pass ─────────────── */
 @media print {
-  header.sh-root,
+  header.sota-header,
   footer,
   .sota-bk-hero,
   .sota-bk-rail,
   .sota-bk-no-print,
   .sota-bk-main-col,
-  .sota-pass-foil {
+  .sota-skip {
     display: none !important;
   }
 
@@ -623,4 +472,34 @@
     box-shadow: none !important;
     transform: none !important;
   }
+}
+
+@media (max-width: 639px) {
+  .sota-bk-museum-card {
+    display: grid;
+    align-items: stretch;
+    grid-template-columns: minmax(5rem, 0.46fr) minmax(0, 1fr);
+  }
+  .sota-bk-museum-thumb { height: 100%; min-height: 7.5rem; aspect-ratio: auto; border: none; }
+  .sota-bk-museum-selected-tag { top: auto; right: auto; left: 0.35rem; bottom: 0.35rem; }
+  .sota-bk-museum-highlights { display: none; }
+}
+
+@media screen and (min-width: 1024px) {
+  .sota-bk-main-col .sota-bk-btn-primary:not(a) { display: none; }
+}
+@media screen and (max-width: 1023px) {
+  .sota-pass-aside .sota-bk-btn-primary { display: none; }
+  .sota-bk-museum-actions[data-ready="true"] {
+    position:sticky;
+    z-index:3;
+    bottom:0;
+    background:#f8f0e7;
+    padding-block:.7rem max(.7rem,env(safe-area-inset-bottom));
+    border-top-color:#c8aea2;
+  }
+  .sota-bk-museum-actions .sota-bk-btn-primary { width:100%; }
+}
+@media (max-width: 639px) {
+  .sota-bk-museum-card h3 { font-size: 1.35rem; }
 }

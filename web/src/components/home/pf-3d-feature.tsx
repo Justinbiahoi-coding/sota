@@ -10,7 +10,7 @@ const MINI_MODELS = [
     nameVi: "Khủng long T-rex",
     museum: "Lịch sử Tự nhiên",
     href: "/tham-quan/lich-su-tu-nhien",
-    preview: "/nhm/01.png",
+    preview: "/nhm/01.webp",
   },
   {
     uid: "c91467735c6743af872e65107a79beda",
@@ -24,7 +24,7 @@ const MINI_MODELS = [
     nameVi: "Voi ma mút lông mịn",
     museum: "Lịch sử Tự nhiên",
     href: "/tham-quan/lich-su-tu-nhien",
-    preview: "/nhm/02.png",
+    preview: "/nhm/02.webp",
   },
   {
     uid: "372bb6781922471cada4e0a9bd5c61fb",

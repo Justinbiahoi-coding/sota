@@ -1,0 +1,25 @@
+Smithsonian museum directory photographs
+All listed source images have been resized and converted to WebP.
+
+air-space.webp
+National Air and Space Museum Entrance, Jawed Karim, CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:National_Air_and_Space_Museum_Entrance.JPG
+https://creativecommons.org/licenses/by-sa/3.0/
+
+american-history.webp
+Aerial view of National Museum of American History, Carol M. Highsmith, public domain
+https://commons.wikimedia.org/wiki/File:Aerial_view_of_National_Museum_of_American_History.jpg
+
+portrait.webp
+Robert and Arlene Kogod Courtyard, Billy Hathorn, CC0 1.0
+https://commons.wikimedia.org/wiki/File:Robert_and_Arlene_Kogod_Courtyard_at_Nat._Portrait_Gallery_IMG_4603.JPG
+https://creativecommons.org/publicdomain/zero/1.0/
+
+hirshhorn.webp
+Hirshhorn Museum and Sculpture Garden exterior, National Park Service, public domain
+https://npgallery.nps.gov/AssetDetail/f9705993-c843-4c8b-8c44-57b80270422b
+
+asian-art.webp
+Freer Gallery 1, Quadell, CC BY-SA 2.0
+https://commons.wikimedia.org/wiki/File:Freer_Gallery_1.jpg
+https://creativecommons.org/licenses/by-sa/2.0/

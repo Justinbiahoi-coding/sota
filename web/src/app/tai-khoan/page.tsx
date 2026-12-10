@@ -1,15 +1,16 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { Suspense, useEffect, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { KeyRound, LogOut, ReceiptText, TicketCheck, UserRound, X } from "lucide-react"
+import { ArrowRight, KeyRound, LogOut, ReceiptText, TicketCheck, UserRound } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { api } from "@/lib/api/client"
-import { formatVndOrPrice } from "@/app/cua-hang/page"
+import { formatVndOrPrice } from "@/lib/shop-price"
 import { cn } from "@/lib/utils"
-import { SpotlightCard } from "@/components/reactbits/spotlight-card"
-import { MuseumButton } from "@/components/reactbits/museum-button"
+import { ContentState } from "@/components/site/content-state"
+import { GalleryDialog } from "@/components/site/gallery-dialog"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
 import { EntryQr } from "@/components/site/entry-qr"
 import { formatPrice } from "@/lib/mock-data"
@@ -69,7 +70,7 @@ export default function TaiKhoanPage() {
 }
 
 function AccountLoading() {
-  return <div className="gallery-page"><GalleryMasthead label="Tài khoản Sota" title="Hồ sơ của bạn" /><p role="status" className="gallery-wrap py-12">Đang tải hồ sơ…</p></div>
+  return <div className="gallery-page"><GalleryMasthead title="Tài khoản" /><div className="gallery-wrap py-8"><ContentState state="loading" title="Đang tải hồ sơ…" /></div></div>
 }
 
 function AccountContent() {
@@ -92,15 +93,35 @@ function AccountContent() {
   const [isAdmin, setIsAdmin] = useState(false)
   const [logoutError, setLogoutError] = useState("")
 
+  const [ticketsFailed, setTicketsFailed] = useState(false)
+  const [ordersFailed, setOrdersFailed] = useState(false)
+  const [accountFailed, setAccountFailed] = useState(false)
+  const [reload, setReload] = useState(0)
+  const orderDialog = useRef<HTMLDialogElement>(null)
+  const profileDialog = useRef<HTMLDialogElement>(null)
+  const passwordDialog = useRef<HTMLDialogElement>(null)
+  const [openedOrderId, setOpenedOrderId] = useState<string>()
+  const openedOrder = orders.find(({ id }) => id === openedOrderId)
+
+  function reloadAccount() {
+    setAuthChecked(false)
+    setAccountFailed(false)
+    setTicketsFailed(false)
+    setOrdersFailed(false)
+    setReload((value) => value + 1)
+  }
+
   // Profile & password edit state (UC09, UC25)
   const [displayNameInput, setDisplayNameInput] = useState("")
   const [phoneInput, setPhoneInput] = useState("")
   const [profileMsg, setProfileMsg] = useState("")
+  const [profileFailed, setProfileFailed] = useState(false)
   const [profileSaving, setProfileSaving] = useState(false)
 
   const [newPassword, setNewPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [pwMsg, setPwMsg] = useState("")
+  const [pwFailed, setPwFailed] = useState(false)
   const [pwSaving, setPwSaving] = useState(false)
 
   useEffect(() => {
@@ -109,7 +130,8 @@ function AccountContent() {
     async function loadBackendData() {
       try {
         const supabase = createClient()
-        const { data: { user } } = await supabase.auth.getUser()
+        const { data: { user }, error } = await supabase.auth.getUser()
+        if (error && error.name !== "AuthSessionMissingError") throw error
         if (!active) return
 
         if (!user) {
@@ -185,7 +207,7 @@ function AccountContent() {
           }))
           if (active) setTickets(serverTickets)
         } catch {
-          if (active) setTickets([])
+          if (active) setTicketsFailed(true)
         }
 
         try {
@@ -201,10 +223,10 @@ function AccountContent() {
           }))
           if (active) setOrders(serverOrders)
         } catch {
-          if (active) setOrders([])
+          if (active) setOrdersFailed(true)
         }
       } catch {
-        // Fallback offline
+        if (active) setAccountFailed(true)
       } finally {
         if (active) setAuthChecked(true)
       }
@@ -214,7 +236,7 @@ function AccountContent() {
     return () => {
       active = false
     }
-  }, [])
+  }, [reload])
 
   async function handleLogout() {
     setLogoutError("")
@@ -255,6 +277,8 @@ function AccountContent() {
 
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault()
+    if (profileSaving) return
+    setProfileFailed(false)
     setProfileSaving(true)
     setProfileMsg("")
     try {
@@ -268,6 +292,7 @@ function AccountContent() {
       localStorage.setItem("sota_user_name", updatedName)
       setProfileMsg("Đã cập nhật thông tin hồ sơ.")
     } catch (err) {
+      setProfileFailed(true)
       setProfileMsg(err instanceof Error ? err.message : "Không cập nhật được hồ sơ.")
     } finally {
       setProfileSaving(false)
@@ -276,14 +301,18 @@ function AccountContent() {
 
   async function handleChangePassword(e: React.FormEvent) {
     e.preventDefault()
+    if (pwSaving) return
     if (newPassword.length < 8) {
+      setPwFailed(true)
       setPwMsg("Mật khẩu mới phải có ít nhất 8 ký tự.")
       return
     }
     if (newPassword !== confirmPassword) {
+      setPwFailed(true)
       setPwMsg("Hai mật khẩu chưa khớp nhau.")
       return
     }
+    setPwFailed(false)
     setPwSaving(true)
     setPwMsg("")
     try {
@@ -294,6 +323,7 @@ function AccountContent() {
       setConfirmPassword("")
       setPwMsg("Đã đổi mật khẩu thành công.")
     } catch (err) {
+      setPwFailed(true)
       setPwMsg(err instanceof Error ? err.message : "Không thể đổi mật khẩu.")
     } finally {
       setPwSaving(false)
@@ -301,40 +331,54 @@ function AccountContent() {
   }
 
   if (!authChecked) return <AccountLoading />
+  if (accountFailed) return (
+    <div className="gallery-page sota-workspace">
+      <GalleryMasthead title="Tài khoản" />
+      <div className="gallery-wrap py-8">
+        <ContentState state="error" title="Chưa tải được tài khoản"
+          action={<button type="button" className="gallery-action gallery-action-muted" onClick={reloadAccount}>Thử lại</button>} />
+      </div>
+    </div>
+  )
 
   if (!isLoggedIn) {
     return (
-      <div className="gallery-page">
-        <GalleryMasthead label="Tài khoản Sota" title={<>Hồ sơ <em>của bạn.</em></>} image="/museum-elephant.webp" />
-        <div className="gallery-wrap py-12">
-          <div className="gallery-sheet mx-auto max-w-2xl rounded-md p-8 text-center sm:p-12">
-            <h2 className="font-heading text-4xl">Vé, đơn hàng và hồ sơ</h2>
-            <p className="mt-4 text-stone-700">Đăng nhập để xem vé tham quan, theo dõi đơn lưu niệm và cập nhật thông tin cá nhân.</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Link href="/dang-nhap" className="gallery-action">Đăng nhập</Link>
-              <Link href="/dang-ky" className="gallery-action gallery-action-muted">Tạo tài khoản</Link>
+      <div className="gallery-page sota-visitor-account">
+        <header className="sota-visitor-cover">
+          <div className="gallery-wrap sota-visitor-cover__spread">
+            <div className="sota-visitor-cover__copy gallery-enter" data-enter>
+              <h1 className="gallery-title">Hồ sơ <em>tham quan</em></h1>
+              <p className="gallery-lead">Xem vé vào cửa, theo dõi đơn lưu niệm và quản lý thông tin cá nhân.</p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Link href="/dang-nhap" className="gallery-action">Đăng nhập <ArrowRight size={17} aria-hidden="true" /></Link>
+                <Link href="/dang-ky" className="sota-link">Tạo tài khoản</Link>
+              </div>
             </div>
+            <figure className="sota-visitor-cover__figure">
+              <div><Image src="/museum-photos/portrait.webp" alt="Mái kính của sân trong Kogod" fill sizes="(min-width: 768px) 47vw, 92vw" preload /></div>
+              <figcaption>Sân trong Kogod · Phòng tranh Chân dung Quốc gia</figcaption>
+            </figure>
           </div>
-        </div>
+        </header>
       </div>
     )
   }
 
   return (
-    <div className="gallery-page">
-      <GalleryMasthead label={roleLabel} title={userName}>
-        {(userEmail || userPhone) && <p className="gallery-lead break-words">{[userEmail, userPhone].filter(Boolean).join(" · ")}</p>}
+    <div className="gallery-page sota-workspace sota-visitor-account">
+      <GalleryMasthead label={roleLabel} title={<>Hồ sơ <em>tham quan</em></>}>
+        <p className="gallery-lead break-words">{[userName, userEmail, userPhone].filter(Boolean).join(" · ")}</p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          {isAdmin && <MuseumButton href="/admin" variant="outline">Bảng điều khiển quản trị</MuseumButton>}
-          <MuseumButton onClick={handleLogout} variant="outline"><LogOut className="size-4" /> Đăng xuất</MuseumButton>
+          {isAdmin && <Link href="/admin" className="gallery-action">Bảng điều khiển quản trị</Link>}
+          <button type="button" onClick={handleLogout} className="gallery-action gallery-action-muted"><LogOut className="size-4" /> Đăng xuất</button>
         </div>
-        {logoutError && <p role="alert" className="mt-3 text-sm text-rose-200">{logoutError}</p>}
+        {logoutError && <p role="alert" className="sota-visitor-alert mt-3 text-sm">{logoutError}</p>}
       </GalleryMasthead>
-      <div className="gallery-wrap grid items-start gap-7 py-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 lg:py-14">
-        <nav aria-label="Tài khoản" className="gallery-sheet flex flex-wrap gap-2 rounded-md p-2 lg:sticky lg:top-24 lg:flex-col">
+      <div className="gallery-wrap grid items-start gap-7 py-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 lg:py-10">
+        <nav aria-label="Tài khoản" className="sota-account-nav lg:sticky lg:top-24">
           {([
-            { key: "tickets", label: "Vé của tôi", count: tickets.length, icon: TicketCheck },
-            { key: "orders", label: "Đơn lưu niệm", count: orders.length, icon: ReceiptText },
+            { key: "tickets", label: "Vé tham quan", count: tickets.length, icon: TicketCheck },
+            { key: "orders", label: "Đơn hàng", count: orders.length, icon: ReceiptText },
             { key: "profile", label: "Hồ sơ & bảo mật", icon: UserRound },
           ] as const).map(({ key, label, icon: Icon, ...meta }) => (
             <Link
@@ -342,70 +386,68 @@ function AccountContent() {
               href={"/tai-khoan?tab=" + key}
               scroll={false}
               aria-current={tab === key ? "page" : undefined}
-              className={cn("flex min-h-11 items-center gap-2.5 rounded-sm px-3 text-sm font-semibold transition-colors",
-                tab === key ? "bg-[#08162b] text-[#f7f4ec]" : "hover:bg-[#f7f4ec]")}
+              className={cn("flex min-h-11 items-center gap-2.5 rounded-[2px] px-3 text-sm font-semibold transition-colors",
+                tab === key ? "text-black" : "text-[#525252]")}
             >
               <Icon className="size-4 shrink-0" /> {label}
               {"count" in meta && <span className="ml-auto font-mono text-xs tabular-nums">{meta.count}</span>}
             </Link>
           ))}
         </nav>
-        <section aria-labelledby="account-section">
-          <h2 id="account-section" className="mb-5 font-heading text-4xl">
+        <section key={tab} className="sota-visitor-section" aria-labelledby="account-section">
+          <h2 id="account-section" className="mb-5 font-heading text-4xl font-semibold text-black">
             {tab === "tickets" ? "Vé tham quan" : tab === "orders" ? "Đơn lưu niệm" : "Hồ sơ & bảo mật"}
           </h2>
 
       {/* Tickets tab */}
       {tab === "tickets" && (
         <div>
-          {tickets.length === 0 ? (
-            <div className="gallery-sheet rounded-md p-8 text-center">
-              <p className="font-heading text-2xl text-[#08162b]">Bạn chưa có vé tham quan nào.</p>
-              <div className="mt-5">
-                <MuseumButton href="/dat-ve" variant="primary" size="md" icon>
-                  Đặt vé ngay
-                </MuseumButton>
-              </div>
-            </div>
+          {ticketsFailed ? (
+            <ContentState state="error" title="Chưa tải được danh sách vé"
+              action={<button type="button" className="gallery-action gallery-action-muted" onClick={reloadAccount}>Tải lại vé</button>} />
+          ) : tickets.length === 0 ? (
+            <ContentState state="empty" title="Bạn chưa có vé tham quan"
+              action={<Link href="/dat-ve" className="gallery-action">Đặt vé tham quan</Link>} />
           ) : (
             <ul className="space-y-4">
               {tickets.map((tk) => (
                 <li key={tk.id ?? tk.code}>
-                  <SpotlightCard className="flex flex-wrap items-center justify-between gap-4 gallery-sheet p-5">
+                  <div className="gallery-sheet flex flex-wrap items-center justify-between gap-4 p-5 transition-colors hover:border-black">
                     <div>
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <p className="font-heading text-xl text-[#08162b] font-light">{tk.museum}</p>
+                        <p className="font-heading text-xl font-semibold text-black">{tk.museum}</p>
                         {tk.status && (
-                          <span className="rounded-full border border-emerald-500/35 bg-emerald-950/60 px-2.5 py-0.5 text-[0.65rem] font-medium text-emerald-300">
+                          <span className="border border-emerald-700/30 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800">
                             {TICKET_STATUS_LABEL[tk.status] ?? tk.status}
                           </span>
                         )}
                       </div>
-                      <p className="placard mt-1.5 text-xs text-stone-700">
+                      <p className="mt-1.5 font-mono text-xs text-stone-600">
                         {tk.date} · {tk.time}
                       </p>
                       <p className="mt-1.5 text-sm text-stone-700">
                         {tk.adults ? `${tk.adults} khách${tk.children ? ` (gồm ${tk.children} trẻ em)` : ""} · ` : ""}
-                        <span className="text-[#77531c] font-medium">
+                        <span className="font-semibold text-black">
                           {tk.demo ? formatPrice(tk.total) : tk.id ? new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(tk.total) : formatVndOrPrice(tk.total)}
                         </span>
                       </p>
-                      <p className="mt-1.5 font-mono text-xs tracking-widest text-stone-700 font-semibold">
+                      <p className="mt-1.5 font-mono text-xs font-bold tracking-widest text-black">
                         {tk.code}{" "}
                         {tk.invoice && (
-                          <span className="text-[0.68rem] font-normal text-emerald-400">· {tk.invoice}</span>
+                          <span className="font-normal text-stone-500">· {tk.invoice}</span>
                         )}
                       </p>
                     </div>
                     {tk.code && <button
+                      type="button"
                       onClick={() => { setQrTicket(tk); ticketDialog.current?.showModal() }}
                       className="gallery-action gallery-action-muted"
                       aria-haspopup="dialog"
                     >
-                      <TicketCheck className="size-5 text-[#08162b]" />
+                      <TicketCheck className="size-4 text-black" />
                       Xem mã QR
                     </button>}
-                  </SpotlightCard>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -416,46 +458,30 @@ function AccountContent() {
       {/* Orders tab */}
       {tab === "orders" && (
         <div>
-          {orders.length === 0 ? (
-            <div className="gallery-sheet rounded-md p-8 text-center">
-              <p className="font-heading text-2xl text-[#08162b]">Bạn chưa có đơn hàng lưu niệm nào.</p>
-              <div className="mt-5">
-                <MuseumButton href="/cua-hang" variant="primary" size="md" icon>
-                  Ghé cửa hàng
-                </MuseumButton>
-              </div>
-            </div>
+          {ordersFailed ? (
+            <ContentState state="error" title="Chưa tải được đơn hàng"
+              action={<button type="button" className="gallery-action gallery-action-muted" onClick={reloadAccount}>Tải lại đơn hàng</button>} />
+          ) : orders.length === 0 ? (
+            <ContentState state="empty" title="Bạn chưa có đơn hàng"
+              action={<Link href="/cua-hang" className="gallery-action">Ghé cửa hàng</Link>} />
           ) : (
-            <ul className="space-y-5">
+            <ul className="divide-y divide-[#e2e2df] border-y border-[#e2e2df]">
               {orders.map((ord) => (
-                <li key={ord.id}>
-                  <details className="gallery-sheet group rounded-md" onToggle={(event) => {
-                    if (event.currentTarget.open) void loadOrderDetails(ord)
-                  }}>
-                    <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
-                      <div className="min-w-0">
-                        <p className="break-all font-mono text-sm font-semibold text-[#77531c]">{ord.invoice || ord.id}</p>
-                        <p className="mt-1 text-sm text-stone-700">{new Date(ord.createdAt).toLocaleDateString("vi-VN")}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold">{ord.demo ? formatPrice(ord.total) : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(ord.total)}</p>
-                        <p className="mt-1 text-sm text-stone-700">{ord.demo ? "Đơn thử nghiệm" : ORDER_STATUS_LABEL[ord.status ?? ""] ?? ord.status}</p>
-                      </div>
-                      <span className="text-sm font-semibold text-[#77531c] group-open:hidden">Xem chi tiết</span>
-                    </summary>
-                    <div className="border-t border-[#e1d8c7] p-5">
-                      {orderDetails[ord.id] === "loading" && <p role="status">Đang tải vật phẩm…</p>}
-                      {orderDetails[ord.id] === "error" && <button type="button" onClick={() => loadOrderDetails(ord)} className="gallery-action gallery-action-muted">Tải lại chi tiết đơn</button>}
-                      <ul className="divide-y divide-[#e1d8c7]">
-                        {ord.items.map((item, idx) => (
-                          <li key={item.productId ?? idx} className="flex justify-between gap-3 py-2 text-sm">
-                            <span>{item.name}</span><span className="shrink-0 font-mono">× {item.qty}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="mt-3 text-sm text-stone-700">Người nhận: {ord.name} · {ord.address}</p>
-                    </div>
-                  </details>
+                <li key={ord.id} className="grid items-center gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+                  <div className="min-w-0">
+                    <p className="break-words font-mono text-sm font-semibold">{ord.invoice || ord.id}</p>
+                    <p className="mt-1 text-sm text-[#525252]">{new Date(ord.createdAt).toLocaleDateString("vi-VN")}</p>
+                  </div>
+                  <div className="sm:text-right">
+                    <p className="font-semibold tabular-nums">{ord.demo ? formatPrice(ord.total) : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(ord.total)}</p>
+                    <p className="text-sm text-[#525252]">{ord.demo ? "Đơn thử nghiệm" : ORDER_STATUS_LABEL[ord.status ?? ""] ?? ord.status}</p>
+                  </div>
+                  <button type="button" className="gallery-action gallery-action-muted" aria-haspopup="dialog"
+                    onClick={() => {
+                      setOpenedOrderId(ord.id)
+                      void loadOrderDetails(ord)
+                      orderDialog.current?.showModal()
+                    }}>Xem chi tiết</button>
                 </li>
               ))}
             </ul>
@@ -463,15 +489,34 @@ function AccountContent() {
         </div>
       )}
 
-      {/* Profile & Security tab (UC09 & UC25) */}
+
       {tab === "profile" && (
-        <div className="grid gap-6 md:grid-cols-2">
-          <SpotlightCard className="gallery-sheet p-6">
-            <h2 className="font-heading text-2xl text-[#08162b]">Thông tin cá nhân</h2>
-            <p className="mt-1 text-xs text-stone-700">Cập nhật tên hiển thị và số điện thoại liên hệ.</p>
+        <div className="divide-y divide-[#e2e2df] border-y border-[#e2e2df]">
+          <section className="flex flex-wrap items-center justify-between gap-4 py-5">
+            <div>
+              <h3 className="font-heading text-2xl font-semibold">Thông tin cá nhân</h3>
+              <p className="mt-1 text-[#525252]">{userName}{userPhone && " · " + userPhone}</p>
+            </div>
+            <button type="button" className="gallery-action gallery-action-muted" aria-haspopup="dialog"
+              onClick={() => {
+                setDisplayNameInput(userName)
+                setPhoneInput(userPhone)
+                setProfileMsg("")
+                profileDialog.current?.showModal()
+              }}>Sửa hồ sơ</button>
+          </section>
+          <section className="flex flex-wrap items-center justify-between gap-4 py-5">
+            <div>
+              <h3 className="flex items-center gap-2 font-heading text-2xl font-semibold"><KeyRound className="size-4" aria-hidden="true" /> Mật khẩu</h3>
+              <p className="mt-1 text-[#525252]">Dùng ít nhất 8 ký tự cho mật khẩu mới.</p>
+            </div>
+            <button type="button" className="gallery-action gallery-action-muted" aria-haspopup="dialog"
+              onClick={() => { setPwMsg(""); passwordDialog.current?.showModal() }}>Đổi mật khẩu</button>
+          </section>
+          <GalleryDialog dialogRef={profileDialog} title="Sửa hồ sơ" drawer>
             <form onSubmit={handleSaveProfile} className="mt-5 space-y-4">
               <label className="block text-xs text-stone-700">
-                <span className="placard block mb-1.5">Họ và tên hiển thị</span>
+                <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-black">Họ và tên hiển thị</span>
                 <input
                   type="text"
                   required
@@ -481,7 +526,7 @@ function AccountContent() {
                 />
               </label>
               <label className="block text-xs text-stone-700">
-                <span className="placard block mb-1.5">Số điện thoại</span>
+                <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-black">Số điện thoại</span>
                 <input
                   type="tel"
                   value={phoneInput}
@@ -490,7 +535,7 @@ function AccountContent() {
                   className="gallery-control w-full px-3.5 py-2.5 text-base"
                 />
               </label>
-              {profileMsg && <p role="status" className="text-sm text-[#77531c]">{profileMsg}</p>}
+              {profileMsg && <ContentState state={profileFailed ? "error" : "success"} title={profileMsg} />}
               <button
                 type="submit"
                 disabled={profileSaving}
@@ -499,17 +544,12 @@ function AccountContent() {
                 {profileSaving ? "Đang lưu…" : "Lưu thay đổi"}
               </button>
             </form>
-          </SpotlightCard>
-
-          <SpotlightCard className="gallery-sheet p-6">
-            <div className="flex items-center gap-2">
-              <KeyRound className="size-5 text-[#d4af37]" />
-              <h2 className="font-heading text-2xl text-[#08162b]">Đổi mật khẩu</h2>
-            </div>
-            <p className="mt-1 text-xs text-stone-700">Thiết lập mật khẩu mới có độ dài tối thiểu 8 ký tự.</p>
+          </GalleryDialog>
+          <GalleryDialog dialogRef={passwordDialog} title="Đổi mật khẩu" drawer
+            onClose={() => { setNewPassword(""); setConfirmPassword(""); setPwMsg("") }}>
             <form onSubmit={handleChangePassword} className="mt-5 space-y-4">
               <label className="block text-xs text-stone-700">
-                <span className="placard block mb-1.5">Mật khẩu mới</span>
+                <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-black">Mật khẩu mới</span>
                 <input
                   type="password"
                   minLength={8}
@@ -520,7 +560,7 @@ function AccountContent() {
                 />
               </label>
               <label className="block text-xs text-stone-700">
-                <span className="placard block mb-1.5">Nhập lại mật khẩu mới</span>
+                <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-black">Nhập lại mật khẩu mới</span>
                 <input
                   type="password"
                   minLength={8}
@@ -530,7 +570,7 @@ function AccountContent() {
                   className="gallery-control w-full px-3.5 py-2.5 text-base"
                 />
               </label>
-              {pwMsg && <p role="status" className="text-sm text-[#77531c]">{pwMsg}</p>}
+              {pwMsg && <ContentState state={pwFailed ? "error" : "success"} title={pwMsg} />}
               <button
                 type="submit"
                 disabled={pwSaving}
@@ -539,23 +579,35 @@ function AccountContent() {
                 {pwSaving ? "Đang cập nhật…" : "Cập nhật mật khẩu"}
               </button>
             </form>
-          </SpotlightCard>
+          </GalleryDialog>
         </div>
       )}
 
         </section>
       </div>
-      <dialog ref={ticketDialog} aria-label="Mã vé tham quan" onClose={() => setQrTicket(null)}
-        className="gallery-sheet fixed inset-0 m-auto w-[min(90vw,28rem)] rounded-md p-7 text-center backdrop:bg-[#08162b]/70">
-        {qrTicket?.code && <div>
-          <button type="button" className="gallery-icon-button ml-auto flex" onClick={() => ticketDialog.current?.close()} aria-label="Đóng mã vé"><X className="size-5" /></button>
-          <h2 className="mt-4 font-heading text-3xl">{qrTicket.museum}</h2>
-          <p className="mt-1 text-sm text-stone-700">{qrTicket.date} · {qrTicket.time}</p>
-          <div className="mx-auto mt-4 flex w-fit justify-center border border-[#e1d8c7]"><EntryQr value={qrTicket.code} /></div>
-          <p className="mt-4 text-sm text-stone-700">Mã vào cổng</p>
-          <p className="mt-2 break-all border border-[#e1d8c7] bg-[#f7f4ec] p-4 font-mono text-2xl font-semibold text-[#77531c]">{qrTicket.code}</p>
+      <GalleryDialog dialogRef={ticketDialog} title="Mã vé tham quan" drawer onClose={() => setQrTicket(null)}>
+        {qrTicket?.code && <div className="pt-5">
+          <h3 className="font-heading text-3xl">{qrTicket.museum}</h3>
+          <p className="mt-1 text-[#525252]">{qrTicket.date} · {qrTicket.time}</p>
+          <div className="my-5 w-fit border border-[#e2e2df] bg-white p-3"><EntryQr value={qrTicket.code} /></div>
+          <p className="sota-meta">Mã vào cổng</p>
+          <p className="mt-2 break-all font-mono text-xl font-bold">{qrTicket.code}</p>
         </div>}
-      </dialog>
+      </GalleryDialog>
+      <GalleryDialog dialogRef={orderDialog} title="Chi tiết đơn hàng" drawer onClose={() => setOpenedOrderId(undefined)}>
+        {openedOrder && <div className="space-y-4 pt-5">
+          <p className="break-all font-mono text-sm">{openedOrder.invoice || openedOrder.id}</p>
+          {orderDetails[openedOrder.id] === "loading" && <ContentState state="loading" title="Đang tải vật phẩm…" />}
+          {orderDetails[openedOrder.id] === "error" && <ContentState state="error" title="Chưa tải được vật phẩm"
+            action={<button type="button" className="gallery-action gallery-action-muted" onClick={() => loadOrderDetails(openedOrder)}>Thử lại</button>} />}
+          <ul className="divide-y divide-[#e2e2df]">
+            {openedOrder.items.map((item, index) => <li key={item.productId ?? index} className="flex justify-between gap-3 py-3">
+              <span>{item.name}</span><span className="shrink-0 font-mono tabular-nums">× {item.qty}</span>
+            </li>)}
+          </ul>
+          <p className="text-sm text-[#525252]">Người nhận · {openedOrder.name} · {openedOrder.address}</p>
+        </div>}
+      </GalleryDialog>
     </div>
   )
 }
