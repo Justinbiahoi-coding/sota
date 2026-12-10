@@ -19,6 +19,7 @@ export default defineConfig({
         "src/lib/middleware-utils.ts",
         "src/lib/cart-context.tsx",
         "src/lib/museum-visit.ts",
+        "src/lib/shop-media.ts",
         "src/lib/shop-price.ts",
         "src/middleware.ts",
         "src/components/auth/**/*.tsx",
