@@ -33,9 +33,13 @@ describe("shop-media helper", () => {
       selectPrimaryImageUrl([{ storage_path: "https://cdn.shopify.com/mug.jpg" }]),
     ).toBe("https://cdn.shopify.com/mug.jpg")
 
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://sb.example.com/")
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://sb.example.com///")
     expect(
-      selectPrimaryImageUrl([{ storage_bucket: "museum-media", storage_path: "/items/mug.webp" }]),
+      selectPrimaryImageUrl([{ storage_bucket: "museum-media", storage_path: "//items/mug.webp" }]),
+    ).toBe("https://sb.example.com/storage/v1/object/public/museum-media/items/mug.webp")
+
+    expect(
+      selectPrimaryImageUrl([{ storage_path: "items/mug.webp" }], "https://sb.example.com"),
     ).toBe("https://sb.example.com/storage/v1/object/public/museum-media/items/mug.webp")
 
     expect(selectPrimaryImageUrl([{ media_type: "image" }])).toBeNull()

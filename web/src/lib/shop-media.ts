@@ -84,11 +84,13 @@ export function selectPrimaryImageUrl(
   if (chosen.storage_path && isHttpUrl(chosen.storage_path)) return chosen.storage_path
 
   if (chosen.storage_path) {
-    const base = (
+    const baseUrl =
       supabaseUrl ??
       process.env.NEXT_PUBLIC_SUPABASE_URL ??
       DEFAULT_SUPABASE_URL
-    ).replace(/\/+$/, "")
+    let end = baseUrl.length
+    while (end > 0 && baseUrl[end - 1] === "/") end -= 1
+    const base = baseUrl.slice(0, end)
     const bucket = chosen.storage_bucket || "museum-media"
     const path = chosen.storage_path.replace(/^\/+/, "")
     return `${base}/storage/v1/object/public/${bucket}/${path}`
