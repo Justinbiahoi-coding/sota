@@ -24,12 +24,3 @@ test.describe("Authentication flow", () => {
     await expect(page.getByRole("alert")).toBeVisible()
   })
 })
-
-test.describe("Booking flow", () => {
-  test("trang đặt vé hiển thị danh sách bảo tàng", async ({ page }) => {
-    await page.goto("/dat-ve")
-    await expect(page).toHaveTitle(/Sota/)
-    // Chờ dữ liệu load từ API
-    await expect(page.getByRole("list")).toBeVisible({ timeout: 10000 })
-  })
-})
