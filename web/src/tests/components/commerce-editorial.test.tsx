@@ -8,6 +8,7 @@ import { ProductDetailView } from "@/app/cua-hang/[slug]/product-detail-view"
 import { SiteHeader } from "@/components/site/site-header"
 import { CartProvider } from "@/lib/cart-context"
 import { products } from "@/lib/mock-data"
+import { resetShopMediaCache } from "@/lib/shop-media"
 import { formatVndOrPrice } from "@/lib/shop-price"
 
 it("renders amounts printed in the visitor's booking and order history", () => {
@@ -109,6 +110,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   cleanup()
+  resetShopMediaCache()
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
   vi.resetAllMocks()
@@ -185,6 +187,44 @@ describe("Souvenir catalogue and product details", () => {
     expect(await screen.findByText("Ảnh đang cập nhật")).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText("Danh mục"), { target: { value: "Sách nghệ thuật" } })
     expect(screen.queryByText("Áo vải bảo tàng")).not.toBeInTheDocument()
+  })
+
+  it("requests full product pages and resolves every live product image across filter switches", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://example.test")
+    const vaseId = "c901fa83-65b6-4a58-8422-28af0a8a45d2"
+    const mugId = "d901fa83-65b6-4a58-8422-28af0a8a45d3"
+    let resolveDelayed!: (value: { data: Array<{ storage_path: string; media_type: string; is_primary: boolean }> }) => void
+    const delayed = new Promise<{ data: Array<{ storage_path: string; media_type: string; is_primary: boolean }> }>((resolve) => {
+      resolveDelayed = resolve
+    })
+
+    mocks.museums.mockResolvedValue({ data: [{ id: "m1", slug: "hirshhorn-museum-and-sculpture-garden" }] })
+    mocks.products.mockResolvedValue({
+      data: [
+        { id: vaseId, name: "Mondri Vase - Neon", price: "3188000", stock_quantity: 5 },
+        { id: mugId, name: "Mondrian Color-Changing Mug", price: "663000", stock_quantity: 5 },
+      ],
+    })
+    mocks.media.mockImplementation((_type: string, id: string) => {
+      if (id === mugId) return delayed
+      return Promise.resolve({
+        data: [{ media_type: "image", is_primary: true, storage_path: "https://cdn.shopify.com/vase.jpg" }],
+      })
+    })
+
+    render(<CartProvider><ShopPage /></CartProvider>)
+    expect(await screen.findByText("Mondri Vase - Neon")).toBeInTheDocument()
+    expect(mocks.products).toHaveBeenCalledWith("m1", { limit: 100 })
+
+    // Switch category filter while second image request is still in-flight
+    fireEvent.change(screen.getByLabelText("Danh mục"), { target: { value: "Lưu niệm" } })
+    resolveDelayed({
+      data: [{ media_type: "image", is_primary: true, storage_path: "https://cdn.shopify.com/mug.jpg" }],
+    })
+
+    const mugLink = await screen.findByRole("link", { name: /Mondrian Color-Changing Mug/ })
+    await waitFor(() => expect(within(mugLink).getByRole("img")).toBeInTheDocument())
+    expect(screen.queryByText("Ảnh đang cập nhật")).not.toBeInTheDocument()
   })
 })
 

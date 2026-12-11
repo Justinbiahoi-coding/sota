@@ -1,10 +1,21 @@
+export const WASHINGTON_TIME_ZONE = "America/New_York"
+
+function openingHours(opens: string, closes: string, mondayOpens?: string) {
+  return {
+    opens,
+    closes,
+    mondayOpens,
+    hours: `${opens}–${closes}${mondayOpens ? ` · Thứ Hai từ ${mondayOpens}` : ""}`,
+  }
+}
+
 export const museumVisits = [
   {
     slug: "lich-su-tu-nhien",
     name: "Lịch sử Tự nhiên",
     nameEn: "National Museum of Natural History",
     subject: "Hóa thạch, khoáng vật và sự sống trên Trái Đất.",
-    hours: "10:00–17:30",
+    ...openingHours("10:00", "17:30"),
     entry: "Miễn phí · Không cần vé",
     entrance: "Constitution Ave. NW hoặc Madison Dr. NW",
     official: "https://naturalhistory.si.edu/visit",
@@ -16,10 +27,11 @@ export const museumVisits = [
     name: "Hàng không và Vũ trụ",
     nameEn: "National Air and Space Museum",
     subject: "Từ chuyến bay đầu tiên đến hành trình lên Mặt Trăng.",
-    hours: "10:00–17:30",
+    ...openingHours("10:00", "17:30"),
     entry: "Miễn phí · Cần vé theo giờ",
     entrance: "Jefferson Dr. SW",
-    official: "https://airandspace.si.edu/visit",
+    official: "https://airandspace.si.edu/visit/museum-dc",
+    timedEntry: true,
     detail: "/bao-tang/hang-khong-vu-tru",
     tour: "/tham-quan/hang-khong-vu-tru",
   },
@@ -28,7 +40,7 @@ export const museumVisits = [
     name: "Lịch sử Hoa Kỳ",
     nameEn: "National Museum of American History",
     subject: "Những hiện vật kể lại lịch sử và đời sống Hoa Kỳ.",
-    hours: "10:00–17:30",
+    ...openingHours("10:00", "17:30"),
     entry: "Miễn phí · Không cần vé",
     entrance: "Constitution Ave. NW hoặc Madison Dr. NW",
     official: "https://americanhistory.si.edu/visit",
@@ -38,7 +50,7 @@ export const museumVisits = [
     name: "Phòng tranh Chân dung Quốc gia",
     nameEn: "National Portrait Gallery",
     subject: "Chân dung những người đã góp phần định hình nước Mỹ.",
-    hours: "11:30–19:00",
+    ...openingHours("11:30", "19:00"),
     entry: "Miễn phí · Không cần vé",
     entrance: "8th St. và G St. NW",
     official: "https://www.si.edu/museums/portrait-gallery",
@@ -48,7 +60,7 @@ export const museumVisits = [
     name: "Bảo tàng Hirshhorn",
     nameEn: "Hirshhorn Museum and Sculpture Garden",
     subject: "Nghệ thuật hiện đại, đương đại và vườn điêu khắc.",
-    hours: "10:00–17:30 · Thứ Hai từ 12:00",
+    ...openingHours("10:00", "17:30", "12:00"),
     entry: "Miễn phí · Một số triển lãm cần vé",
     entrance: "Independence Ave. SW và 7th St. SW",
     official: "https://hirshhorn.si.edu/visit/",
@@ -58,7 +70,7 @@ export const museumVisits = [
     name: "Nghệ thuật châu Á",
     nameEn: "National Museum of Asian Art",
     subject: "Hội họa, đồ gốm và điêu khắc từ các nền văn hóa châu Á.",
-    hours: "10:00–17:30",
+    ...openingHours("10:00", "17:30"),
     entry: "Miễn phí · Không cần vé",
     entrance: "Independence Ave. SW",
     official: "https://asia.si.edu/visit/hours-admission/",
@@ -77,12 +89,30 @@ export const museumPhotographs: Record<MuseumVisit["slug"], { src: string; alt: 
   "nghe-thuat-chau-a": { src: "/museum-photos/asian-art.webp", alt: "Mặt tiền bằng đá của Phòng trưng bày Freer" },
 }
 
-const washingtonDate = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  month: "numeric",
-  day: "numeric",
+const washingtonDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: WASHINGTON_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
 })
 
+export function getWashingtonDate(now = new Date()) {
+  return washingtonDate.format(now)
+}
+
 export function isChristmasInWashington(date: Date) {
-  return washingtonDate.format(date) === "12/25"
+  return isChristmasDate(getWashingtonDate(date))
+}
+
+export function isChristmasDate(date: string) {
+  return date.endsWith("-12-25")
+}
+
+export function getMuseumHours(museum: MuseumVisit, date: string) {
+  if (isChristmasDate(date)) return null
+  const monday = new Date(`${date}T00:00:00Z`).getUTCDay() === 1
+  return {
+    opens: (monday && museum.mondayOpens) || museum.opens,
+    closes: museum.closes,
+  }
 }

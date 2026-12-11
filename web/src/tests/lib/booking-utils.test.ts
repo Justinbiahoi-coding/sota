@@ -5,7 +5,6 @@ import {
   DEFAULT_MUSEUMS,
   formatTicketPrice,
   formatVisitDate,
-  getTodayUtcPlus7,
   isSelectionValid,
   museumFromApi,
   resolveInitialMuseumSlug,
@@ -71,9 +70,7 @@ describe("date, pricing, and calendar export helpers", () => {
     expect(formatTicketPrice(2500, false)).toContain("25")
   })
 
-  it("computes UTC+7 date and 7-day strip cleanly", () => {
-    const day = getTodayUtcPlus7(Date.UTC(2026, 11, 7, 18, 0, 0))
-    expect(day).toBe("2026-12-08")
+  it("formats visit dates and builds a 7-day strip", () => {
     expect(formatVisitDate("")).toBe("")
     expect(formatVisitDate("2026-12-08")).toContain("2026")
 
@@ -87,7 +84,7 @@ describe("date, pricing, and calendar export helpers", () => {
   it("builds valid RFC 5545 ICS calendar content", () => {
     const ics = buildVisitIcsContent({
       museumName: "Bảo tàng Lịch sử Tự nhiên",
-      address: "10th St. & Constitution Ave. NW",
+      address: "10th St., Washington\nNational Mall",
       date: "2026-12-10",
       slot: "11:00-13:00",
       code: "BK-ABC123",
@@ -95,6 +92,10 @@ describe("date, pricing, and calendar export helpers", () => {
 
     expect(ics).toContain("BEGIN:VCALENDAR")
     expect(ics).toContain("UID:BK-ABC123@sota.smithsonian.local")
+    expect(ics).toContain("BEGIN:VTIMEZONE\r\nTZID:America/New_York")
+    expect(ics).toContain("RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU")
+    expect(ics).toContain("LOCATION:10th St.\\, Washington\\nNational Mall")
+    expect(ics).toContain("SUMMARY:Tham quan thử nghiệm")
     expect(ics).toContain("DTSTART;TZID=America/New_York:20261210T110000")
     expect(ics).toContain("DTEND;TZID=America/New_York:20261210T130000")
     expect(ics).toContain("END:VCALENDAR")

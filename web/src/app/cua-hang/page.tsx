@@ -22,7 +22,13 @@ import {
   type ProductCategory,
 } from "@/lib/mock-data"
 import { api } from "@/lib/api/client"
-import { formatShopPrice } from "@/lib/shop-price"
+import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
+import {
+  getCachedProductImage,
+  getCachedShopCatalog,
+  prefetchProductImages,
+  setCachedShopCatalog,
+} from "@/lib/shop-media"
 import { ContentState } from "@/components/site/content-state"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
 import "./shop-editorial.css"
@@ -78,13 +84,14 @@ const CATEGORIES: { label: string; value: ProductCategory | "all" }[] = [
   { label: "Thời trang cao cấp", value: "Thời trang" },
 ]
 
-// In-memory cache for instant switching between tabs
-let cachedShopProducts: Product[] | null = null
-const fetchedMediaIds = new Set<string>()
-const cachedMediaUrls = new Map<string, string>()
+type MediaStatus = "loading" | "ready" | "empty"
+type ShopProduct = Product & { mediaStatus?: MediaStatus }
 
-function isUuid(str: string) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str)
+function mockCatalogList(): ShopProduct[] {
+  return initialMockProducts.map((product) => ({
+    ...product,
+    mediaStatus: "ready",
+  }))
 }
 
 function deriveCategory(name: string, sku?: string | null): ProductCategory {
@@ -101,12 +108,19 @@ function deriveCategory(name: string, sku?: string | null): ProductCategory {
   return "Lưu niệm"
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({ product }: { product: ShopProduct }) {
   const { addItem, items } = useCart()
   const quantity = items.find((item) => item.productId === product.id)?.qty ?? 0
   const [addedAtQuantity, setAddedAtQuantity] = useState(0)
+  const [loadedImage, setLoadedImage] = useState("")
   const [failedImage, setFailedImage] = useState("")
   const added = addedAtQuantity > 0 && quantity === addedAtQuantity
+  const isLive = isLiveProduct(product.id)
+  const isPendingMedia = product.mediaStatus === "loading"
+  const hasRenderableImage =
+    !isPendingMedia && Boolean(product.image) && failedImage !== product.image
+  const isFetchingBytes =
+    hasRenderableImage && isLive && loadedImage !== product.image
 
   function handleAdd() {
     if (quantity >= product.inventory) return
@@ -114,7 +128,7 @@ function ProductCard({ product }: { product: Product }) {
       productId: product.id,
       name: product.name,
       price: product.price,
-      image: product.image,
+      image: product.image || "/souvenirs-editorial.webp",
       museumSlug: product.museumSlug,
       inventory: product.inventory,
     })
@@ -124,11 +138,28 @@ function ProductCard({ product }: { product: Product }) {
   return (
     <article className="sota-product-card">
       <Link href={"/cua-hang/" + product.slug} className="sota-product-link">
-        <div className="sota-product-media">
-          {product.image && failedImage !== product.image
-            ? <Image src={product.image} alt="" fill sizes="(max-width: 639px) 45vw, (max-width: 1023px) 31vw, 23vw"
-                className="object-cover" onError={() => setFailedImage(product.image)} />
-            : <span className="text-sm text-[#525252]">Ảnh đang cập nhật</span>}
+        <div
+          className={
+            "sota-product-media" +
+            (hasRenderableImage && isLive ? " sota-product-media--studio" : "") +
+            (isPendingMedia || isFetchingBytes ? " sota-product-media--loading" : "")
+          }
+        >
+          {isPendingMedia ? (
+            <span className="sr-only">Đang tải ảnh {product.name}</span>
+          ) : hasRenderableImage ? (
+            <Image
+              src={product.image}
+              alt=""
+              fill
+              sizes="(max-width: 639px) 45vw, (max-width: 1023px) 31vw, 23vw"
+              className={isLive ? "object-contain p-2" : "object-cover"}
+              onLoad={() => setLoadedImage(product.image)}
+              onError={() => setFailedImage(product.image)}
+            />
+          ) : (
+            <span className="px-3 text-center text-sm text-[#525252]">Ảnh đang cập nhật</span>
+          )}
         </div>
         <p className="sota-meta mt-3">{product.category}</p>
         <h3>{product.name}</h3>
@@ -153,6 +184,24 @@ function ProductCard({ product }: { product: Product }) {
 
 const CHUNK_SIZE = 8 // Progressive load step
 
+function CatalogSkeletonGrid() {
+  return (
+    <div className="sota-product-grid" aria-busy="true" aria-label="Đang tải danh mục sản phẩm">
+      {Array.from({ length: CHUNK_SIZE }, (_, idx) => (
+        <div key={idx} className="sota-product-card sota-product-card--skeleton" aria-hidden="true">
+          <div className="sota-product-link">
+            <div className="sota-product-media sota-product-media--loading" />
+            <span className="sota-skeleton-bar mt-3 h-3 w-20" />
+            <span className="sota-skeleton-bar mt-2 h-6 w-4/5" />
+          </div>
+          <span className="sota-skeleton-bar mt-3 h-4 w-24" />
+          <span className="sota-skeleton-bar mt-4 h-11 w-full" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function ShopContent() {
   const searchParams = useSearchParams()
   const museumParam = searchParams.get("museum") ?? "all"
@@ -169,9 +218,12 @@ function ShopContent() {
   const [sortBy, setSortBy] = useState<"default" | "price-asc" | "price-desc" | "name-asc">("default")
   const [view, setView] = useState<"grid" | "gallery">("grid")
 
-  // Instant render: initialize with cached data or immediate mock products for ZERO wait time
-  const [liveProducts, setLiveProducts] = useState<Product[]>(cachedShopProducts ?? initialMockProducts)
-  const [isLoading, setIsLoading] = useState(!cachedShopProducts)
+  const cachedCatalog = getCachedShopCatalog<ShopProduct[]>()
+  const hasApiConfigured = Boolean(process.env.NEXT_PUBLIC_API_URL)
+  const [liveProducts, setLiveProducts] = useState<ShopProduct[]>(
+    () => cachedCatalog ?? (hasApiConfigured ? [] : mockCatalogList()),
+  )
+  const [isLoading, setIsLoading] = useState(!cachedCatalog)
   const [catalogError, setCatalogError] = useState(false)
   const [request, setRequest] = useState(0)
 
@@ -183,7 +235,7 @@ function ShopContent() {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setVisibleCount(CHUNK_SIZE) }, [selectedMuseum, category, searchQuery, sortBy])
 
-  // Non-blocking background loader: immediate display, fetch API in parallel
+  // Load museum catalog with full pagination limit and clean fallback when offline
   useEffect(() => {
     let active = true
 
@@ -192,15 +244,18 @@ function ShopContent() {
         const museumsRes = await api.museums.list({ limit: 20 })
         const museumList = museumsRes?.data ?? []
         if (museumList.length === 0) {
-          if (active) setIsLoading(false)
+          if (active) {
+            setLiveProducts((prev) => (prev.length > 0 ? prev : mockCatalogList()))
+            setIsLoading(false)
+          }
           return
         }
 
-        // Fetch products for all museums in parallel
+        // Fetch full product lists for all museums in parallel
         const productResponses = await Promise.all(
           museumList.map(async (m) => {
             try {
-              const res = await api.museums.products(m.id)
+              const res = await api.museums.products(m.id, { limit: 100 })
               return (res?.data ?? []).map((p) => ({
                 ...p,
                 museumSlug: DB_TO_VI_SLUG[m.slug] ?? m.slug,
@@ -209,26 +264,37 @@ function ShopContent() {
             } catch {
               return []
             }
-          })
+          }),
         )
 
         const flatProducts = productResponses.flat()
-        if (active && flatProducts.length > 0) {
-          // Immediately map products with instant images
-          const mapped: Product[] = flatProducts.map((p) => {
-            const initialMatch = initialMockProducts.find(
-              (m) => m.name.toLowerCase() === p.name.toLowerCase() || m.id === p.id
-            )
+        if (!active) return
+
+        if (flatProducts.length > 0) {
+          const mapped: ShopProduct[] = flatProducts.map((p) => {
+            const cached = getCachedProductImage(p.id)
+            const liveItem = isLiveProduct(p.id)
+            const initialMatch = liveItem
+              ? undefined
+              : initialMockProducts.find(
+                  (m) => m.name.toLowerCase() === p.name.toLowerCase() || m.id === p.id,
+                )
+            const image = cached.hit ? (cached.url ?? "") : (initialMatch?.image ?? "")
+            const mediaStatus: MediaStatus = cached.hit
+              ? (cached.url ? "ready" : "empty")
+              : image
+                ? "ready"
+                : liveItem
+                  ? "loading"
+                  : "empty"
 
             return {
               id: p.id,
               slug: p.id,
               name: p.name,
               price: Number(p.price) || 0,
-              image:
-                cachedMediaUrls.get(p.id) ??
-                initialMatch?.image ??
-                "/souvenirs-editorial.webp",
+              image,
+              mediaStatus,
               inventory: p.stock_quantity ?? 0,
               museumSlug: p.museumSlug,
               inspiredByArtifactId: null,
@@ -237,15 +303,18 @@ function ShopContent() {
             }
           })
 
-          cachedShopProducts = mapped
+          setCachedShopCatalog(mapped)
           setLiveProducts(mapped)
+          setCatalogError(false)
           setIsLoading(false)
         } else {
+          setLiveProducts((prev) => (prev.length > 0 ? prev : mockCatalogList()))
           setIsLoading(false)
         }
       } catch {
         if (active) {
           setCatalogError(Boolean(process.env.NEXT_PUBLIC_API_URL))
+          setLiveProducts((prev) => (prev.length > 0 ? prev : mockCatalogList()))
           setIsLoading(false)
         }
       }
@@ -306,48 +375,42 @@ function ShopContent() {
     return filtered.slice(0, visibleCount)
   }, [filtered, visibleCount])
 
-  // Lazy media enrich: resolve live media URLs for currently visible products only
+  const pendingIds = useMemo(
+    () =>
+      visibleProducts
+        .filter((p) => isLiveProduct(p.id) && p.mediaStatus === "loading")
+        .map((p) => p.id),
+    [visibleProducts],
+  )
+  const pendingKey = pendingIds.join(",")
+
+  // Incremental, concurrency-limited media enrichment; never drops results across scrolls/filter updates
   useEffect(() => {
-    let active = true
-    const toFetch = visibleProducts.filter((p) => isUuid(p.id) && !fetchedMediaIds.has(p.id))
-    if (toFetch.length === 0) return
-
-    toFetch.forEach((p) => fetchedMediaIds.add(p.id))
-
-    void Promise.all(
-      toFetch.map(async (item) => {
-        try {
-          const mediaRes = await api.media("souvenir", item.id)
-          if (mediaRes?.data && mediaRes.data.length > 0) {
-            const m = mediaRes.data[0]
-            let img = m.storage_path
-            if (!img.startsWith("http")) {
-              const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://onauuvsjpnmjxqxeiuvy.supabase.co"
-              img = `${base}/storage/v1/object/public/${m.storage_bucket}/${m.storage_path}`
-            }
-            cachedMediaUrls.set(item.id, img)
-            return { id: item.id, image: img }
+    if (!pendingKey) return
+    const ids = pendingKey.split(",")
+    return prefetchProductImages(
+      ids,
+      (id) => api.media("souvenir", id),
+      (id, url) => {
+        setLiveProducts((prev) => {
+          let changed = false
+          const next = prev.map((item) => {
+            if (item.id !== id) return item
+            const nextImage = url ?? ""
+            const nextStatus: MediaStatus = url ? "ready" : "empty"
+            if (item.image === nextImage && item.mediaStatus === nextStatus) return item
+            changed = true
+            return { ...item, image: nextImage, mediaStatus: nextStatus }
+          })
+          if (changed) {
+            setCachedShopCatalog(next)
+            return next
           }
-        } catch {
-          fetchedMediaIds.delete(item.id)
-        }
-        return null
-      })
-    ).then((updates) => {
-      const valid = updates.filter((u): u is { id: string; image: string } => u !== null)
-      if (!active || valid.length === 0) return
-      const updateMap = new Map(valid.map((u) => [u.id, u.image]))
-      setLiveProducts((prev) => {
-        const next = prev.map((p) => (updateMap.has(p.id) ? { ...p, image: updateMap.get(p.id)! } : p))
-        cachedShopProducts = next
-        return next
-      })
-    })
-
-    return () => {
-      active = false
-    }
-  }, [visibleProducts])
+          return prev
+        })
+      },
+    )
+  }, [pendingKey])
 
   const hasMore = visibleCount < filtered.length
 
@@ -469,10 +532,12 @@ function ShopContent() {
         )}
 
         {view === "gallery" ? <Shop3DGallery products={filtered} />
-          : filtered.length === 0 ? (
-            <ContentState state={isLoading ? "loading" : "empty"} title={isLoading ? "Đang tải sản phẩm…" : "Không tìm thấy vật phẩm"}
+          : isLoading && filtered.length === 0 ? (
+            <CatalogSkeletonGrid />
+          ) : filtered.length === 0 ? (
+            <ContentState state="empty" title="Không tìm thấy vật phẩm"
               action={filtersActive && <button type="button" className="gallery-action gallery-action-muted" onClick={resetFilters}>Xóa bộ lọc</button>}>
-              {!isLoading && "Thử tên khác hoặc thay đổi bộ lọc."}
+              Thử tên khác hoặc thay đổi bộ lọc.
             </ContentState>
           ) : (
             <>

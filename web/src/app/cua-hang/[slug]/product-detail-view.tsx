@@ -7,6 +7,7 @@ import { Landmark, Maximize2, X } from "lucide-react"
 import { artifactById, type Product } from "@/lib/mock-data"
 import { ProductAddToCart } from "@/components/shop/product-add-to-cart"
 import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
+import { getCachedProductImage, resolveProductImage } from "@/lib/shop-media"
 import { api } from "@/lib/api/client"
 import "../shop-editorial.css"
 
@@ -55,24 +56,11 @@ export function ProductDetailView({
         const res = await api.products.get(slug)
         if (active && res?.data) {
           const p = res.data
-          let imageUrl = ""
-          try {
-            const mediaRes = await api.media("souvenir", p.id)
-            if (mediaRes?.data && mediaRes.data.length > 0) {
-              const item = mediaRes.data.find((asset) => asset.media_type === "image" && asset.is_primary) ?? mediaRes.data.find((asset) => asset.media_type === "image")
-              if (!item) throw new Error("No product image")
-              if (item.storage_path.startsWith("http://") || item.storage_path.startsWith("https://")) {
-                imageUrl = item.storage_path
-              } else {
-                const base = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://onauuvsjpnmjxqxeiuvy.supabase.co"
-                imageUrl = `${base}/storage/v1/object/public/${item.storage_bucket}/${item.storage_path}`
-              }
-            }
-          } catch {}
-
-          if (!imageUrl) {
-            imageUrl = initialProduct?.image ?? "/souvenirs-editorial.webp"
-          }
+          const cached = getCachedProductImage(p.id)
+          const resolvedUrl = cached.hit
+            ? cached.url
+            : await resolveProductImage(p.id, (id) => api.media("souvenir", id))
+          const imageUrl = resolvedUrl || initialProduct?.image || "/souvenirs-editorial.webp"
 
           const text = `${p.name} ${p.sku ?? ""}`.toLowerCase()
           const category = text.includes("postcard") || text.includes("thiệp") || text.includes("print")

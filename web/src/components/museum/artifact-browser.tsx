@@ -168,23 +168,59 @@ export function ArtifactBrowser({ museum, museumHref, items, renderModel }: {
           </div>
         )}
         <section id="muc-luc-hien-vat" className="sota-object-index" aria-labelledby="object-index-title">
-          <h2 id="object-index-title">Mục lục hiện vật</h2>
+          <header className="sota-object-index__head">
+            <div>
+              <p className="sota-object-index__eyebrow">Toàn bộ bộ sưu tập</p>
+              <h2 id="object-index-title">Mục lục hiện vật</h2>
+              <p className="sota-object-index__hint">
+                Chọn một thẻ bên dưới để xem ảnh, mô hình 3D và thông tin chi tiết của hiện vật ở phía trên.
+              </p>
+            </div>
+            <p className="sota-object-index__count">
+              <strong>{results.length}</strong> / {items.length} hiện vật
+            </p>
+          </header>
+          {categories.length > 1 && (
+            <div className="sota-object-index__chips" role="group" aria-label="Lọc mục lục theo phân loại">
+              <button type="button" aria-pressed={!category} onClick={() => setCategory("")}>
+                Tất cả <span>{items.length}</span>
+              </button>
+              {categories.map((label) => (
+                <button key={label} type="button" aria-pressed={category === label} onClick={() => setCategory(label)}>
+                  {label} <span>{items.filter((item) => item.category === label).length}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {results.length > 0 && <ul className="sota-object-index__list">
-            {results.map((item) => (
-              <li key={item.id}>
-                <a href={"#" + item.id} aria-current={item.id === active?.id ? "true" : undefined}
-                  onClick={(event) => {
-                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-                    event.preventDefault()
-                    select(item)
-                    filters.current?.scrollIntoView?.({ block: "start" })
-                    filters.current?.querySelector("input")?.focus({ preventScroll: true })
-                  }}>
-                  <div><strong>{item.name}</strong><span>{item.subtitle}</span></div>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-              </li>
-            ))}
+            {results.map((item, position) => {
+              const current = item.id === active?.id
+              return (
+                <li key={item.id}>
+                  <a href={"#" + item.id} aria-current={current ? "true" : undefined}
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                      event.preventDefault()
+                      select(item)
+                      filters.current?.scrollIntoView?.({ block: "start" })
+                      filters.current?.querySelector("input")?.focus({ preventScroll: true })
+                    }}>
+                    <span className="sota-object-index__thumb">
+                      <Image src={item.image} alt="" fill sizes="(min-width: 1000px) 14rem, (min-width: 640px) 30vw, 6rem" loading="lazy" />
+                      <span className="sota-object-index__num" aria-hidden="true">{String(position + 1).padStart(2, "0")}</span>
+                    </span>
+                    <span className="sota-object-index__body">
+                      <span className="sota-object-index__cat">{item.category}</span>
+                      <strong>{item.name}</strong>
+                      <em>{item.subtitle}</em>
+                      <span className="sota-object-index__cta">
+                        {current ? "Đang xem" : <>Xem hiện vật <ArrowUpRight size={14} aria-hidden="true" /></>}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              )
+            })}
           </ul>}
         </section>
       </div>
