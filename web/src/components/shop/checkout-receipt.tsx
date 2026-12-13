@@ -16,7 +16,7 @@ export function CheckoutReceipt({ receipt, hasRemainingItems, onBack }: {
       <p className="mt-1 break-all font-mono text-xl font-bold text-black">{receipt.code}</p>
       <p className="mt-4 text-stone-600">Đơn chỉ dùng để minh họa. SOTA không thu tiền hoặc giao hàng.</p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
-        <Link className="gallery-action" href="/tai-khoan?tab=orders">Xem lịch sử đơn hàng</Link>
+        <Link className="gallery-action" href={receipt.demo ? "/tai-khoan?tab=orders#thu-nghiem-tren-thiet-bi" : "/tai-khoan?tab=orders"}>Xem lịch sử đơn hàng</Link>
         {hasRemainingItems
           ? <button type="button" onClick={onBack} className="gallery-action gallery-action-muted">Về giỏ hàng</button>
           : <Link href="/cua-hang" className="gallery-action gallery-action-muted">Tiếp tục mua sắm</Link>}

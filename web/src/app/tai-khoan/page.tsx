@@ -13,6 +13,7 @@ import { ContentState } from "@/components/site/content-state"
 import { GalleryDialog } from "@/components/site/gallery-dialog"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
 import { EntryQr } from "@/components/site/entry-qr"
+import { DeviceDemoHistory } from "@/components/site/device-demo-history"
 import { formatPrice } from "@/lib/mock-data"
 
 type Ticket = {
@@ -67,7 +68,7 @@ const ORDER_STATUS_LABEL: Record<string, string> = {
 }
 
 export default function TaiKhoanPage() {
-  return <Suspense fallback={<AccountLoading />}><AccountContent /></Suspense>
+  return <Suspense fallback={<AccountLoading />}><AccountContent /><DeviceDemoHistory /></Suspense>
 }
 
 function AccountLoading() {
@@ -143,8 +144,8 @@ function AccountContent() {
             setIsLoggedIn(true)
             setUserName(localName)
             setDisplayNameInput(localName)
-            setTickets(JSON.parse(localStorage.getItem("sota_tickets") ?? "[]"))
-            setOrders(JSON.parse(localStorage.getItem("sota_orders") ?? "[]"))
+            setTickets([])
+            setOrders([])
           } else {
             setIsLoggedIn(false)
           }
@@ -345,7 +346,7 @@ function AccountContent() {
 
   if (!isLoggedIn) {
     return (
-      <div className="gallery-page sota-visitor-account">
+      <div className="gallery-page sota-visitor-account" style={{ minHeight: 0 }}>
         <header className="sota-visitor-cover">
           <div className="gallery-wrap sota-visitor-cover__spread">
             <div className="sota-visitor-cover__copy gallery-enter" data-enter>

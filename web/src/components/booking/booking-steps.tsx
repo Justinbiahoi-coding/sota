@@ -440,7 +440,7 @@ export function ConfirmStep({
       </p>
 
       <div className="sota-bk-no-print flex flex-wrap items-center gap-3 border-t border-[#e5e5e5] pt-5">
-        <Link href="/tai-khoan" className="gallery-action sota-bk-btn-primary">
+        <Link href={receipt.demo ? "/tai-khoan?tab=tickets#thu-nghiem-tren-thiet-bi" : "/tai-khoan"} className="gallery-action sota-bk-btn-primary">
           <span>Xem vé của tôi</span>
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
