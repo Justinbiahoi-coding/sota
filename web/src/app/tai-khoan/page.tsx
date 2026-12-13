@@ -396,7 +396,7 @@ function AccountContent() {
         </nav>
         <section key={tab} className="sota-visitor-section" aria-labelledby="account-section">
           <h2 id="account-section" className="mb-5 font-heading text-4xl font-semibold text-black">
-            {tab === "tickets" ? "Vé tham quan" : tab === "orders" ? "Đơn lưu niệm" : "Hồ sơ & bảo mật"}
+            {tab === "tickets" ? "Vé tham quan" : tab === "orders" ? "Đơn lưu niệm thử nghiệm" : "Hồ sơ & bảo mật"}
           </h2>
 
       {/* Tickets tab */}
@@ -474,7 +474,7 @@ function AccountContent() {
                   </div>
                   <div className="sm:text-right">
                     <p className="font-semibold tabular-nums">{ord.demo ? formatPrice(ord.total) : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(ord.total)}</p>
-                    <p className="text-sm text-[#525252]">{ord.demo ? "Đơn thử nghiệm" : ORDER_STATUS_LABEL[ord.status ?? ""] ?? ord.status}</p>
+                    <p className="text-sm text-[#525252]">{ord.demo ? "Đã xác nhận đơn thử nghiệm" : ORDER_STATUS_LABEL[ord.status ?? ""] ?? ord.status}</p>
                   </div>
                   <button type="button" className="gallery-action gallery-action-muted" aria-haspopup="dialog"
                     onClick={() => {
@@ -597,6 +597,7 @@ function AccountContent() {
       <GalleryDialog dialogRef={orderDialog} title="Chi tiết đơn hàng" drawer onClose={() => setOpenedOrderId(undefined)}>
         {openedOrder && <div className="space-y-4 pt-5">
           <p className="break-all font-mono text-sm">{openedOrder.invoice || openedOrder.id}</p>
+          <p className="text-sm text-[#525252]">Đơn thử nghiệm. Không thu tiền hoặc giao hàng.</p>
           {orderDetails[openedOrder.id] === "loading" && <ContentState state="loading" title="Đang tải vật phẩm…" />}
           {orderDetails[openedOrder.id] === "error" && <ContentState state="error" title="Chưa tải được vật phẩm"
             action={<button type="button" className="gallery-action gallery-action-muted" onClick={() => loadOrderDetails(openedOrder)}>Thử lại</button>} />}
