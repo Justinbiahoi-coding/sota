@@ -6,6 +6,7 @@ import { CheckoutCartLine } from "@/components/shop/checkout-cart-line"
 import { CheckoutForm } from "@/components/shop/checkout-form"
 import { CheckoutReceipt } from "@/components/shop/checkout-receipt"
 import { reviewCart, type CartChange } from "@/lib/cart-review"
+import { cartFingerprint, isSandboxPaymentUrl, readVnpayDraft, saveVnpayDraft, vnpayOrderId, vnpayResultHref } from "@/lib/vnpay-checkout"
 import { ConfirmDialog } from "@/components/site/gallery-dialog"
 import { ContentState } from "@/components/site/content-state"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
@@ -34,6 +35,7 @@ function checkoutError(error: unknown) {
       return "Một vật phẩm không còn đủ hàng. Hãy kiểm tra lại số lượng hoặc bỏ vật phẩm khỏi giỏ."
     }
     if (error.code === "price_changed") return "Giá sản phẩm đã thay đổi. Hãy kiểm tra lại giá và tồn kho ngay trong giỏ."
+    if (error.code === "vnpay_unavailable") return "VNPay Sandbox chưa sẵn sàng. Bạn vẫn có thể xác nhận đơn thử nghiệm."
   }
   return error instanceof Error && !(error instanceof TypeError)
     ? error.message
@@ -56,6 +58,7 @@ export default function CartPage() {
   const group = groups.has(selectedGroup) ? selectedGroup : (groups.keys().next().value ?? "")
   const selectedItems = groups.get(group) ?? []
   const isDemo = group.startsWith("demo:")
+  const sandboxAvailable = !isDemo && process.env.NEXT_PUBLIC_VNPAY_SANDBOX_ENABLED === "true"
   const busy = submitting || checking
   const hasChanges = selectedItems.some(({ productId }) => changes.has(productId))
   const subtotal = selectedItems.reduce((sum, item) => sum + item.price * item.qty, 0)
@@ -105,6 +108,8 @@ export default function CartPage() {
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!selectedItems.length || hasChanges || submitLock.current) return
+    const submitter = (event.nativeEvent as SubmitEvent).submitter
+    const useVnpay = sandboxAvailable && submitter instanceof HTMLButtonElement && submitter.value === "vnpay"
 
     const form = new FormData(event.currentTarget)
     const name = String(form.get("name") ?? "").trim()
@@ -121,6 +126,28 @@ export default function CartPage() {
     setReviewMessage("")
     try {
       let code: string
+      const fingerprint = cartFingerprint(selectedItems)
+      const draft = useVnpay ? readVnpayDraft() : null
+      const shipping = { shipping_name: name, shipping_phone: phone, shipping_address: address }
+      const expectedTotal = (subtotal + shippingFee).toFixed(2)
+      async function startSandbox(cartId: string) {
+        saveVnpayDraft({ cartId, fingerprint })
+        try {
+          const { data } = await api.carts.startVnpay(cartId, shipping, expectedTotal)
+          const orderId = vnpayOrderId(data.order_id)
+          if (!orderId || !isSandboxPaymentUrl(data.payment_url)) throw new Error("Không thể mở liên kết VNPay Sandbox.")
+          saveVnpayDraft({ cartId, fingerprint, orderId })
+          window.location.assign(data.payment_url)
+        } catch (cause) {
+          if (cause instanceof ApiClientError && [400, 403, 404, 409, 422].includes(cause.status)) saveVnpayDraft(null)
+          throw cause
+        }
+      }
+      if (draft?.fingerprint === fingerprint) {
+        if (draft.orderId) window.location.assign(vnpayResultHref(draft.orderId))
+        else await startSandbox(draft.cartId)
+        return
+      }
       if (isDemo) {
         const id = "ORD-" + crypto.randomUUID().slice(0, 8).toUpperCase()
         saveDemoOrder({ id, items: selectedItems, total: subtotal + shippingFee, name, address, demo: true, createdAt: new Date().toISOString() })
@@ -155,11 +182,11 @@ export default function CartPage() {
           else if (saved.quantity !== item.qty) await api.carts.updateItem(serverCart.id, saved.id, item.qty)
         }
 
-        const { data } = await api.carts.checkout(serverCart.id, {
-          shipping_name: name,
-          shipping_phone: phone,
-          shipping_address: address,
-        })
+        if (useVnpay) {
+          await startSandbox(serverCart.id)
+          return
+        }
+        const { data } = await api.carts.checkout(serverCart.id, shipping)
         code = data.invoice.invoice_number
       }
 
@@ -225,7 +252,7 @@ export default function CartPage() {
               </ul>
             </section>
             <CheckoutForm onSubmit={submitOrder} busy={busy} submitting={submitting} hasChanges={hasChanges}
-              error={error} subtotal={subtotal} shippingFee={shippingFee} formatTotal={formatTotal} />
+              error={error} subtotal={subtotal} shippingFee={shippingFee} formatTotal={formatTotal} sandboxAvailable={sandboxAvailable} />
           </div>
         )}
       </div>

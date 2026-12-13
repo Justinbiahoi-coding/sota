@@ -10,6 +10,7 @@ import { CartProvider } from "@/lib/cart-context"
 import { products } from "@/lib/mock-data"
 import { resetShopMediaCache } from "@/lib/shop-media"
 import { formatVndOrPrice } from "@/lib/shop-price"
+import { cartFingerprint, readVnpayDraft, saveVnpayDraft } from "@/lib/vnpay-checkout"
 
 it("renders amounts printed in the visitor's booking and order history", () => {
   expect(formatVndOrPrice("0")).toBe("Miễn phí")
@@ -37,6 +38,7 @@ const mocks = vi.hoisted(() => ({
   createCart: vi.fn(),
   addCartItem: vi.fn(),
   purchase: vi.fn(),
+  startVnpay: vi.fn(),
 }))
 
 vi.mock("next/navigation", () => ({
@@ -66,7 +68,7 @@ vi.mock("@/lib/api/client", () => ({
     me: { get: mocks.profile, update: mocks.updateProfile },
     ticketOrders: { list: mocks.tickets },
     shopOrders: { list: mocks.orders, get: mocks.order },
-    carts: { list: mocks.carts, create: mocks.createCart, addItem: mocks.addCartItem, checkout: mocks.purchase },
+    carts: { list: mocks.carts, create: mocks.createCart, addItem: mocks.addCartItem, checkout: mocks.purchase, startVnpay: mocks.startVnpay },
   },
 }))
 
@@ -86,6 +88,7 @@ function fillCheckout() {
 
 beforeEach(() => {
   localStorage.clear()
+  sessionStorage.clear()
   mocks.museums.mockResolvedValue({ data: [] })
   mocks.getUser.mockResolvedValue({ data: { user: null } })
   mocks.profile.mockResolvedValue({})
@@ -291,6 +294,39 @@ describe("Cart and account workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Xóa " + sample.name }))
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Xóa vật phẩm" }))
     expect(screen.getByText("Giỏ hàng đang trống")).toBeInTheDocument()
+  })
+
+  it("offers the live Sandbox option while retaining the separate simulation flow", async () => {
+    vi.stubEnv("NEXT_PUBLIC_VNPAY_SANDBOX_ENABLED", "true")
+    saveCart({ ...sample, id: orderId, price: 55000 })
+    mocks.product.mockResolvedValue({ data: { id: orderId, price: "55000", stock_quantity: sample.inventory, museum_id: "m1" } })
+    mocks.carts.mockResolvedValue({ data: [] })
+    mocks.createCart.mockResolvedValue({ data: { id: "cart-1", items: [] } })
+    mocks.startVnpay.mockResolvedValue({ data: { order_id: orderId, payment_url: "https://invalid.example/" } })
+    render(<CartProvider><CartPage /></CartProvider>)
+    const sandbox = await screen.findByRole("button", { name: "Thanh toán qua VNPay Sandbox" })
+    expect(screen.getByRole("button", { name: "Xác nhận đơn thử nghiệm" })).toBeEnabled()
+    fillCheckout()
+    fireEvent(sandbox.closest("form")!, new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: sandbox }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không thể mở liên kết VNPay Sandbox")
+    expect(mocks.startVnpay).toHaveBeenCalledWith("cart-1", expect.any(Object), "85000.00")
+    expect(mocks.purchase).not.toHaveBeenCalled()
+    expect(readVnpayDraft()?.cartId).toBe("cart-1")
+    expect(localStorage.getItem("sota_cart")).toContain(orderId)
+  })
+
+  it("retries a previously prepared sandbox cart without reserving a second cart", async () => {
+    vi.stubEnv("NEXT_PUBLIC_VNPAY_SANDBOX_ENABLED", "true")
+    saveCart({ ...sample, id: orderId, price: 55000 })
+    saveVnpayDraft({ cartId: "cart-previous", fingerprint: cartFingerprint([{ productId: orderId, price: 55000, qty: 1 }]) })
+    mocks.startVnpay.mockRejectedValue(new TypeError("offline"))
+    render(<CartProvider><CartPage /></CartProvider>)
+    const sandbox = await screen.findByRole("button", { name: "Thanh toán qua VNPay Sandbox" })
+    fillCheckout()
+    fireEvent(sandbox.closest("form")!, new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: sandbox }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("Giỏ hàng vẫn được lưu")
+    expect(mocks.startVnpay).toHaveBeenCalledWith("cart-previous", expect.any(Object), "85000.00")
+    expect(mocks.createCart).not.toHaveBeenCalled()
   })
 
   it("shows the guest sign-in and a recoverable account error", async () => {

@@ -3,7 +3,7 @@
 import type { FormEventHandler } from "react"
 import Link from "next/link"
 
-export function CheckoutForm({ onSubmit, busy, submitting, hasChanges, error, subtotal, shippingFee, formatTotal }: {
+export function CheckoutForm({ onSubmit, busy, submitting, hasChanges, error, subtotal, shippingFee, formatTotal, sandboxAvailable }: {
   onSubmit: FormEventHandler<HTMLFormElement>
   busy: boolean
   submitting: boolean
@@ -12,6 +12,7 @@ export function CheckoutForm({ onSubmit, busy, submitting, hasChanges, error, su
   subtotal: number
   shippingFee: number
   formatTotal: (amount: number) => string
+  sandboxAvailable: boolean
 }) {
   return (
     <form onSubmit={onSubmit} className="gallery-sheet relative !bg-[#f7f7f5] p-5 sm:p-7 lg:sticky lg:top-24">
@@ -38,9 +39,15 @@ export function CheckoutForm({ onSubmit, busy, submitting, hasChanges, error, su
       </dl>
       {error && <p role="alert" className="mt-4 border-l-2 border-[#c81e1e] bg-rose-50 p-3 text-sm text-rose-900">{error} {error.includes("đăng nhập") && <Link href="/dang-nhap?next=%2Fgio-hang" className="font-semibold underline">Đăng nhập</Link>}</p>}
       {hasChanges && <p className="mt-3 text-sm text-stone-700">Cập nhật hoặc bỏ các vật phẩm được đánh dấu trong giỏ để tiếp tục.</p>}
-      <button type="submit" disabled={busy || hasChanges} className="gallery-action mt-5 min-h-12 w-full disabled:opacity-60">
+      <button type="submit" name="payment" value="simulation" disabled={busy || hasChanges} className="gallery-action mt-5 min-h-12 w-full disabled:opacity-60">
         {submitting ? "Đang xác nhận…" : "Xác nhận đơn thử nghiệm"}
       </button>
+      {sandboxAvailable && (
+        <button type="submit" name="payment" value="vnpay" disabled={busy || hasChanges}
+          className="gallery-action gallery-action-muted mt-2 min-h-12 w-full disabled:opacity-60">
+          Thanh toán qua VNPay Sandbox
+        </button>
+      )}
     </form>
   )
 }
