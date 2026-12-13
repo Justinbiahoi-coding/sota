@@ -21,6 +21,7 @@ type CartContextValue = {
   removeItem: (productId: string) => void
   removeItems: (productIds: string[]) => void
   updateQty: (productId: string, qty: number) => void
+  applyProductSnapshot: (productId: string, snapshot: { price: number; inventory: number }) => void
   clearCart: () => void
 }
 
@@ -83,11 +84,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = useCallback(() => setItems([]), [])
 
+  const applyProductSnapshot = useCallback((productId: string, snapshot: { price: number; inventory: number }) => {
+    if (snapshot.inventory < 1) return
+    setItems((previous) => previous.map((item) => item.productId === productId
+      ? { ...item, ...snapshot, qty: Math.min(item.qty, snapshot.inventory) }
+      : item))
+  }, [])
+
   const totalQty = items.reduce((s, i) => s + i.qty, 0)
   const totalCents = items.reduce((s, i) => s + i.price * i.qty, 0)
 
   return (
-    <CartContext.Provider value={{ items, totalQty, totalCents, hydrated, addItem, removeItem, removeItems, updateQty, clearCart }}>
+    <CartContext.Provider value={{ items, totalQty, totalCents, hydrated, addItem, removeItem, removeItems, updateQty, applyProductSnapshot, clearCart }}>
       {children}
     </CartContext.Provider>
   )
