@@ -14,7 +14,7 @@ Dữ liệu hiện vật lấy thật từ [Smithsonian Open Access API](https:/
 
 - [x] Dựng khung Next.js + TypeScript + Tailwind + shadcn/ui
 - [x] Thiết lập Prisma schema (quan hệ: bảo tàng, hiện vật, triển lãm, vé, lưu niệm, đơn hàng, người dùng)
-- [x] Cấu hình client Supabase (Auth + DB) và Stripe (thanh toán test mode)
+- [x] Cấu hình client Supabase (Auth + DB) và luồng đặt hàng thử nghiệm
 - [ ] Đồng bộ dữ liệu thật từ Smithsonian API
 - [ ] Các module CRUD + giao diện
 
@@ -36,7 +36,7 @@ Dữ liệu hiện vật lấy thật từ [Smithsonian Open Access API](https:/
 - **Frontend/Backend**: Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui
 - **Database**: PostgreSQL qua Supabase + Prisma ORM
 - **Auth**: Supabase Auth
-- **Thanh toán**: Stripe (chế độ test/sandbox trong suốt quá trình làm đồ án)
+- **Thanh toán**: SOTA mô phỏng xác nhận đơn, hóa đơn và thanh toán. Luồng thử nghiệm không thu tiền hoặc giao hàng.
 - **Deploy**: Vercel
 
 ## Bắt đầu phát triển
