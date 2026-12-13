@@ -225,6 +225,8 @@ export interface ShopOrder {
   museum_id: string
   status: ShopOrderStatus
   payment_status: PaymentStatus
+  payment_method?: "simulation" | "vnpay_sandbox"
+  payment_expires_at?: string | null
   subtotal: string
   shipping_fee: string
   total_amount: string

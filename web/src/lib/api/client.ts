@@ -137,6 +137,10 @@ export const api = {
       }>>(`/carts/${cartId}/checkout`, {
         method: "POST", body: JSON.stringify(shipping),
       }, true),
+    startVnpay: (cartId: string, shipping: import("./types").CheckoutRequest, expectedTotal: string) =>
+      request<ApiResponse<{ order_id: string; payment_url: string }>>(`/carts/${cartId}/vnpay-checkout`, {
+        method: "POST", body: JSON.stringify({ ...shipping, expected_total: expectedTotal }),
+      }, true),
   },
 
   ticketOrders: {
@@ -156,6 +160,8 @@ export const api = {
   },
 
   shopOrders: {
+    vnpayLink: (orderId: string) =>
+      request<ApiResponse<{ payment_url: string }>>(`/shop-orders/${orderId}/vnpay-link`, {}, true),
     list: (params?: { limit?: number; offset?: number }) =>
       request<PaginatedResponse<import("./types").ShopOrder>>("/shop-orders", {}, true),
     get: (id: string) =>
