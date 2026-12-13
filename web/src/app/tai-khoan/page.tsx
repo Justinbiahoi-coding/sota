@@ -39,6 +39,7 @@ type Order = {
   address: string
   createdAt: string
   demo?: boolean
+  sandbox?: boolean
 }
 
 const DB_MUSEUM_VI_NAMES: Record<string, string> = {
@@ -215,6 +216,7 @@ function AccountContent() {
           const serverOrders: Order[] = shopRes.data.map((order) => ({
             id: order.id,
             status: order.status,
+            sandbox: order.payment_method === "vnpay_sandbox",
             items: [],
             total: Number(order.total_amount),
             name: order.shipping_name,
@@ -475,6 +477,7 @@ function AccountContent() {
                   <div className="sm:text-right">
                     <p className="font-semibold tabular-nums">{ord.demo ? formatPrice(ord.total) : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(ord.total)}</p>
                     <p className="text-sm text-[#525252]">{ord.demo ? "Đã xác nhận đơn thử nghiệm" : ORDER_STATUS_LABEL[ord.status ?? ""] ?? ord.status}</p>
+                    {ord.sandbox && <Link href={`/gio-hang/ket-qua-vnpay?order=${encodeURIComponent(ord.id)}`} className="sota-link text-sm">Xem trạng thái VNPay Sandbox</Link>}
                   </div>
                   <button type="button" className="gallery-action gallery-action-muted" aria-haspopup="dialog"
                     onClick={() => {

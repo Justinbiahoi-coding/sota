@@ -36,9 +36,14 @@ Dữ liệu hiện vật lấy thật từ [Smithsonian Open Access API](https:/
 - **Frontend/Backend**: Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui
 - **Database**: PostgreSQL qua Supabase + Prisma ORM
 - **Auth**: Supabase Auth
-- **Thanh toán**: SOTA mô phỏng xác nhận đơn, hóa đơn và thanh toán. Luồng thử nghiệm không thu tiền hoặc giao hàng.
+- **Thanh toán**: SOTA mô phỏng xác nhận đơn và hóa đơn theo mặc định. Đơn lưu niệm dùng dữ liệu VND có thêm tùy chọn VNPay Sandbox khi được cấu hình. Cả hai luồng đều dùng cho thử nghiệm.
 - **Deploy**: Vercel
 
+### VNPay Sandbox
+
+1. Trên backend SOTA, áp dụng migration VNPay cho cơ sở dữ liệu thử nghiệm và cấu hình `VNPAY_SANDBOX_TMN_CODE`, `VNPAY_SANDBOX_HASH_SECRET`, cùng `VNPAY_SANDBOX_RETURN_URL` trỏ đến `/gio-hang/ket-qua-vnpay` của frontend. Giữ khóa bí mật trên máy chủ.
+2. Cấu hình IPN trong VNPay Sandbox đến endpoint HTTPS công khai `/api/v1/payments/vnpay/ipn` của backend. Frontend đọc kết quả từ API đơn hàng sau khi IPN xác nhận.
+3. Đặt `NEXT_PUBLIC_VNPAY_SANDBOX_ENABLED=true` và build lại frontend. Đăng nhập, thêm vật phẩm VND từ cửa hàng rồi chọn **Thanh toán qua VNPay Sandbox**. Nút **Xác nhận đơn thử nghiệm** vẫn dùng luồng mô phỏng.
 ## Bắt đầu phát triển
 
 ```bash
