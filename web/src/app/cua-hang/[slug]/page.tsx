@@ -1,6 +1,31 @@
+import type { Metadata } from "next"
 import { Suspense } from "react"
 import { products, productBySlug } from "@/lib/mock-data"
 import { ProductDetailView } from "./product-detail-view"
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
+  const { slug } = await params
+  const match = productBySlug(slug) || products.find((p) => p.id === slug)
+  if (!match) {
+    return {
+      title: "Chi tiết vật phẩm lưu niệm",
+      description: "Thông tin chi tiết, giá bán và bảo tàng phát hành vật phẩm lưu niệm tại cửa hàng Sota.",
+    }
+  }
+  return {
+    title: match.name,
+    description: match.description,
+    openGraph: {
+      title: match.name,
+      description: match.description,
+      images: match.image ? [{ url: match.image, alt: match.name }] : undefined,
+    },
+  }
+}
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }))

@@ -150,11 +150,16 @@ describe("Editorial home sections and GalleryMasthead", () => {
   it("lists all six museums with practical visits and only valid internal destinations", () => {
     render(<KhamPhaPage />)
     expect(screen.getByRole("heading", { level: 1, name: /Danh sách bảo tàng/i })).toBeInTheDocument()
-    expect(screen.getAllByRole("link", { name: /Trang chính thức/ })).toHaveLength(4)
+    expect(screen.queryAllByRole("link", { name: /Trang chính thức/ })).toHaveLength(0)
     const directory = screen.getByRole("region", { name: "Danh sách bảo tàng" })
     expect(within(directory).getAllByRole("article")).toHaveLength(6)
     expect(within(directory).getAllByRole("link", { name: /Xem bảo tàng/ }).map((link) => link.getAttribute("href"))).toEqual([
-      "/bao-tang/lich-su-tu-nhien", "/bao-tang/hang-khong-vu-tru",
+      "/bao-tang/lich-su-tu-nhien",
+      "/bao-tang/hang-khong-vu-tru",
+      "/bao-tang/lich-su-hoa-ky",
+      "/bao-tang/phong-tranh-chan-dung",
+      "/bao-tang/hirshhorn",
+      "/bao-tang/nghe-thuat-chau-a",
     ])
     fireEvent.focus(screen.getByRole("link", { name: /Lịch sử Hoa Kỳ/i }))
     expect(screen.getByText("National Museum of American History")).toBeInTheDocument()

@@ -2,8 +2,9 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react"
 import { VisitHours } from "@/components/site/visit-facts"
-import type { FeaturedMuseum } from "@/lib/museum-visit"
+import { museumPhotographs, type MuseumVisit } from "@/lib/museum-visit"
 import { MuseumFilmPlayer, type MuseumFilm } from "./museum-film"
+import { MuseumSouvenirStrip } from "./museum-souvenir-strip"
 
 type Story = {
   id: string
@@ -14,28 +15,65 @@ type Story = {
   href: string
 }
 
-export function MuseumVisitPage({ museum, film, stories }: {
-  museum: FeaturedMuseum
-  film: MuseumFilm
+type HeroPhoto = {
+  src: string
+  alt: string
+  caption?: string
+}
+
+export function MuseumVisitPage({ museum, film, heroPhoto, stories }: {
+  museum: MuseumVisit
+  film?: MuseumFilm
+  heroPhoto?: HeroPhoto
   stories: Story[]
 }) {
+  const isTimedEntry = "timedEntry" in museum && museum.timedEntry
+  const tourHref = "tour" in museum ? museum.tour : undefined
+  const headingTitle =
+    museum.name.startsWith("Bảo tàng") || museum.name.startsWith("Phòng tranh")
+      ? museum.name
+      : `Bảo tàng ${museum.name}`
+  const fallbackPhoto = museumPhotographs[museum.slug]
+  const photo = heroPhoto ?? fallbackPhoto
+
   return (
     <div className="gallery-page museum-editorial" data-museum={museum.slug}>
       <div className="sota-museum-opening">
       <header className="gallery-wrap sota-museum-hero">
         <div className="gallery-enter" data-enter>
           <Link href="/kham-pha#danh-ba" className="sota-link"><ArrowLeft size={16} aria-hidden="true" /> Danh sách bảo tàng</Link>
-          <h1 className="gallery-title">Bảo tàng {museum.name}</h1>
+          <h1 className="gallery-title">{headingTitle}</h1>
           <p className="gallery-lead">{museum.subject}</p>
           <div className="sota-home-actions">
-            {museum.slug === "hang-khong-vu-tru" &&
-              <Link href={"/dat-ve?museum=" + museum.slug} className="gallery-action">Đặt vé theo giờ <ArrowRight size={17} aria-hidden="true" /></Link>}
-            <Link href={museum.tour} className={museum.slug === "lich-su-tu-nhien" ? "gallery-action" : "sota-link"}>
-              Mở phòng 3D <ArrowRight size={17} aria-hidden="true" />
-            </Link>
+            {isTimedEntry ? (
+              <Link href={"/dat-ve?museum=" + museum.slug} className="gallery-action">Đặt vé theo giờ <ArrowRight size={17} aria-hidden="true" /></Link>
+            ) : !tourHref ? (
+              <Link href={"/dat-ve?museum=" + museum.slug} className="gallery-action">Lên lịch tham quan <ArrowRight size={17} aria-hidden="true" /></Link>
+            ) : null}
+            {tourHref ? (
+              <Link href={tourHref} className={museum.slug === "lich-su-tu-nhien" ? "gallery-action" : "sota-link"}>
+                Mở phòng 3D <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            ) : (
+              <Link href={"/cua-hang?museum=" + museum.slug} className="sota-link">
+                Quà lưu niệm bảo tàng <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            )}
           </div>
         </div>
-        <MuseumFilmPlayer film={film} />
+        {film ? (
+          <MuseumFilmPlayer film={film} />
+        ) : (
+          <figure className="sota-museum-film">
+            <div className="sota-museum-hero-photo">
+              <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 768px) 52vw, 92vw" preload />
+            </div>
+            <figcaption>
+              <span>{heroPhoto?.caption ?? museum.nameEn}</span>
+              <span className="font-mono text-xs opacity-80">{museum.entrance}</span>
+            </figcaption>
+          </figure>
+        )}
       </header>
       </div>
       <section className="sota-visit-details" id="thong-tin-tham-quan" aria-label="Thông tin tham quan">
@@ -65,6 +103,7 @@ export function MuseumVisitPage({ museum, film, stories }: {
           ))}
         </div>
       </section>
+      <MuseumSouvenirStrip museumSlug={museum.slug} museumName={museum.name} />
     </div>
   )
 }

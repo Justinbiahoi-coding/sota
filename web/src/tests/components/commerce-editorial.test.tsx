@@ -199,7 +199,7 @@ describe("Souvenir catalogue and product details", () => {
     mocks.media.mockResolvedValue({ data: [{ public_url: "https://images.unsplash.com/photo-1519791883288-dc8bd696e667", media_type: "image" }] })
     render(<CartProvider><ProductDetailView slug={orderId} initialProduct={null} /></CartProvider>)
     expect(await screen.findByRole("heading", { level: 1, name: "Chao Shao-an Boxed Notecards" })).toBeInTheDocument()
-    expect(screen.getByText("Bưu thiếp")).toBeInTheDocument()
+    expect(screen.getAllByText("Bưu thiếp")[0]).toBeInTheDocument()
   })
 
   it("includes live products, retrieves their media and keeps unlisted items out of the category filter", async () => {

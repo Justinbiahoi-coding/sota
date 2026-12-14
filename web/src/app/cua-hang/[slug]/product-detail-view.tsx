@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Landmark, Maximize2, X } from "lucide-react"
+import { Check, Landmark, Maximize2, Share2, X } from "lucide-react"
 import { artifactById, type Product } from "@/lib/mock-data"
+import { museumVisits } from "@/lib/museum-visit"
 import { ProductAddToCart } from "@/components/shop/product-add-to-cart"
+import { RelatedProducts } from "@/components/shop/related-products"
 import { inferShopCategory, SHOP_CATEGORY_LABELS, shopMuseumName, shopMuseumSlug } from "@/lib/shop-discovery"
 import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
 import { getCachedProductImage, resolveProductImage } from "@/lib/shop-media"
@@ -23,6 +25,7 @@ export function ProductDetailView({
   const [product, setProduct] = useState<Product | null>(initialProduct)
   const [loading, setLoading] = useState(!initialProduct && isLiveProduct(slug))
   const [failedImage, setFailedImage] = useState("")
+  const [copiedLink, setCopiedLink] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -84,8 +87,20 @@ export function ProductDetailView({
   const viMuseumSlug = shopMuseumSlug(product.museumSlug)
   const museumName = shopMuseumName(viMuseumSlug) ?? "Bảo tàng Smithsonian"
   const inspiredBy = product.inspiredByArtifactId ? artifactById(product.inspiredByArtifactId) : null
-  const hasDedicatedMuseum = viMuseumSlug === "lich-su-tu-nhien" || viMuseumSlug === "hang-khong-vu-tru"
-  const museumHref = hasDedicatedMuseum ? `/bao-tang/${viMuseumSlug}` : "/kham-pha"
+  const hasMuseumPage = museumVisits.some((m) => m.slug === viMuseumSlug)
+  const museumHref = hasMuseumPage ? `/bao-tang/${viMuseumSlug}` : "/kham-pha"
+
+  function handleCopyLink() {
+    navigator.clipboard
+      ?.writeText(window.location.href)
+      .then(() => {
+        setCopiedLink(true)
+        setTimeout(() => setCopiedLink(false), 2000)
+      })
+      .catch(() => {
+        // Ignore clipboard denial on non-HTTPS previews.
+      })
+  }
 
   return (
     <section className="gallery-page sota-shop-detail py-7 md:py-12">
@@ -124,7 +139,16 @@ export function ProductDetailView({
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
               <span className="flex items-center gap-2 font-semibold text-black"><Landmark className="size-4 text-[#c81e1e]" />{museumName}</span>
               {viMuseumSlug && <Link href={museumHref} className="font-mono text-xs font-bold uppercase tracking-wider text-black underline underline-offset-4 hover:text-[#c81e1e]">Tham quan bảo tàng</Link>}
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="inline-flex min-h-9 items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#525252] underline-offset-4 hover:text-black hover:underline cursor-pointer"
+              >
+                {copiedLink ? <Check className="size-3.5 text-emerald-700" aria-hidden="true" /> : <Share2 className="size-3.5" aria-hidden="true" />}
+                {copiedLink ? "Đã sao chép liên kết" : "Sao chép liên kết"}
+              </button>
             </div>
+            {copiedLink && <p className="sr-only" role="status">Đã sao chép liên kết vật phẩm.</p>}
             {inspiredBy && (
               <p className="mt-4 text-sm text-stone-600">
                 Lấy cảm hứng từ{" "}
@@ -134,6 +158,7 @@ export function ProductDetailView({
           </div>
         </div>
       </div>
+      <RelatedProducts currentId={product.id} museumSlug={viMuseumSlug} museumName={museumName} />
       <dialog
         ref={dialog}
         aria-label="Ảnh sản phẩm"
