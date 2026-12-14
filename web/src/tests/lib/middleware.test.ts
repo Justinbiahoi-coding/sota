@@ -65,7 +65,7 @@ describe("Next.js auth middleware fast-path", () => {
 
     expect(createServerClientMock).toHaveBeenCalledTimes(1)
     expect(res.status).toBe(307)
-    expect(res.headers.get("location")).toContain("/dang-nhap?redirect=%2Fdon-hang")
+    expect(res.headers.get("location")).toContain("/dang-nhap?next=%2Fdon-hang")
   })
 
   it("refreshes session when an active Supabase cookie is present", async () => {

@@ -149,6 +149,32 @@ describe("Souvenir catalogue and product details", () => {
     expect(window.location.search).toBe("?museum=hang-khong-vu-tru")
   })
 
+  it("keeps loaded collections searchable and retries only the failed museum", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://example.test")
+    mocks.museums.mockResolvedValue({ data: [
+      { id: "asian", slug: "national-museum-of-asian-art", name: "Asian Art" },
+      { id: "air", slug: "national-air-and-space-museum", name: "Air and Space" },
+    ] })
+    mocks.products
+      .mockResolvedValueOnce({ data: [{ id: orderId, name: "Chao Shao-an Boxed Notecards", price: "100000", stock_quantity: 3 }] })
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce({ data: [{ id: "a801c903-aeb9-490e-84ff-d1a8e4816c95", name: "Mô hình Apollo", price: "150000", stock_quantity: 3 }] })
+
+    render(<CartProvider><ShopPage /></CartProvider>)
+    expect(await screen.findByText("Một số bộ sưu tập chưa tải được")).toBeVisible()
+    const search = screen.getByRole("searchbox")
+    fireEvent.change(search, { target: { value: "BAO TANG nghe-thuat chau a" } })
+    const card = screen.getByRole("link", { name: /Chao Shao-an/ })
+    expect(card).toHaveTextContent("Bưu thiếp")
+    fireEvent.change(search, { target: { value: "Bảo tàng Hàng không và Vũ trụ" } })
+    expect(screen.queryByText("Không tìm thấy vật phẩm")).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }))
+    expect(await screen.findByText("Mô hình Apollo")).toBeVisible()
+    expect(screen.queryByText("Một số bộ sưu tập chưa tải được")).not.toBeInTheDocument()
+    expect(mocks.museums).toHaveBeenCalledTimes(1)
+    expect(mocks.products.mock.calls.map(([id]) => id)).toEqual(["asian", "air", "air"])
+  })
+
   it("displays a mock product, opens its photo, and adds a selected quantity", async () => {
     render(<CartProvider><ProductDetailView slug={sample.slug} initialProduct={sample} /></CartProvider>)
     expect(screen.getByRole("heading", { level: 1, name: sample.name })).toBeInTheDocument()
@@ -165,12 +191,13 @@ describe("Souvenir catalogue and product details", () => {
 
   it("loads product details for a live product URL", async () => {
     mocks.product.mockResolvedValue({ data: {
-      id: orderId, name: "Sổ tay bảo tàng", price: "49000", stock_quantity: 8,
+      id: orderId, name: "Chao Shao-an Boxed Notecards", price: "49000", stock_quantity: 8,
       museum_id: "m1", description: "Bìa cứng",
     } })
     mocks.media.mockResolvedValue({ data: [{ public_url: "https://images.unsplash.com/photo-1519791883288-dc8bd696e667", media_type: "image" }] })
     render(<CartProvider><ProductDetailView slug={orderId} initialProduct={null} /></CartProvider>)
-    expect(await screen.findByRole("heading", { level: 1, name: "Sổ tay bảo tàng" })).toBeInTheDocument()
+    expect(await screen.findByRole("heading", { level: 1, name: "Chao Shao-an Boxed Notecards" })).toBeInTheDocument()
+    expect(screen.getByText("Bưu thiếp")).toBeInTheDocument()
   })
 
   it("includes live products, retrieves their media and keeps unlisted items out of the category filter", async () => {

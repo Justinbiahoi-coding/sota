@@ -28,6 +28,8 @@ export default defineConfig({
         "src/lib/museum-visit.ts",
         "src/lib/natural-history-specimens.ts",
         "src/lib/shop-media.ts",
+        "src/lib/shop-catalog.ts",
+        "src/lib/shop-discovery.ts",
         "src/lib/shop-price.ts",
         "src/middleware.ts",
         "src/components/auth/**/*.tsx",

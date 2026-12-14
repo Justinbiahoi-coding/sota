@@ -6,35 +6,12 @@ import Link from "next/link"
 import { Landmark, Maximize2, X } from "lucide-react"
 import { artifactById, type Product } from "@/lib/mock-data"
 import { ProductAddToCart } from "@/components/shop/product-add-to-cart"
+import { inferShopCategory, SHOP_CATEGORY_LABELS, shopMuseumName, shopMuseumSlug } from "@/lib/shop-discovery"
 import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
 import { getCachedProductImage, resolveProductImage } from "@/lib/shop-media"
 import { api } from "@/lib/api/client"
 import "../shop-editorial.css"
 
-
-const MUSEUM_NAMES: Record<string, string> = {
-  "lich-su-tu-nhien": "Bảo tàng Lịch sử Tự nhiên",
-  "hang-khong-vu-tru": "Bảo tàng Hàng không & Vũ trụ",
-  "lich-su-hoa-ky": "Bảo tàng Lịch sử Hoa Kỳ",
-  "phong-tranh-chan-dung": "Phòng tranh Chân dung",
-  "hirshhorn": "Vườn Điêu khắc Hirshhorn",
-  "nghe-thuat-chau-a": "Bảo tàng Nghệ thuật Châu Á",
-  "national-museum-of-natural-history": "Bảo tàng Lịch sử Tự nhiên",
-  "national-air-and-space-museum": "Bảo tàng Hàng không & Vũ trụ",
-  "national-museum-of-american-history": "Bảo tàng Lịch sử Hoa Kỳ",
-  "national-portrait-gallery": "Phòng tranh Chân dung",
-  "hirshhorn-museum-and-sculpture-garden": "Vườn Điêu khắc Hirshhorn",
-  "national-museum-of-asian-art": "Bảo tàng Nghệ thuật Châu Á",
-}
-
-const DB_TO_VI_SLUG: Record<string, string> = {
-  "national-museum-of-natural-history": "lich-su-tu-nhien",
-  "national-air-and-space-museum": "hang-khong-vu-tru",
-  "national-museum-of-american-history": "lich-su-hoa-ky",
-  "national-portrait-gallery": "phong-tranh-chan-dung",
-  "hirshhorn-museum-and-sculpture-garden": "hirshhorn",
-  "national-museum-of-asian-art": "nghe-thuat-chau-a",
-}
 
 export function ProductDetailView({
   slug,
@@ -62,15 +39,6 @@ export function ProductDetailView({
             : await resolveProductImage(p.id, (id) => api.media("souvenir", id))
           const imageUrl = resolvedUrl || initialProduct?.image || "/souvenirs-editorial.webp"
 
-          const text = `${p.name} ${p.sku ?? ""}`.toLowerCase()
-          const category = text.includes("postcard") || text.includes("thiệp") || text.includes("print")
-            ? "Postcard"
-            : text.includes("book") || text.includes("sách")
-              ? "Sách nghệ thuật"
-              : text.includes("hoodie") || text.includes("shirt") || text.includes("lụa")
-                ? "Thời trang"
-                : "Lưu niệm"
-
           const museumList = await api.museums.list({ limit: 100 }).catch(() => null)
           const resolvedMuseumSlug = museumList?.data.find((museum) => museum.id === p.museum_id)?.slug
             ?? initialProduct?.museumSlug ?? ""
@@ -85,7 +53,7 @@ export function ProductDetailView({
             inventory: p.stock_quantity ?? 0,
             museumSlug: resolvedMuseumSlug,
             inspiredByArtifactId: null,
-            category,
+            category: inferShopCategory(p.name, p.sku),
             description: p.description ?? "",
           })
         }
@@ -113,8 +81,8 @@ export function ProductDetailView({
   }
 
   const imageSrc = failedImage === product.image ? "/souvenirs-editorial.webp" : product.image
-  const viMuseumSlug = DB_TO_VI_SLUG[product.museumSlug] ?? product.museumSlug
-  const museumName = MUSEUM_NAMES[viMuseumSlug] ?? MUSEUM_NAMES[product.museumSlug] ?? "Bảo tàng Smithsonian"
+  const viMuseumSlug = shopMuseumSlug(product.museumSlug)
+  const museumName = shopMuseumName(viMuseumSlug) ?? "Bảo tàng Smithsonian"
   const inspiredBy = product.inspiredByArtifactId ? artifactById(product.inspiredByArtifactId) : null
   const hasDedicatedMuseum = viMuseumSlug === "lich-su-tu-nhien" || viMuseumSlug === "hang-khong-vu-tru"
   const museumHref = hasDedicatedMuseum ? `/bao-tang/${viMuseumSlug}` : "/kham-pha"
@@ -146,7 +114,7 @@ export function ProductDetailView({
           </button>
 
           <div className="sota-shop-detail__label gallery-enter">
-            <p className="gallery-kicker">{product.category}{!isLiveProduct(product.id) && " · Mẫu minh họa"}</p>
+            <p className="gallery-kicker">{SHOP_CATEGORY_LABELS[product.category]}{!isLiveProduct(product.id) && " · Mẫu minh họa"}</p>
             <h1 className="gallery-title !text-[clamp(2.7rem,5vw,5.6rem)]">{product.name}</h1>
             <p className="mt-5 font-mono text-xl font-semibold tabular-nums">{formatShopPrice(product.price, product.id)}</p>
             {product.description && <p className="mt-5 whitespace-pre-line text-base leading-relaxed text-stone-600">{product.description}</p>}
