@@ -27,8 +27,10 @@ const mocks = vi.hoisted(() => ({
   updateProfile: vi.fn(),
   updateUser: vi.fn(),
   tickets: vi.fn(),
+  cancelTicket: vi.fn(),
   orders: vi.fn(),
   order: vi.fn(),
+  cancelOrder: vi.fn(),
   museums: vi.fn(),
   products: vi.fn(),
   product: vi.fn(),
@@ -66,8 +68,8 @@ vi.mock("@/lib/api/client", () => ({
     products: { get: mocks.product },
     media: mocks.media,
     me: { get: mocks.profile, update: mocks.updateProfile },
-    ticketOrders: { list: mocks.tickets },
-    shopOrders: { list: mocks.orders, get: mocks.order },
+    ticketOrders: { list: mocks.tickets, cancel: mocks.cancelTicket },
+    shopOrders: { list: mocks.orders, get: mocks.order, cancel: mocks.cancelOrder },
     carts: { list: mocks.carts, create: mocks.createCart, addItem: mocks.addCartItem, checkout: mocks.purchase, startVnpay: mocks.startVnpay },
   },
 }))
@@ -472,5 +474,54 @@ describe("Cart and account workspace", () => {
     fireEvent.change(screen.getByLabelText("Nhập lại mật khẩu mới"), { target: { value: "Password-1256" } })
     fireEvent.submit(screen.getByRole("button", { name: "Cập nhật mật khẩu" }).closest("form")!)
     expect(await screen.findByText("Đã đổi mật khẩu thành công.")).toBeInTheDocument()
+  })
+
+  it("cancels a confirmed ticket and surfaces cancellation errors cleanly", async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: { email: "guest@example.test", user_metadata: {} } } })
+    mocks.tickets.mockResolvedValue({ data: [
+      { id: "t1", entry_code: "BK-999", visit_date: "2026-12-25", time_slot: "09:00-11:00", total_amount: "0", status: "confirmed", items: [{ quantity: 1 }] },
+    ] })
+    mocks.cancelTicket
+      .mockRejectedValueOnce(Object.assign(new Error("Passed"), { code: "visit_date_passed" }))
+      .mockResolvedValueOnce(undefined)
+
+    render(<AccountPage />)
+    fireEvent.click(await screen.findByRole("button", { name: "Hủy vé Bảo tàng Smithsonian" }))
+    const dialog = screen.getByRole("dialog", { name: "Xác nhận hủy vé tham quan?" })
+    fireEvent.click(within(dialog).getByRole("button", { name: "Hủy vé" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("hôm nay hoặc đã qua")
+
+    fireEvent.click(screen.getByRole("button", { name: "Hủy vé Bảo tàng Smithsonian" }))
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Xác nhận hủy vé tham quan?" })).getByRole("button", { name: "Hủy vé" }))
+    await waitFor(() => expect(mocks.cancelTicket).toHaveBeenCalledWith("t1"))
+    expect(await screen.findByText("Đã hủy")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Xem mã QR" })).not.toBeInTheDocument()
+  })
+
+  it("cancels confirmed simulation orders and renders itemized shipping details", async () => {
+    window.history.replaceState(null, "", "/tai-khoan?tab=orders")
+    mocks.getUser.mockResolvedValue({ data: { user: { email: "guest@example.test", user_metadata: {} } } })
+    mocks.orders.mockResolvedValue({ data: [
+      { id: orderId, status: "confirmed", payment_method: "simulation", shipping_fee: "30000", total_amount: "84000", shipping_name: "Test User", shipping_address: "Washington", created_at: "2026-12-06" },
+    ] })
+    mocks.order.mockResolvedValue({ data: {
+      order: { id: orderId, shipping_fee: "30000" },
+      invoice: { invoice_number: "SOTA-200" },
+      items: [{ product_id: orderId, quantity: 2, product_name: "Bưu thiếp", unit_price: "27000" }],
+    } })
+    mocks.cancelOrder.mockResolvedValueOnce(undefined)
+
+    render(<AccountPage />)
+    fireEvent.click(await screen.findByRole("button", { name: "Xem chi tiết" }))
+    const detail = screen.getByRole("dialog", { name: "Chi tiết đơn hàng" })
+    await waitFor(() => expect(detail).toHaveTextContent("Phí vận chuyển"))
+    expect(detail).toHaveTextContent("SOTA-200")
+    fireEvent.click(within(detail).getByRole("button", { name: "Đóng" }))
+
+    fireEvent.click(screen.getByRole("button", { name: "Hủy đơn SOTA-200" }))
+    const confirm = screen.getByRole("dialog", { name: "Xác nhận hủy đơn hàng?" })
+    fireEvent.click(within(confirm).getByRole("button", { name: "Hủy đơn" }))
+    await waitFor(() => expect(mocks.cancelOrder).toHaveBeenCalledWith(orderId))
+    expect(await screen.findByText("Đã hủy")).toBeInTheDocument()
   })
 })

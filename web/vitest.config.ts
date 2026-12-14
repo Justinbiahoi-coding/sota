@@ -14,6 +14,7 @@ export default defineConfig({
       reporter: ["text", "lcov"],
       reportsDirectory: "./coverage",
       include: [
+        "src/lib/account-utils.ts",
         "src/lib/auth-errors.ts",
         "src/lib/booking-draft.ts",
         "src/lib/booking-utils.ts",
@@ -63,6 +64,8 @@ export default defineConfig({
         "src/components/shop/checkout-form.tsx",
         "src/components/shop/checkout-receipt.tsx",
         "src/app/page.tsx",
+        "src/app/not-found.tsx",
+        "src/app/error.tsx",
         "src/app/bao-tang/**/page.tsx",
         "src/app/cua-hang/page.tsx",
         "src/app/cua-hang/**/product-detail-view.tsx",
