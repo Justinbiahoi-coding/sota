@@ -7,10 +7,16 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { ArrowRight, KeyRound, LogOut, ReceiptText, TicketCheck, UserRound } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { api } from "@/lib/api/client"
+import {
+  canCancelOrder,
+  canCancelTicket,
+  ticketStatusBadgeClass,
+  translateCancelError,
+} from "@/lib/account-utils"
 import { formatVndOrPrice } from "@/lib/shop-price"
 import { cn } from "@/lib/utils"
 import { ContentState } from "@/components/site/content-state"
-import { GalleryDialog } from "@/components/site/gallery-dialog"
+import { ConfirmDialog, GalleryDialog } from "@/components/site/gallery-dialog"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
 import { EntryQr } from "@/components/site/entry-qr"
 import { DeviceDemoHistory } from "@/components/site/device-demo-history"
@@ -35,6 +41,7 @@ type Order = {
   invoice?: string
   status?: string
   items: { productId?: string; name: string; qty: number; price: number; image: string }[]
+  shippingFee?: number
   total: number
   name: string
   address: string
@@ -100,16 +107,25 @@ function AccountContent() {
   const [accountFailed, setAccountFailed] = useState(false)
   const [reload, setReload] = useState(0)
   const orderDialog = useRef<HTMLDialogElement>(null)
+  const cancelDialog = useRef<HTMLDialogElement>(null)
   const profileDialog = useRef<HTMLDialogElement>(null)
   const passwordDialog = useRef<HTMLDialogElement>(null)
   const [openedOrderId, setOpenedOrderId] = useState<string>()
   const openedOrder = orders.find(({ id }) => id === openedOrderId)
+  const [pendingCancel, setPendingCancel] = useState<{
+    kind: "ticket" | "order"
+    id: string
+    label: string
+  } | null>(null)
+  const [cancellingId, setCancellingId] = useState<string | null>(null)
+  const [cancelError, setCancelError] = useState("")
 
   function reloadAccount() {
     setAuthChecked(false)
     setAccountFailed(false)
     setTicketsFailed(false)
     setOrdersFailed(false)
+    setCancelError("")
     setReload((value) => value + 1)
   }
 
@@ -194,7 +210,7 @@ function AccountContent() {
 
         // 3. Lấy danh sách vé đã đặt từ Backend API
         try {
-          const ticketRes = await api.ticketOrders.list()
+          const ticketRes = await api.ticketOrders.list({ limit: 50 })
           const serverTickets: Ticket[] = (ticketRes?.data ?? []).map((t) => ({
             id: t.id,
             code: t.entry_code,
@@ -213,12 +229,13 @@ function AccountContent() {
         }
 
         try {
-          const shopRes = await api.shopOrders.list()
+          const shopRes = await api.shopOrders.list({ limit: 50 })
           const serverOrders: Order[] = shopRes.data.map((order) => ({
             id: order.id,
             status: order.status,
             sandbox: order.payment_method === "vnpay_sandbox",
             items: [],
+            shippingFee: order.shipping_fee ? Number(order.shipping_fee) : undefined,
             total: Number(order.total_amount),
             name: order.shipping_name,
             address: order.shipping_address,
@@ -264,6 +281,7 @@ function AccountContent() {
       setOrders((current) => current.map((item) => item.id === order.id ? {
         ...item,
         invoice: data.invoice?.invoice_number,
+        shippingFee: data.order?.shipping_fee ? Number(data.order.shipping_fee) : item.shippingFee,
         items: data.items.map((line) => ({
           productId: line.product_id,
           name: line.product_name,
@@ -275,6 +293,31 @@ function AccountContent() {
       setOrderDetails((current) => ({ ...current, [order.id]: "loaded" }))
     } catch {
       setOrderDetails((current) => ({ ...current, [order.id]: "error" }))
+    }
+  }
+
+  async function confirmCancel() {
+    if (!pendingCancel || cancellingId) return
+    const { kind, id } = pendingCancel
+    setCancellingId(id)
+    setCancelError("")
+    try {
+      if (kind === "ticket") {
+        await api.ticketOrders.cancel(id)
+        setTickets((prev) =>
+          prev.map((tk) => (tk.id === id ? { ...tk, status: "cancelled" } : tk)),
+        )
+      } else {
+        await api.shopOrders.cancel(id)
+        setOrders((prev) =>
+          prev.map((ord) => (ord.id === id ? { ...ord, status: "cancelled" } : ord)),
+        )
+      }
+      setPendingCancel(null)
+    } catch (error) {
+      setCancelError(translateCancelError(error, kind))
+    } finally {
+      setCancellingId(null)
     }
   }
 
@@ -405,6 +448,11 @@ function AccountContent() {
       {/* Tickets tab */}
       {tab === "tickets" && (
         <div>
+          {cancelError && (
+            <p role="alert" className="mb-4 border-l-2 border-[#c81e1e] bg-rose-50 p-3 text-sm text-rose-900">
+              {cancelError}
+            </p>
+          )}
           {ticketsFailed ? (
             <ContentState state="error" title="Chưa tải được danh sách vé"
               action={<button type="button" className="gallery-action gallery-action-muted" onClick={reloadAccount}>Tải lại vé</button>} />
@@ -420,7 +468,7 @@ function AccountContent() {
                       <div className="flex flex-wrap items-center gap-2.5">
                         <p className="font-heading text-xl font-semibold text-black">{tk.museum}</p>
                         {tk.status && (
-                          <span className="border border-emerald-700/30 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+                          <span className={cn("border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider", ticketStatusBadgeClass(tk.status))}>
                             {TICKET_STATUS_LABEL[tk.status] ?? tk.status}
                           </span>
                         )}
@@ -441,15 +489,39 @@ function AccountContent() {
                         )}
                       </p>
                     </div>
-                    {tk.code && <button
-                      type="button"
-                      onClick={() => { setQrTicket(tk); ticketDialog.current?.showModal() }}
-                      className="gallery-action gallery-action-muted"
-                      aria-haspopup="dialog"
-                    >
-                      <TicketCheck className="size-4 text-black" />
-                      Xem mã QR
-                    </button>}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {tk.code && tk.status !== "cancelled" && (
+                        <button
+                          type="button"
+                          onClick={() => { setQrTicket(tk); ticketDialog.current?.showModal() }}
+                          className="gallery-action gallery-action-muted"
+                          aria-haspopup="dialog"
+                        >
+                          <TicketCheck className="size-4 text-black" />
+                          Xem mã QR
+                        </button>
+                      )}
+                      {canCancelTicket(tk) && tk.id && (
+                        <button
+                          type="button"
+                          disabled={cancellingId === tk.id}
+                          onClick={() => {
+                            setCancelError("")
+                            setPendingCancel({
+                              kind: "ticket",
+                              id: tk.id!,
+                              label: `${tk.museum} (${tk.date} · ${tk.time})`,
+                            })
+                            cancelDialog.current?.showModal()
+                          }}
+                          className="gallery-action gallery-action-muted text-[#9f1239] disabled:opacity-60"
+                          aria-label={"Hủy vé " + tk.museum}
+                          aria-haspopup="dialog"
+                        >
+                          {cancellingId === tk.id ? "Đang hủy…" : "Hủy vé"}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </li>
               ))}
@@ -461,6 +533,11 @@ function AccountContent() {
       {/* Orders tab */}
       {tab === "orders" && (
         <div>
+          {cancelError && (
+            <p role="alert" className="mb-4 border-l-2 border-[#c81e1e] bg-rose-50 p-3 text-sm text-rose-900">
+              {cancelError}
+            </p>
+          )}
           {ordersFailed ? (
             <ContentState state="error" title="Chưa tải được đơn hàng"
               action={<button type="button" className="gallery-action gallery-action-muted" onClick={reloadAccount}>Tải lại đơn hàng</button>} />
@@ -480,12 +557,34 @@ function AccountContent() {
                     <p className="text-sm text-[#525252]">{ord.demo ? "Đã xác nhận đơn thử nghiệm" : ORDER_STATUS_LABEL[ord.status ?? ""] ?? ord.status}</p>
                     {ord.sandbox && <Link href={`/gio-hang/ket-qua-vnpay?order=${encodeURIComponent(ord.id)}`} className="sota-link text-sm">Xem trạng thái VNPay Sandbox</Link>}
                   </div>
-                  <button type="button" className="gallery-action gallery-action-muted" aria-haspopup="dialog"
-                    onClick={() => {
-                      setOpenedOrderId(ord.id)
-                      void loadOrderDetails(ord)
-                      orderDialog.current?.showModal()
-                    }}>Xem chi tiết</button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" className="gallery-action gallery-action-muted" aria-haspopup="dialog"
+                      onClick={() => {
+                        setOpenedOrderId(ord.id)
+                        void loadOrderDetails(ord)
+                        orderDialog.current?.showModal()
+                      }}>Xem chi tiết</button>
+                    {canCancelOrder(ord) && (
+                      <button
+                        type="button"
+                        disabled={cancellingId === ord.id}
+                        onClick={() => {
+                          setCancelError("")
+                          setPendingCancel({
+                            kind: "order",
+                            id: ord.id,
+                            label: `đơn hàng ${ord.invoice || ord.id}`,
+                          })
+                          cancelDialog.current?.showModal()
+                        }}
+                        className="gallery-action gallery-action-muted text-[#9f1239] disabled:opacity-60"
+                        aria-label={"Hủy đơn " + (ord.invoice || ord.id)}
+                        aria-haspopup="dialog"
+                      >
+                        {cancellingId === ord.id ? "Đang hủy…" : "Hủy đơn"}
+                      </button>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -601,18 +700,65 @@ function AccountContent() {
       <GalleryDialog dialogRef={orderDialog} title="Chi tiết đơn hàng" drawer onClose={() => setOpenedOrderId(undefined)}>
         {openedOrder && <div className="space-y-4 pt-5">
           <p className="break-all font-mono text-sm">{openedOrder.invoice || openedOrder.id}</p>
-          <p className="text-sm text-[#525252]">Đơn thử nghiệm. Không thu tiền hoặc giao hàng.</p>
+          <p className="text-sm text-[#525252]">
+            {openedOrder.sandbox
+              ? "Đơn thanh toán qua cổng VNPay Sandbox."
+              : "Đơn thử nghiệm. Không thu tiền hoặc giao hàng."}
+          </p>
           {orderDetails[openedOrder.id] === "loading" && <ContentState state="loading" title="Đang tải vật phẩm…" />}
           {orderDetails[openedOrder.id] === "error" && <ContentState state="error" title="Chưa tải được vật phẩm"
             action={<button type="button" className="gallery-action gallery-action-muted" onClick={() => loadOrderDetails(openedOrder)}>Thử lại</button>} />}
           <ul className="divide-y divide-[#e2e2df]">
-            {openedOrder.items.map((item, index) => <li key={item.productId ?? index} className="flex justify-between gap-3 py-3">
-              <span>{item.name}</span><span className="shrink-0 font-mono tabular-nums">× {item.qty}</span>
-            </li>)}
+            {openedOrder.items.map((item, index) => (
+              <li key={item.productId ?? index} className="flex items-start justify-between gap-3 py-3 text-sm">
+                <div>
+                  <p className="font-medium text-black">{item.name}</p>
+                  {item.price > 0 && (
+                    <p className="mt-0.5 text-xs text-[#525252]">
+                      {new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(item.price)} × {item.qty}
+                    </p>
+                  )}
+                </div>
+                <span className="shrink-0 font-mono tabular-nums font-semibold">
+                  {item.price > 0
+                    ? new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(item.price * item.qty)
+                    : `× ${item.qty}`}
+                </span>
+              </li>
+            ))}
           </ul>
+          <dl className="space-y-1.5 border-t border-[#e2e2df] pt-3 text-sm">
+            {typeof openedOrder.shippingFee === "number" && openedOrder.shippingFee > 0 && (
+              <div className="flex justify-between gap-3 text-[#525252]">
+                <dt>Phí vận chuyển</dt>
+                <dd className="font-mono tabular-nums">
+                  {new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(openedOrder.shippingFee)}
+                </dd>
+              </div>
+            )}
+            <div className="flex justify-between gap-3 font-semibold text-black">
+              <dt>Tổng cộng</dt>
+              <dd className="font-mono tabular-nums">
+                {openedOrder.demo
+                  ? formatPrice(openedOrder.total)
+                  : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(openedOrder.total)}
+              </dd>
+            </div>
+          </dl>
           <p className="text-sm text-[#525252]">Người nhận · {openedOrder.name} · {openedOrder.address}</p>
         </div>}
       </GalleryDialog>
+      <ConfirmDialog
+        dialogRef={cancelDialog}
+        title={pendingCancel?.kind === "ticket" ? "Xác nhận hủy vé tham quan?" : "Xác nhận hủy đơn hàng?"}
+        confirmLabel={pendingCancel?.kind === "ticket" ? "Hủy vé" : "Hủy đơn"}
+        onClose={() => setPendingCancel(null)}
+        onConfirm={() => { void confirmCancel() }}
+      >
+        {pendingCancel
+          ? `Bạn sắp hủy ${pendingCancel.label}. Thao tác này không thể hoàn tác.`
+          : ""}
+      </ConfirmDialog>
     </div>
   )
 }
