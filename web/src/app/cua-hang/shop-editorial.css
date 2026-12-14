@@ -14,6 +14,8 @@
 .sota-shop-detail__label { padding:clamp(.25rem,2.25vw,2rem) 0; }
 .sota-shop-catalog { padding-block: 1.65rem 5rem; scroll-margin-top: var(--sota-header-height); }
 .sota-catalog-toolbar { display: grid; grid-template-columns: minmax(12rem, 1.75fr) repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.sota-catalog-filters { display: contents; }
+.sota-catalog-toggle { display: none; }
 .sota-catalog-field { position: relative; min-width: 0; }
 .sota-catalog-field select { padding-inline: 0.65rem; width: 100%; font-size: 0.95rem; }
 .sota-catalog-search > svg { position: absolute; top: 0.82rem; left: 0.8rem; color: var(--sota-muted); pointer-events: none; }
@@ -23,6 +25,9 @@
 .sota-catalog-summary { display: flex; flex-wrap: wrap; gap: 0 0.875rem; align-items: center; min-height: 3.4rem; color: var(--sota-muted); margin-block: 0.25rem 0.65rem; }
 .sota-catalog-summary .sota-link { font-size: 0.9rem; cursor: pointer; }
 .sota-shop-catalog > .sota-state { margin-bottom: 1rem; }
+.sota-catalog-notice { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.8rem 1.5rem; margin-bottom:1.25rem; border:1px solid var(--sota-line); border-left:2px solid #c81e1e; background:#fff; padding:0.85rem 1rem; font-size:0.9rem; color:#525252; }
+.sota-catalog-notice__title { font-weight:700; color:#0a0a0a; }
+.sota-catalog-notice .gallery-action { flex-shrink:0; }
 .sota-product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2.5rem) clamp(0.75rem, 2vw, 1.65rem); }
 .sota-product-card { display: flex; flex-direction: column; align-items: flex-start; border-bottom: 1px solid var(--sota-line); padding-bottom: 1rem; min-width: 0; }
 .sota-product-link { width: 100%; }
@@ -48,13 +53,20 @@
 .sota-catalog-more { display: flex; justify-content: center; padding-top: 2rem; }
 @media (max-width: 1023px) { .sota-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 767px) {
-  .sota-shop-vitrine__inner { grid-template-columns:minmax(0,1fr); }
+  .sota-shop-vitrine__inner { grid-template-columns:minmax(0,1fr); gap:0.85rem; padding-block:1.15rem; }
+  .sota-shop-vitrine .gallery-title { font-size:clamp(2.45rem,7.7vw,3.75rem); }
   .sota-shop-vitrine .gallery-title em { display:inline; }
-  .sota-shop-vitrine__image { aspect-ratio:2.25; }
-  .sota-catalog-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sota-catalog-search { grid-column: 1 / -1; }
-  .sota-catalog-category { grid-column: 1 / -1; }
-  .sota-shop-catalog { padding-top: 1.15rem; }
+  .sota-shop-vitrine .gallery-lead { margin-top:0.5rem; }
+  .sota-shop-vitrine .gallery-action { display:none; }
+  .sota-shop-vitrine__image { aspect-ratio:4; }
+  .sota-catalog-toolbar { grid-template-columns:minmax(0,1fr) auto; }
+  .sota-catalog-toggle { display:inline-flex; align-items:center; gap:0.45rem; padding-inline:0.75rem; cursor:pointer; font-weight:700; white-space:nowrap; }
+  .sota-catalog-toggle[aria-expanded="true"] { background:#141414; color:white; border-color:#141414; }
+  .sota-catalog-filter-count { min-width:1rem; text-align:center; font-variant-numeric:tabular-nums; }
+  .sota-catalog-filters { display:none; grid-column:1 / -1; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.6rem; }
+  .sota-catalog-filters[data-open="true"] { display:grid; }
+  .sota-catalog-category { grid-column:1 / -1; }
+  .sota-shop-catalog { padding-top:1rem; }
 }
 @media (max-width: 639px) {
   .sota-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
