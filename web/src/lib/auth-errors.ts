@@ -12,7 +12,7 @@ const AUTH_ERROR_MAP: Array<[RegExp, string]> = [
   ],
   [/same password|different from the old/i, "Mật khẩu mới cần khác với mật khẩu hiện tại."],
   [
-    /auth session missing|session.*missing|token.*expired|invalid.*token/i,
+    /auth session missing|session.*missing|token.*expired|invalid.*token|invalid_link/i,
     "Liên kết đặt lại đã hết hạn hoặc không hợp lệ. Vui lòng yêu cầu gửi lại email.",
   ],
   [/unable to validate email|invalid email/i, "Địa chỉ email không hợp lệ. Vui lòng kiểm tra lại."],

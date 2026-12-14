@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock } from "lucide-react"
 import { AuthShowcase } from "@/components/auth/auth-showcase"
 import { evaluatePasswordStrength, translateAuthError } from "@/lib/auth-errors"
@@ -25,6 +25,37 @@ export default function Page() {
   const [note, setNote] = useState("")
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+
+  useEffect(() => {
+    const url = new URL(window.location.href)
+    const code = url.searchParams.get("code")
+    if (!code) return
+    let active = true
+    const supabase = createClient()
+    if (typeof supabase.auth.exchangeCodeForSession !== "function") return
+    void supabase.auth
+      .exchangeCodeForSession(code)
+      .then(({ error }) => {
+        if (!active) return
+        if (error) {
+          setNote(translateAuthError(error.message))
+        }
+      })
+      .catch(() => {
+        if (active) setNote(translateAuthError("invalid_link"))
+      })
+      .finally(() => {
+        url.searchParams.delete("code")
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `${url.pathname}${url.search}${url.hash}`
+        )
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const strength = evaluatePasswordStrength(password)
   const mismatch = confirm.length > 0 && password !== confirm
@@ -151,9 +182,19 @@ export default function Page() {
             </div>
 
             {note && (
-              <p role="alert" className="sota-auth-alert">
-                {note}
-              </p>
+              <div role="alert" className="sota-auth-alert space-y-2">
+                <p>{note}</p>
+                {(note.includes("hết hạn") || note.includes("gửi lại")) && (
+                  <p>
+                    <Link
+                      href="/quen-mat-khau"
+                      className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] underline underline-offset-4 hover:text-black"
+                    >
+                      Yêu cầu liên kết đặt lại mới
+                    </Link>
+                  </p>
+                )}
+              </div>
             )}
 
             <button type="submit" disabled={loading} className="gallery-action sota-auth-btn-primary mt-1">

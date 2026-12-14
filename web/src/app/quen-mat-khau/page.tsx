@@ -22,7 +22,7 @@ export default function Page() {
     try {
       const supabase = createClient()
       const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-        redirectTo: `${location.origin}/dat-lai-mat-khau`,
+        redirectTo: `${location.origin}/auth/callback?next=/dat-lai-mat-khau`,
       })
       setLoading(false)
       if (error) {

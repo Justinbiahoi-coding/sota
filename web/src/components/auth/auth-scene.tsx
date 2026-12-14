@@ -69,10 +69,14 @@ export function AuthScene({ mode }: { mode: Mode }) {
   const [showPassword, setShowPassword] = useState(false)
 
   useEffect(() => {
-    const rawNext = new URLSearchParams(window.location.search).get("next")
-    if (rawNext) {
-      queueMicrotask(() => setNextParam(rawNext))
-    }
+    const params = new URLSearchParams(window.location.search)
+    const rawNext = params.get("next") ?? params.get("redirect")
+    const rawError = params.get("error")
+    if (!rawNext && !rawError) return
+    queueMicrotask(() => {
+      if (rawNext) setNextParam(rawNext)
+      if (rawError) setNote({ kind: "error", text: translateAuthError(rawError) })
+    })
   }, [])
 
   const copy = COPY[mode]
@@ -104,11 +108,10 @@ export function AuthScene({ mode }: { mode: Mode }) {
     setLoading(true)
     setNote(null)
 
+    const fallbackParams =
+      typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null
     const rawNext =
-      nextParam ??
-      (typeof window !== "undefined"
-        ? new URLSearchParams(window.location.search).get("next")
-        : null)
+      nextParam ?? fallbackParams?.get("next") ?? fallbackParams?.get("redirect") ?? null
     const nextTarget = getSafeRedirect(rawNext)
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL

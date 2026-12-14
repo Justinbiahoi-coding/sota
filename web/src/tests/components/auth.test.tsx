@@ -13,6 +13,7 @@ const signInWithPasswordMock = vi.fn()
 const signUpMock = vi.fn()
 const resetPasswordForEmailMock = vi.fn()
 const updateUserMock = vi.fn()
+const exchangeCodeForSessionMock = vi.fn()
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock, refresh: refreshMock }),
@@ -45,6 +46,7 @@ vi.mock("@/lib/supabase/client", () => ({
       signUp: signUpMock,
       resetPasswordForEmail: resetPasswordForEmailMock,
       updateUser: updateUserMock,
+      exchangeCodeForSession: exchangeCodeForSessionMock,
     },
   }),
 }))
@@ -80,6 +82,17 @@ describe("AuthScene", () => {
         .map((el) => el.getAttribute("href"))
       expect(regLinks.every((href) => href === "/dang-ky?next=%2Fdat-ve")).toBe(true)
     })
+  })
+
+  it("shows callback link errors and accepts legacy ?redirect= param", async () => {
+    window.history.replaceState({}, "", "/dang-nhap?redirect=%2Fgio-hang&error=invalid_link")
+    render(<AuthScene mode="login" />)
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("không hợp lệ")
+    const regLinks = screen
+      .getAllByRole("link", { name: /Đăng ký/i })
+      .map((el) => el.getAttribute("href"))
+    expect(regLinks.every((href) => href === "/dang-ky?next=%2Fgio-hang")).toBe(true)
   })
 
   it("handles Supabase login error translation and successful login redirect", async () => {
@@ -162,6 +175,9 @@ describe("Password recovery pages", () => {
     resetPasswordForEmailMock.mockResolvedValueOnce({ error: null })
     fireEvent.submit(screen.getByRole("button", { name: /Gửi liên kết đặt lại/i }).closest("form")!)
     expect(await screen.findByText(/Đã gửi liên kết khôi phục/i)).toBeInTheDocument()
+    expect(resetPasswordForEmailMock).toHaveBeenLastCalledWith("user@example.com", {
+      redirectTo: expect.stringMatching(/\/auth\/callback\?next=\/dat-lai-mat-khau$/),
+    })
   })
 
   it("validates and saves new password on reset page", async () => {
@@ -185,5 +201,19 @@ describe("Password recovery pages", () => {
     await waitFor(() => {
       expect(pushMock).toHaveBeenCalledWith("/dang-nhap")
     })
+  })
+
+  it("exchanges a PKCE ?code= on reset page and offers a new link if invalid", async () => {
+    window.history.replaceState({}, "", "/dat-lai-mat-khau?code=expired-pkce")
+    exchangeCodeForSessionMock.mockResolvedValueOnce({ error: { message: "Token expired" } })
+    render(<DatLaiMatKhauPage />)
+
+    await waitFor(() => expect(exchangeCodeForSessionMock).toHaveBeenCalledWith("expired-pkce"))
+    expect(await screen.findByRole("alert")).toHaveTextContent("hết hạn")
+    expect(screen.getByRole("link", { name: /Yêu cầu liên kết đặt lại mới/i })).toHaveAttribute(
+      "href",
+      "/quen-mat-khau",
+    )
+    expect(window.location.search).toBe("")
   })
 })

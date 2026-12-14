@@ -19,6 +19,7 @@ describe("translateAuthError", () => {
       "khác với mật khẩu hiện tại"
     )
     expect(translateAuthError("Auth session missing!")).toContain("hết hạn")
+    expect(translateAuthError("invalid_link")).toContain("không hợp lệ")
     expect(translateAuthError("Unable to validate email address: invalid format")).toContain(
       "không hợp lệ"
     )
