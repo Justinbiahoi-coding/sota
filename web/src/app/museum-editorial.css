@@ -290,6 +290,12 @@
 
 .sota-museum-opening { background:#33221c; color:#fff4e7; }
 [data-museum="hang-khong-vu-tru"] .sota-museum-opening { background:#281e32; }
+[data-museum="lich-su-hoa-ky"] .sota-museum-opening { background:#1f2a38; }
+[data-museum="phong-tranh-chan-dung"] .sota-museum-opening { background:#3a1f28; }
+[data-museum="hirshhorn"] .sota-museum-opening { background:#24282b; }
+[data-museum="nghe-thuat-chau-a"] .sota-museum-opening { background:#1d312c; }
+.sota-museum-hero-photo { position:relative; width:100%; aspect-ratio:16/10; overflow:hidden; background:#16121a; }
+.sota-museum-hero-photo img { object-fit:cover; }
 .sota-museum-opening :is(.sota-link,.gallery-lead) { color:#f2dac9; }
 .sota-museum-opening .sota-link:hover { color:#fff4e7; }
 .sota-museum-opening .sota-museum-hero { grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr); }
