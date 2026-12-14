@@ -44,6 +44,7 @@ export const museumVisits = [
     entry: "Miễn phí · Không cần vé",
     entrance: "Constitution Ave. NW hoặc Madison Dr. NW",
     official: "https://americanhistory.si.edu/visit",
+    detail: "/bao-tang/lich-su-hoa-ky",
   },
   {
     slug: "phong-tranh-chan-dung",
@@ -54,6 +55,7 @@ export const museumVisits = [
     entry: "Miễn phí · Không cần vé",
     entrance: "8th St. và G St. NW",
     official: "https://www.si.edu/museums/portrait-gallery",
+    detail: "/bao-tang/phong-tranh-chan-dung",
   },
   {
     slug: "hirshhorn",
@@ -64,6 +66,7 @@ export const museumVisits = [
     entry: "Miễn phí · Một số triển lãm cần vé",
     entrance: "Independence Ave. SW và 7th St. SW",
     official: "https://hirshhorn.si.edu/visit/",
+    detail: "/bao-tang/hirshhorn",
   },
   {
     slug: "nghe-thuat-chau-a",
@@ -74,6 +77,7 @@ export const museumVisits = [
     entry: "Miễn phí · Không cần vé",
     entrance: "Independence Ave. SW",
     official: "https://asia.si.edu/visit/hours-admission/",
+    detail: "/bao-tang/nghe-thuat-chau-a",
   },
 ] as const
 
