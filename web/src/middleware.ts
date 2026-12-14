@@ -43,7 +43,7 @@ export async function middleware(request: NextRequest) {
     if (isProtectedRoute(path) && !user) {
       const url = request.nextUrl.clone()
       url.pathname = "/dang-nhap"
-      url.searchParams.set("redirect", path)
+      url.searchParams.set("next", path)
       return NextResponse.redirect(url)
     }
   } catch {
