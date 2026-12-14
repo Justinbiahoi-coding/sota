@@ -55,13 +55,13 @@ export function MuseumDirectory({ standalone = false }: { standalone?: boolean }
             {museumVisits.map((museum) => {
               const preview = museumPhotographs[museum.slug]
               const current = selected.slug === museum.slug
-              const href = "detail" in museum ? museum.detail : museum.official
+              const href = museum.detail
               return (
                 <li key={museum.slug}>
                   <article id={museum.slug} data-preview={current} onPointerEnter={(event) => {
                     if (event.pointerType === "mouse") setSelected(museum)
                   }} onFocus={() => setSelected(museum)}>
-                    <Link href={href} className="sota-museum-index__row" aria-label={museum.name + ("detail" in museum ? " · Xem bảo tàng" : " · Trang chính thức")}>
+                    <Link href={href} className="sota-museum-index__row" aria-label={museum.name + " · Xem bảo tàng"}>
                       <div className="sota-museum-index__thumb">
                         <Image src={preview.src} alt="" fill sizes="80px" />
                       </div>
@@ -71,7 +71,7 @@ export function MuseumDirectory({ standalone = false }: { standalone?: boolean }
                         <p className="sota-museum-index__mobile-facts">{museum.hours} · {museum.entry}</p>
                         <p className="sota-museum-index__mobile-facts">{museum.entrance}</p>
                       </div>
-                      {"detail" in museum ? <ArrowRight size={20} aria-hidden="true" /> : <ArrowUpRight size={20} aria-hidden="true" />}
+                      <ArrowRight size={20} aria-hidden="true" />
                     </Link>
                   </article>
                 </li>

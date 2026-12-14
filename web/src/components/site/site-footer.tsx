@@ -9,6 +9,10 @@ const VISIT = [
   VISIT_LINK,
   { href: "/bao-tang/lich-su-tu-nhien", label: "Lịch sử Tự nhiên" },
   { href: "/bao-tang/hang-khong-vu-tru", label: "Hàng không và Vũ trụ" },
+  { href: "/bao-tang/lich-su-hoa-ky", label: "Lịch sử Hoa Kỳ" },
+  { href: "/bao-tang/phong-tranh-chan-dung", label: "Phòng tranh Chân dung" },
+  { href: "/bao-tang/hirshhorn", label: "Bảo tàng Hirshhorn" },
+  { href: "/bao-tang/nghe-thuat-chau-a", label: "Nghệ thuật châu Á" },
 ]
 
 const SHOP = [NAV[1], CART_LINK, ACCOUNT_LINK]

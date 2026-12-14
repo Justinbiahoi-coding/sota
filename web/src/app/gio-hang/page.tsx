@@ -1,9 +1,12 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
-import { useRef, useState, type FormEvent } from "react"
-import { Check, Minus, Plus, Trash2 } from "lucide-react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
+import { CheckoutCartLine } from "@/components/shop/checkout-cart-line"
+import { CheckoutForm } from "@/components/shop/checkout-form"
+import { CheckoutReceipt } from "@/components/shop/checkout-receipt"
+import { reviewCart, type CartChange } from "@/lib/cart-review"
+import { cartFingerprint, isSandboxPaymentUrl, readVnpayDraft, saveVnpayDraft, vnpayOrderId, vnpayResultHref } from "@/lib/vnpay-checkout"
 import { ConfirmDialog } from "@/components/site/gallery-dialog"
 import { ContentState } from "@/components/site/content-state"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
@@ -11,18 +14,12 @@ import { useCart, type CartItem } from "@/lib/cart-context"
 import { products, museumBySlug, formatPrice } from "@/lib/mock-data"
 import { api, ApiClientError } from "@/lib/api/client"
 import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
+import { saveDeviceOrder } from "@/lib/device-history"
+import { completedCartItems, readSimulationAttempt, saveSimulationAttempt, type SimulationAttempt } from "@/lib/simulation-checkout"
 
 function cartGroup(item: CartItem) {
   const slug = item.museumSlug ?? products.find((product) => product.id === item.productId)?.museumSlug ?? ""
   return (isLiveProduct(item.productId) ? "live:" : "demo:") + slug
-}
-
-function saveDemoOrder(order: object) {
-  let existing: unknown = []
-  try {
-    existing = JSON.parse(localStorage.getItem("sota_orders") ?? "[]")
-  } catch {}
-  localStorage.setItem("sota_orders", JSON.stringify([...(Array.isArray(existing) ? existing : []), order]))
 }
 
 function checkoutError(error: unknown) {
@@ -31,7 +28,8 @@ function checkoutError(error: unknown) {
     if (error.code === "out_of_stock" || error.code === "product_unavailable" || error.status === 404) {
       return "Một vật phẩm không còn đủ hàng. Hãy kiểm tra lại số lượng hoặc bỏ vật phẩm khỏi giỏ."
     }
-    if (error.code === "price_changed") return "Giá sản phẩm đã thay đổi. Hãy kiểm tra lại giá tại cửa hàng."
+    if (error.code === "price_changed") return "Giá sản phẩm đã thay đổi. Hãy kiểm tra lại giá và tồn kho ngay trong giỏ."
+    if (error.code === "vnpay_unavailable") return "VNPay Sandbox chưa sẵn sàng. Bạn vẫn có thể xác nhận đơn thử nghiệm."
   }
   return error instanceof Error && !(error instanceof TypeError)
     ? error.message
@@ -39,25 +37,110 @@ function checkoutError(error: unknown) {
 }
 
 export default function CartPage() {
-  const { items, hydrated, updateQty, removeItem, removeItems } = useCart()
+  const { items, hydrated, recoveryNotice, dismissRecoveryNotice, updateQty, removeItem, removeItems, applyProductSnapshot } = useCart()
   const [selectedGroup, setSelectedGroup] = useState("")
   const [receipt, setReceipt] = useState<{ code: string; demo: boolean } | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const [changes, setChanges] = useState(new Map<string, CartChange>())
+  const [reviewMessage, setReviewMessage] = useState("")
   const [error, setError] = useState("")
   const [pendingRemoval, setPendingRemoval] = useState<CartItem | null>(null)
   const removeDialog = useRef<HTMLDialogElement>(null)
   const submitLock = useRef(false)
+  const [pendingAttempt, setPendingAttempt] = useState<SimulationAttempt | null>(null)
+  useEffect(() => {
+    queueMicrotask(() => setPendingAttempt(readSimulationAttempt()))
+  }, [])
   const groups = Map.groupBy(items, cartGroup)
   const group = groups.has(selectedGroup) ? selectedGroup : (groups.keys().next().value ?? "")
   const selectedItems = groups.get(group) ?? []
   const isDemo = group.startsWith("demo:")
+  const sandboxAvailable = !isDemo && process.env.NEXT_PUBLIC_VNPAY_SANDBOX_ENABLED === "true"
+  const busy = submitting || checking
+  const hasChanges = selectedItems.some(({ productId }) => changes.has(productId))
   const subtotal = selectedItems.reduce((sum, item) => sum + item.price * item.qty, 0)
   const shippingFee = isDemo ? 120 : 30_000
   const formatTotal = (value: number) => isDemo ? formatPrice(value) : formatShopPrice(value, selectedItems[0]?.productId ?? "")
 
+  async function finishSimulation(attempt: SimulationAttempt) {
+    const { data } = await api.carts.checkout(attempt.cartId, attempt.shipping).catch((cause: unknown) => {
+      // These explicit rejections happen before a transaction can create an order.
+      // An uncertain response or an authentication failure keeps the original attempt.
+      if (cause instanceof ApiClientError && ["out_of_stock", "product_unavailable", "cart_empty", "price_changed"].includes(cause.code ?? "")) {
+        saveSimulationAttempt(null)
+        setPendingAttempt(null)
+      }
+      throw cause
+    })
+    // The backend has confirmed the persisted order. Cart cleanup must not turn
+    // a successful response into a new order attempt if browser storage is blocked.
+    try { saveSimulationAttempt(null) } catch {}
+    setPendingAttempt(null)
+    removeItems(completedCartItems(items, attempt.items))
+    setReceipt({ code: data.invoice.invoice_number, demo: false })
+  }
+
+  async function retrySimulation() {
+    if (!pendingAttempt || submitLock.current) return
+    submitLock.current = true
+    setSubmitting(true)
+    setError("")
+    try {
+      await finishSimulation(pendingAttempt)
+    } catch (cause) {
+      setError(checkoutError(cause))
+    } finally {
+      submitLock.current = false
+      setSubmitting(false)
+    }
+  }
+
+  async function checkItems() {
+    const result = await reviewCart(selectedItems, (id) => api.products.get(id).then(({ data }) => data))
+    for (const { productId, price, inventory } of result.stockUpdates) {
+      applyProductSnapshot(productId, { price, inventory })
+    }
+    setChanges(result.changes)
+    return result
+  }
+
+  async function refreshCart() {
+    if (submitLock.current) return
+    submitLock.current = true
+    setChecking(true)
+    setError("")
+    setReviewMessage("")
+    try {
+      const result = await checkItems()
+      setReviewMessage(result.changes.size
+        ? "Giá hoặc tồn kho đã thay đổi. Kiểm tra các vật phẩm được đánh dấu."
+        : "Giá và tồn kho đã được kiểm tra.")
+    } catch (cause) {
+      setError(checkoutError(cause))
+    } finally {
+      setChecking(false)
+      submitLock.current = false
+    }
+  }
+
+  function acceptChange(productId: string) {
+    const change = changes.get(productId)
+    if (!change || change.unavailable || change.inventory === 0) return
+    applyProductSnapshot(productId, { price: change.price, inventory: change.inventory })
+    setChanges((previous) => {
+      const next = new Map(previous)
+      next.delete(productId)
+      return next
+    })
+    setReviewMessage("Đã cập nhật giỏ. Tổng tiền mô phỏng đã được tính lại.")
+  }
+
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!selectedItems.length || submitLock.current) return
+    if (!selectedItems.length || hasChanges || pendingAttempt || submitLock.current) return
+    const submitter = (event.nativeEvent as SubmitEvent).submitter
+    const useVnpay = sandboxAvailable && submitter instanceof HTMLButtonElement && submitter.value === "vnpay"
 
     const form = new FormData(event.currentTarget)
     const name = String(form.get("name") ?? "").trim()
@@ -71,26 +154,43 @@ export default function CartPage() {
     submitLock.current = true
     setSubmitting(true)
     setError("")
+    setReviewMessage("")
     try {
       let code: string
+      const fingerprint = cartFingerprint(selectedItems)
+      const draft = useVnpay ? readVnpayDraft() : null
+      const shipping = { shipping_name: name, shipping_phone: phone, shipping_address: address }
+      const expectedTotal = (subtotal + shippingFee).toFixed(2)
+      async function startSandbox(cartId: string) {
+        saveVnpayDraft({ cartId, fingerprint })
+        try {
+          const { data } = await api.carts.startVnpay(cartId, shipping, expectedTotal)
+          const orderId = vnpayOrderId(data.order_id)
+          if (!orderId || !isSandboxPaymentUrl(data.payment_url)) throw new Error("Không thể mở liên kết VNPay Sandbox.")
+          saveVnpayDraft({ cartId, fingerprint, orderId })
+          window.location.assign(data.payment_url)
+        } catch (cause) {
+          if (cause instanceof ApiClientError && [400, 403, 404, 409, 422].includes(cause.status)) saveVnpayDraft(null)
+          throw cause
+        }
+      }
+      if (draft?.fingerprint === fingerprint) {
+        if (draft.orderId) window.location.assign(vnpayResultHref(draft.orderId))
+        else await startSandbox(draft.cartId)
+        return
+      }
       if (isDemo) {
         const id = "ORD-" + crypto.randomUUID().slice(0, 8).toUpperCase()
-        saveDemoOrder({ id, items: selectedItems, total: subtotal + shippingFee, name, address, demo: true, createdAt: new Date().toISOString() })
+        saveDeviceOrder({ id, items: selectedItems, total: subtotal + shippingFee, name, address, demo: true, createdAt: new Date().toISOString() })
         code = id
       } else {
-        const { data: carts } = await api.carts.list()
-        const liveProducts = await Promise.all(selectedItems.map(({ productId }) => api.products.get(productId).then(({ data }) => data)))
-        const museumId = liveProducts[0].museum_id
-        if (liveProducts.some((product) => product.museum_id !== museumId)) {
-          throw new Error("Đơn hàng chỉ gồm vật phẩm của một bảo tàng. Hãy bỏ sản phẩm khác bảo tàng khỏi nhóm này rồi đặt riêng.")
-        }
-        if (liveProducts.some((product, index) => product.stock_quantity < selectedItems[index].qty)) {
-          throw new Error("Một vật phẩm không còn đủ hàng. Hãy giảm số lượng hoặc bỏ vật phẩm đó khỏi giỏ.")
-        }
-        if (liveProducts.some((product, index) => Number(product.price) !== selectedItems[index].price)) {
-          throw new Error("Giá đã thay đổi. Hãy thêm lại vật phẩm từ cửa hàng để xem giá mới trước khi đặt.")
+        const { museumId, changes: updates } = await checkItems()
+        if (updates.size || !museumId) {
+          setReviewMessage("Giá hoặc tồn kho đã thay đổi. Kiểm tra các vật phẩm được đánh dấu.")
+          return
         }
 
+        const { data: carts } = await api.carts.list()
         let serverCart = carts.find((cart) => cart.museum_id === museumId)
         if (!serverCart) {
           try {
@@ -113,12 +213,15 @@ export default function CartPage() {
           else if (saved.quantity !== item.qty) await api.carts.updateItem(serverCart.id, saved.id, item.qty)
         }
 
-        const { data } = await api.carts.checkout(serverCart.id, {
-          shipping_name: name,
-          shipping_phone: phone,
-          shipping_address: address,
-        })
-        code = data.invoice.invoice_number
+        if (useVnpay) {
+          await startSandbox(serverCart.id)
+          return
+        }
+        const attempt = { cartId: serverCart.id, items: selectedItems, shipping }
+        saveSimulationAttempt(attempt)
+        setPendingAttempt(attempt)
+        await finishSimulation(attempt)
+        return
       }
 
       removeItems(selectedItems.map(({ productId }) => productId))
@@ -137,20 +240,20 @@ export default function CartPage() {
         <Link href="/cua-hang" className="sota-link mt-3">Trở lại cửa hàng lưu niệm</Link>
       </GalleryMasthead>
       <div className="gallery-wrap py-7 md:py-10">
+        {recoveryNotice && <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-l-2 border-black bg-white p-4 text-sm">
+          <p role="status">{recoveryNotice}</p>
+          <button type="button" className="min-h-11 font-semibold underline" onClick={dismissRecoveryNotice}>Đã hiểu</button>
+        </div>}
+        {pendingAttempt && !receipt && <div className="mb-5 space-y-3 border-l-2 border-[#c81e1e] bg-white p-4 text-sm">
+          <p role="status">Có một lần xác nhận chưa nhận được kết quả. Kiểm tra đơn này trước khi đặt tiếp để tránh tạo đơn trùng.</p>
+          <div className="flex flex-wrap items-center gap-3"><button type="button" className="gallery-action" disabled={busy} onClick={retrySimulation}>
+            {submitting ? "Đang kiểm tra đơn…" : "Kiểm tra đơn trước"}
+          </button>
+          <Link href="/tai-khoan?tab=orders" className="inline-flex min-h-11 items-center font-semibold underline">Xem lịch sử đơn hàng</Link></div>
+          {error && <p role="alert" className="text-rose-900">{error} {error.includes("đăng nhập") && <Link href="/dang-nhap?next=%2Fgio-hang" className="underline">Đăng nhập</Link>}</p>}
+        </div>}
         {receipt ? (
-          <section className="gallery-sheet relative mx-auto max-w-2xl p-7 text-center sm:p-12" aria-labelledby="receipt-heading">
-            <Check aria-hidden="true" className="mx-auto mb-5 size-10 text-[#c81e1e]" />
-            <h2 id="receipt-heading" role="status" className="font-heading text-4xl text-black">Đã xác nhận đơn hàng</h2>
-            <p className="mt-4 text-stone-600">{receipt.demo ? "Mã đơn thử nghiệm" : "Số hóa đơn"}</p>
-            <p className="mt-1 break-all font-mono text-xl font-bold text-black">{receipt.code}</p>
-            <p className="mt-4 text-stone-600">Thanh toán mô phỏng đã hoàn tất.</p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Link className="gallery-action" href="/tai-khoan?tab=orders">Xem lịch sử đơn hàng</Link>
-              {items.length > 0
-                ? <button type="button" onClick={() => setReceipt(null)} className="gallery-action gallery-action-muted">Về giỏ hàng</button>
-                : <Link href="/cua-hang" className="gallery-action gallery-action-muted">Tiếp tục mua sắm</Link>}
-            </div>
-          </section>
+          <CheckoutReceipt receipt={receipt} hasRemainingItems={items.length > 0} onBack={() => setReceipt(null)} />
         ) : !hydrated ? (
           <ContentState state="loading" title="Đang tải giỏ hàng…" />
         ) : selectedItems.length === 0 ? (
@@ -168,9 +271,10 @@ export default function CartPage() {
               {groups.size > 1 && (
                 <label className="mt-5 grid gap-2 text-sm font-semibold">
                   Chọn giỏ để đặt theo bảo tàng
-                  <select className="gallery-control px-3" value={group} disabled={submitting} onChange={(event) => {
+                  <select className="gallery-control px-3" value={group} disabled={busy} onChange={(event) => {
                     setSelectedGroup(event.target.value)
                     setError("")
+                    setReviewMessage("")
                   }}>
                     {Array.from(groups, ([key, lines]) => {
                       const museum = museumBySlug(key.slice(key.indexOf(":") + 1))
@@ -179,54 +283,22 @@ export default function CartPage() {
                   </select>
                 </label>
               )}
+              {!isDemo && <button type="button" disabled={busy} onClick={refreshCart}
+                className="gallery-action gallery-action-muted mt-4">
+                {checking ? "Đang kiểm tra…" : "Kiểm tra giá và tồn kho"}
+              </button>}
+              {reviewMessage && <p role="status" className="mt-3 text-sm text-stone-700">{reviewMessage}</p>}
               <ul className="gallery-sheet mt-6 divide-y divide-[#e5e5e5] px-4 sm:px-6">
                 {selectedItems.map((item) => (
-                  <li key={item.productId} className="grid grid-cols-[3.75rem_minmax(0,1fr)] items-start gap-3 py-4 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:gap-4">
-                    <div className="relative aspect-square overflow-hidden border border-[#e5e5e5] bg-stone-100">
-                      <Image src={item.image} alt="" fill sizes="80px" className="object-cover" />
-                    </div>
-                    <div>
-                      <p className="break-words font-heading text-xl font-semibold leading-tight text-black">{item.name}</p>
-                      <p className="mt-1 text-sm text-stone-600">{formatShopPrice(item.price, item.productId)} / món</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        <button type="button" disabled={submitting || item.qty <= 1} onClick={() => updateQty(item.productId, item.qty - 1)} className="gallery-icon-button" aria-label={"Giảm số lượng " + item.name}><Minus className="size-4" /></button>
-                        <span className="w-7 text-center font-mono text-sm tabular-nums">{item.qty}</span>
-                        <button type="button" disabled={submitting || item.qty >= (item.inventory ?? Infinity)} onClick={() => updateQty(item.productId, item.qty + 1)} className="gallery-icon-button" aria-label={"Tăng số lượng " + item.name}><Plus className="size-4" /></button>
-                        <button type="button" disabled={submitting} onClick={() => { setPendingRemoval(item); removeDialog.current?.showModal() }} className="gallery-icon-button ml-1" aria-label={"Xóa " + item.name}><Trash2 className="size-4" /></button>
-                      </div>
-                    </div>
-                    <p className="col-start-2 font-mono font-bold text-black sm:col-start-3">{formatShopPrice(item.price * item.qty, item.productId)}</p>
-                  </li>
+                  <CheckoutCartLine key={item.productId} item={item} change={changes.get(item.productId)} busy={busy}
+                    onQuantity={(qty) => updateQty(item.productId, qty)}
+                    onRemove={() => { setPendingRemoval(item); removeDialog.current?.showModal() }}
+                    onApply={() => acceptChange(item.productId)} />
                 ))}
               </ul>
             </section>
-            <form onSubmit={submitOrder} className="gallery-sheet relative !bg-[#f7f7f5] p-5 sm:p-7 lg:sticky lg:top-24">
-              <h2 className="font-heading text-3xl font-semibold text-black">Giao hàng</h2>
-              <fieldset disabled={submitting} className="mt-5 min-w-0 space-y-4">
-                <label className="grid gap-1.5 text-sm font-semibold">
-                  Họ và tên
-                  <input name="name" autoComplete="name" required className="gallery-control w-full px-3 text-base font-normal" />
-                </label>
-                <label className="grid gap-1.5 text-sm font-semibold">
-                  Số điện thoại
-                  <input name="phone" type="tel" autoComplete="tel" required className="gallery-control w-full px-3 text-base font-normal" />
-                </label>
-                <label className="grid gap-1.5 text-sm font-semibold">
-                  Địa chỉ giao hàng
-                  <textarea name="address" autoComplete="street-address" rows={2} required className="gallery-control w-full p-3 text-base font-normal" />
-                </label>
-              </fieldset>
-              <dl className="mt-6 space-y-2 border-t border-[#e5e5e5] pt-4">
-                <div className="flex justify-between gap-3"><dt>Tạm tính</dt><dd className="tabular-nums">{formatTotal(subtotal)}</dd></div>
-                <div className="flex justify-between gap-3"><dt>Phí vận chuyển</dt><dd className="tabular-nums">{formatTotal(shippingFee)}</dd></div>
-                <div className="flex flex-wrap justify-between gap-3 border-t border-[#e5e5e5] pt-3 text-lg font-semibold text-black"><dt>Tổng thanh toán</dt><dd className="tabular-nums">{formatTotal(subtotal + shippingFee)}</dd></div>
-              </dl>
-              <p className="mt-3 text-sm text-stone-600">{isDemo ? "Giỏ dữ liệu mẫu · Thanh toán mô phỏng" : "Thanh toán mô phỏng"}</p>
-              {error && <p role="alert" className="mt-4 border-l-2 border-[#c81e1e] bg-rose-50 p-3 text-sm text-rose-900">{error} {error.includes("đăng nhập") && <Link href="/dang-nhap?next=%2Fgio-hang" className="font-semibold underline">Đăng nhập</Link>}</p>}
-              <button type="submit" disabled={submitting} className="gallery-action mt-5 min-h-12 w-full disabled:opacity-60">
-                {submitting ? "Đang xác nhận…" : "Xác nhận đặt hàng"}
-              </button>
-            </form>
+            <CheckoutForm onSubmit={submitOrder} busy={busy || Boolean(pendingAttempt)} submitting={submitting} hasChanges={hasChanges}
+              error={pendingAttempt ? "" : error} subtotal={subtotal} shippingFee={shippingFee} formatTotal={formatTotal} sandboxAvailable={sandboxAvailable} />
           </div>
         )}
       </div>

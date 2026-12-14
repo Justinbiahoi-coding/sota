@@ -16,9 +16,26 @@ const mono = Geist_Mono({ variable: "--font-label", subsets: ["latin", "vietname
 // and a copperplate script for the odd word set by hand, like pear.no's "signing"
 const script = Pinyon_Script({ variable: "--font-script", subsets: ["latin", "vietnamese"], weight: "400" })
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sota-museum.vercel.app"
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "Sota · Space of the Art", template: "%s · Sota" },
   description: "Một lối vào chung cho cụm bảo tàng Smithsonian: hiện vật, triển lãm, đặt vé, phòng trưng bày 3D và quà lưu niệm.",
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    siteName: "Sota · Space of the Art",
+    title: "Sota · Space of the Art",
+    description: "Khám phá sáu bảo tàng Smithsonian: hiện vật 3D, lịch tham quan, đặt vé điện tử và cửa hàng lưu niệm chính thức.",
+    images: [{ url: "/fossil-hall.webp", width: 1200, height: 630, alt: "Phòng trưng bày hóa thạch tại Smithsonian · Sota" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sota · Space of the Art",
+    description: "Nền tảng khám phá sáu bảo tàng Smithsonian: hiện vật 3D, đặt vé và quà lưu niệm.",
+    images: ["/fossil-hall.webp"],
+  },
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

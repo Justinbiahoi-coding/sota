@@ -14,7 +14,7 @@ Dữ liệu hiện vật lấy thật từ [Smithsonian Open Access API](https:/
 
 - [x] Dựng khung Next.js + TypeScript + Tailwind + shadcn/ui
 - [x] Thiết lập Prisma schema (quan hệ: bảo tàng, hiện vật, triển lãm, vé, lưu niệm, đơn hàng, người dùng)
-- [x] Cấu hình client Supabase (Auth + DB) và Stripe (thanh toán test mode)
+- [x] Cấu hình client Supabase (Auth + DB) và luồng đặt hàng thử nghiệm
 - [ ] Đồng bộ dữ liệu thật từ Smithsonian API
 - [ ] Các module CRUD + giao diện
 
@@ -36,8 +36,20 @@ Dữ liệu hiện vật lấy thật từ [Smithsonian Open Access API](https:/
 - **Frontend/Backend**: Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui
 - **Database**: PostgreSQL qua Supabase + Prisma ORM
 - **Auth**: Supabase Auth
-- **Thanh toán**: Stripe (chế độ test/sandbox trong suốt quá trình làm đồ án)
+- **Thanh toán**: SOTA mô phỏng xác nhận đơn và hóa đơn theo mặc định. Đơn lưu niệm dùng dữ liệu VND có thêm tùy chọn VNPay Sandbox khi được cấu hình. Cả hai luồng đều dùng cho thử nghiệm.
 - **Deploy**: Vercel
+
+### VNPay Sandbox
+
+1. Trên backend SOTA, áp dụng migration VNPay cho cơ sở dữ liệu thử nghiệm và cấu hình `VNPAY_SANDBOX_TMN_CODE`, `VNPAY_SANDBOX_HASH_SECRET`, cùng `VNPAY_SANDBOX_RETURN_URL` trỏ đến `/gio-hang/ket-qua-vnpay` của frontend. Giữ khóa bí mật trên máy chủ.
+2. Cấu hình IPN trong VNPay Sandbox đến endpoint HTTPS công khai `/api/v1/payments/vnpay/ipn` của backend. Frontend đọc kết quả từ API đơn hàng sau khi IPN xác nhận.
+3. Đặt `NEXT_PUBLIC_VNPAY_SANDBOX_ENABLED=true` và build lại frontend. Đăng nhập, thêm vật phẩm VND từ cửa hàng rồi chọn **Thanh toán qua VNPay Sandbox**. Nút **Xác nhận đơn thử nghiệm** vẫn dùng luồng mô phỏng.
+## Giỏ hàng và lịch sử thử nghiệm
+
+- Giỏ lưu trong trình duyệt được kiểm tra khi mở lại; các dòng hợp lệ được giữ, dòng hỏng được bỏ qua và dữ liệu gốc được sao lưu cục bộ.
+- Khách có thể xem lại vé mẫu (QR, lịch tham quan) và đơn mẫu ở `/tai-khoan#thu-nghiem-tren-thiet-bi`, kể cả khi chưa đăng nhập. Dữ liệu này dùng chung trong cùng trình duyệt, không phải lịch sử tài khoản trên máy chủ.
+- Khi xác nhận đơn thử nghiệm dùng dữ liệu API bị mất phản hồi, chọn **Kiểm tra đơn trước**. Phiên xác nhận giữ nguyên mã giỏ và người nhận khi tải lại trang; backend cần hỗ trợ trả lại đơn đã tạo từ cùng mã giỏ. Không tạo giỏ mới cho một lần thử lại chưa rõ kết quả.
+- Kiểm thử giao diện phục hồi: `npm --prefix web run e2e -- cart-recovery.spec.ts --project=chromium`. Kiểm thử backend dùng PostgreSQL cô lập trong bộ nhớ, không cần chạy migration trên DB dùng chung.
 
 ## Bắt đầu phát triển
 
