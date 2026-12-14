@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useRef, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { CheckoutCartLine } from "@/components/shop/checkout-cart-line"
 import { CheckoutForm } from "@/components/shop/checkout-form"
 import { CheckoutReceipt } from "@/components/shop/checkout-receipt"
@@ -14,18 +14,12 @@ import { useCart, type CartItem } from "@/lib/cart-context"
 import { products, museumBySlug, formatPrice } from "@/lib/mock-data"
 import { api, ApiClientError } from "@/lib/api/client"
 import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
+import { saveDeviceOrder } from "@/lib/device-history"
+import { completedCartItems, readSimulationAttempt, saveSimulationAttempt, type SimulationAttempt } from "@/lib/simulation-checkout"
 
 function cartGroup(item: CartItem) {
   const slug = item.museumSlug ?? products.find((product) => product.id === item.productId)?.museumSlug ?? ""
   return (isLiveProduct(item.productId) ? "live:" : "demo:") + slug
-}
-
-function saveDemoOrder(order: object) {
-  let existing: unknown = []
-  try {
-    existing = JSON.parse(localStorage.getItem("sota_orders") ?? "[]")
-  } catch {}
-  localStorage.setItem("sota_orders", JSON.stringify([...(Array.isArray(existing) ? existing : []), order]))
 }
 
 function checkoutError(error: unknown) {
@@ -43,7 +37,7 @@ function checkoutError(error: unknown) {
 }
 
 export default function CartPage() {
-  const { items, hydrated, updateQty, removeItem, removeItems, applyProductSnapshot } = useCart()
+  const { items, hydrated, recoveryNotice, dismissRecoveryNotice, updateQty, removeItem, removeItems, applyProductSnapshot } = useCart()
   const [selectedGroup, setSelectedGroup] = useState("")
   const [receipt, setReceipt] = useState<{ code: string; demo: boolean } | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -54,6 +48,10 @@ export default function CartPage() {
   const [pendingRemoval, setPendingRemoval] = useState<CartItem | null>(null)
   const removeDialog = useRef<HTMLDialogElement>(null)
   const submitLock = useRef(false)
+  const [pendingAttempt, setPendingAttempt] = useState<SimulationAttempt | null>(null)
+  useEffect(() => {
+    queueMicrotask(() => setPendingAttempt(readSimulationAttempt()))
+  }, [])
   const groups = Map.groupBy(items, cartGroup)
   const group = groups.has(selectedGroup) ? selectedGroup : (groups.keys().next().value ?? "")
   const selectedItems = groups.get(group) ?? []
@@ -64,6 +62,39 @@ export default function CartPage() {
   const subtotal = selectedItems.reduce((sum, item) => sum + item.price * item.qty, 0)
   const shippingFee = isDemo ? 120 : 30_000
   const formatTotal = (value: number) => isDemo ? formatPrice(value) : formatShopPrice(value, selectedItems[0]?.productId ?? "")
+
+  async function finishSimulation(attempt: SimulationAttempt) {
+    const { data } = await api.carts.checkout(attempt.cartId, attempt.shipping).catch((cause: unknown) => {
+      // These explicit rejections happen before a transaction can create an order.
+      // An uncertain response or an authentication failure keeps the original attempt.
+      if (cause instanceof ApiClientError && ["out_of_stock", "product_unavailable", "cart_empty", "price_changed"].includes(cause.code ?? "")) {
+        saveSimulationAttempt(null)
+        setPendingAttempt(null)
+      }
+      throw cause
+    })
+    // The backend has confirmed the persisted order. Cart cleanup must not turn
+    // a successful response into a new order attempt if browser storage is blocked.
+    try { saveSimulationAttempt(null) } catch {}
+    setPendingAttempt(null)
+    removeItems(completedCartItems(items, attempt.items))
+    setReceipt({ code: data.invoice.invoice_number, demo: false })
+  }
+
+  async function retrySimulation() {
+    if (!pendingAttempt || submitLock.current) return
+    submitLock.current = true
+    setSubmitting(true)
+    setError("")
+    try {
+      await finishSimulation(pendingAttempt)
+    } catch (cause) {
+      setError(checkoutError(cause))
+    } finally {
+      submitLock.current = false
+      setSubmitting(false)
+    }
+  }
 
   async function checkItems() {
     const result = await reviewCart(selectedItems, (id) => api.products.get(id).then(({ data }) => data))
@@ -107,7 +138,7 @@ export default function CartPage() {
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!selectedItems.length || hasChanges || submitLock.current) return
+    if (!selectedItems.length || hasChanges || pendingAttempt || submitLock.current) return
     const submitter = (event.nativeEvent as SubmitEvent).submitter
     const useVnpay = sandboxAvailable && submitter instanceof HTMLButtonElement && submitter.value === "vnpay"
 
@@ -150,7 +181,7 @@ export default function CartPage() {
       }
       if (isDemo) {
         const id = "ORD-" + crypto.randomUUID().slice(0, 8).toUpperCase()
-        saveDemoOrder({ id, items: selectedItems, total: subtotal + shippingFee, name, address, demo: true, createdAt: new Date().toISOString() })
+        saveDeviceOrder({ id, items: selectedItems, total: subtotal + shippingFee, name, address, demo: true, createdAt: new Date().toISOString() })
         code = id
       } else {
         const { museumId, changes: updates } = await checkItems()
@@ -186,8 +217,11 @@ export default function CartPage() {
           await startSandbox(serverCart.id)
           return
         }
-        const { data } = await api.carts.checkout(serverCart.id, shipping)
-        code = data.invoice.invoice_number
+        const attempt = { cartId: serverCart.id, items: selectedItems, shipping }
+        saveSimulationAttempt(attempt)
+        setPendingAttempt(attempt)
+        await finishSimulation(attempt)
+        return
       }
 
       removeItems(selectedItems.map(({ productId }) => productId))
@@ -206,6 +240,18 @@ export default function CartPage() {
         <Link href="/cua-hang" className="sota-link mt-3">Trở lại cửa hàng lưu niệm</Link>
       </GalleryMasthead>
       <div className="gallery-wrap py-7 md:py-10">
+        {recoveryNotice && <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-l-2 border-black bg-white p-4 text-sm">
+          <p role="status">{recoveryNotice}</p>
+          <button type="button" className="min-h-11 font-semibold underline" onClick={dismissRecoveryNotice}>Đã hiểu</button>
+        </div>}
+        {pendingAttempt && !receipt && <div className="mb-5 space-y-3 border-l-2 border-[#c81e1e] bg-white p-4 text-sm">
+          <p role="status">Có một lần xác nhận chưa nhận được kết quả. Kiểm tra đơn này trước khi đặt tiếp để tránh tạo đơn trùng.</p>
+          <div className="flex flex-wrap items-center gap-3"><button type="button" className="gallery-action" disabled={busy} onClick={retrySimulation}>
+            {submitting ? "Đang kiểm tra đơn…" : "Kiểm tra đơn trước"}
+          </button>
+          <Link href="/tai-khoan?tab=orders" className="inline-flex min-h-11 items-center font-semibold underline">Xem lịch sử đơn hàng</Link></div>
+          {error && <p role="alert" className="text-rose-900">{error} {error.includes("đăng nhập") && <Link href="/dang-nhap?next=%2Fgio-hang" className="underline">Đăng nhập</Link>}</p>}
+        </div>}
         {receipt ? (
           <CheckoutReceipt receipt={receipt} hasRemainingItems={items.length > 0} onBack={() => setReceipt(null)} />
         ) : !hydrated ? (
@@ -251,8 +297,8 @@ export default function CartPage() {
                 ))}
               </ul>
             </section>
-            <CheckoutForm onSubmit={submitOrder} busy={busy} submitting={submitting} hasChanges={hasChanges}
-              error={error} subtotal={subtotal} shippingFee={shippingFee} formatTotal={formatTotal} sandboxAvailable={sandboxAvailable} />
+            <CheckoutForm onSubmit={submitOrder} busy={busy || Boolean(pendingAttempt)} submitting={submitting} hasChanges={hasChanges}
+              error={pendingAttempt ? "" : error} subtotal={subtotal} shippingFee={shippingFee} formatTotal={formatTotal} sandboxAvailable={sandboxAvailable} />
           </div>
         )}
       </div>

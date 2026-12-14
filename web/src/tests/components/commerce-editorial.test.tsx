@@ -296,6 +296,58 @@ describe("Cart and account workspace", () => {
     expect(screen.getByText("Giỏ hàng đang trống")).toBeInTheDocument()
   })
 
+  it("restores a mixed legacy cart without NaN values or a page crash", async () => {
+    localStorage.setItem("sota_cart", JSON.stringify([null, {
+      productId: sample.id, name: sample.name, price: sample.price, image: sample.image, qty: 1,
+    }, { productId: "broken", qty: 1 }]))
+    render(<CartProvider><CartPage /></CartProvider>)
+    expect(await screen.findByText(/Đã khôi phục các vật phẩm hợp lệ/)).toBeInTheDocument()
+    expect(screen.getByText(sample.name)).toBeInTheDocument()
+    expect(screen.queryByText(/NaN/)).not.toBeInTheDocument()
+    expect(JSON.parse(localStorage.getItem("sota_cart") ?? "[]")).toHaveLength(1)
+    fireEvent.click(screen.getByRole("button", { name: "Đã hiểu" }))
+    expect(screen.queryByText(/Đã khôi phục các vật phẩm hợp lệ/)).not.toBeInTheDocument()
+  })
+
+  it("replays the original cart after a lost confirmation and a page reload", async () => {
+    saveCart({ ...sample, id: orderId, price: 54000 })
+    mocks.product.mockResolvedValue({ data: { id: orderId, price: "54000", stock_quantity: 4, museum_id: "m1" } })
+    mocks.carts.mockResolvedValue({ data: [] })
+    mocks.createCart.mockResolvedValue({ data: { id: "cart-1", items: [] } })
+    mocks.purchase.mockRejectedValueOnce(new TypeError("lost response"))
+      .mockResolvedValueOnce({ data: { invoice: { invoice_number: "INV-RECOVERED" } } })
+    const { unmount } = render(<CartProvider><CartPage /></CartProvider>)
+    const submit = await screen.findByRole("button", { name: "Xác nhận đơn thử nghiệm" })
+    fillCheckout()
+    fireEvent.submit(submit.closest("form")!)
+    expect(await screen.findByRole("button", { name: "Kiểm tra đơn trước" })).toBeEnabled()
+    expect(mocks.purchase).toHaveBeenCalledTimes(1)
+    unmount()
+    render(<CartProvider><CartPage /></CartProvider>)
+    fireEvent.click(await screen.findByRole("button", { name: "Kiểm tra đơn trước" }))
+    expect(await screen.findByText("INV-RECOVERED")).toBeInTheDocument()
+    expect(mocks.purchase.mock.calls[0]).toEqual(mocks.purchase.mock.calls[1])
+    expect(mocks.createCart).toHaveBeenCalledTimes(1)
+    expect(sessionStorage.getItem("sota_simulation_checkout")).toBeNull()
+    await waitFor(() => expect(localStorage.getItem("sota_cart")).toBe("[]"))
+  })
+
+  it("allows cart corrections after the server explicitly rejects unavailable stock", async () => {
+    saveCart({ ...sample, id: orderId, price: 54000 })
+    mocks.product.mockResolvedValue({ data: { id: orderId, price: "54000", stock_quantity: 4, museum_id: "m1" } })
+    mocks.carts.mockResolvedValue({ data: [] })
+    mocks.createCart.mockResolvedValue({ data: { id: "cart-1", items: [] } })
+    mocks.purchase.mockRejectedValueOnce(Object.assign(new Error("Unavailable"), { code: "out_of_stock", status: 400 }))
+    render(<CartProvider><CartPage /></CartProvider>)
+    const submit = await screen.findByRole("button", { name: "Xác nhận đơn thử nghiệm" })
+    fillCheckout()
+    fireEvent.submit(submit.closest("form")!)
+    expect(await screen.findByRole("alert")).toHaveTextContent("không còn đủ hàng")
+    expect(submit).toBeEnabled()
+    expect(sessionStorage.getItem("sota_simulation_checkout")).toBeNull()
+    expect(localStorage.getItem("sota_cart")).toContain(orderId)
+  })
+
   it("offers the live Sandbox option while retaining the separate simulation flow", async () => {
     vi.stubEnv("NEXT_PUBLIC_VNPAY_SANDBOX_ENABLED", "true")
     saveCart({ ...sample, id: orderId, price: 55000 })
