@@ -10,8 +10,8 @@ export function AdminAccess({ store }: { store: AdminBackendStore }) {
   const configured = Boolean(process.env.NEXT_PUBLIC_API_URL && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
 
   return (
-    <div className="min-h-screen bg-[#f7f6ef] text-[#202d2a] p-6">
-      <div className="max-w-lg mx-auto my-16 bg-white border border-[#d6ddd3] p-8 space-y-5">
+    <div className="p-4 text-[#202d2a] sm:p-6">
+      <div className="mx-auto max-w-lg space-y-5 border border-[#d6ddd3] bg-white p-5 sm:p-8">
         <h1 className="font-heading text-4xl">Quản trị SOTA</h1>
         <p className="text-sm text-[#53685f]">
           Đăng nhập bằng tài khoản đã được cấp quyền quản trị. Hệ thống xác định vai trò và phạm vi quản lý sau khi đăng nhập.

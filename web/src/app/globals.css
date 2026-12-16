@@ -212,6 +212,10 @@
   html {
     @apply font-sans;
   }
+  html:has([data-admin-layout]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
 }
 /* the wall label beside an object: small, wide-tracked capitals */
 @utility placard {

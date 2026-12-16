@@ -12,7 +12,7 @@
 }
 
 #main-content { min-width: 0; }
-body:not(:has(.sota-header)) #main-content { padding-top: 112px; }
+body:not(:has(.sota-header, [data-admin-layout])) #main-content { padding-top: 112px; }
 body:has(.sota-header) { background: var(--sota-paper); }
 body:has(.sota-header) #main-content { color: var(--sota-ink); }
 .sota-skip:focus { top: 0.75rem; left: 0.75rem; z-index: 90; color: var(--sota-ink); background: var(--sota-paper); padding: 0.65rem 1rem; }

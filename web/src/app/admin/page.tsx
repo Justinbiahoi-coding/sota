@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, useMemo, useCallback, useSyncExternalStore } from "react"
+import React, { useState, useEffect, useMemo, useCallback, useRef, useSyncExternalStore } from "react"
 import Link from "next/link"
 import {
   formatVND,
@@ -43,6 +43,8 @@ export default function AdminPortalPage() {
   const role = adminStore.role
   const museumId = adminStore.selectedMuseum
   const [page, setPage] = useState<PageId>("home")
+  const [navigationOpen, setNavigationOpen] = useState(false)
+  const contentRef = useRef<HTMLElement>(null)
   const [version, setVersion] = useState(0)
 
   // Filters matching app.js
@@ -80,6 +82,10 @@ export default function AdminPortalPage() {
     void adminStore.loadMuseumMedia(museumId)
   }, [adminStore, museumId, page, adminStore.profile, adminStore.loading])
 
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0
+  }, [page, museumId])
+
   const showNotice = useCallback((msg: string) => {
     setNotice(msg)
     setTimeout(() => {
@@ -97,7 +103,7 @@ export default function AdminPortalPage() {
   }, [accessibleMuseums, museumId])
 
   const handleLogout = async () => {
-    try { await adminStore.signOut(); setPage("home"); setModalType(null) }
+    try { await adminStore.signOut(); setPage("home"); setModalType(null); setNavigationOpen(false) }
     catch (error) { showNotice(error instanceof Error ? error.message : "Không đăng xuất được.") }
   }
   const handleRefresh = () => { setModalType(null); void adminStore.initialize() }
@@ -121,7 +127,7 @@ export default function AdminPortalPage() {
   }
 
   if (!adminStore.ready || adminStore.loading) {
-    return <div className="p-10 bg-[#f7f6ef]" role="status">Đang tải quyền và dữ liệu quản trị…</div>
+    return <div className="p-4 sm:p-6" role="status">Đang tải quyền và dữ liệu quản trị…</div>
   }
   if (!adminStore.profile || !accessibleMuseums.length) {
     return <AdminAccess store={adminStore} />
@@ -135,9 +141,8 @@ export default function AdminPortalPage() {
     : catalogRows
 
   return (
-    <div className="min-h-screen bg-[#f7f6ef] text-[#202d2a] font-sans">
+    <div className="h-full text-[#202d2a] font-sans">
       {adminStore.saving && <div className="fixed inset-0 z-[100] bg-white/60 flex items-center justify-center" role="status">Đang xử lý…</div>}
-      {adminStore.error && <p role="alert" className="p-4 bg-red-50 text-red-800">{adminStore.error} <button onClick={handleRefresh}>Thử lại</button></p>}
       {/* Notice Toast */}
       {notice && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-[#203e33] text-white px-5 py-2.5 rounded text-sm max-w-[92vw]">
@@ -145,31 +150,47 @@ export default function AdminPortalPage() {
         </div>
       )}
 
-      {/* Grid Shell matching style.css: .shell { display: grid; grid-template-columns: 235px 1fr; } */}
-      <div className="grid grid-cols-1 md:grid-cols-[235px_1fr] min-h-screen">
-        {/* Left Sidebar (aside) */}
-        <aside className="bg-[#184c40] text-white p-6 flex flex-col gap-6 justify-between shrink-0">
-          <div className="space-y-6">
-            {/* Brand */}
-            <div className="font-heading text-[40px] leading-[0.95] tracking-tight">
+      <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[clamp(11rem,22vw,14.6875rem)_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
+        <aside className="flex min-h-0 flex-col bg-[#184c40] px-4 text-white md:px-5">
+          <div className="flex shrink-0 items-center justify-between gap-3 py-3 md:pb-4 md:pt-5">
+            <div className="font-heading text-3xl leading-[0.95] tracking-tight md:text-[40px]">
               SOTA
-              <small className="block font-sans font-semibold text-[10px] tracking-[1.6px] mt-2 text-[#d4e2d7] uppercase">
+              <small className="mt-1 block font-sans text-[10px] font-semibold uppercase tracking-[1.6px] text-[#d4e2d7] md:mt-2">
                 QUẢN TRỊ BẢO TÀNG
               </small>
             </div>
+            <button
+              type="button"
+              aria-controls="admin-navigation"
+              aria-expanded={navigationOpen}
+              onClick={() => setNavigationOpen((open) => !open)}
+              className="rounded border border-[#749187] px-3 py-2 text-sm font-semibold hover:bg-white/10 md:hidden"
+            >
+              Menu quản trị
+            </button>
+          </div>
 
-            {/* Nav Links */}
-            <nav aria-label="Chức năng quản trị" className="grid gap-1">
+          <div
+            id="admin-navigation"
+            className={cn(
+              "max-h-[50dvh] min-h-0 flex-1 flex-col justify-between gap-4 overflow-y-auto overscroll-none pb-4 md:flex md:max-h-none",
+              navigationOpen ? "flex" : "hidden",
+            )}
+          >
+            <nav aria-label="Chức năng quản trị" className="grid shrink-0 gap-1 max-md:grid-cols-2">
               {NAV_ITEMS.map((item) => {
                 const isActive = page === item.id
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={async () => {
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => {
                       setPage(item.id)
                       setFilter("")
                       setVisitFilter("")
+                      if (navigationOpen) contentRef.current?.focus({ preventScroll: true })
+                      setNavigationOpen(false)
                     }}
                     className={cn(
                       "w-full text-left py-2 px-3.5 rounded text-sm font-semibold cursor-pointer",
@@ -183,42 +204,45 @@ export default function AdminPortalPage() {
                 )
               })}
             </nav>
-          </div>
-
-          {/* Foot */}
-          <div className="mt-8 pt-4 border-t border-[#749187]/40 text-[#d8e6dc] text-xs space-y-2">
-            <p className="font-medium text-[0.85rem]">
-              {role === "super_admin" ? "Quản trị hệ thống" : "Quản trị bảo tàng"}
-            </p>
-            <p className="leading-relaxed">
-              {role === "super_admin"
-                ? "Phạm vi quản lý: tất cả bảo tàng. Có quyền tạo bảo tàng mới."
-                : "Phạm vi quản lý: các bảo tàng được phân công có quyền đang hoạt động."}
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="bg-transparent hover:bg-white/10 text-white border border-[#749187] rounded py-1 px-2.5 text-xs font-semibold cursor-pointer"
-              >
-                Đăng xuất
-              </button>
-              <Link
-                href="/"
-                className="bg-transparent hover:bg-white/10 text-[#d8e6dc] hover:text-white border border-[#749187] rounded py-1 px-2.5 text-xs font-semibold text-center"
-              >
-                Trang web ↗
-              </Link>
+            <div className="shrink-0 space-y-2 border-t border-[#749187]/40 pt-3 text-xs text-[#d8e6dc]">
+              <p className="font-medium text-[0.85rem]">
+                {role === "super_admin" ? "Quản trị hệ thống" : "Quản trị bảo tàng"}
+              </p>
+              <p className="leading-relaxed">
+                {role === "super_admin"
+                  ? "Phạm vi quản lý: tất cả bảo tàng. Có quyền tạo bảo tàng mới."
+                  : "Phạm vi quản lý: các bảo tàng được phân công có quyền đang hoạt động."}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="bg-transparent hover:bg-white/10 text-white border border-[#749187] rounded py-1 px-2.5 text-xs font-semibold cursor-pointer"
+                >
+                  Đăng xuất
+                </button>
+                <Link
+                  href="/"
+                  className="bg-transparent hover:bg-white/10 text-[#d8e6dc] hover:text-white border border-[#749187] rounded py-1 px-2.5 text-xs font-semibold text-center"
+                >
+                  Trang web ↗
+                </Link>
+              </div>
             </div>
           </div>
         </aside>
 
-        {/* Right Main Container (main) */}
-        <main className="w-full max-w-[1520px] mx-auto py-7 px-4 sm:px-8 md:px-12 flex flex-col justify-between">
+        <section
+          ref={contentRef}
+          aria-label="Nội dung quản trị"
+          tabIndex={-1}
+          className="mx-auto flex min-h-0 w-full min-w-0 max-w-[1520px] flex-col justify-between overflow-y-auto overscroll-none px-4 py-4 wrap-anywhere sm:px-6 lg:px-8 2xl:px-12"
+        >
           <div>
+            {adminStore.error && <p role="alert" className="mb-4 bg-red-50 p-4 text-red-800">{adminStore.error} <button onClick={handleRefresh}>Thử lại</button></p>}
             {/* Top Bar (.bar) */}
-            <div className="flex items-center justify-between gap-3 flex-wrap pb-5 border-b border-[#d6ddd3] text-[#53685f] text-[0.9rem] mb-6">
-              <label className="flex items-center gap-2 font-semibold">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d6ddd3] pb-3 text-[0.9rem] text-[#53685f]">
+              <label className="flex min-w-0 max-w-full flex-wrap items-center gap-2 font-semibold">
                 <span>Bảo tàng quản lý:</span>
                 <select
                   id="museum-switch"
@@ -230,7 +254,7 @@ export default function AdminPortalPage() {
                     setFilter("")
                     setVisitFilter("")
                   }}
-                  className="bg-transparent font-bold text-[#202d2a] border border-[#a8b6aa] rounded px-2.5 py-1 focus:outline-[#bb763c]"
+                  className="min-w-0 max-w-full rounded border border-[#a8b6aa] bg-transparent px-2.5 py-1 font-bold text-[#202d2a] focus:outline-[#bb763c]"
                 >
                   {accessibleMuseums.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -265,7 +289,7 @@ export default function AdminPortalPage() {
             </div>
 
             {/* Page Heading & Actions (.heading) */}
-            <div className="flex items-end justify-between gap-3 flex-wrap my-6 pb-2 border-b border-[#d6ddd3]">
+            <div className="my-4 flex flex-wrap items-end justify-between gap-3 border-b border-[#d6ddd3] pb-2">
               <h1 className="font-heading text-[clamp(2rem,3.2vw,2.8rem)] leading-[1.1] tracking-tight">
                 {NAV_ITEMS.find((n) => n.id === page)?.label}
               </h1>
@@ -391,11 +415,11 @@ export default function AdminPortalPage() {
             {page === "home" && activeMuseum && (
               <div className="space-y-6">
                 {/* Hero block (.hero) */}
-                <section className="bg-[#dce6d9] p-6 sm:p-7 text-[#143e34] border-l-4 border-l-[#79977a] rounded-sm">
+                <section className="rounded-sm border-l-4 border-l-[#79977a] bg-[#dce6d9] p-4 text-[#143e34] sm:p-6">
                   <small className="text-[0.72rem] font-bold tracking-[0.13em] uppercase block">
                     {activeMuseum.fields.city || "Bảo tàng"}
                   </small>
-                  <h2 className="font-heading text-[2.3rem] leading-tight my-2 font-normal">
+                  <h2 className="my-2 font-heading text-[clamp(1.75rem,4vw,2.3rem)] leading-tight font-normal">
                     {activeMuseum.name}
                   </h2>
                   <p className="text-[#53685f] text-sm">{activeMuseum.fields.address}</p>
@@ -841,11 +865,11 @@ export default function AdminPortalPage() {
           </div>
 
           {/* Footer note */}
-          <div className="mt-12 pt-4 border-t border-[#d6ddd3] text-xs text-[#53685f] flex items-center justify-between">
+          <div className="mt-8 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#d6ddd3] pt-4 text-xs text-[#53685f]">
             <span>SOTA Admin </span>
             <span>Múi giờ Asia/Ho_Chi_Minh (UTC+7)</span>
           </div>
-        </main>
+        </section>
       </div>
 
       {/* ───────────────────────────────────────────────────────────────────────
@@ -861,7 +885,7 @@ export default function AdminPortalPage() {
             const isEditing = Boolean(item)
 
             return (
-              <div className="bg-white border border-[#d6ddd3] rounded-[8px] p-6 sm:p-7 max-w-[520px] w-[94vw] max-h-[90vh] overflow-y-auto">
+              <div className="max-h-full w-full max-w-[520px] overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
                 <h2 className="font-heading text-[1.85rem] leading-tight mb-4 font-normal">
                   {isEditing ? "Chỉnh sửa " : "Thêm "}
                   {kind === "museum"
@@ -1177,7 +1201,7 @@ export default function AdminPortalPage() {
       {/* MODAL: SOÁT VÉ VÀO CỬA */}
       {modalType === "redeem-ticket" && (
         <div className="fixed inset-0 z-50 bg-[#162b25]/50 flex items-center justify-center p-4">
-          <div className="bg-white border border-[#d6ddd3] rounded-[8px] p-6 sm:p-7 max-w-[520px] w-[94vw]">
+          <div className="max-h-full w-full max-w-[520px] overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
             <h2 className="font-heading text-[1.85rem] leading-tight mb-3 font-normal">Soát vé vào cửa</h2>
 
             <form
@@ -1248,7 +1272,7 @@ export default function AdminPortalPage() {
                 : ""
 
             return (
-              <div className="bg-white border border-[#d6ddd3] rounded-[8px] p-6 sm:p-7 max-w-[520px] w-[94vw] space-y-3">
+              <div className="max-h-full w-full max-w-[520px] space-y-3 overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
                 <h2 className="font-heading text-[1.85rem] leading-tight font-normal">{o.id}</h2>
 
                 <div>{renderPill(o.status)}</div>
@@ -1341,7 +1365,7 @@ export default function AdminPortalPage() {
       {/* MODAL: THÊM TỆP MEDIA MÔ PHỎNG */}
       {modalType === "upload-media" && (
         <div className="fixed inset-0 z-50 bg-[#162b25]/50 flex items-center justify-center p-4">
-          <div className="bg-white border border-[#d6ddd3] rounded-[8px] p-6 sm:p-7 max-w-[520px] w-[94vw]">
+          <div className="max-h-full w-full max-w-[520px] overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
             <h2 className="font-heading text-[1.85rem] leading-tight mb-2 font-normal">Thêm tệp</h2>
 
             <form
@@ -1429,7 +1453,7 @@ export default function AdminPortalPage() {
             if (!a) return null
 
             return (
-              <div className="bg-white border border-[#d6ddd3] rounded-[8px] p-6 sm:p-7 max-w-[520px] w-[94vw] space-y-3">
+              <div className="max-h-full w-full max-w-[520px] space-y-3 overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
                 <h2 className="font-heading text-[1.85rem] leading-tight font-normal">{a.name}</h2>
 
                 <div className="max-h-[45vh] overflow-hidden flex items-center justify-center bg-[#edf2eb] rounded border border-[#d6ddd3]">
