@@ -163,13 +163,7 @@
   color: #000000;
 }
 
-.sota-bk-section-index {
-  font-family: var(--font-label), monospace;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--sota-muted);
-}
+
 
 /* ── Museum Cards ────────────────────────────────────────────────────────── */
 .sota-bk-museum-grid {
