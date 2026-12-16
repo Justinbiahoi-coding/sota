@@ -126,8 +126,28 @@ export interface MediaAsset {
   mime_type: string
   sort_order: number
   is_primary: boolean
+  entity_name?: string | null
   created_at: string
   updated_at: string
+}
+
+// ── Admin Stats ───────────────────────────────────────────────────────────────
+
+export interface AdminStatsSummary {
+  tickets_sold: number
+  ticket_revenue: string | number
+  pending_shop_orders: number
+}
+
+export interface AdminStatsDailyPoint {
+  date: string
+  tickets_sold: number
+  ticket_revenue?: string | number
+}
+
+export interface AdminMuseumStats {
+  summary: AdminStatsSummary
+  daily: AdminStatsDailyPoint[]
 }
 
 // ── Cart ──────────────────────────────────────────────────────────────────────
