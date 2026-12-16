@@ -2,9 +2,13 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Box, Image as ImageIcon, Search } from "lucide-react"
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Box, Check, Image as ImageIcon, Search, Shuffle } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import type { MuseumVisit } from "@/lib/museum-visit"
+import { recordVisit, STAMP_GOAL, useTourPassport } from "@/lib/tour-passport"
 import { SketchfabStage } from "./sketchfab-stage"
+import { ScaleFigure } from "./tour/scale-figure"
+import { TourStamp } from "./tour/stamp"
 import "./artifact-browser.css"
 
 export type Artifact = {
@@ -22,22 +26,32 @@ export type Artifact = {
   note?: { label: string; value: string }
   sketchfab?: string
   source?: { href: string; label: string }
+  /** True size in centimetres, with a cut-out picture of the object. */
+  scale?: { width: number; height: number; image: string }
+  /** Leads to a related object in another room. */
+  thread?: { text: string; label: string; href: string }
 }
+
+type Mode = "photo" | "model" | "archive"
 
 function searchKey(value: string) {
   return value.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d")
 }
 
-function ObjectDisplay({ item, localModel }: { item: Artifact; localModel?: ReactNode }) {
-  const [mode, setMode] = useState<"photo" | "model" | "archive">("photo")
+function ObjectDisplay({ item, localModel, mode, onMode }: {
+  item: Artifact
+  localModel?: ReactNode
+  mode: Mode
+  onMode: (mode: Mode) => void
+}) {
   const [loading, setLoading] = useState(true)
   const sketchfab = item.sketchfab
   const showSketchfab = sketchfab && (mode === "archive" || (mode === "model" && !localModel))
 
   return (
     <figure className="sota-object-display">
-      <div className="sota-object-stage">
-        {mode === "photo" && <Image src={item.image} alt={item.imageAlt} fill sizes="(min-width: 1000px) 55vw, 92vw" fetchPriority="high" />}
+      <div className="sota-object-stage" data-local={mode === "model" && localModel ? "" : undefined}>
+        {mode === "photo" && <Image key={item.id} src={item.image} alt={item.imageAlt} fill sizes="(min-width: 1000px) 55vw, 92vw" fetchPriority="high" loading="eager" />}
         {mode === "model" && localModel}
         {showSketchfab && (
           <SketchfabStage uid={sketchfab} theme="dusk" loading={loading} onReady={() => setLoading(false)} />
@@ -45,17 +59,17 @@ function ObjectDisplay({ item, localModel }: { item: Artifact; localModel?: Reac
       </div>
       <figcaption className="sota-object-caption">
         <div className="sota-object-modes" role="group" aria-label="Chế độ xem">
-          <button type="button" aria-pressed={mode === "photo"} onClick={() => setMode("photo")}>
+          <button type="button" aria-pressed={mode === "photo"} onClick={() => onMode("photo")}>
             <ImageIcon size={16} aria-hidden="true" /> Ảnh
           </button>
           <button type="button" aria-pressed={mode === "model"} onClick={() => {
             if (mode !== "model") setLoading(true)
-            setMode("model")
+            onMode("model")
           }}><Box size={16} aria-hidden="true" /> Mở mô hình 3D</button>
           {localModel && sketchfab && (
             <button type="button" aria-pressed={mode === "archive"} onClick={() => {
               if (mode !== "archive") setLoading(true)
-              setMode("archive")
+              onMode("archive")
             }}>Bản lưu trữ</button>
           )}
         </div>
@@ -70,9 +84,11 @@ function ObjectDisplay({ item, localModel }: { item: Artifact; localModel?: Reac
   )
 }
 
-export function ArtifactBrowser({ museum, museumHref, items, renderModel }: {
+export function ArtifactBrowser({ room, museum, museumHref, intro, items, renderModel }: {
+  room: MuseumVisit["slug"]
   museum: string
   museumHref: string
+  intro?: string
   items: Artifact[]
   renderModel?: (id: string) => ReactNode
 }) {
@@ -80,6 +96,9 @@ export function ArtifactBrowser({ museum, museumHref, items, renderModel }: {
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState("")
   const [period, setPeriod] = useState("")
+  const [view, setView] = useState<{ id: string; mode: Mode }>()
+  const visit = useTourPassport()[room]
+  const seen = items.filter(({ id }) => visit?.seen.includes(id)).length
   const filters = useRef<HTMLDivElement>(null)
   const categories = Array.from(new Set(items.map((item) => item.category)))
   const periods = Array.from(new Set(items.map((item) => item.period)))
@@ -89,6 +108,14 @@ export function ArtifactBrowser({ museum, museumHref, items, renderModel }: {
     && searchKey([item.name, item.subtitle, item.search].join(" ")).includes(keyword))
   const active = results.find((item) => item.id === selected) ?? results[0]
   const index = results.findIndex((item) => item.id === active?.id)
+  const localModel = active && renderModel?.(active.id)
+  // Someone already exploring in 3D keeps doing so on the next object. Outside embeds always wait for a click.
+  const mode: Mode = !view ? "photo" : view.id === active?.id ? view.mode : view.mode === "model" && localModel ? "model" : "photo"
+  const opened = mode === "photo" ? undefined : active?.id
+
+  useEffect(() => {
+    if (opened) recordVisit(room, opened)
+  }, [room, opened])
 
   useEffect(() => {
     function fromHash() {
@@ -109,15 +136,35 @@ export function ArtifactBrowser({ museum, museumHref, items, renderModel }: {
     history.replaceState(history.state, "", "#" + item.id)
   }
 
+  function surprise() {
+    const others = items.filter(({ id }) => id !== active?.id)
+    const fresh = others.filter(({ id }) => !visit?.seen.includes(id))
+    const pool = fresh.length ? fresh : others
+    setQuery("")
+    setCategory("")
+    setPeriod("")
+    select(pool[Math.floor(Math.random() * pool.length)])
+  }
+
   return (
-    <div className="gallery-page sota-artifacts">
+    <div className="gallery-page sota-artifacts" data-museum={room}>
       <header className="sota-artifacts-entry">
         <div className="gallery-wrap sota-artifacts-entry__inner">
           <div className="gallery-enter" data-enter>
             <Link href={museumHref} className="sota-link"><ArrowLeft size={17} aria-hidden="true" /> {museum}</Link>
             <h1 className="gallery-title">Phòng hiện vật 3D</h1>
+            {intro && <p className="sota-artifacts-intro">{intro}</p>}
           </div>
-          <a href="#muc-luc-hien-vat" className="sota-link"><ArrowDown size={17} aria-hidden="true" /> Mục lục hiện vật</a>
+          <div className="sota-artifacts-entry__aside">
+            <Link href="/kham-pha#phong-trung-bay-3d" className="sota-artifacts-passport">
+              <TourStamp slug={room} name={museum} date={visit?.stamped} />
+              <span>
+                <strong>Đã mở {seen} / {items.length}</strong>
+                {visit?.stamped ? "Bạn đã có con dấu của phòng này" : `Mở ${STAMP_GOAL} hiện vật 3D để nhận con dấu`}
+              </span>
+            </Link>
+            <a href="#muc-luc-hien-vat" className="sota-link"><ArrowDown size={17} aria-hidden="true" /> Mục lục hiện vật</a>
+          </div>
         </div>
       </header>
       <div className="gallery-wrap sota-artifacts-body">
@@ -143,19 +190,27 @@ export function ArtifactBrowser({ museum, museumHref, items, renderModel }: {
                 <p className="sota-meta">{active.category} · {active.subtitle}</p>
                 <h2>{active.name}</h2>
               </header>
-              <ObjectDisplay key={active.id} item={active} localModel={renderModel?.(active.id)} />
+              <ObjectDisplay item={active} localModel={localModel} mode={mode} onMode={(next) => setView({ id: active.id, mode: next })} />
               <article className="sota-object-plaque" key={"plaque-" + active.id}>
                 <p className="sota-object-description">{active.description}</p>
                 <dl>
                   {active.facts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
                 </dl>
                 {active.note && <details><summary>{active.note.label}</summary><p>{active.note.value}</p></details>}
+                {active.scale && <ScaleFigure name={active.name} {...active.scale} />}
+                {active.thread && (
+                  <div className="sota-object-thread">
+                    <p>{active.thread.text}</p>
+                    <Link href={active.thread.href} className="sota-link">{active.thread.label} <ArrowRight size={16} aria-hidden="true" /></Link>
+                  </div>
+                )}
                 {active.source && <a className="sota-link" href={active.source.href}>{active.source.label} <ArrowUpRight size={15} aria-hidden="true" /></a>}
               </article>
             </section>
             <div className="sota-artifacts-pagination">
               <p role="status">{index + 1} / {results.length} hiện vật</p>
               <div>
+                <button type="button" className="sota-artifacts-surprise" onClick={surprise}><Shuffle size={16} aria-hidden="true" /> Gợi ý bất kỳ</button>
                 <button type="button" disabled={index === 0} onClick={() => select(results[index - 1])} aria-label="Hiện vật trước"><ArrowLeft size={19} /></button>
                 <button type="button" disabled={index === results.length - 1} onClick={() => select(results[index + 1])} aria-label="Hiện vật tiếp theo"><ArrowRight size={19} /></button>
               </div>
@@ -208,6 +263,7 @@ export function ArtifactBrowser({ museum, museumHref, items, renderModel }: {
                     <span className="sota-object-index__thumb">
                       <Image src={item.image} alt="" fill sizes="(min-width: 1000px) 14rem, (min-width: 640px) 30vw, 6rem" loading="lazy" />
                       <span className="sota-object-index__num" aria-hidden="true">{String(position + 1).padStart(2, "0")}</span>
+                      {visit?.seen.includes(item.id) && <span className="sota-object-index__seen"><Check size={13} aria-hidden="true" /> Đã mở</span>}
                     </span>
                     <span className="sota-object-index__body">
                       <span className="sota-object-index__cat">{item.category}</span>

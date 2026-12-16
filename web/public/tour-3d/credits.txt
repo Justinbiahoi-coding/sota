@@ -1,0 +1,74 @@
+SOTA 3D Tour Models and Study Previews
+
+====================================================================
+Smithsonian Open Access 3D Scans (GLB, WebP previews & scale cutouts)
+Source: Smithsonian Open Access 3D Digitization
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+====================================================================
+
+american-history/
+- jefferson-desk | Bàn viết của Thomas Jefferson
+  https://3d.si.edu/object/3d/portable-desk-thomas-jefferson:9a096c5a-4062-4c5d-87af-32eb717c6c3a
+- deere-plow | Lưỡi cày John Deere
+  https://3d.si.edu/object/3d/john-deere-plow:d3ddac58-b467-40a4-93e6-8664b6a33997
+- telegraph-key | Khóa điện báo Morse–Vail
+  https://3d.si.edu/object/3d/morse-vail-telegraph-key:ed99f44d-3c60-4111-b666-e2908e1b64ef
+- lincoln-patent | Mô hình sáng chế của Abraham Lincoln
+  https://3d.si.edu/object/3d/abraham-lincolns-patent-model:9172faae-dbbe-424a-a9e7-56f4428a06dd
+- fire-hat | Mũ lính cứu hỏa Mechanic Engine Company
+  https://3d.si.edu/object/3d/mechanic-engine-company-fire-hat:17be92b7-269d-4a96-8bf7-2256338052c1
+- dave-jar | Chiếc chum của David Drake
+  https://3d.si.edu/object/3d/jar-made-dave:fc2bca6b-1f44-4d2c-a1b9-713a33ee0596
+- cher-ami | Cher Ami, chim bồ câu đưa thư
+  https://3d.si.edu/object/3d/cher-ami:687b5a18-e20d-481c-bff3-698d506cd69b
+- gottlieb-suitcase | Vali của Camilla Gottlieb
+  https://3d.si.edu/object/3d/camilla-gottliebs-suitcase:0a0dc543-3c9b-421d-95fe-5f60f23addab
+
+portrait/
+- washington-houdon | George Washington của Houdon
+  https://3d.si.edu/object/3d/george-washington:ff28cb3a-ad00-43b3-a928-fa61ab0a288f
+- jackson | Andrew Jackson cưỡi ngựa
+  https://3d.si.edu/object/3d/andrew-jackson:80a9e13c-8e58-4b74-8482-63fd5ee197d8
+- lincoln-1860 | Mặt nạ Lincoln, 1860
+  https://3d.si.edu/object/3d/abraham-lincoln:2b4a081a-9ea1-4b0c-b1c3-6f5389da3244
+- lincoln-hands | Đôi tay của Lincoln
+  https://3d.si.edu/object/3d/abraham-lincoln:d8c642d6-4ebc-11ea-b77f-2e728ce88125
+- lincoln-1865 | Mặt nạ Lincoln, 1865
+  https://3d.si.edu/object/3d/abraham-lincoln:c02c239d-5ebf-4a7a-a368-e2288bbf4b31
+- garfield | James Garfield
+  https://3d.si.edu/object/3d/james-garfield:d2887438-0f09-4e72-887d-0966ff177149
+- roosevelt | Theodore Roosevelt
+  https://3d.si.edu/object/3d/theodore-roosevelt:1788235b-d2bc-4287-8fb5-f2965a069fd9
+- keller | Helen Keller (monochrome model tint applied in Sota viewer)
+  https://3d.si.edu/object/3d/helen-adams-keller:d8c64ccc-4ebc-11ea-b77f-2e728ce88125
+
+asian-art/
+- guang | Bình rượu nghi lễ hình thú
+  https://3d.si.edu/object/3d/ritual-wine-ewer-gong:d8c646aa-4ebc-11ea-b77f-2e728ce88125
+- fangyi | Hộp đựng rượu fangyi
+  https://3d.si.edu/object/3d/ritual-wine-container-fangyi:d8c62f94-4ebc-11ea-b77f-2e728ce88125
+- boshanlu | Lư hương hình núi
+  https://3d.si.edu/object/3d/lidded-incense-burner-xianglu:ce850625-2cf1-4c6f-9086-0d5845d9a664
+- winged-monster | Quái thú có cánh
+  https://3d.si.edu/object/3d/kneeling-winged-monster:0dc68216-3651-44c7-99cf-18e5d4d1eb9f
+- western-paradise | Cõi Cực lạc của Phật A Di Đà
+  https://3d.si.edu/object/3d/western-paradise-buddha-amitabha:727b4bb6-ce87-40de-b07d-d492c1404221
+- buddha-gathering | Hội chúng chư Phật và Bồ Tát
+  https://3d.si.edu/object/3d/gathering-buddhas-and-bodhisattvas:476ad7f6-6add-448d-af7f-9f2ca9ba9cb6
+- cosmic-buddha | Phật Vũ trụ
+  https://3d.si.edu/object/3d/buddha-draped-robes-portraying-realms-existence:d8c62be8-4ebc-11ea-b77f-2e728ce88125
+- baluster-vase | Bình sứ men lam có nắp
+  https://3d.si.edu/object/3d/baluster-vase:d8c62634-4ebc-11ea-b77f-2e728ce88125
+
+====================================================================
+Hirshhorn Architectural and Material Studies (Procedural 3D Illustrations)
+Origin: Sota-created procedural 3D studies (not Smithsonian 3D scans)
+====================================================================
+
+hirshhorn/
+- drum.webp | Tòa nhà hình trụ (architectural study based on published museum dimensions)
+- courtyard.webp | Sân trong và đài phun nước (architectural study)
+- ring.webp | Đi trong một vòng tròn (illustrative gallery circulation study)
+- mobile.webp | Điêu khắc biết cân bằng (original kinetic balance study)
+- matter.webp | Một khối, bốn chất liệu (original surface & material study)
+
