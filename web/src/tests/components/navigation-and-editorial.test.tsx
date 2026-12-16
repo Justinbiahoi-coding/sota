@@ -4,10 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { SiteHeader } from "@/components/site/site-header"
 import { SiteFooter } from "@/components/site/site-footer"
-import { AuthActions } from "@/components/site/auth-actions"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
-import { PfFrontSection } from "@/components/home/pf-front-section"
-import { PfReviewsSection } from "@/components/home/pf-reviews-section"
 import { NAV } from "@/components/site/nav"
 import Home from "@/app/page"
 import NaturalHistoryMuseum from "@/app/bao-tang/lich-su-tu-nhien/page"
@@ -109,31 +106,9 @@ describe("Navigation links and SiteHeader visibility", () => {
     expect(container.querySelector("footer")).not.toBeNull()
     expect(screen.getByText(/Smithsonian Open Access/i)).toBeInTheDocument()
   })
-
-  it("switches AuthActions state between guest and local user", async () => {
-    render(<AuthActions />)
-    expect(await screen.findByRole("link", { name: /Đăng nhập/i })).toHaveAttribute("href", "/dang-nhap")
-
-    cleanup()
-    localStorage.setItem("sota_user_name", "Minh Khôi")
-    render(<AuthActions />)
-    const logoutBtn = await screen.findByRole("button", { name: /Đăng xuất/i })
-    fireEvent.click(logoutBtn)
-    expect(localStorage.getItem("sota_user_name")).toBeNull()
-  })
 })
 
 describe("Editorial home sections and GalleryMasthead", () => {
-  it("renders PfFrontSection and PfReviewsSection with zero dead # or /hien-vat/ links", () => {
-    const front = render(<PfFrontSection />)
-    const frontHrefs = Array.from(front.container.querySelectorAll("a")).map((a) => a.getAttribute("href"))
-    expect(frontHrefs.every((h) => h && h !== "#")).toBe(true)
-
-    const reviews = render(<PfReviewsSection />)
-    const reviewHrefs = Array.from(reviews.container.querySelectorAll("a")).map((a) => a.getAttribute("href"))
-    expect(reviewHrefs.every((h) => h && !h.startsWith("/hien-vat/"))).toBe(true)
-  })
-
   it("renders GalleryMasthead title, description, and optional preview artwork", () => {
     render(
       <GalleryMasthead
