@@ -41,7 +41,9 @@ export function MediaPageView({
     { value: "souvenir", label: "Lưu niệm" },
   ]
 
-  const entityLabel = entityId ? store.resolveTargetName(museumId, entityId) : ""
+  const entityLabel = entityId
+    ? store.resolveTargetName(museumId, entityId, assets.find((asset) => asset.target === entityId)?.entityName)
+    : ""
 
   return (
     <div className="space-y-4">

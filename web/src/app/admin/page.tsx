@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import type { AdminItem, AdminKind } from "@/lib/mock-data"
-import type { MediaEntityType } from "@/lib/api/types"
+import type { AdminReportKind, MediaEntityType } from "@/lib/api/types"
 import { cn } from "@/lib/utils"
 import {
   AdminBackendStore,
@@ -85,6 +85,7 @@ export default function AdminPortalPage() {
   // Report date range
   const [reportFrom, setReportFrom] = useState("")
   const [reportTo, setReportTo] = useState("")
+  const [reportKind, setReportKind] = useState<AdminReportKind>("ticket")
 
   // Notices & Modals
   const [notice, setNotice] = useState<string | null>(null)
@@ -169,6 +170,7 @@ export default function AdminPortalPage() {
         museumId,
         reportFrom || getVietnamDateKey(-29),
         reportTo || getVietnamDateKey(0),
+        reportKind,
       )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -187,6 +189,7 @@ export default function AdminPortalPage() {
     mediaEntityType,
     mediaEntityId,
     mediaOffset,
+    reportKind,
   ])
 
   useEffect(() => {
@@ -285,7 +288,7 @@ export default function AdminPortalPage() {
         offset: mediaOffset,
       })
     } else if (page === "report") {
-      void adminStore.loadReportStats(museumId, reportFrom, reportTo)
+      void adminStore.loadReportStats(museumId, reportFrom, reportTo, reportKind)
     }
   }
 
@@ -716,9 +719,15 @@ export default function AdminPortalPage() {
                 reportState={adminStore.reportState}
                 from={reportFrom}
                 to={reportTo}
+                kind={reportKind}
+                onKindChange={setReportKind}
                 onFromChange={setReportFrom}
                 onToChange={setReportTo}
-                onApply={() => void adminStore.loadReportStats(museumId, reportFrom, reportTo)}
+                onApply={() => void adminStore.loadReportStats(museumId, reportFrom, reportTo, reportKind)}
+                onPageChange={(offset) => {
+                  const { from, to } = adminStore.reportState
+                  void adminStore.loadReportStats(museumId, from, to, reportKind, offset)
+                }}
               />
             )}
           </div>

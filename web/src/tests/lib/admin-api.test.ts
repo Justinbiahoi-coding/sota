@@ -413,7 +413,7 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
     expect(store.gateOrdersState.rows[0].usedAt).toBe("2026-12-16T03:30:00.000Z")
   })
 
-  it("queries /admin/media with museum_id, entity_type, entity_id, and pagination and resolves entity names", async () => {
+  it("queries paginated admin media and reads entity names without fetching the catalog", async () => {
     const requestedUrls: string[] = []
     const store = await initTwoMuseums((url) => {
       requestedUrls.push(url)
@@ -438,6 +438,7 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
                 museum_id: "m-1",
                 entity_type: "artifact",
                 entity_id: "art-9",
+                entity_name: "Bình gốm nháp",
                 media_type: "image",
                 storage_bucket: "museum-media",
                 storage_path: "m-1/artifact/art-9/photo.webp",
@@ -449,26 +450,6 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
               },
             ],
             pagination: { limit: 24, offset: 0, total: 1 },
-          }),
-        )
-      }
-      if (url.includes("/admin/museums/m-1/artifacts")) {
-        return Promise.resolve(
-          jsonResponse({
-            data: [
-              {
-                id: "art-9",
-                museum_id: "m-1",
-                name: "Bình gốm nháp",
-                description: null,
-                period: null,
-                inventory_code: "A-9",
-                status: "draft",
-                created_at: "2026-01-01T00:00:00Z",
-                updated_at: "2026-01-01T00:00:00Z",
-              },
-            ],
-            pagination: { limit: 100, offset: 0, total: 1 },
           }),
         )
       }
@@ -484,6 +465,7 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
     expect(mediaCall).toContain("limit=24")
     expect(mediaCall).toContain("offset=0")
     expect(store.media("m-1")[0].entityName).toBe("Bình gốm nháp")
+    expect(requestedUrls.some((url) => /\/(artifacts|products)\?/.test(url))).toBe(false)
   })
 })
 

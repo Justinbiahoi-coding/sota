@@ -265,6 +265,70 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
   })
 })
 
+describe("AdminPortalPage reports", () => {
+  it("switches report types, displays shipping separately, and reapplies the selected period", async () => {
+    const reports: URL[] = []
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      const url = new URL(input)
+      if (url.pathname === "/api/v1/me") {
+        return jsonResponse({
+          data: { id: "u-1", display_name: "Admin", roles: ["super_admin"], managed_museums: [] },
+        })
+      }
+      if (url.pathname === "/api/v1/admin/museums") {
+        return jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } })
+      }
+      if (url.pathname.endsWith("/stats")) {
+        return jsonResponse({
+          data: { summary: { tickets_sold: 2, ticket_revenue: "100000", pending_shop_orders: 1 }, daily: [] },
+        })
+      }
+      if (url.pathname.endsWith("/stats/report")) {
+        reports.push(url)
+        const kind = url.searchParams.get("kind")
+        const period = {
+          kind, from: url.searchParams.get("from"), to: url.searchParams.get("to"),
+          limit: 20, offset: 0, total: 1, daily: [],
+        }
+        return jsonResponse({
+          data: kind === "ticket"
+            ? {
+              ...period, tickets_sold: 2, revenue: "100000",
+              by_type: [{ id: "t-1", name: "Vé thường", quantity: 2 }],
+              rows: [{
+                id: "line-1", order_id: "ticket-order-1", created_at: "2026-12-02T01:15:00Z",
+                ticket_type_name: "Vé thường", quantity: 2, line_total: "100000",
+              }],
+            }
+            : {
+              ...period, revenue: "200000", missing_delivery_date: 1,
+              rows: [{ id: "shop-1", completed_at: "2026-12-02T01:15:00Z", subtotal: "200000", shipping_fee: "30000" }],
+            },
+        })
+      }
+      throw new Error(`Unexpected URL ${input}`)
+    }))
+
+    render(<AdminPortalPage />)
+    fireEvent.click(await screen.findByRole("button", { name: "Thống kê" }))
+    expect(await screen.findByRole("heading", { name: "Số vé bán theo loại" })).toBeInTheDocument()
+    expect(within(screen.getByRole("table")).getByText("Vé thường")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Doanh thu lưu niệm" }))
+    expect(await screen.findByText(/Thiếu ngày giao/)).toBeInTheDocument()
+    expect(within(screen.getByRole("table")).getByText("30.000 ₫")).toBeInTheDocument()
+    expect(screen.queryByText("230.000 ₫")).not.toBeInTheDocument()
+    expect(screen.getAllByText("200.000 ₫")).toHaveLength(2)
+    fireEvent.change(screen.getByLabelText("Từ ngày"), { target: { value: "2026-12-01" } })
+    fireEvent.change(screen.getByLabelText("Đến ngày"), { target: { value: "2026-12-02" } })
+    fireEvent.click(screen.getByRole("button", { name: "Áp dụng" }))
+    await waitFor(() => {
+      expect(reports.at(-1)?.searchParams.get("from")).toBe("2026-12-01")
+      expect(reports.at(-1)?.searchParams.get("to")).toBe("2026-12-02")
+      expect(reports.at(-1)?.searchParams.get("kind")).toBe("shop")
+    })
+  })
+})
+
 describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
   it("supports Artifact (no Smithsonian), Ticket Types availability split, and Souvenir table + duplicate_sku + legacy SKU", async () => {
     const patchCalls: Array<{ url: string; body: Record<string, unknown> }> = []

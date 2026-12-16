@@ -150,6 +150,39 @@ export interface AdminMuseumStats {
   daily: AdminStatsDailyPoint[]
 }
 
+export type AdminReportKind = "ticket" | "shop"
+
+interface AdminReportPeriod {
+  from: string
+  to: string
+  total: number
+  limit: number
+  offset: number
+  revenue: string
+  daily: { date: string; revenue: string }[]
+}
+
+export type AdminMuseumReport = AdminReportPeriod & (
+  | {
+      kind: "ticket"
+      tickets_sold: number
+      by_type: { id: string; name: string; quantity: number }[]
+      rows: {
+        id: string
+        order_id: string
+        created_at: string
+        ticket_type_name: string
+        quantity: number
+        line_total: string
+      }[]
+    }
+  | {
+      kind: "shop"
+      missing_delivery_date: number
+      rows: { id: string; completed_at: string; subtotal: string; shipping_fee: string }[]
+    }
+)
+
 // ── Cart ──────────────────────────────────────────────────────────────────────
 
 export interface CartItem {

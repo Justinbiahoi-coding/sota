@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/client"
 import type { AdminAsset, AdminFields, AdminItem, AdminKind, AdminOrder, AdminRole } from "@/lib/mock-data"
 import type {
+  AdminMuseumReport,
+  AdminReportKind,
   ApiResponse,
   Artifact,
   MediaAsset,
@@ -76,7 +78,7 @@ export interface ReportScreenState {
   to: string
   loading: boolean
   error: string
-  data: NormalizedAdminStats | null
+  data: AdminMuseumReport | null
 }
 
 export interface GateOrdersState {
@@ -788,9 +790,11 @@ export class AdminBackendStore {
 
   // ── Page 9: Report stats ────────────────────────────────────────────────────
 
-  async loadReportStats(museum: string, from: string, to: string) {
+  async loadReportStats(museum: string, from: string, to: string, kind: AdminReportKind, offset = 0) {
     this.guard(museum)
+    const controller = this.beginScreenController("report")
     if (!from || !to || from > to) {
+      this.finishScreenController("report", controller)
       this.reportState = {
         museumId: museum,
         from,
@@ -803,20 +807,20 @@ export class AdminBackendStore {
       return
     }
     const generation = this.generation
-    const controller = this.beginScreenController("report")
     this.reportState = {
-      ...this.reportState,
       museumId: museum,
       from,
       to,
       loading: true,
       error: "",
+      data: null,
     }
     this.publish()
 
     try {
-      const raw = await this.request<unknown>(
-        `/admin/museums/${museum}/stats?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+      const query = new URLSearchParams({ from, to, kind, limit: "20", offset: String(offset) })
+      const { data } = await this.request<ApiResponse<AdminMuseumReport>>(
+        `/admin/museums/${museum}/stats/report?${query}`,
         { signal: controller.signal, museumScope: museum },
       )
       if (generation !== this.generation || this.selectedMuseum !== museum) return
@@ -826,7 +830,7 @@ export class AdminBackendStore {
         to,
         loading: false,
         error: "",
-        data: normalizeAdminStats(raw),
+        data,
       }
     } catch (err) {
       if (err instanceof AdminRequestAbortedError || generation !== this.generation || this.selectedMuseum !== museum) {
@@ -838,7 +842,9 @@ export class AdminBackendStore {
         from,
         to,
         loading: false,
-        error: err instanceof Error ? err.message : "Không tải được báo cáo thống kê.",
+        error: err instanceof AdminApiError && err.code === "shop_delivery_report_disabled"
+          ? "Báo cáo doanh thu theo ngày giao đang tạm hoãn. Báo cáo vé vẫn sử dụng được."
+          : err instanceof Error ? err.message : "Không tải được báo cáo thống kê.",
       }
     } finally {
       this.finishScreenController("report", controller)
@@ -1150,62 +1156,6 @@ export class AdminBackendStore {
       )
       if (generation !== this.generation || this.selectedMuseum !== museum) return
 
-      const mapped = result.data.map((row) => this.mapMediaAsset(row))
-
-      // If any asset lacks an inline entity_name, resolve names from museum artifacts/products as needed.
-      const needsArtifactNames = mapped.some(
-        (asset) =>
-          asset.entityType === "artifact" &&
-          !asset.entityName &&
-          !(this.artifactsState.museumId === museum && this.artifactsState.loaded),
-      )
-      const needsProductNames = mapped.some(
-        (asset) =>
-          asset.entityType === "souvenir" &&
-          !asset.entityName &&
-          !(this.productsState.museumId === museum && this.productsState.loaded),
-      )
-
-      if (needsArtifactNames || needsProductNames) {
-        const lookups: Promise<void>[] = []
-        if (needsArtifactNames) {
-          lookups.push(
-            this.all<Artifact>(`/admin/museums/${museum}/artifacts`, controller.signal, museum)
-              .then((rows) => {
-                if (generation === this.generation && this.selectedMuseum === museum) {
-                  this.artifactsState = {
-                    museumId: museum,
-                    items: rows.map((r) => catalogItem("artifact", r)),
-                    loading: false,
-                    error: "",
-                    loaded: true,
-                  }
-                }
-              })
-              .catch(() => {}),
-          )
-        }
-        if (needsProductNames) {
-          lookups.push(
-            this.all<SouvenirProduct>(`/admin/museums/${museum}/products`, controller.signal, museum)
-              .then((rows) => {
-                if (generation === this.generation && this.selectedMuseum === museum) {
-                  this.productsState = {
-                    museumId: museum,
-                    items: rows.map((r) => catalogItem("product", r)),
-                    loading: false,
-                    error: "",
-                    loaded: true,
-                  }
-                }
-              })
-              .catch(() => {}),
-          )
-        }
-        await Promise.all(lookups)
-        if (generation !== this.generation || this.selectedMuseum !== museum) return
-      }
-
       this.mediaState = {
         museumId: museum,
         entityType,
@@ -1213,10 +1163,7 @@ export class AdminBackendStore {
         limit,
         offset,
         total: result.pagination.total,
-        assets: mapped.map((asset) => ({
-          ...asset,
-          entityName: this.resolveTargetName(museum, asset.target, asset.entityName),
-        })),
+        assets: result.data.map((row) => this.mapMediaAsset(row)),
         loading: false,
         error: "",
       }
