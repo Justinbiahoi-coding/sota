@@ -61,10 +61,8 @@ describe("Four new museum visitor pages and souvenir strips", () => {
         "href",
         `/dat-ve?museum=${item.slug}`,
       )
-      expect(screen.getByRole("link", { name: /Quà lưu niệm bảo tàng/i })).toHaveAttribute(
-        "href",
-        `/cua-hang?museum=${item.slug}`,
-      )
+      expect(screen.getByRole("link", { name: /Mở phòng 3D/i })).toHaveAttribute("href", `/tham-quan/${item.slug}`)
+      expect(screen.getByRole("heading", { level: 2, name: "Cẩm nang tham quan" })).toBeInTheDocument()
       expect(screen.getByRole("link", { name: /Xem cửa hàng bảo tàng/i })).toHaveAttribute(
         "href",
         `/cua-hang?museum=${item.slug}`,

@@ -21,7 +21,8 @@ export type AirExhibit = {
   catalogTitles?: string[]
 }
 
-const folder = "/air-space/"
+export const AIR_FOLDER = "/air-space/"
+const folder = AIR_FOLDER
 
 const originalExhibits: AirExhibit[] = [
   {

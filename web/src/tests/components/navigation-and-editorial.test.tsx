@@ -19,10 +19,11 @@ let mockPathname = "/"
 const { mockStage } = vi.hoisted(() => ({
   mockStage: {
     load: vi.fn(), reset: vi.fn(), spin: vi.fn(), orbit: vi.fn(), zoom: vi.fn(), dispose: vi.fn(),
+    rake: vi.fn(), clay: vi.fn(), control: vi.fn(), focus: vi.fn(), compare: vi.fn(),
   },
 }))
 
-vi.mock("@/components/museum/air-space/stage", () => ({ createAirStage: () => mockStage }))
+vi.mock("@/components/museum/tour/model-stage", () => ({ createModelStage: () => mockStage }))
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
@@ -136,7 +137,7 @@ describe("Editorial home sections and GalleryMasthead", () => {
       "/bao-tang/hirshhorn",
       "/bao-tang/nghe-thuat-chau-a",
     ])
-    fireEvent.focus(screen.getByRole("link", { name: /Lịch sử Hoa Kỳ/i }))
+    fireEvent.focus(within(directory).getByRole("link", { name: /Lịch sử Hoa Kỳ/i }))
     expect(screen.getByText("National Museum of American History")).toBeInTheDocument()
     window.history.replaceState({}, "", "/kham-pha#hirshhorn")
     fireEvent(window, new HashChangeEvent("hashchange"))

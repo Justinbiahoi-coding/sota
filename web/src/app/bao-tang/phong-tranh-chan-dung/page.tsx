@@ -11,17 +11,18 @@ const stories = [
   {
     id: "americas-presidents",
     title: "Chân dung các Tổng thống Hoa Kỳ",
-    description: "Bộ sưu tập chân dung chính thức duy nhất bên ngoài Nhà Trắng, trải dài từ George Washington đến thế kỷ XXI qua sơn dầu và nhiếp ảnh.",
-    image: "/museum-photos/portrait.webp",
-    alt: "Sân trong Kogod với mái kính gợn sóng tại Phòng tranh Chân dung Quốc gia",
+    description: "Bộ chân dung tổng thống đầy đủ duy nhất bên ngoài Nhà Trắng, trải dài từ George Washington đến thế kỷ XXI qua sơn dầu và nhiếp ảnh.",
+    image: "/museum-photos/highlights/lansdowne.webp",
+    alt: "Chân dung toàn thân George Washington do Gilbert Stuart vẽ năm 1796",
+    focus: "50% 19%",
     href: "https://npg.si.edu/exhibition/americas-presidents-0",
   },
   {
     id: "kogod-courtyard",
     title: "Kiến trúc mái kính Kogod Courtyard",
     description: "Không gian giao thoa giữa tòa nhà tân cổ điển thế kỷ XIX và vòm thép kính đương đại do Foster + Partners thiết kế.",
-    image: "/gallery/marble-black-white.webp",
-    alt: "Ánh sáng tự nhiên và đá cẩm thạch trong hành lang phòng tranh",
+    image: "/museum-photos/portrait.webp",
+    alt: "Sân trong Kogod với mái kính gợn sóng",
     href: "https://npg.si.edu/visit/kogod-courtyard",
   },
 ]
