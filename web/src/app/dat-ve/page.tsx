@@ -14,6 +14,7 @@ import {
   formatTicketPrice,
   formatVisitDate,
   isSelectionValid,
+  MAX_TICKETS_PER_ORDER,
   museumFromApi,
   resolveInitialMuseumSlug,
   type PassMuseum,
@@ -22,6 +23,7 @@ import { ticketSlotsByMuseum } from "@/lib/mock-data"
 import { getWashingtonDate, museumVisits } from "@/lib/museum-visit"
 import { clearBookingDraft, readBookingDraft, saveBookingDraft } from "@/lib/booking-draft"
 import { getVisitSchedule } from "@/lib/visit-schedule"
+import { randomCode } from "@/lib/utils"
 import { useVisitClock } from "@/components/site/use-visit-clock"
 import { VisitPlanner } from "@/components/booking/visit-planner"
 import {
@@ -96,6 +98,10 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
   useEffect(() => {
     if (!resume) return
     queueMicrotask(() => {
+      // the resume flag is single-use: a refresh later must not report a "lost" session
+      const url = new URL(window.location.href)
+      url.searchParams.delete("resume")
+      window.history.replaceState(window.history.state, "", url)
       const draft = readBookingDraft()
       if (!draft) {
         setResumeNotice("Phiên đặt vé thử đã hết hạn hoặc không thể khôi phục. Bạn có thể bắt đầu lại.")
@@ -259,7 +265,7 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
           demo: false,
         })
       } else {
-        const code = `BK-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
+        const code = `BK-${randomCode()}`
         let saved: unknown = []
         try {
           saved = JSON.parse(localStorage.getItem("sota_tickets") ?? "[]")
@@ -338,7 +344,8 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
     document.body.appendChild(link)
     link.click()
     link.remove()
-    URL.revokeObjectURL(url)
+    // revoking in the same task can cancel the download in Firefox and Safari
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   function handleReset() {
@@ -392,7 +399,7 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
               <p className="sota-bk-lead">Khám phá quy trình đặt vé của SOTA. Mã QR chỉ dùng để minh họa.</p>
               <Link href={`/dat-ve${visit ? `?museum=${encodeURIComponent(visit.slug)}` : ""}`}
                 className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#fff4e7] underline underline-offset-4 hover:text-white">
-                Xem thông tin tham quan chính thức
+                Xem giờ mở cửa và lối vào
               </Link>
             </div>
             <div className="sota-bk-hero-window" aria-hidden="true">
@@ -495,9 +502,10 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
                     error={error}
                     scheduleValid={Boolean(validSlot)}
                     formatTicketPrice={formatTicketPrice}
-                    onChangeQuantity={(id, nextQty) =>
-                      setQuantities({ ...quantities, [id]: nextQty })
-                    }
+                    onChangeQuantity={(id, nextQty) => {
+                      const others = totalTickets - (quantities[id] ?? 0)
+                      setQuantities({ ...quantities, [id]: Math.max(0, Math.min(nextQty, MAX_TICKETS_PER_ORDER - others)) })
+                    }}
                     onBack={() => go(1)}
                     onConfirm={confirm}
                   />

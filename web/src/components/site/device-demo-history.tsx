@@ -31,8 +31,10 @@ export function DeviceDemoHistory() {
     const link = document.createElement("a")
     link.href = url
     link.download = `sota-demo-${ticket.code}.ics`
+    document.body.appendChild(link)
     link.click()
-    URL.revokeObjectURL(url)
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   function renderHistory() {
@@ -40,7 +42,7 @@ export function DeviceDemoHistory() {
     if (ordersSelected) {
       if (!history.orders.length) return <p role="status">Chưa có đơn thử nghiệm trên thiết bị này.</p>
       return (
-            <ul className="grid gap-3">{history.orders.toReversed().map((item) => (
+            <ul className="grid gap-3">{[...history.orders].reverse().map((item) => (
               <li key={item.id} className="gallery-sheet flex flex-wrap items-center justify-between gap-4 p-5">
                 <div><p className="break-all font-mono font-semibold">{item.id}</p>
                   <p className="mt-1 text-sm text-stone-600">{item.items.length} loại vật phẩm · {formatPrice(item.total)}</p></div>
@@ -51,7 +53,7 @@ export function DeviceDemoHistory() {
     }
     if (!history.tickets.length) return <p role="status">Chưa có vé thử nghiệm trên thiết bị này.</p>
     return (
-              <ul className="grid gap-3">{history.tickets.toReversed().map((item) => (
+              <ul className="grid gap-3">{[...history.tickets].reverse().map((item) => (
                 <li key={item.code} className="gallery-sheet flex flex-wrap items-center justify-between gap-4 p-5">
                   <div><p className="font-heading text-xl font-semibold">{item.museum}</p>
                     <p className="mt-1 text-sm text-stone-600">{formatVisitDate(item.date)} · {item.time} · {item.adults + item.children} khách</p>

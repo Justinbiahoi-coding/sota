@@ -19,8 +19,10 @@ import { isChristmasDate } from "@/lib/museum-visit"
 import {
   buildUpcomingDays,
   isSelectionValid,
+  MAX_TICKETS_PER_ORDER,
   type PassMuseum,
 } from "@/lib/booking-utils"
+import { BOOKING_WINDOW_DAYS, getLatestVisitDate, type VisitDateIssue } from "@/lib/visit-schedule"
 import type { PassReceipt } from "./ticket-pass-preview"
 
 export type BookingTier = {
@@ -144,7 +146,7 @@ export function ScheduleStep({
   onDateChange: (nextDate: string) => void
   slot: TimeSlot | null
   availableSlots: readonly TimeSlot[]
-  dateIssue: "invalid" | "closed" | null
+  dateIssue: VisitDateIssue | null
   closesOnChristmas: boolean
   onSlotChange: (nextSlot: TimeSlot) => void
   hasMuseumId: boolean
@@ -205,6 +207,7 @@ export function ScheduleStep({
           <input
             type="date"
             min={today}
+            max={getLatestVisitDate(today)}
             value={date}
             aria-invalid={Boolean(date && dateIssue)}
             onChange={(event) => onDateChange(event.target.value)}
@@ -247,6 +250,7 @@ export function ScheduleStep({
           <p role="status" className="border-l-2 border-[#c81e1e] bg-[#fafafa] px-4 py-3 text-sm text-stone-700">
             {dateIssue === "closed" ? "Bảo tàng đóng cửa ngày 25/12. Chọn ngày khác để tiếp tục."
               : dateIssue === "invalid" ? "Chọn ngày hôm nay hoặc một ngày trong tương lai."
+              : dateIssue === "too_far" ? `Vé được mở trước tối đa ${BOOKING_WINDOW_DAYS} ngày. Hãy chọn ngày gần hơn.`
                 : "Ngày này không còn khung giờ thử nghiệm. Hãy chọn ngày khác."}
           </p>
         )}
@@ -348,7 +352,7 @@ export function TierStep({
                 <button
                   type="button"
                   aria-label={`Tăng ${tier.name}`}
-                  disabled={submitting}
+                  disabled={submitting || totalTickets >= MAX_TICKETS_PER_ORDER}
                   onClick={() => onChangeQuantity(tier.id, qty + 1)}
                   className="flex size-11 items-center justify-center border border-black bg-white text-black transition-colors hover:bg-black hover:text-white disabled:opacity-40"
                 >
@@ -360,6 +364,11 @@ export function TierStep({
         })}
       </ul>
 
+      <p role="status" className="mt-3 text-sm text-stone-600">
+        {totalTickets >= MAX_TICKETS_PER_ORDER
+          ? `Mỗi lượt đặt tối đa ${MAX_TICKETS_PER_ORDER} vé. Đoàn đông hơn vui lòng đặt thêm lượt khác.`
+          : `Đã chọn ${totalTickets} vé.`}
+      </p>
       <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-stone-500">
         {hasMuseumId
           ? "Hệ thống thanh toán mô phỏng · Xuất vé QR ngay lập tức"
