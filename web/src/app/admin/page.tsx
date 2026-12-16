@@ -1,22 +1,35 @@
 "use client"
 
-import React, { useState, useEffect, useMemo, useCallback, useRef, useSyncExternalStore } from "react"
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
-import {
-  formatVND,
-  getAdminDay,
-  ADMIN_STATUS_LABELS,
-  type AdminKind,
-} from "@/lib/mock-data"
-import { AdminBackendStore, type ConnectedOrder } from "./admin-api"
-import { AdminAccess } from "./admin-access"
+import type { AdminItem, AdminKind } from "@/lib/mock-data"
+import type { MediaEntityType } from "@/lib/api/types"
 import { cn } from "@/lib/utils"
+import {
+  AdminBackendStore,
+  AdminRequestAbortedError,
+  type ConnectedMediaAsset,
+  type ConnectedOrder,
+} from "./admin-api"
+import { AdminAccess } from "./admin-access"
+import {
+  formatVietnamDateTime,
+  getVietnamDateKey,
+  translateAdminError,
+  type OverviewPeriodMode,
+} from "./admin-utils"
+import { OverviewPage } from "./components/overview-page"
+import { CatalogPageView, ItemEditorModal } from "./components/catalog-pages"
+import { GatePageView, RedeemTicketModal } from "./components/gate-page"
+import { OrdersPageView } from "./components/orders-page"
+import { AssetDetailModal, MediaPageView, UploadMediaModal } from "./components/media-page"
+import { ReportPageView } from "./components/report-page"
+import { OrderDetailModal } from "./components/order-detail-modal"
 
 type PageId =
   | "home"
   | "museum"
   | "artifact"
-  | "exhibit"
   | "ticket"
   | "gate"
   | "product"
@@ -37,54 +50,51 @@ const NAV_ITEMS: { id: PageId; label: string }[] = [
 ]
 
 export default function AdminPortalPage() {
-  // Session states matching the original museum-admin logic
   const [adminStore] = useState(() => new AdminBackendStore())
   useSyncExternalStore(adminStore.subscribe, adminStore.snapshot, adminStore.snapshot)
+
   const role = adminStore.role
   const museumId = adminStore.selectedMuseum
+
   const [page, setPage] = useState<PageId>("home")
   const [navigationOpen, setNavigationOpen] = useState(false)
   const contentRef = useRef<HTMLElement>(null)
-  const [version, setVersion] = useState(0)
 
-  // Filters matching app.js
-  const [filter, setFilter] = useState("")
+  // Overview state
+  const [overviewMode, setOverviewMode] = useState<OverviewPeriodMode>("day")
+
+  // Product table filters
   const [productQuery, setProductQuery] = useState("")
-  const [visitFilter, setVisitFilter] = useState("")
+  const [outOfStockOnly, setOutOfStockOnly] = useState(false)
+  const [productPage, setProductPage] = useState(1)
+
+  // Gate filters & pagination
+  const [gateVisitDate, setGateVisitDate] = useState("")
+  const [gateStatusFilter, setGateStatusFilter] = useState("")
+  const [gateOffset, setGateOffset] = useState(0)
+
+  // Shop orders filters & pagination (default "confirmed" = Chờ giao)
+  const [shopStatusFilter, setShopStatusFilter] = useState("confirmed")
+  const [shopOffset, setShopOffset] = useState(0)
+
+  // Media filters & pagination
+  const [mediaEntityType, setMediaEntityType] = useState<"" | MediaEntityType>("")
+  const [mediaEntityId, setMediaEntityId] = useState("")
+  const [mediaOffset, setMediaOffset] = useState(0)
+
+  // Report date range
   const [reportFrom, setReportFrom] = useState("")
   const [reportTo, setReportTo] = useState("")
 
-  // Toast notice and Modals
+  // Notices & Modals
   const [notice, setNotice] = useState<string | null>(null)
   const [modalType, setModalType] = useState<
-    "edit-item" | "order-detail" | "redeem-ticket" | "upload-media" | "asset-detail" | "create-museum" | null
+    "edit-item" | "create-museum" | "order-detail" | "redeem-ticket" | "upload-media" | "asset-detail" | null
   >(null)
-  const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
-  const [modalError, setModalError] = useState<string | null>(null)
-
-  useEffect(() => {
-    queueMicrotask(() => {
-      setReportFrom(getAdminDay(-29))
-      setReportTo(getAdminDay())
-    })
-    void adminStore.initialize()
-    const unsubscribe = adminStore.watchAuth()
-    const unsubscribeStore = adminStore.subscribe(() => {
-      if (!adminStore.profile) { setModalType(null); setSelectedItemId(null) }
-    })
-    const refresh = () => { void adminStore.revalidateAccess() }
-    window.addEventListener("focus", refresh)
-    return () => { unsubscribe(); unsubscribeStore(); window.removeEventListener("focus", refresh) }
-  }, [adminStore])
-
-  useEffect(() => {
-    if (page !== "media" || !museumId || !adminStore.profile || adminStore.loading) return
-    void adminStore.loadMuseumMedia(museumId)
-  }, [adminStore, museumId, page, adminStore.profile, adminStore.loading])
-
-  useEffect(() => {
-    if (contentRef.current) contentRef.current.scrollTop = 0
-  }, [page, museumId])
+  const [editingItem, setEditingItem] = useState<AdminItem | null>(null)
+  const [detailOrder, setDetailOrder] = useState<ConnectedOrder | null>(null)
+  const [redeemPrefill, setRedeemPrefill] = useState("")
+  const [selectedAsset, setSelectedAsset] = useState<ConnectedMediaAsset | null>(null)
 
   const showNotice = useCallback((msg: string) => {
     setNotice(msg)
@@ -93,59 +103,231 @@ export default function AdminPortalPage() {
     }, 4500)
   }, [])
 
-  const accessibleMuseums = useMemo(() => {
-    return adminStore.museums()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [role, version, adminStore, adminStore.items])
+  // Mount & auth lifecycle (does NOT load business data before museum is selected)
+  useEffect(() => {
+    queueMicrotask(() => {
+      setGateVisitDate((prev) => prev || getVietnamDateKey(0))
+      setReportFrom((prev) => prev || getVietnamDateKey(-29))
+      setReportTo((prev) => prev || getVietnamDateKey(0))
+    })
+    void adminStore.initialize()
+    const unsubscribeAuth = adminStore.watchAuth()
+    const unsubscribeStore = adminStore.subscribe(() => {
+      if (!adminStore.profile || !adminStore.selectedMuseum) {
+        setModalType(null)
+        setEditingItem(null)
+        setDetailOrder(null)
+        setSelectedAsset(null)
+      }
+    })
+    const refreshAccess = () => {
+      void adminStore.revalidateAccess()
+    }
+    window.addEventListener("focus", refreshAccess)
+    return () => {
+      unsubscribeAuth()
+      unsubscribeStore()
+      window.removeEventListener("focus", refreshAccess)
+    }
+  }, [adminStore])
 
-  const activeMuseum = useMemo(() => {
-    return accessibleMuseums.find((m) => m.id === museumId) || null
-  }, [accessibleMuseums, museumId])
+  // Per-screen data fetching triggers ONLY when authenticated & a museum is selected
+  useEffect(() => {
+    if (!museumId || !adminStore.profile || adminStore.loading) return
+
+    if (page === "home") {
+      void adminStore.loadOverviewStats(museumId, overviewMode)
+    } else if (page === "artifact") {
+      void adminStore.loadArtifacts(museumId)
+    } else if (page === "ticket") {
+      void adminStore.loadTicketTypes(museumId)
+    } else if (page === "product") {
+      void adminStore.loadProducts(museumId)
+    } else if (page === "gate") {
+      const effectiveDate = gateVisitDate || getVietnamDateKey(0)
+      void adminStore.loadTicketOrders(museumId, {
+        visitDate: effectiveDate,
+        status: gateStatusFilter,
+        limit: 20,
+        offset: gateOffset,
+      })
+    } else if (page === "order") {
+      void adminStore.loadShopOrders(museumId, {
+        status: shopStatusFilter,
+        limit: 20,
+        offset: shopOffset,
+      })
+    } else if (page === "media") {
+      void adminStore.loadMedia(museumId, {
+        entityType: mediaEntityType,
+        entityId: mediaEntityId,
+        limit: 24,
+        offset: mediaOffset,
+      })
+    } else if (page === "report") {
+      void adminStore.loadReportStats(
+        museumId,
+        reportFrom || getVietnamDateKey(-29),
+        reportTo || getVietnamDateKey(0),
+      )
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    adminStore,
+    adminStore.profile,
+    adminStore.loading,
+    museumId,
+    page,
+    overviewMode,
+    gateVisitDate,
+    gateStatusFilter,
+    gateOffset,
+    shopStatusFilter,
+    shopOffset,
+    mediaEntityType,
+    mediaEntityId,
+    mediaOffset,
+  ])
+
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0
+  }, [page, museumId])
+
+  const accessibleMuseums = adminStore.museums()
+  const activeMuseum = useMemo(
+    () => accessibleMuseums.find((m) => m.id === museumId) ?? null,
+    [accessibleMuseums, museumId],
+  )
+
+  const resetScreenFilters = useCallback(() => {
+    setProductQuery("")
+    setOutOfStockOnly(false)
+    setProductPage(1)
+    setGateVisitDate(getVietnamDateKey(0))
+    setGateStatusFilter("")
+    setGateOffset(0)
+    setShopStatusFilter("confirmed")
+    setShopOffset(0)
+    setMediaEntityType("")
+    setMediaEntityId("")
+    setMediaOffset(0)
+  }, [])
+
+  const navigateToPage = useCallback(
+    (nextPage: PageId, options?: { orderStatus?: string; mediaType?: "" | MediaEntityType; mediaEntityId?: string }) => {
+      setModalType(null)
+      setEditingItem(null)
+      setDetailOrder(null)
+      setSelectedAsset(null)
+      setPage(nextPage)
+
+      if (nextPage === "gate") {
+        setGateVisitDate(getVietnamDateKey(0))
+        setGateStatusFilter("")
+        setGateOffset(0)
+      } else if (nextPage === "order") {
+        setShopStatusFilter(options?.orderStatus ?? "confirmed")
+        setShopOffset(0)
+      } else if (nextPage === "media") {
+        setMediaEntityType(options?.mediaType ?? "")
+        setMediaEntityId(options?.mediaEntityId ?? "")
+        setMediaOffset(0)
+      } else if (nextPage === "product") {
+        setProductQuery("")
+        setOutOfStockOnly(false)
+        setProductPage(1)
+      }
+    },
+    [],
+  )
 
   const handleLogout = async () => {
-    try { await adminStore.signOut(); setPage("home"); setModalType(null); setNavigationOpen(false) }
-    catch (error) { showNotice(error instanceof Error ? error.message : "Không đăng xuất được.") }
-  }
-  const handleRefresh = () => { setModalType(null); void adminStore.initialize() }
-
-  // Pill badge helper matching museum-admin/style.css
-  const renderPill = (status: string) => {
-    const label = ADMIN_STATUS_LABELS[status] || status
-    let style = "bg-[#e6eee5] text-[#32583d]" // default published/available/completed
-    if (status === "draft" || status === "pending") {
-      style = "bg-[#f6ead0] text-[#694a10]"
-    } else if (status === "archived" || status === "cancelled" || status === "used") {
-      style = "bg-[#ececea] text-[#4d504c]"
-    } else if (status === "confirmed" || status === "shipped") {
-      style = "bg-[#dbeafe] text-[#1e40af]"
+    try {
+      await adminStore.signOut()
+      setPage("home")
+      setModalType(null)
+      setNavigationOpen(false)
+      resetScreenFilters()
+    } catch (error) {
+      showNotice(error instanceof Error ? error.message : "Không đăng xuất được.")
     }
-    return (
-      <span className={cn("inline-block px-2.5 py-0.5 rounded-full text-[13px] font-medium tracking-normal", style)}>
-        {label}
-      </span>
-    )
+  }
+
+  const handleReloadCurrentScreen = () => {
+    setModalType(null)
+    if (!museumId) {
+      void adminStore.initialize()
+      return
+    }
+    if (page === "home") void adminStore.loadOverviewStats(museumId, overviewMode)
+    else if (page === "museum") void adminStore.initialize({ preserveSelected: true })
+    else if (page === "artifact") void adminStore.loadArtifacts(museumId, true)
+    else if (page === "ticket") void adminStore.loadTicketTypes(museumId, true)
+    else if (page === "product") void adminStore.loadProducts(museumId, true)
+    else if (page === "gate") {
+      void adminStore.loadTicketOrders(museumId, {
+        visitDate: gateVisitDate,
+        status: gateStatusFilter,
+        limit: 20,
+        offset: gateOffset,
+      })
+    } else if (page === "order") {
+      void adminStore.loadShopOrders(museumId, {
+        status: shopStatusFilter,
+        limit: 20,
+        offset: shopOffset,
+      })
+    } else if (page === "media") {
+      void adminStore.loadMedia(museumId, {
+        entityType: mediaEntityType,
+        entityId: mediaEntityId,
+        limit: 24,
+        offset: mediaOffset,
+      })
+    } else if (page === "report") {
+      void adminStore.loadReportStats(museumId, reportFrom, reportTo)
+    }
+  }
+
+  const handleOpenOrderDetail = async (order: ConnectedOrder) => {
+    try {
+      const fullOrder = await adminStore.loadOrderDetail(museumId, order.id, order.kind)
+      setDetailOrder(fullOrder)
+      setModalType("order-detail")
+    } catch (err) {
+      if (err instanceof AdminRequestAbortedError) return
+      showNotice(translateAdminError(err, "order"))
+    }
   }
 
   if (!adminStore.ready || adminStore.loading) {
-    return <div className="p-4 sm:p-6" role="status">Đang tải quyền và dữ liệu quản trị…</div>
+    return (
+      <div className="p-4 sm:p-6" role="status">
+        Đang tải quyền và dữ liệu quản trị…
+      </div>
+    )
   }
-  if (!adminStore.profile || !accessibleMuseums.length) {
+
+  if (!adminStore.profile || !accessibleMuseums.length || !museumId || !activeMuseum) {
     return <AdminAccess store={adminStore} />
   }
 
-  const catalogRows = adminStore.list(museumId, page as AdminKind)
-  const productTerm = productQuery.trim().toLocaleLowerCase("vi")
-  const visibleCatalog = page === "product" && productTerm
-    ? catalogRows.filter((item) => [item.name, item.fields.code].some((value) =>
-        value?.toLocaleLowerCase("vi").includes(productTerm)))
-    : catalogRows
-
   return (
-    <div className="h-full text-[#202d2a] font-sans">
-      {adminStore.saving && <div className="fixed inset-0 z-[100] bg-white/60 flex items-center justify-center" role="status">Đang xử lý…</div>}
-      {/* Notice Toast */}
+    <div className="h-full font-sans text-[#202d2a]">
+      {adminStore.saving && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-white/60 text-sm font-semibold text-[#184c40]"
+          role="status"
+        >
+          Đang xử lý…
+        </div>
+      )}
+
       {notice && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-[#203e33] text-white px-5 py-2.5 rounded text-sm max-w-[92vw]">
+        <div
+          role="status"
+          className="fixed bottom-4 left-1/2 z-50 max-w-[92vw] -translate-x-1/2 rounded bg-[#203e33] px-5 py-2.5 text-sm text-white"
+        >
           {notice}
         </div>
       )}
@@ -186,17 +368,15 @@ export default function AdminPortalPage() {
                     type="button"
                     aria-current={isActive ? "page" : undefined}
                     onClick={() => {
-                      setPage(item.id)
-                      setFilter("")
-                      setVisitFilter("")
+                      navigateToPage(item.id)
                       if (navigationOpen) contentRef.current?.focus({ preventScroll: true })
                       setNavigationOpen(false)
                     }}
                     className={cn(
-                      "w-full text-left py-2 px-3.5 rounded text-sm font-semibold cursor-pointer",
+                      "w-full cursor-pointer rounded px-3.5 py-2 text-left text-sm font-semibold",
                       isActive
                         ? "bg-[#326656] text-white"
-                        : "text-[#e8f0e8] hover:bg-[#326656]/70 hover:text-white"
+                        : "text-[#e8f0e8] hover:bg-[#326656]/70 hover:text-white",
                     )}
                   >
                     {item.label}
@@ -204,8 +384,9 @@ export default function AdminPortalPage() {
                 )
               })}
             </nav>
+
             <div className="shrink-0 space-y-2 border-t border-[#749187]/40 pt-3 text-xs text-[#d8e6dc]">
-              <p className="font-medium text-[0.85rem]">
+              <p className="text-[0.85rem] font-medium">
                 {role === "super_admin" ? "Quản trị hệ thống" : "Quản trị bảo tàng"}
               </p>
               <p className="leading-relaxed">
@@ -217,13 +398,13 @@ export default function AdminPortalPage() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="bg-transparent hover:bg-white/10 text-white border border-[#749187] rounded py-1 px-2.5 text-xs font-semibold cursor-pointer"
+                  className="cursor-pointer rounded border border-[#749187] bg-transparent px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/10"
                 >
                   Đăng xuất
                 </button>
                 <Link
                   href="/"
-                  className="bg-transparent hover:bg-white/10 text-[#d8e6dc] hover:text-white border border-[#749187] rounded py-1 px-2.5 text-xs font-semibold text-center"
+                  className="rounded border border-[#749187] bg-transparent px-2.5 py-1 text-center text-xs font-semibold text-[#d8e6dc] hover:bg-white/10 hover:text-white"
                 >
                   Trang web ↗
                 </Link>
@@ -239,8 +420,23 @@ export default function AdminPortalPage() {
           className="mx-auto flex min-h-0 w-full min-w-0 max-w-[1520px] flex-col justify-between overflow-y-auto overscroll-none px-4 py-4 wrap-anywhere sm:px-6 lg:px-8 2xl:px-12"
         >
           <div>
-            {adminStore.error && <p role="alert" className="mb-4 bg-red-50 p-4 text-red-800">{adminStore.error} <button onClick={handleRefresh}>Thử lại</button></p>}
-            {/* Top Bar (.bar) */}
+            {adminStore.error && (
+              <p
+                role="alert"
+                className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded border border-[#fecaca] bg-red-50 p-3 text-xs text-red-800"
+              >
+                <span>{adminStore.error}</span>
+                <button
+                  type="button"
+                  onClick={() => void adminStore.initialize({ preserveSelected: true })}
+                  className="cursor-pointer rounded border border-[#fca5a5] bg-white px-2.5 py-1 font-semibold"
+                >
+                  Thử lại
+                </button>
+              </p>
+            )}
+
+            {/* Top Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d6ddd3] pb-3 text-[0.9rem] text-[#53685f]">
               <label className="flex min-w-0 max-w-full flex-wrap items-center gap-2 font-semibold">
                 <span>Bảo tàng quản lý:</span>
@@ -249,10 +445,12 @@ export default function AdminPortalPage() {
                   value={museumId}
                   onChange={(e) => {
                     setModalType(null)
-                    void adminStore.selectMuseum(e.target.value)
+                    setEditingItem(null)
+                    setDetailOrder(null)
+                    setSelectedAsset(null)
+                    resetScreenFilters()
                     setPage("home")
-                    setFilter("")
-                    setVisitFilter("")
+                    adminStore.selectMuseum(e.target.value)
                   }}
                   className="min-w-0 max-w-full rounded border border-[#a8b6aa] bg-transparent px-2.5 py-1 font-bold text-[#202d2a] focus:outline-[#bb763c]"
                 >
@@ -264,59 +462,69 @@ export default function AdminPortalPage() {
                 </select>
               </label>
 
-              <div className="flex items-center gap-3 flex-wrap text-xs font-semibold">
-                {adminStore.profile && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d6ddd3] bg-white px-3 py-1 text-[#184c40]">
-                    <span className="font-bold">{adminStore.profile.display_name || "Quản trị viên"}</span>
-                    <span className="text-[#749187]">·</span>
-                    <span className="uppercase tracking-wider text-[10px] text-[#53685f]">
-                      {role === "super_admin" ? "Super Admin" : "Admin Bảo tàng"}
-                    </span>
-                  </span>
+              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                {accessibleMuseums.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetScreenFilters()
+                      setPage("home")
+                      adminStore.clearSelectedMuseum()
+                    }}
+                    className="cursor-pointer rounded border border-[#d6ddd3] bg-white px-2.5 py-1 text-xs font-semibold text-[#53685f] hover:bg-[#edf2eb] hover:text-[#184c40]"
+                  >
+                    Đổi bảo tàng
+                  </button>
                 )}
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d6ddd3] bg-white px-3 py-1 text-[#184c40]">
+                  <span className="font-bold">{adminStore.profile.display_name || "Quản trị viên"}</span>
+                  <span className="text-[#749187]">·</span>
+                  <span className="text-[10px] uppercase tracking-wider text-[#53685f]">
+                    {role === "super_admin" ? "Super Admin" : "Admin Bảo tàng"}
+                  </span>
+                </span>
                 <span className="inline-flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#587e54]" />
+                  <span className="h-2 w-2 rounded-full bg-[#587e54]" />
                   Đã kết nối Express
                 </span>
                 <button
                   type="button"
-                  onClick={handleRefresh}
-                  className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] px-2.5 py-1 rounded text-xs cursor-pointer font-semibold"
+                  onClick={handleReloadCurrentScreen}
+                  className="cursor-pointer rounded border border-[#d6ddd3] bg-white px-2.5 py-1 text-xs font-semibold text-[#184c40] hover:bg-[#edf2eb]"
                 >
                   Tải lại dữ liệu
                 </button>
               </div>
             </div>
 
-            {/* Page Heading & Actions (.heading) */}
+            {/* Page Heading & Actions */}
             <div className="my-4 flex flex-wrap items-end justify-between gap-3 border-b border-[#d6ddd3] pb-2">
               <h1 className="font-heading text-[clamp(2rem,3.2vw,2.8rem)] leading-[1.1] tracking-tight">
                 {NAV_ITEMS.find((n) => n.id === page)?.label}
               </h1>
 
-              {/* Action buttons matching original app.js headingActions() */}
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex flex-wrap items-center gap-2">
                 {page === "museum" && (
                   <>
                     {role === "super_admin" && (
                       <button
                         type="button"
-                        onClick={async () => {
-                          setSelectedItemId(null)
+                        onClick={() => {
+                          setEditingItem(null)
                           setModalType("create-museum")
                         }}
-                        className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
+                        className="cursor-pointer rounded border border-[#d6ddd3] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#184c40] hover:bg-[#edf2eb]"
                       >
                         Thêm bảo tàng
                       </button>
                     )}
                     <button
                       type="button"
-                      onClick={async () => {
-                        setSelectedItemId(museumId)
+                      onClick={() => {
+                        setEditingItem(activeMuseum)
                         setModalType("edit-item")
                       }}
-                      className="bg-[#184c40] hover:bg-[#143e34] text-white px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
+                      className="cursor-pointer rounded bg-[#184c40] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#143e34]"
                     >
                       Sửa thông tin
                     </button>
@@ -324,48 +532,26 @@ export default function AdminPortalPage() {
                 )}
 
                 {page === "artifact" && (
-                  <>
-                    <button disabled title="Backend chưa có API nhập Smithsonian"
-                      type="button"
-
-                      className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                    >
-                      Nhập mẫu Smithsonian
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        setSelectedItemId(null)
-                        setModalType("edit-item")
-                      }}
-                      className="bg-[#184c40] hover:bg-[#143e34] text-white px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                    >
-                      Thêm hiện vật
-                    </button>
-                  </>
-                )}
-
-                {page === "exhibit" && (
-                  <button disabled title="Backend chưa có API triển lãm"
+                  <button
                     type="button"
-                    onClick={async () => {
-                      setSelectedItemId(null)
+                    onClick={() => {
+                      setEditingItem(null)
                       setModalType("edit-item")
                     }}
-                    className="bg-[#184c40] hover:bg-[#143e34] text-white px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
+                    className="cursor-pointer rounded bg-[#184c40] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#143e34]"
                   >
-                    Thêm triển lãm
+                    Thêm hiện vật
                   </button>
                 )}
 
                 {page === "ticket" && (
                   <button
                     type="button"
-                    onClick={async () => {
-                      setSelectedItemId(null)
+                    onClick={() => {
+                      setEditingItem(null)
                       setModalType("edit-item")
                     }}
-                    className="bg-[#184c40] hover:bg-[#143e34] text-white px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
+                    className="cursor-pointer rounded bg-[#184c40] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#143e34]"
                   >
                     Thêm loại vé
                   </button>
@@ -374,8 +560,11 @@ export default function AdminPortalPage() {
                 {page === "gate" && (
                   <button
                     type="button"
-                    onClick={() => setModalType("redeem-ticket")}
-                    className="bg-[#184c40] hover:bg-[#143e34] text-white px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
+                    onClick={() => {
+                      setRedeemPrefill("")
+                      setModalType("redeem-ticket")
+                    }}
+                    className="cursor-pointer rounded bg-[#184c40] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#143e34]"
                   >
                     Nhập mã vé
                   </button>
@@ -384,11 +573,11 @@ export default function AdminPortalPage() {
                 {page === "product" && (
                   <button
                     type="button"
-                    onClick={async () => {
-                      setSelectedItemId(null)
+                    onClick={() => {
+                      setEditingItem(null)
                       setModalType("edit-item")
                     }}
-                    className="gallery-action"
+                    className="cursor-pointer rounded bg-[#184c40] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#143e34]"
                   >
                     Thêm sản phẩm
                   </button>
@@ -398,7 +587,7 @@ export default function AdminPortalPage() {
                   <button
                     type="button"
                     onClick={() => setModalType("upload-media")}
-                    className="bg-[#184c40] hover:bg-[#143e34] text-white px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
+                    className="cursor-pointer rounded bg-[#184c40] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#143e34]"
                   >
                     Thêm tệp
                   </button>
@@ -406,1150 +595,228 @@ export default function AdminPortalPage() {
               </div>
             </div>
 
-            {/* ─────────────────────────────────────────────────────────────────
-                PAGE BODIES (matching app.js home, catalog, orders, media, report)
-            ────────────────────────────────────────────────────────────────── */}
-
-            {/* 1. TỔNG QUAN (HOME) */}
-            {page === "home" && activeMuseum && (
-              <div className="space-y-6">
-                {/* Hero block (.hero) */}
-                <section className="rounded-sm border-l-4 border-l-[#79977a] bg-[#dce6d9] p-4 text-[#143e34] sm:p-6">
-                  <small className="text-[0.72rem] font-bold tracking-[0.13em] uppercase block">
-                    {activeMuseum.fields.city || "Bảo tàng"}
-                  </small>
-                  <h2 className="my-2 font-heading text-[clamp(1.75rem,4vw,2.3rem)] leading-tight font-normal">
-                    {activeMuseum.name}
-                  </h2>
-                  <p className="text-[#53685f] text-sm">{activeMuseum.fields.address}</p>
-                </section>
-
-                {/* Section title */}
-                <h2 className="text-[1.3rem] font-bold mt-6 mb-3">Hoạt động bảo tàng</h2>
-
-                {/* KPIs grid (.kpis) */}
-                {(() => {
-                  const summary = adminStore.report(museumId, getAdminDay(-29), getAdminDay())
-                  const pendingCount = adminStore
-                    .queue(museumId)
-                    .filter((o) => o.kind === "shop" && o.status === "confirmed").length
-
-                  return (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <article className="bg-white border border-[#d6ddd3] rounded-[6px] p-4 sm:p-5">
-                        <span className="text-[#53685f] text-xs font-semibold block">Số vé đã bán · 30 ngày</span>
-                        <strong className="block font-sans lining-nums tabular-nums text-[clamp(1.45rem,2.4vw,2.35rem)] text-[#202d2a] font-normal mt-2">
-                          {summary.qty}
-                        </strong>
-                      </article>
-
-                      <article className="bg-white border border-[#d6ddd3] rounded-[6px] p-4 sm:p-5">
-                        <span className="text-[#53685f] text-xs font-semibold block">Doanh thu vé · 30 ngày</span>
-                        <strong className="block font-sans lining-nums tabular-nums text-[clamp(1.45rem,2.4vw,2.35rem)] text-[#202d2a] font-normal mt-2">
-                          {formatVND(summary.total)}
-                        </strong>
-                      </article>
-
-                      <article className="bg-white border border-[#d6ddd3] rounded-[6px] p-4 sm:p-5">
-                        <span className="text-[#53685f] text-xs font-semibold block">Đơn chờ giao</span>
-                        <strong className="block font-sans lining-nums tabular-nums text-[clamp(1.45rem,2.4vw,2.35rem)] text-[#202d2a] font-normal mt-2">
-                          {pendingCount}
-                        </strong>
-                      </article>
-                    </div>
-                  )
-                })()}
-
-                {/* Shortcuts */}
-                <h2 className="text-[1.3rem] font-bold mt-6 mb-3">Lối tắt nghiệp vụ</h2>
-                <div className="flex items-center gap-3 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() => setPage("artifact")}
-                    className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] py-3.5 px-4 rounded font-semibold text-sm cursor-pointer"
-                  >
-                    Hiện vật →
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPage("gate")}
-                    className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] py-3.5 px-4 rounded font-semibold text-sm cursor-pointer"
-                  >
-                    Soát vé →
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPage("order")}
-                    className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] py-3.5 px-4 rounded font-semibold text-sm cursor-pointer"
-                  >
-                    Đơn hàng →
-                  </button>
-                </div>
-              </div>
+            {/* Page Bodies */}
+            {page === "home" && (
+              <OverviewPage
+                museumId={museumId}
+                overview={adminStore.overviewState}
+                mode={overviewMode}
+                onModeChange={(nextMode) => setOverviewMode(nextMode)}
+                onApply={() => void adminStore.loadOverviewStats(museumId, overviewMode)}
+                onNavigate={(nextPage, opts) => navigateToPage(nextPage, opts)}
+              />
             )}
 
-            {/* 2. CATALOG MODULES (BẢO TÀNG, HIỆN VẬT, TRIỂN LÃM, LOẠI VÉ, LƯU NIỆM) */}
-            {["museum", "artifact", "exhibit", "ticket", "product"].includes(page) && (
-              <div className="space-y-3">
-                <h2 className="text-[1.3rem] font-bold mb-3">
-                  {page === "artifact"
-                    ? "Danh mục hiện vật"
-                    : page === "exhibit"
-                    ? "Lịch triển lãm"
-                    : page === "ticket"
-                    ? "Bảng giá vé"
-                    : page === "product"
-                    ? "Sản phẩm trong kho"
-                    : "Thông tin bảo tàng"}
-                </h2>
-
-                {page === "product" && (
-                  <div className="gallery-sheet mb-5 flex flex-wrap items-end justify-between gap-4 rounded-md p-4">
-                    <label className="grid w-full max-w-sm gap-1.5 text-sm font-semibold">
-                      Tìm sản phẩm
-                      <input type="search" value={productQuery} onChange={(event) => setProductQuery(event.target.value)}
-                        placeholder="Tên hoặc mã sản phẩm" className="gallery-control w-full px-3 font-normal" />
-                    </label>
-                    <p aria-live="polite" className="text-sm text-[#77531c]">{visibleCatalog.length} / {catalogRows.length} sản phẩm</p>
-                  </div>
-                )}
-                {visibleCatalog.map((item) => {
-                  const details: string[] = []
-                  if (item.fields.code) details.push(`Mã danh mục · ${item.fields.code}`)
-                  if (item.fields.period) details.push(`Niên đại · ${item.fields.period}`)
-                  if (item.fields.price) details.push(formatVND(Number(item.fields.price)))
-                  if (item.fields.stock) details.push(`Tồn kho · ${item.fields.stock}`)
-                  if (item.fields.start && item.fields.end) details.push(`${item.fields.start} đến ${item.fields.end}`)
-                  if (page === "exhibit") details.push(`${item.links.length} hiện vật`)
-                  if (item.source) details.push(item.source.code)
-
-                  return (
-                    <article
-                      key={item.id}
-                      className={cn("rounded-md p-4 flex items-center justify-between gap-4 flex-wrap", page === "product" ? "gallery-sheet" : "bg-white border border-[#d6ddd3]")}
-                    >
-                      <div className="flex-1 min-w-[140px] space-y-1">
-                        <h3 className={page === "product" ? "font-heading text-2xl text-[#08162b]" : "text-[1.06rem] font-bold text-[#202d2a]"}>{item.name}</h3>
-                        {details.length > 0 && (
-                          <p className="text-xs text-[#53685f]">{details.join("　/　")}</p>
-                        )}
-                        {item.fields.description && (
-                          <p className="text-xs text-[#53685f] line-clamp-2">{item.fields.description}</p>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        {renderPill(item.status)}
-                        {page !== "museum" && (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              setSelectedItemId(item.id)
-                              setModalType("edit-item")
-                            }}
-                            className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] py-1.5 px-3 rounded text-xs font-semibold cursor-pointer"
-                          >
-                            Chi tiết
-                          </button>
-                        )}
-                      </div>
-                    </article>
-                  )
-                })}
-
-                {!visibleCatalog.length && (
-                  <p className="p-6 border border-dashed border-[#92a598] rounded text-[#53685f] text-sm text-center">
-                    {page === "product" && productTerm ? "Không tìm thấy sản phẩm theo từ khóa." : "Chưa có bản ghi cho bảo tàng này."}
-                  </p>
-                )}
-
-                {page === "ticket" && (
-                  <p className="text-[#53685f] text-xs mt-3">Vé bảo tàng dùng các khung giờ cố định.</p>
-                )}
-              </div>
+            {(page === "museum" || page === "artifact" || page === "ticket" || page === "product") && (
+              <CatalogPageView
+                page={page}
+                museumId={museumId}
+                store={adminStore}
+                productQuery={productQuery}
+                outOfStockOnly={outOfStockOnly}
+                productPage={productPage}
+                onProductQueryChange={setProductQuery}
+                onOutOfStockChange={setOutOfStockOnly}
+                onProductPageChange={setProductPage}
+                onEditItem={(item) => {
+                  setEditingItem(item)
+                  setModalType("edit-item")
+                }}
+                onNotice={showNotice}
+              />
             )}
 
-            {/* 3. SOÁT VÉ (GATE) & ĐƠN HÀNG (ORDER) */}
-            {(page === "gate" || page === "order") && (
-              <div className="space-y-4">
-                {page === "order" && (
-                  <div className="gallery-on-dark rounded-md border border-[#d4af37]/25 bg-[#08162b] p-5 text-[#f7f4ec] sm:p-7">
-                    <p className="gallery-kicker">Cửa hàng bảo tàng</p>
-                    <h2 className="mt-3 font-heading text-4xl">Đơn lưu niệm</h2>
-                  </div>
-                )}
-                {/* Tools bar */}
-                <div className="flex items-end gap-3 flex-wrap mb-4">
-                  <label className="grid gap-1 text-xs font-semibold text-[#53685f]">
-                    <span>Trạng thái</span>
-                    <select
-                      value={filter}
-                      onChange={(e) => setFilter(e.target.value)}
-                      className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-xs text-[#202d2a]"
-                    >
-                      <option value="">Tất cả</option>
-                      {page === "gate" ? (
-                        <>
-                          <option value="confirmed">Đã xác nhận</option>
-                          <option value="used">Đã sử dụng</option>
-                          <option value="pending">Chờ thanh toán</option>
-                          <option value="cancelled">Đã hủy</option>
-                        </>
-                      ) : (
-                        <>
-                          <option value="confirmed">Đã xác nhận</option>
-                          <option value="shipped">Đang giao</option>
-                          <option value="completed">Đã giao</option>
-                          <option value="cancelled">Đã hủy</option>
-                          <option value="pending">Chờ thanh toán</option>
-                        </>
-                      )}
-                    </select>
-                  </label>
-
-                  {page === "gate" && (
-                    <label className="grid gap-1 text-xs font-semibold text-[#53685f]">
-                      <span>Ngày tham quan</span>
-                      <input
-                        type="date"
-                        value={visitFilter}
-                        onChange={(e) => setVisitFilter(e.target.value)}
-                        className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-xs text-[#202d2a]"
-                      />
-                    </label>
-                  )}
-                </div>
-
-                {/* Orders rows */}
-                {adminStore
-                  .queue(museumId)
-                  .filter(
-                    (o) =>
-                      o.kind === (page === "gate" ? "ticket" : "shop") &&
-                      (!filter || o.status === filter) &&
-                      (page !== "gate" || !visitFilter || o.visit === visitFilter)
-                  )
-                  .map((o) => (
-                    <article
-                      key={o.id}
-                      className="bg-white border border-[#d6ddd3] rounded-[6px] p-3.5 sm:p-4 flex items-center justify-between gap-4 flex-wrap"
-                    >
-                      <div className="flex-1 min-w-[140px] space-y-1">
-                        <h3 className="text-[1.06rem] font-bold text-[#202d2a]">{o.code || o.id}</h3>
-                        <p className="text-xs text-[#53685f]">
-                          {page === "gate" ? `${o.visit} · ${o.slot}` : o.label} · {formatVND(Number(o.total))}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        {renderPill(o.status)}
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            try {
-                              await adminStore.details(museumId, o.id)
-                              setSelectedItemId(o.id)
-                              setModalType("order-detail")
-                            } catch (error) {
-                              showNotice(error instanceof Error ? error.message : "Cannot load order details.")
-                            }
-                          }}
-                          className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] py-1.5 px-3 rounded text-xs font-semibold cursor-pointer"
-                        >
-                          Chi tiết
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-
-                {!adminStore
-                  .queue(museumId)
-                  .some(
-                    (o) =>
-                      o.kind === (page === "gate" ? "ticket" : "shop") &&
-                      (!filter || o.status === filter) &&
-                      (page !== "gate" || !visitFilter || o.visit === visitFilter)
-                  ) && (
-                  <p className="p-6 border border-dashed border-[#92a598] rounded text-[#53685f] text-sm text-center">
-                    Không có đơn phù hợp.
-                  </p>
-                )}
-              </div>
+            {page === "gate" && (
+              <GatePageView
+                museumId={museumId}
+                gateState={adminStore.gateOrdersState}
+                visitDate={gateVisitDate}
+                statusFilter={gateStatusFilter}
+                onVisitDateChange={(nextDate) => {
+                  setGateVisitDate(nextDate)
+                  setGateOffset(0)
+                }}
+                onStatusFilterChange={(nextStatus) => {
+                  setGateStatusFilter(nextStatus)
+                  setGateOffset(0)
+                }}
+                onPageChange={(nextOffset) => setGateOffset(nextOffset)}
+                onRetry={() =>
+                  void adminStore.loadTicketOrders(museumId, {
+                    visitDate: gateVisitDate,
+                    status: gateStatusFilter,
+                    limit: 20,
+                    offset: gateOffset,
+                  })
+                }
+                onOpenDetail={(order) => void handleOpenOrderDetail(order)}
+                onOpenRedeem={(prefill) => {
+                  setRedeemPrefill(prefill ?? "")
+                  setModalType("redeem-ticket")
+                }}
+              />
             )}
 
-            {/* 4. THƯ VIỆN MEDIA */}
+            {page === "order" && (
+              <OrdersPageView
+                museumId={museumId}
+                ordersState={adminStore.shopOrdersState}
+                statusFilter={shopStatusFilter}
+                onStatusFilterChange={(nextStatus) => {
+                  setShopStatusFilter(nextStatus)
+                  setShopOffset(0)
+                }}
+                onPageChange={(nextOffset) => setShopOffset(nextOffset)}
+                onRetry={() =>
+                  void adminStore.loadShopOrders(museumId, {
+                    status: shopStatusFilter,
+                    limit: 20,
+                    offset: shopOffset,
+                  })
+                }
+                onOpenDetail={(order) => void handleOpenOrderDetail(order)}
+              />
+            )}
+
             {page === "media" && (
-              <div className="space-y-4">
-                <p className="text-[#53685f] text-xs">Ảnh và video gắn với hiện vật hoặc sản phẩm của bảo tàng.</p>
-
-                {adminStore.loadingMedia && (
-                  <p className="p-4 bg-white border border-[#d6ddd3] rounded text-[#53685f] text-sm" role="status">
-                    Đang tải thư viện media từ bảo tàng…
-                  </p>
-                )}
-
-                {adminStore.media(museumId).map((a) => {
-                  const targetName = adminStore.items.find((x) => x.id === a.target)?.name || a.target
-                  return (
-                    <article
-                      key={a.id}
-                      className="bg-white border border-[#d6ddd3] rounded-[6px] p-3.5 sm:p-4 flex items-center justify-between gap-4 flex-wrap"
-                    >
-                      <div className="flex items-center gap-3.5 flex-1 min-w-[180px]">
-                        <div className="w-14 h-14 shrink-0 rounded border border-[#d6ddd3] bg-[#edf2eb] overflow-hidden flex items-center justify-center">
-                          {a.mime.startsWith("image/") ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={a.url} alt="" className="w-full h-full object-contain" />
-                          ) : (
-                            <span className="text-[10px] font-mono uppercase text-[#184c40]">Video</span>
-                          )}
-                        </div>
-                        <div className="min-w-0 space-y-1">
-                          <h3 className="text-[1.06rem] font-bold text-[#202d2a] truncate">{a.name}</h3>
-                          <p className="text-xs text-[#53685f] truncate">
-                            {targetName} · Thứ tự {a.sequence} {a.primary ? "· Tệp chính" : ""}
-                          </p>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          setSelectedItemId(a.id)
-                          setModalType("asset-detail")
-                        }}
-                        className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] py-1.5 px-3 rounded text-xs font-semibold cursor-pointer"
-                      >
-                        Xem tệp
-                      </button>
-                    </article>
-                  )
-                })}
-
-                {!adminStore.loadingMedia && !adminStore.media(museumId).length && (
-                  <p className="p-6 border border-dashed border-[#92a598] rounded text-[#53685f] text-sm text-center">
-                    Thư viện đang trống. Chọn Thêm tệp để tải ảnh/video lên bảo tàng.
-                  </p>
-                )}
-              </div>
+              <MediaPageView
+                museumId={museumId}
+                store={adminStore}
+                mediaState={adminStore.mediaState}
+                entityType={mediaEntityType}
+                entityId={mediaEntityId}
+                onEntityTypeChange={(nextType) => {
+                  setMediaEntityType(nextType)
+                  setMediaEntityId("")
+                  setMediaOffset(0)
+                }}
+                onClearEntityId={() => {
+                  setMediaEntityId("")
+                  setMediaOffset(0)
+                }}
+                onPageChange={(nextOffset) => setMediaOffset(nextOffset)}
+                onRetry={() =>
+                  void adminStore.loadMedia(museumId, {
+                    entityType: mediaEntityType,
+                    entityId: mediaEntityId,
+                    limit: 24,
+                    offset: mediaOffset,
+                  })
+                }
+                onSelectAsset={(asset) => {
+                  setSelectedAsset(asset)
+                  setModalType("asset-detail")
+                }}
+              />
             )}
 
-            {/* 5. THỐNG KÊ (REPORT) */}
             {page === "report" && (
-              <div className="space-y-5">
-                {/* Tools form */}
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault()
-                    // Triggers re-render
-                    setVersion((v) => v + 1)
-                  }}
-                  className="flex items-end gap-3 flex-wrap"
-                >
-                  <label className="grid gap-1 text-xs font-semibold text-[#53685f]">
-                    <span>Từ ngày</span>
-                    <input
-                      type="date"
-                      value={reportFrom}
-                      onChange={(e) => setReportFrom(e.target.value)}
-                      required
-                      className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-xs text-[#202d2a]"
-                    />
-                  </label>
-
-                  <label className="grid gap-1 text-xs font-semibold text-[#53685f]">
-                    <span>Đến ngày</span>
-                    <input
-                      type="date"
-                      value={reportTo}
-                      onChange={(e) => setReportTo(e.target.value)}
-                      required
-                      className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-xs text-[#202d2a]"
-                    />
-                  </label>
-
-                  <button
-                    type="submit"
-                    className="bg-[#184c40] hover:bg-[#143e34] text-white px-4 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                  >
-                    Áp dụng
-                  </button>
-                </form>
-
-                <p className="text-[#53685f] text-xs">
-                  Doanh thu vé mô phỏng theo ngày thanh toán, gồm giao dịch đã thu tiền.
-                </p>
-
-                {(() => {
-                  let r = { rows: [] as ConnectedOrder[], qty: 0, total: 0 }
-                  try {
-                    r = adminStore.report(museumId, reportFrom, reportTo)
-                  } catch (err: unknown) {
-                    return (
-                      <p className="p-4 bg-[#fee2e2] text-[#991b1b] rounded text-xs">
-                        {err instanceof Error ? err.message : String(err)}
-                      </p>
-                    )
-                  }
-
-                  const daily = new Map<string, [number, number]>()
-                  for (const o of r.rows) {
-                    const v = daily.get(o.date) || [0, 0]
-                    v[0] += o.qty
-                    v[1] += Number(o.total)
-                    daily.set(o.date, v)
-                  }
-                  const maxVal = Math.max(1, ...Array.from(daily.values()).map((v) => v[0]))
-
-                  return (
-                    <>
-                      {/* KPIs */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
-                        <article className="bg-white border border-[#d6ddd3] rounded-[6px] p-4 sm:p-5">
-                          <span className="text-[#53685f] text-xs font-semibold block">Vé đã bán</span>
-                          <strong className="block font-sans lining-nums tabular-nums text-[clamp(1.45rem,2.4vw,2.35rem)] text-[#202d2a] font-normal mt-2">
-                            {r.qty}
-                          </strong>
-                        </article>
-                        <article className="bg-white border border-[#d6ddd3] rounded-[6px] p-4 sm:p-5">
-                          <span className="text-[#53685f] text-xs font-semibold block">Doanh thu vé</span>
-                          <strong className="block font-sans lining-nums tabular-nums text-[clamp(1.45rem,2.4vw,2.35rem)] text-[#202d2a] font-normal mt-2">
-                            {formatVND(r.total)}
-                          </strong>
-                        </article>
-                      </div>
-
-                      {/* Daily breakdown table */}
-                      {daily.size > 0 ? (
-                        <div className="bg-white border border-[#d6ddd3] rounded-[6px] p-4 sm:p-5 overflow-x-auto">
-                          <table className="w-full text-xs text-left border-collapse">
-                            <thead>
-                              <tr className="border-b border-[#d6ddd3] text-[#53685f]">
-                                <th className="py-2.5 px-3">Ngày</th>
-                                <th className="py-2.5 px-3">Số vé</th>
-                                <th className="py-2.5 px-3">Doanh thu</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {Array.from(daily.entries())
-                                .sort((a, b) => a[0].localeCompare(b[0]))
-                                .map(([d, v]) => (
-                                  <tr key={d} className="border-b border-[#d6ddd3]/60">
-                                    <td className="py-2.5 px-3 font-mono font-medium">{d}</td>
-                                    <td className="py-2.5 px-3">
-                                      <div className="flex items-center gap-2">
-                                        <span className="font-mono w-6">{v[0]}</span>
-                                        <div
-                                          className="bg-[#51836e] h-[9px] min-w-[3px] rounded-sm"
-                                          style={{ width: `${Math.round((100 * v[0]) / maxVal)}px` }}
-                                        />
-                                      </div>
-                                    </td>
-                                    <td className="py-2.5 px-3 font-mono font-semibold">{formatVND(v[1])}</td>
-                                  </tr>
-                                ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      ) : (
-                        <p className="p-6 border border-dashed border-[#92a598] rounded text-[#53685f] text-sm text-center">
-                          Chưa có giao dịch trong khoảng này.
-                        </p>
-                      )}
-                    </>
-                  )
-                })()}
-              </div>
+              <ReportPageView
+                museumId={museumId}
+                reportState={adminStore.reportState}
+                from={reportFrom}
+                to={reportTo}
+                onFromChange={setReportFrom}
+                onToChange={setReportTo}
+                onApply={() => void adminStore.loadReportStats(museumId, reportFrom, reportTo)}
+              />
             )}
           </div>
 
-          {/* Footer note */}
           <div className="mt-8 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#d6ddd3] pt-4 text-xs text-[#53685f]">
-            <span>SOTA Admin </span>
+            <span>SOTA Admin</span>
             <span>Múi giờ Asia/Ho_Chi_Minh (UTC+7)</span>
           </div>
         </section>
       </div>
 
-      {/* ───────────────────────────────────────────────────────────────────────
-          DIALOGS / MODALS (matching dialog#editor in style.css & app.js)
-      ──────────────────────────────────────────────────────────────────────── */}
-
-      {/* MODAL: CHỈNH SỬA / THÊM BẢN GHI (EDIT ITEM) */}
+      {/* Modals */}
       {(modalType === "edit-item" || modalType === "create-museum") && (
-        <div className="fixed inset-0 z-50 bg-[#162b25]/50 flex items-center justify-center p-4">
-          {(() => {
-            const kind: AdminKind = modalType === "create-museum" ? "museum" : (page as AdminKind)
-            const item = selectedItemId ? adminStore.list(museumId, kind).find((x) => x.id === selectedItemId) : null
-            const isEditing = Boolean(item)
-
-            return (
-              <div className="max-h-full w-full max-w-[520px] overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
-                <h2 className="font-heading text-[1.85rem] leading-tight mb-4 font-normal">
-                  {isEditing ? "Chỉnh sửa " : "Thêm "}
-                  {kind === "museum"
-                    ? "bảo tàng"
-                    : kind === "artifact"
-                    ? "hiện vật"
-                    : kind === "exhibit"
-                    ? "triển lãm"
-                    : kind === "ticket"
-                    ? "loại vé"
-                    : "sản phẩm"}
-                </h2>
-
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault()
-                    setModalError(null)
-                    const f = new FormData(e.currentTarget)
-                    const name = String(f.get("name") || "").trim()
-                    const status = String(f.get("status") || "draft")
-                    const fields: Record<string, string> = {}
-
-                    if (kind === "museum") {
-                      fields.slug = String(f.get("slug") || "").trim()
-                      fields.city = String(f.get("city") || "").trim()
-                      fields.address = String(f.get("address") || "").trim()
-                      fields.description = String(f.get("description") || "").trim()
-                    } else if (kind === "artifact") {
-                      fields.code = String(f.get("code") || "").trim()
-                      fields.period = String(f.get("period") || "").trim()
-                      fields.description = String(f.get("description") || "").trim()
-                    } else if (kind === "exhibit") {
-                      fields.start = String(f.get("start") || "").trim()
-                      fields.end = String(f.get("end") || "").trim()
-                      fields.description = String(f.get("description") || "").trim()
-                    } else if (kind === "ticket") {
-                      fields.price = String(f.get("price") || "").trim()
-                      fields.description = String(f.get("description") || "").trim()
-                    } else if (kind === "product") {
-                      fields.code = String(f.get("code") || "").trim()
-                      fields.price = String(f.get("price") || "").trim()
-                      fields.stock = String(f.get("stock") || "").trim()
-                      fields.description = String(f.get("description") || "").trim()
-                    }
-
-
-
-                    try {
-                      await adminStore.save(
-                        museumId,
-                        kind,
-                        item ? item.id : "",
-                        name,
-                        status,
-                        fields
-                      )
-
-                      setVersion((v) => v + 1)
-                      setModalType(null)
-                      showNotice(`Đã lưu ${name}.`)
-                    } catch (err: unknown) {
-                      setModalError(err instanceof Error ? err.message : String(err))
-                    }
-                  }}
-                  className="grid gap-3.5 text-xs"
-                >
-                  <label className="grid gap-1 font-semibold text-[0.91rem]">
-                    Tên
-                    <input
-                      name="name"
-                      type="text"
-                      required
-                      maxLength={160}
-                      defaultValue={item?.name || ""}
-                      className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm"
-                    />
-                  </label>
-
-                  {kind === "museum" && (
-                    <>
-                      <label className="grid gap-1 font-semibold text-[0.91rem]">
-                        Slug
-                        <input
-                          name="slug"
-                          type="text"
-                          required
-                          defaultValue={item?.fields.slug || ""}
-                          className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm font-mono"
-                        />
-                      </label>
-                      <label className="grid gap-1 font-semibold text-[0.91rem]">
-                        Thành phố
-                        <input
-                          name="city"
-                          type="text"
-                          defaultValue={item?.fields.city || ""}
-                          className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm"
-                        />
-                      </label>
-                      <label className="grid gap-1 font-semibold text-[0.91rem]">
-                        Địa chỉ
-                        <input
-                          name="address"
-                          type="text"
-                          defaultValue={item?.fields.address || ""}
-                          className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm"
-                        />
-                      </label>
-                    </>
-                  )}
-
-                  {kind === "artifact" && (
-                    <>
-                      <label className="grid gap-1 font-semibold text-[0.91rem]">
-                        Mã danh mục
-                        <input
-                          name="code"
-                          type="text"
-                          defaultValue={item?.fields.code || ""}
-                          className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm font-mono"
-                        />
-                      </label>
-                      <label className="grid gap-1 font-semibold text-[0.91rem]">
-                        Niên đại
-                        <input
-                          name="period"
-                          type="text"
-                          defaultValue={item?.fields.period || ""}
-                          className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm"
-                        />
-                      </label>
-                    </>
-                  )}
-
-                  {kind === "exhibit" && (
-                    <>
-                      <div className="grid grid-cols-2 gap-3">
-                        <label className="grid gap-1 font-semibold text-[0.91rem]">
-                          Ngày bắt đầu
-                          <input
-                            name="start"
-                            type="date"
-                            required
-                            defaultValue={item?.fields.start || getAdminDay()}
-                            className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm"
-                          />
-                        </label>
-                        <label className="grid gap-1 font-semibold text-[0.91rem]">
-                          Ngày kết thúc
-                          <input
-                            name="end"
-                            type="date"
-                            required
-                            defaultValue={item?.fields.end || getAdminDay(30)}
-                            className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm"
-                          />
-                        </label>
-                      </div>
-
-                      <fieldset className="border border-[#d6ddd3] rounded p-3 bg-white">
-                        <legend className="text-xs font-semibold px-1 text-[#53685f]">Hiện vật liên kết</legend>
-                        <div className="max-h-32 overflow-y-auto space-y-1 mt-1">
-                          {adminStore
-                            .list(museumId, "artifact")
-                            .filter((a) => a.status === "published" || item?.links.includes(a.id))
-                            .map((art) => (
-                              <label key={art.id} className="flex items-center gap-2 cursor-pointer text-xs">
-                                <input
-                                  type="checkbox"
-                                  name="links"
-                                  value={art.id}
-                                  defaultChecked={item?.links.includes(art.id)}
-                                  className="w-4 h-4"
-                                />
-                                <span>{art.name} ({art.fields.code || art.id})</span>
-                              </label>
-                            ))}
-                          {!adminStore.list(museumId, "artifact").length && (
-                            <span className="text-[#53685f] text-xs">Chưa có hiện vật đã xuất bản.</span>
-                          )}
-                        </div>
-                      </fieldset>
-                    </>
-                  )}
-
-                  {kind === "ticket" && (
-                    <label className="grid gap-1 font-semibold text-[0.91rem]">
-                      Giá (VND)
-                      <input
-                        name="price"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        required
-                        defaultValue={item?.fields.price || "60000"}
-                        className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm font-mono"
-                      />
-                    </label>
-                  )}
-
-                  {kind === "product" && (
-                    <>
-                      <label className="grid gap-1 font-semibold text-[0.91rem]">
-                        Mã danh mục (SKU)
-                        <input
-                          name="code"
-                          type="text"
-                          required
-                          defaultValue={item?.fields.code || ""}
-                          className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm font-mono"
-                        />
-                      </label>
-                      <div className="grid grid-cols-2 gap-3">
-                        <label className="grid gap-1 font-semibold text-[0.91rem]">
-                          Giá (VND)
-                          <input
-                            name="price"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            required
-                            defaultValue={item?.fields.price || "45000"}
-                            className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm font-mono"
-                          />
-                        </label>
-                        <label className="grid gap-1 font-semibold text-[0.91rem]">
-                          Tồn kho
-                          <input
-                            name="stock"
-                            type="number"
-                            min="0"
-                            step="1"
-                            required
-                            defaultValue={item?.fields.stock || "10"}
-                            className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm font-mono"
-                          />
-                        </label>
-                      </div>
-                    </>
-                  )}
-
-                  <label className="grid gap-1 font-semibold text-[0.91rem]">
-                    Mô tả
-                    <textarea
-                      name="description"
-                      rows={2}
-                      defaultValue={item?.fields.description || ""}
-                      className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm resize-y"
-                    />
-                  </label>
-
-                  <label className="grid gap-1 font-semibold text-[0.91rem]">
-                    Trạng thái
-                    <select
-                      name="status"
-                      defaultValue={item?.status || (kind === "ticket" ? "available" : "published")}
-                      className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm"
-                    >
-                      {kind === "ticket" ? (
-                        <>
-                          <option value="available">Đang bán</option>
-                          <option value="unavailable">Ngừng bán</option>
-                        </>
-                      ) : (
-                        <>
-                          <option value="published">Đã xuất bản</option>
-                          <option value="draft">Bản nháp</option>
-                          <option value="archived">Đã lưu trữ</option>
-                        </>
-                      )}
-                    </select>
-                  </label>
-
-                  {item?.source && (
-                    <p className="text-[#53685f] text-xs leading-relaxed p-2.5 bg-[#edf2eb] rounded border border-[#d6ddd3]">
-                      Nguồn mẫu Smithsonian · {item.source.code} · {item.source.rights}
-                      <br />
-                      {item.source.url}
-                    </p>
-                  )}
-
-                  {modalError && (
-                    <div id="form-error" className="text-[#9c3026] text-xs font-semibold">
-                      {modalError}
-                    </div>
-                  )}
-
-                  <footer className="flex items-center justify-end gap-2 pt-3 border-t border-[#d6ddd3]">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        setModalType(null)
-                        setModalError(null)
-                      }}
-                      className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                    >
-                      Đóng
-                    </button>
-                    <button
-                      type="submit"
-                      className="bg-[#184c40] hover:bg-[#143e34] text-white px-4 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                    >
-                      Lưu
-                    </button>
-                  </footer>
-                </form>
-              </div>
-            )
-          })()}
-        </div>
+        <ItemEditorModal
+          kind={modalType === "create-museum" ? "museum" : (page as Exclude<AdminKind, "exhibit">)}
+          museumId={museumId}
+          item={modalType === "create-museum" ? null : editingItem}
+          store={adminStore}
+          onClose={() => {
+            setModalType(null)
+            setEditingItem(null)
+          }}
+          onSaved={(savedName) => {
+            setModalType(null)
+            setEditingItem(null)
+            showNotice(`Đã lưu ${savedName}.`)
+          }}
+          onOpenMediaForEntity={(entityType, entityId) => {
+            navigateToPage("media", { mediaType: entityType, mediaEntityId: entityId })
+          }}
+        />
       )}
 
-      {/* MODAL: SOÁT VÉ VÀO CỬA */}
       {modalType === "redeem-ticket" && (
-        <div className="fixed inset-0 z-50 bg-[#162b25]/50 flex items-center justify-center p-4">
-          <div className="max-h-full w-full max-w-[520px] overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
-            <h2 className="font-heading text-[1.85rem] leading-tight mb-3 font-normal">Soát vé vào cửa</h2>
-
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault()
-                const fd = new FormData(e.currentTarget)
-                const code = String(fd.get("code") || "").trim()
-                try {
-                  await adminStore.redeem(museumId, code)
-                  setVersion((v) => v + 1)
-                  setModalType(null)
-                  showNotice("Đã ghi nhận vào cửa.")
-                } catch (err: unknown) {
-                  setModalError(err instanceof Error ? err.message : String(err))
-                }
-              }}
-              className="grid gap-3.5"
-            >
-              <label className="grid gap-1 font-semibold text-[0.91rem]">
-                Mã vào cửa
-                <input
-                  name="code"
-                  type="text"
-                  required
-                  placeholder="SOTA-101"
-                  className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm font-mono uppercase"
-                />
-              </label>
-
-              {modalError && (
-                <div className="text-[#9c3026] text-xs font-semibold">{modalError}</div>
-              )}
-
-              <footer className="flex items-center justify-end gap-2 pt-3 border-t border-[#d6ddd3]">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    setModalType(null)
-                    setModalError(null)
-                  }}
-                  className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                >
-                  Đóng
-                </button>
-                <button
-                  type="submit"
-                  className="bg-[#184c40] hover:bg-[#143e34] text-white px-4 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                >
-                  Xác nhận vào cửa
-                </button>
-              </footer>
-            </form>
-          </div>
-        </div>
+        <RedeemTicketModal
+          museumId={museumId}
+          initialCode={redeemPrefill}
+          store={adminStore}
+          onClose={() => setModalType(null)}
+          onRedeemed={(res) => {
+            setModalType(null)
+            const timeLabel = res.usedAt ? ` lúc ${formatVietnamDateTime(res.usedAt)}` : ""
+            showNotice(`Đã ghi nhận vào cửa (${res.entryCode})${timeLabel}.`)
+          }}
+        />
       )}
 
-      {/* MODAL: CHI TIẾT ĐƠN HÀNG & THAO TÁC (matching detail() in app.js) */}
-      {modalType === "order-detail" && selectedItemId && (
-        <div className="fixed inset-0 z-50 bg-[#162b25]/50 flex items-center justify-center p-4">
-          {(() => {
-            const o = adminStore.queue(museumId).find((x) => x.id === selectedItemId)
-            if (!o) return null
-
-            const canCancel = o.status === "confirmed" && (o.kind === "shop" || o.visit > getAdminDay())
-            const next =
-              o.kind === "shop" && o.paid
-                ? (({ confirmed: "shipped", shipped: "completed" } as Record<string, string>)[o.status] || "")
-                : ""
-
-            return (
-              <div className="max-h-full w-full max-w-[520px] space-y-3 overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
-                <h2 className="font-heading text-[1.85rem] leading-tight font-normal">{o.id}</h2>
-
-                <div>{renderPill(o.status)}</div>
-
-                <div className="text-sm space-y-1 text-[#202d2a]">
-                  <p>
-                    {o.lines.map((line, index) => (
-                      <span className="block" key={index}>{line.name} × {line.quantity} · {formatVND(Number(line.price))} = {formatVND(Number(line.total))}</span>
-                    ))}
-                  </p>
-                  {o.kind === "ticket" ? (
-                    <p className="text-[#53685f]">Ngày tham quan · {o.visit} {o.slot}</p>
-                  ) : (
-                    <p className="text-[#53685f]">Phí giao hàng · {formatVND(o.fee)}</p>
-                  )}
-                  <p className="font-semibold">
-                    {o.paid ? "Đã thanh toán mô phỏng" : "Chưa thanh toán"} · {formatVND(Number(o.total))}
-                  </p>
-                  {o.invoiceNumber && <p className="text-xs text-[#53685f]">Hóa đơn chỉ đọc · {o.invoiceNumber}</p>}
-                  {o.shipping && <p>{o.shipping}</p>}
-                  {o.usedAt && (
-                    <p className="text-xs text-[#184c40] font-medium">
-                      Đã soát · {new Date(o.usedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
-                    </p>
-                  )}
-                </div>
-
-                {modalError && (
-                  <div className="text-[#9c3026] text-xs font-semibold">{modalError}</div>
-                )}
-
-                <div className="flex items-center justify-between gap-2 pt-4 border-t border-[#d6ddd3] flex-wrap">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      setModalType(null)
-                      setModalError(null)
-                    }}
-                    className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                  >
-                    Đóng
-                  </button>
-
-                  <div className="flex items-center gap-2">
-                    {canCancel && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          try {
-                            await adminStore.advance(museumId, o.id, "cancelled")
-                            setVersion((v) => v + 1)
-                            setModalType(null)
-                            showNotice("Đã cập nhật đơn.")
-                          } catch (err: unknown) {
-                            setModalError(err instanceof Error ? err.message : String(err))
-                          }
-                        }}
-                        className="bg-white hover:bg-[#fee2e2] text-[#991b1b] border border-[#fecaca] px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                      >
-                        Hủy đơn
-                      </button>
-                    )}
-
-                    {next && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          try {
-                            await adminStore.advance(museumId, o.id, next)
-                            setVersion((v) => v + 1)
-                            setModalType(null)
-                            showNotice("Đã cập nhật đơn.")
-                          } catch (err: unknown) {
-                            setModalError(err instanceof Error ? err.message : String(err))
-                          }
-                        }}
-                        className="bg-[#184c40] hover:bg-[#143e34] text-white px-4 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                      >
-                        Chuyển sang {ADMIN_STATUS_LABELS[next]}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )
-          })()}
-        </div>
+      {modalType === "order-detail" && detailOrder && (
+        <OrderDetailModal
+          museumId={museumId}
+          order={detailOrder}
+          store={adminStore}
+          onClose={() => {
+            setModalType(null)
+            setDetailOrder(null)
+          }}
+          onUpdated={(msg) => {
+            setModalType(null)
+            setDetailOrder(null)
+            showNotice(msg)
+          }}
+          onRefreshOrder={(latest) => setDetailOrder(latest)}
+        />
       )}
 
-      {/* MODAL: THÊM TỆP MEDIA MÔ PHỎNG */}
       {modalType === "upload-media" && (
-        <div className="fixed inset-0 z-50 bg-[#162b25]/50 flex items-center justify-center p-4">
-          <div className="max-h-full w-full max-w-[520px] overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
-            <h2 className="font-heading text-[1.85rem] leading-tight mb-2 font-normal">Thêm tệp</h2>
-
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault()
-                const fd = new FormData(e.currentTarget)
-                const target = String(fd.get("target") || "")
-                const file = fd.get("file") as File
-                try {
-                  await adminStore.upload(museumId, target, file)
-                  setVersion((v) => v + 1)
-                  setModalType(null)
-                  showNotice("Đã thêm tệp.")
-                } catch (err: unknown) {
-                  setModalError(err instanceof Error ? err.message : String(err))
-                }
-              }}
-              className="grid gap-3.5 text-xs"
-            >
-              <label className="grid gap-1 font-semibold text-[0.91rem]">
-                Đối tượng
-                <select
-                  name="target"
-                  className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm"
-                  required
-                >
-                  {adminStore
-                    .list(museumId, "artifact")
-                    .concat(adminStore.list(museumId, "product"))
-                    .map((x) => (
-                      <option key={x.id} value={x.id}>
-                        {x.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-
-              <label className="grid gap-1 font-semibold text-[0.91rem]">
-                Ảnh hoặc video
-                <input
-                  name="file"
-                  type="file"
-                  required
-                  accept=".jpg,.jpeg,.png,.webp,.mp4,.webm"
-                  className="border border-[#a8b6aa] rounded p-2 bg-white text-xs"
-                />
-              </label>
-
-              <p className="text-[#53685f] text-xs">
-                Ảnh tối đa 10 MB, video tối đa 10 MB. Tệp được tải lên qua Express.
-              </p>
-
-              {modalError && (
-                <div className="text-[#9c3026] text-xs font-semibold">{modalError}</div>
-              )}
-
-              <footer className="flex items-center justify-end gap-2 pt-3 border-t border-[#d6ddd3]">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    setModalType(null)
-                    setModalError(null)
-                  }}
-                  className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                >
-                  Đóng
-                </button>
-                <button
-                  type="submit"
-                  className="bg-[#184c40] hover:bg-[#143e34] text-white px-4 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                >
-                  Thêm tệp
-                </button>
-              </footer>
-            </form>
-          </div>
-        </div>
+        <UploadMediaModal
+          museumId={museumId}
+          initialEntityId={mediaEntityId}
+          store={adminStore}
+          onClose={() => setModalType(null)}
+          onUploaded={() => {
+            setModalType(null)
+            showNotice("Đã thêm tệp.")
+          }}
+        />
       )}
 
-      {/* MODAL: XEM VÀ CHỈNH SỬA MEDIA ASSET */}
-      {modalType === "asset-detail" && selectedItemId && (
-        <div className="fixed inset-0 z-50 bg-[#162b25]/50 flex items-center justify-center p-4">
-          {(() => {
-            const a = adminStore.media(museumId).find((x) => x.id === selectedItemId)
-            if (!a) return null
-
-            return (
-              <div className="max-h-full w-full max-w-[520px] space-y-3 overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
-                <h2 className="font-heading text-[1.85rem] leading-tight font-normal">{a.name}</h2>
-
-                <div className="max-h-[45vh] overflow-hidden flex items-center justify-center bg-[#edf2eb] rounded border border-[#d6ddd3]">
-                  {a.mime.startsWith("image/") ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={a.url} alt={a.name} className="max-w-full max-h-[45vh] object-contain" />
-                  ) : (
-                    <video src={a.url} controls className="max-w-full max-h-[45vh]" />
-                  )}
-                </div>
-
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault()
-                    const fd = new FormData(e.currentTarget)
-                    const seq = Number(fd.get("sequence"))
-                    const isPrimary = fd.has("primary")
-                    try {
-                      await adminStore.updateMedia(museumId, a.id, seq, isPrimary)
-                      setVersion((v) => v + 1)
-                      setModalType(null)
-                      showNotice("Đã lưu tệp.")
-                    } catch (err: unknown) {
-                      setModalError(err instanceof Error ? err.message : String(err))
-                    }
-                  }}
-                  className="grid gap-3 text-xs"
-                >
-                  <label className="grid gap-1 font-semibold text-[0.91rem]">
-                    Thứ tự
-                    <input
-                      name="sequence"
-                      type="number"
-                      min="0"
-                      step="1"
-                      required
-                      defaultValue={a.sequence}
-                      className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-sm font-mono"
-                    />
-                  </label>
-
-                  <label className="flex items-center gap-2 cursor-pointer text-sm font-semibold">
-                    <input
-                      name="primary"
-                      type="checkbox"
-                      defaultChecked={a.primary}
-                      className="w-4.5 h-4.5"
-                    />
-                    <span>Tệp chính</span>
-                  </label>
-
-                  {modalError && (
-                    <div className="text-[#9c3026] text-xs font-semibold">{modalError}</div>
-                  )}
-
-                  <footer className="flex items-center justify-between gap-2 pt-3 border-t border-[#d6ddd3]">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          await adminStore.removeMedia(museumId, a.id)
-                          setVersion((v) => v + 1)
-                          setModalType(null)
-                          showNotice("Đã xóa tệp.")
-                        } catch (err: unknown) {
-                          setModalError(err instanceof Error ? err.message : String(err))
-                        }
-                      }}
-                      className="bg-white hover:bg-[#fee2e2] text-[#991b1b] border border-[#fecaca] px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                    >
-                      Xóa tệp
-                    </button>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          setModalType(null)
-                          setModalError(null)
-                        }}
-                        className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                      >
-                        Đóng
-                      </button>
-                      <button
-                        type="submit"
-                        className="bg-[#184c40] hover:bg-[#143e34] text-white px-4 py-1.5 rounded text-xs font-semibold cursor-pointer"
-                      >
-                        Lưu
-                      </button>
-                    </div>
-                  </footer>
-                </form>
-              </div>
-            )
-          })()}
-        </div>
+      {modalType === "asset-detail" && selectedAsset && (
+        <AssetDetailModal
+          museumId={museumId}
+          asset={selectedAsset}
+          store={adminStore}
+          onClose={() => {
+            setModalType(null)
+            setSelectedAsset(null)
+          }}
+          onUpdated={() => {
+            setModalType(null)
+            setSelectedAsset(null)
+            showNotice("Đã lưu tệp.")
+          }}
+          onDeleted={() => {
+            setModalType(null)
+            setSelectedAsset(null)
+            showNotice("Đã xóa tệp.")
+          }}
+        />
       )}
     </div>
   )
