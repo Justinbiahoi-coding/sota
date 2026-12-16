@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test"
 
+// Tắt trace cho auth tests — trace ghi lại request body (email + password)
+// và artifact được upload public khi CI fail
+test.use({ trace: "off" })
+
 test.describe("Authentication flow", () => {
   test("trang đăng nhập hiển thị đúng", async ({ page }) => {
     await page.goto("/dang-nhap")
