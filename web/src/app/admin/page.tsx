@@ -410,7 +410,6 @@ export default function AdminPortalPage() {
                 PAGE BODIES (matching app.js home, catalog, orders, media, report)
             ────────────────────────────────────────────────────────────────── */}
 
-            {(page === "home" || page === "report") && <p className="mb-4 text-sm">Tổng hợp vé từ đơn hàng Express theo ngày tạo đơn (Asia/Ho_Chi_Minh). Thanh toán được backend mô phỏng.</p>}
             {/* 1. TỔNG QUAN (HOME) */}
             {page === "home" && activeMuseum && (
               <div className="space-y-6">
