@@ -295,7 +295,7 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
         const drawTo = Math.floor(se * (s.pts.length - 1))
         const [bx, by] = boil(id, bf)
         ctx.beginPath(); ctx.strokeStyle = C_STEM; ctx.lineWidth = s.w; ctx.lineCap = "round"; ctx.lineJoin = "round"
-        for (let k = 0; k <= drawTo; k++) { const x = s.pts[k][0] + bx, y = s.pts[k][1] + by; k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y) }
+        for (let k = 0; k <= drawTo; k++) { const x = s.pts[k][0] + bx, y = s.pts[k][1] + by; if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y) }
         ctx.stroke()
       }
 
@@ -313,7 +313,7 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
           const u = i / N, x = u * L, baseW = 0.3 * L * Math.sin(Math.PI * u ** 0.8)
           const tp = u * 5.5, tu = tp - Math.floor(tp)
           const w = baseW * (0.28 + 0.72 * (tu < 0.7 ? tu / 0.7 : 1 - (tu - 0.7) / 0.3))
-          i === 0 ? ctx.moveTo(x, 0) : ctx.lineTo(x, -w)
+          if (i === 0) ctx.moveTo(x, 0); else ctx.lineTo(x, -w)
         }
         for (let i = N; i >= 0; i--) {
           const u = i / N, x = u * L, baseW = 0.3 * L * Math.sin(Math.PI * u ** 0.8)
@@ -369,7 +369,7 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
             const theta = (j / 24) * TAU
             const crinkle = 1 + 0.045 * Math.sin(5 * theta + pop.ph1 + pi) + 0.03 * Math.sin(9 * theta + pop.ph2) + 0.012 * Math.sin(15 * theta + 2 * pi)
             const x = pt.cx + Math.cos(theta) * pt.rx * crinkle, y = pt.cy + Math.sin(theta) * pt.ry * crinkle
-            j === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+            if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y)
           }
           ctx.closePath(); ctx.fillStyle = pop.col; ctx.fill()
 

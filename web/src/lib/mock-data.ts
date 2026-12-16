@@ -2,7 +2,7 @@
 // All image URLs are tested and verified high-resolution Unsplash and local museum assets.
 // Compatible with both frontend UI components and backend schema types (docs/database-design.md).
 
-import type { Museum as ApiMuseum, Artifact as ApiArtifact, TicketType } from "./api/types"
+import type { Artifact as ApiArtifact } from "./api/types"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
