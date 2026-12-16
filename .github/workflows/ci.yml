@@ -28,7 +28,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npx @biomejs/biome ci .
+      - run: npm run check
 
   # ── 2. TypeScript type-check (song song với lint) ───────────────────────────
   typecheck:
