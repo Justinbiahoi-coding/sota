@@ -1,9 +1,10 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react"
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react"
 import { VisitHours } from "@/components/site/visit-facts"
 import { museumPhotographs, type MuseumVisit } from "@/lib/museum-visit"
 import { MuseumFilmPlayer, type MuseumFilm } from "./museum-film"
+import { MuseumGuide } from "./museum-guide"
 import { MuseumSouvenirStrip } from "./museum-souvenir-strip"
 
 type Story = {
@@ -13,6 +14,8 @@ type Story = {
   image: string
   alt: string
   href: string
+  /** Part of a tall picture that must stay in the frame. */
+  focus?: string
 }
 
 type HeroPhoto = {
@@ -28,7 +31,6 @@ export function MuseumVisitPage({ museum, film, heroPhoto, stories }: {
   stories: Story[]
 }) {
   const isTimedEntry = "timedEntry" in museum && museum.timedEntry
-  const tourHref = "tour" in museum ? museum.tour : undefined
   const headingTitle =
     museum.name.startsWith("Bảo tàng") || museum.name.startsWith("Phòng tranh")
       ? museum.name
@@ -48,15 +50,12 @@ export function MuseumVisitPage({ museum, film, heroPhoto, stories }: {
             <Link href={"/dat-ve?museum=" + museum.slug} className="gallery-action">
               {isTimedEntry ? "Đặt vé theo giờ" : "Lên lịch tham quan"} <ArrowRight size={17} aria-hidden="true" />
             </Link>
-            {tourHref ? (
-              <Link href={tourHref} className="sota-link">
-                Mở phòng 3D <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-            ) : (
-              <Link href={"/cua-hang?museum=" + museum.slug} className="sota-link">
-                Quà lưu niệm bảo tàng <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-            )}
+            <Link href={museum.tour} className="sota-link">
+              Mở phòng 3D <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <a href="#cam-nang" className="sota-link">
+              Cẩm nang tham quan <ArrowDown size={17} aria-hidden="true" />
+            </a>
           </div>
         </div>
         {film ? (
@@ -64,7 +63,7 @@ export function MuseumVisitPage({ museum, film, heroPhoto, stories }: {
         ) : (
           <figure className="sota-museum-film">
             <div className="sota-museum-hero-photo">
-              <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 768px) 52vw, 92vw" preload />
+              <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 768px) 52vw, 92vw" loading="eager" />
             </div>
             <figcaption>
               <span>{heroPhoto?.caption ?? museum.nameEn}</span>
@@ -90,7 +89,7 @@ export function MuseumVisitPage({ museum, film, heroPhoto, stories }: {
           {stories.map((story) => (
             <article id={story.id} key={story.id} className="sota-story-spread">
               <div className="sota-editorial-image">
-                <Image src={story.image} alt={story.alt} fill sizes="(min-width: 768px) 54vw, 92vw" />
+                <Image src={story.image} alt={story.alt} fill sizes="(min-width: 768px) 54vw, 92vw" style={{ objectPosition: story.focus }} />
               </div>
               <div>
                 <h3>{story.title}</h3>
@@ -101,6 +100,7 @@ export function MuseumVisitPage({ museum, film, heroPhoto, stories }: {
           ))}
         </div>
       </section>
+      <MuseumGuide museum={museum} />
       <MuseumSouvenirStrip museumSlug={museum.slug} museumName={museum.name} />
     </div>
   )

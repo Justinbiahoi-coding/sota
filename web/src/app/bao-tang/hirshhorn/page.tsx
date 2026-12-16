@@ -18,10 +18,10 @@ const stories = [
   },
   {
     id: "sculpture-garden",
-    title: "Điêu khắc công cộng & không gian mở",
-    description: "Bộ sưu tập ngoài trời với các tác phẩm đồng và thép cỡ lớn của Auguste Rodin, Alexander Calder và Yayoi Kusama.",
-    image: "/gallery/229+by+Guido+Mauas.webp",
-    alt: "Không gian triển lãm nghệ thuật thị giác đương đại",
+    title: "Vườn điêu khắc mở cửa trở lại",
+    description: "Sau đợt cải tạo do Hiroshi Sugimoto thiết kế, khu vườn mở lại ngày 31.10.2026 với khoảng 60 tác phẩm ngoài trời và một lối hầm nối sang quảng trường bảo tàng.",
+    image: "/museum-photos/highlights/rodin.webp",
+    alt: "Nhóm tượng đồng Những người dân thành Calais của Auguste Rodin trong vườn, chụp trước đợt cải tạo",
     href: "https://hirshhorn.si.edu/explore/sculpture-garden/",
   },
 ]

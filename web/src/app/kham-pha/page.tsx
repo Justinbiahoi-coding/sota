@@ -1,41 +1,35 @@
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
+import { airExhibits } from "@/components/museum/air-space/exhibits"
+import { MallPlanner } from "@/components/museum/mall-planner"
 import { MuseumDirectory } from "@/components/museum/museum-directory"
-import { museumVisits } from "@/lib/museum-visit"
+import { americanHistory } from "@/components/museum/tour/rooms/american-history"
+import { asianArt } from "@/components/museum/tour/rooms/asian-art"
+import { hirshhorn } from "@/components/museum/tour/rooms/hirshhorn"
+import { portrait } from "@/components/museum/tour/rooms/portrait"
+import { TourCollection } from "@/components/museum/tour/tour-collection"
+import { museumVisits, type MuseumVisit } from "@/lib/museum-visit"
+import { specimens } from "@/lib/natural-history-specimens"
 import "../museum-editorial.css"
 
-export const metadata = { title: "Khám phá các bảo tàng" }
+export const metadata = {
+  title: "Khám phá các bảo tàng",
+  description: "Sáu bảo tàng Smithsonian, bản đồ National Mall, lịch trình một ngày và sáu phòng hiện vật 3D.",
+}
+
+const rooms: Record<MuseumVisit["slug"], { image: string; teaser: string; count: number }> = {
+  "lich-su-tu-nhien": { image: "/nhm/04.webp", teaser: "Khủng long, voi ma mút và sinh vật biển.", count: specimens.length },
+  "hang-khong-vu-tru": { image: "/air-space/discovery-preview.webp", teaser: "Từ Wright Flyer tới kính James Webb.", count: airExhibits.length },
+  "lich-su-hoa-ky": { image: "/tour-3d/american-history/jefferson-desk.webp", teaser: "Mở ngăn kéo bàn viết của Jefferson.", count: americanHistory.artifacts.length },
+  "phong-tranh-chan-dung": { image: "/tour-3d/portrait/lincoln-1865.webp", teaser: "Đặt hai khuôn mặt Lincoln cạnh nhau.", count: portrait.artifacts.length },
+  hirshhorn: { image: "/tour-3d/hirshhorn/drum.webp", teaser: "Thổi gió, đổi nắng, thay chất liệu.", count: hirshhorn.artifacts.length },
+  "nghe-thuat-chau-a": { image: "/tour-3d/asian-art/guang.webp", teaser: "Nhấc nắp bình rượu ba nghìn năm tuổi.", count: asianArt.artifacts.length },
+}
 
 export default function KhamPhaPage() {
   return (
     <div className="gallery-page museum-editorial">
       <MuseumDirectory standalone />
-
-      <section className="sota-editorial-section sota-section-surface" id="phong-trung-bay-3d" aria-labelledby="tours-title">
-        <div className="gallery-wrap">
-          <div className="sota-section-heading"><h2 id="tours-title">Hiện vật 3D</h2></div>
-          <div className="sota-tour-grid">
-            {[
-              { museum: museumVisits[0], image: "/nhm/04.webp" },
-              { museum: museumVisits[1], image: "/air-space/discovery-preview.webp" },
-            ].map(({ museum, image }) => (
-              <article key={museum.slug}>
-                <Link href={museum.tour} className="sota-editorial-card">
-                  <div className="sota-editorial-image">
-                    <Image src={image} alt="" fill sizes="(min-width: 768px) 48vw, 90vw" />
-                  </div>
-                  <div className="sota-editorial-card-copy">
-                    <h3>{museum.name}</h3>
-                    <p>Xem bộ sưu tập</p>
-                    <ArrowUpRight className="sota-card-arrow" size={20} aria-hidden="true" />
-                  </div>
-                </Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <MallPlanner />
+      <TourCollection rooms={museumVisits.map(({ slug, name, tour }) => ({ slug, name, href: tour, ...rooms[slug] }))} />
     </div>
   )
 }
