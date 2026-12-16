@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test"
 
+// Port 3000 belongs to the Express backend (sota-backend), so the web app runs on 3001.
+const WEB_PORT = 3001
+const LOCAL_URL = `http://localhost:${WEB_PORT}`
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -8,7 +12,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "html",
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? LOCAL_URL,
     trace: "on-first-retry",
   },
   projects: [
@@ -18,8 +22,8 @@ export default defineConfig({
   webServer: process.env.CI
     ? undefined
     : {
-        command: "npm run dev",
-        url: "http://localhost:3000",
+        command: `npx next dev -p ${WEB_PORT}`,
+        url: LOCAL_URL,
         reuseExistingServer: true,
       },
 })
