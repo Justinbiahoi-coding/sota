@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { middleware } from "@/middleware"
+import { proxy } from "@/proxy"
 
 const getUserMock = vi.fn()
 const createServerClientMock = vi.fn<(...args: unknown[]) => void>()
@@ -35,10 +35,10 @@ afterEach(() => {
   delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 })
 
-describe("Next.js auth middleware fast-path", () => {
+describe("Next.js auth proxy fast-path", () => {
   it("skips Supabase when env vars are missing", async () => {
     const req = new NextRequest("http://localhost:3001/")
-    const res = await middleware(req)
+    const res = await proxy(req)
     expect(res.status).toBe(200)
     expect(createServerClientMock).not.toHaveBeenCalled()
   })
@@ -48,7 +48,7 @@ describe("Next.js auth middleware fast-path", () => {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon"
 
     const req = new NextRequest("http://localhost:3001/dat-ve")
-    const res = await middleware(req)
+    const res = await proxy(req)
 
     expect(res.status).toBe(200)
     expect(createServerClientMock).not.toHaveBeenCalled()
@@ -61,7 +61,7 @@ describe("Next.js auth middleware fast-path", () => {
     getUserMock.mockResolvedValueOnce({ data: { user: null } })
 
     const req = new NextRequest("http://localhost:3001/don-hang")
-    const res = await middleware(req)
+    const res = await proxy(req)
 
     expect(createServerClientMock).toHaveBeenCalledTimes(1)
     expect(res.status).toBe(307)
@@ -76,7 +76,7 @@ describe("Next.js auth middleware fast-path", () => {
     const req = new NextRequest("http://localhost:3001/", {
       headers: { cookie: "sb-proj-auth-token=valid-token" },
     })
-    const res = await middleware(req)
+    const res = await proxy(req)
 
     expect(createServerClientMock).toHaveBeenCalledTimes(1)
     expect(res.status).toBe(200)
@@ -91,7 +91,7 @@ describe("Next.js auth middleware fast-path", () => {
     const req = new NextRequest("http://localhost:3001/", {
       headers: { cookie: "sb-proj-auth-token=valid-token" },
     })
-    const res = await middleware(req)
+    const res = await proxy(req)
 
     expect(res.status).toBe(200)
   })
