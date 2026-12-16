@@ -11,6 +11,7 @@ import {
   evaluatePasswordStrength,
   getSafeRedirect,
   translateAuthError,
+  translateAuthErrorCode,
 } from "@/lib/auth-errors"
 import { createClient } from "@/lib/supabase/client"
 import "./auth-editorial.css"
@@ -75,7 +76,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
     if (!rawNext && !rawError) return
     queueMicrotask(() => {
       if (rawNext) setNextParam(rawNext)
-      if (rawError) setNote({ kind: "error", text: translateAuthError(rawError) })
+      if (rawError) setNote({ kind: "error", text: translateAuthErrorCode(rawError) })
     })
   }, [])
 
@@ -136,7 +137,11 @@ export function AuthScene({ mode }: { mode: Mode }) {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { display_name: name } },
+          options: {
+            data: { display_name: name },
+            // the confirmation link signs the visitor in and returns them to where they were heading
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextTarget)}`,
+          },
         })
         if (error) {
           setNote({ kind: "error", text: translateAuthError(error.message) })

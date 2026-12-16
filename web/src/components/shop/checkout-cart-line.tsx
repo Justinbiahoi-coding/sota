@@ -1,11 +1,14 @@
 "use client"
 
 import Image from "next/image"
-import { Minus, Plus, Trash2 } from "lucide-react"
+import { ImageOff, Minus, Plus, Trash2 } from "lucide-react"
 import type { CartItem } from "@/lib/cart-context"
 import type { CartChange } from "@/lib/cart-review"
 import { formatShopPrice } from "@/lib/shop-price"
 import { CartChangeNotice } from "./cart-change-notice"
+
+// the generic shop photo stands in for a missing product photo; never show it as if it were the item
+const PLACEHOLDER_PHOTO = "/souvenirs-editorial.webp"
 
 export function CheckoutCartLine({ item, change, busy, onQuantity, onRemove, onApply }: {
   item: CartItem
@@ -18,7 +21,9 @@ export function CheckoutCartLine({ item, change, busy, onQuantity, onRemove, onA
   return (
     <li className="grid grid-cols-[3.75rem_minmax(0,1fr)] items-start gap-3 py-4 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:gap-4">
       <div className="relative aspect-square overflow-hidden border border-[#e5e5e5] bg-stone-100">
-        <Image src={item.image} alt="" fill sizes="80px" className="object-cover" />
+        {item.image && item.image !== PLACEHOLDER_PHOTO
+          ? <Image src={item.image} alt="" fill sizes="80px" className="object-cover" />
+          : <ImageOff className="absolute inset-0 m-auto size-5 text-stone-400" aria-hidden="true" />}
       </div>
       <div>
         <p className="break-words font-heading text-xl font-semibold leading-tight text-black">{item.name}</p>

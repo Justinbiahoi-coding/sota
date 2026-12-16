@@ -16,6 +16,9 @@ import { api, ApiClientError } from "@/lib/api/client"
 import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
 import { saveDeviceOrder } from "@/lib/device-history"
 import { completedCartItems, readSimulationAttempt, saveSimulationAttempt, type SimulationAttempt } from "@/lib/simulation-checkout"
+import { groupBy, randomCode } from "@/lib/utils"
+
+const VIETNAMESE_TEXT = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i
 
 function cartGroup(item: CartItem) {
   const slug = item.museumSlug ?? products.find((product) => product.id === item.productId)?.museumSlug ?? ""
@@ -31,9 +34,9 @@ function checkoutError(error: unknown) {
     if (error.code === "price_changed") return "Giá sản phẩm đã thay đổi. Hãy kiểm tra lại giá và tồn kho ngay trong giỏ."
     if (error.code === "vnpay_unavailable") return "VNPay Sandbox chưa sẵn sàng. Bạn vẫn có thể xác nhận đơn thử nghiệm."
   }
-  return error instanceof Error && !(error instanceof TypeError)
-    ? error.message
-    : "Chưa thể kết nối để đặt hàng. Giỏ hàng vẫn được lưu, bạn có thể thử lại."
+  // only our own Vietnamese messages are shown as-is; raw parser or server text ("Unexpected token '<'…") is not
+  if (error instanceof Error && !(error instanceof TypeError) && VIETNAMESE_TEXT.test(error.message)) return error.message
+  return "Chưa thể kết nối để đặt hàng. Giỏ hàng vẫn được lưu, bạn có thể thử lại."
 }
 
 export default function CartPage() {
@@ -52,12 +55,14 @@ export default function CartPage() {
   useEffect(() => {
     queueMicrotask(() => setPendingAttempt(readSimulationAttempt()))
   }, [])
-  const groups = Map.groupBy(items, cartGroup)
+  const groups = groupBy(items, cartGroup)
   const group = groups.has(selectedGroup) ? selectedGroup : (groups.keys().next().value ?? "")
   const selectedItems = groups.get(group) ?? []
   const isDemo = group.startsWith("demo:")
   const sandboxAvailable = !isDemo && process.env.NEXT_PUBLIC_VNPAY_SANDBOX_ENABLED === "true"
   const busy = submitting || checking
+  // an unconfirmed live order only blocks live checkout; demo carts never reach the server
+  const blockedByAttempt = Boolean(pendingAttempt) && !isDemo
   const hasChanges = selectedItems.some(({ productId }) => changes.has(productId))
   const subtotal = selectedItems.reduce((sum, item) => sum + item.price * item.qty, 0)
   const shippingFee = isDemo ? 120 : 30_000
@@ -138,7 +143,7 @@ export default function CartPage() {
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!selectedItems.length || hasChanges || pendingAttempt || submitLock.current) return
+    if (!selectedItems.length || hasChanges || blockedByAttempt || submitLock.current) return
     const submitter = (event.nativeEvent as SubmitEvent).submitter
     const useVnpay = sandboxAvailable && submitter instanceof HTMLButtonElement && submitter.value === "vnpay"
 
@@ -180,7 +185,7 @@ export default function CartPage() {
         return
       }
       if (isDemo) {
-        const id = "ORD-" + crypto.randomUUID().slice(0, 8).toUpperCase()
+        const id = "ORD-" + randomCode()
         saveDeviceOrder({ id, items: selectedItems, total: subtotal + shippingFee, name, address, demo: true, createdAt: new Date().toISOString() })
         code = id
       } else {
@@ -218,9 +223,14 @@ export default function CartPage() {
           return
         }
         const attempt = { cartId: serverCart.id, items: selectedItems, shipping }
+        // stored before the request so a reload can recover it, but only shown if this attempt fails
         saveSimulationAttempt(attempt)
-        setPendingAttempt(attempt)
-        await finishSimulation(attempt)
+        try {
+          await finishSimulation(attempt)
+        } catch (cause) {
+          setPendingAttempt(readSimulationAttempt())
+          throw cause
+        }
         return
       }
 
@@ -249,7 +259,12 @@ export default function CartPage() {
           <div className="flex flex-wrap items-center gap-3"><button type="button" className="gallery-action" disabled={busy} onClick={retrySimulation}>
             {submitting ? "Đang kiểm tra đơn…" : "Kiểm tra đơn trước"}
           </button>
-          <Link href="/tai-khoan?tab=orders" className="inline-flex min-h-11 items-center font-semibold underline">Xem lịch sử đơn hàng</Link></div>
+          <Link href="/tai-khoan?tab=orders" className="inline-flex min-h-11 items-center font-semibold underline">Xem lịch sử đơn hàng</Link>
+          <button type="button" className="inline-flex min-h-11 items-center underline" disabled={busy} onClick={() => {
+            saveSimulationAttempt(null)
+            setPendingAttempt(null)
+            setError("")
+          }}>Đã kiểm tra, bỏ qua</button></div>
           {error && <p role="alert" className="text-rose-900">{error} {error.includes("đăng nhập") && <Link href="/dang-nhap?next=%2Fgio-hang" className="underline">Đăng nhập</Link>}</p>}
         </div>}
         {receipt ? (
@@ -297,8 +312,8 @@ export default function CartPage() {
                 ))}
               </ul>
             </section>
-            <CheckoutForm onSubmit={submitOrder} busy={busy || Boolean(pendingAttempt)} submitting={submitting} hasChanges={hasChanges}
-              error={pendingAttempt ? "" : error} subtotal={subtotal} shippingFee={shippingFee} formatTotal={formatTotal} sandboxAvailable={sandboxAvailable} />
+            <CheckoutForm onSubmit={submitOrder} busy={busy || blockedByAttempt} submitting={submitting} hasChanges={hasChanges}
+              error={blockedByAttempt ? "" : error} subtotal={subtotal} shippingFee={shippingFee} formatTotal={formatTotal} sandboxAvailable={sandboxAvailable} />
           </div>
         )}
       </div>

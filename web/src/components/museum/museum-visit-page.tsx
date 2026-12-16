@@ -45,13 +45,11 @@ export function MuseumVisitPage({ museum, film, heroPhoto, stories }: {
           <h1 className="gallery-title">{headingTitle}</h1>
           <p className="gallery-lead">{museum.subject}</p>
           <div className="sota-home-actions">
-            {isTimedEntry ? (
-              <Link href={"/dat-ve?museum=" + museum.slug} className="gallery-action">Đặt vé theo giờ <ArrowRight size={17} aria-hidden="true" /></Link>
-            ) : !tourHref ? (
-              <Link href={"/dat-ve?museum=" + museum.slug} className="gallery-action">Lên lịch tham quan <ArrowRight size={17} aria-hidden="true" /></Link>
-            ) : null}
+            <Link href={"/dat-ve?museum=" + museum.slug} className="gallery-action">
+              {isTimedEntry ? "Đặt vé theo giờ" : "Lên lịch tham quan"} <ArrowRight size={17} aria-hidden="true" />
+            </Link>
             {tourHref ? (
-              <Link href={tourHref} className={museum.slug === "lich-su-tu-nhien" ? "gallery-action" : "sota-link"}>
+              <Link href={tourHref} className="sota-link">
                 Mở phòng 3D <ArrowRight size={17} aria-hidden="true" />
               </Link>
             ) : (

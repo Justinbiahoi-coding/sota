@@ -6,7 +6,7 @@ import { ArrowUpRight, CalendarDays, MapPin } from "lucide-react"
 import { useState } from "react"
 import { useVisitClock } from "@/components/site/use-visit-clock"
 import { getWashingtonDate, museumPhotographs, museumVisits } from "@/lib/museum-visit"
-import { getVisitSchedule } from "@/lib/visit-schedule"
+import { BOOKING_WINDOW_DAYS, getLatestVisitDate, getVisitSchedule } from "@/lib/visit-schedule"
 
 export function VisitPlanner({ initialMuseum }: { initialMuseum: string }) {
   const [selection, setSelection] = useState(initialMuseum)
@@ -48,7 +48,7 @@ export function VisitPlanner({ initialMuseum }: { initialMuseum: string }) {
             </div>
             <label className="grid gap-2 text-sm font-semibold text-black">
               Ngày tham quan · giờ Washington, D.C.
-              <input type="date" min={today} value={date} onChange={(event) => setRequestedDate(event.target.value)}
+              <input type="date" min={today} max={today ? getLatestVisitDate(today) : undefined} value={date} onChange={(event) => setRequestedDate(event.target.value)}
                 className="min-h-11 w-full min-w-0 border border-[#d7d7d7] bg-white px-3 text-sm text-black" />
             </label>
           </section>
@@ -62,6 +62,7 @@ export function VisitPlanner({ initialMuseum }: { initialMuseum: string }) {
                 <dd role="status" className="mt-1 pl-6 tabular-nums text-stone-700">
                   {schedule?.issue === "closed" ? "Đóng cửa ngày 25/12. Vui lòng chọn ngày khác."
                     : schedule?.issue === "invalid" ? "Vui lòng chọn ngày hôm nay hoặc một ngày trong tương lai."
+                    : schedule?.issue === "too_far" ? `Vé được mở trước tối đa ${BOOKING_WINDOW_DAYS} ngày. Vui lòng chọn ngày gần hơn.`
                       : schedule?.hours ? `${schedule.hours.opens}–${schedule.hours.closes}` : museum.hours}
                 </dd>
               </div>

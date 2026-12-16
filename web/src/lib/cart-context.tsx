@@ -43,7 +43,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
         const restored = restoreCart(raw)
-        setItems(restored.items)
+        // keep anything added in the moment before the saved cart finished loading
+        setItems((early) => early.reduce((merged, item) => {
+          const saved = merged.find(({ productId }) => productId === item.productId)
+          return saved
+            ? merged.map((line) => line === saved ? { ...line, qty: Math.min(line.qty + item.qty, item.inventory ?? 999, 999) } : line)
+            : [...merged, item]
+        }, restored.items))
         if (restored.recovered) {
           setRecoveryNotice(restored.items.length
             ? "Đã khôi phục các vật phẩm hợp lệ. Một số dữ liệu giỏ cũ đã được sửa hoặc bỏ qua."
@@ -55,6 +61,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       setHydrated(true)
     })
+  }, [])
+
+  // Another tab changed the cart: adopt its copy so this tab never writes a stale cart over it
+  useEffect(() => {
+    function syncFromOtherTab(event: StorageEvent) {
+      if (event.key !== STORAGE_KEY) return
+      setItems(restoreCart(event.newValue).items)
+    }
+    window.addEventListener("storage", syncFromOtherTab)
+    return () => window.removeEventListener("storage", syncFromOtherTab)
   }, [])
 
   // Persist on every change only after initial hydration completes

@@ -24,6 +24,8 @@ export function ProductDetailView({
 }) {
   const [product, setProduct] = useState<Product | null>(initialProduct)
   const [loading, setLoading] = useState(!initialProduct && isLiveProduct(slug))
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [failedImage, setFailedImage] = useState("")
   const [copiedLink, setCopiedLink] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -34,34 +36,39 @@ export function ProductDetailView({
     async function loadLiveProduct() {
       try {
         const res = await api.products.get(slug)
-        if (active && res?.data) {
-          const p = res.data
-          const cached = getCachedProductImage(p.id)
-          const resolvedUrl = cached.hit
-            ? cached.url
-            : await resolveProductImage(p.id, (id) => api.media("souvenir", id))
-          const imageUrl = resolvedUrl || initialProduct?.image || "/souvenirs-editorial.webp"
+        if (!active || !res?.data) return
+        const p = res.data
+        const cached = getCachedProductImage(p.id)
+        // show the product as soon as it arrives; the photo and the museum name follow
+        setProduct({
+          id: p.id,
+          slug: p.id,
+          name: p.name,
+          price: Number(p.price) || 0,
+          image: cached.url || initialProduct?.image || "",
+          inventory: p.stock_quantity ?? 0,
+          museumSlug: initialProduct?.museumSlug ?? "",
+          inspiredByArtifactId: null,
+          category: inferShopCategory(p.name, p.sku),
+          description: p.description ?? "",
+        })
+        setLoadFailed(false)
+        setLoading(false)
 
-          const museumList = await api.museums.list({ limit: 100 }).catch(() => null)
-          const resolvedMuseumSlug = museumList?.data.find((museum) => museum.id === p.museum_id)?.slug
-            ?? initialProduct?.museumSlug ?? ""
-          if (!active) return
-
-          setProduct({
-            id: p.id,
-            slug: p.id,
-            name: p.name,
-            price: Number(p.price) || 0,
-            image: imageUrl,
-            inventory: p.stock_quantity ?? 0,
-            museumSlug: resolvedMuseumSlug,
-            inspiredByArtifactId: null,
-            category: inferShopCategory(p.name, p.sku),
-            description: p.description ?? "",
-          })
-        }
+        const [imageUrl, museumList] = await Promise.all([
+          cached.hit ? Promise.resolve(cached.url) : resolveProductImage(p.id, (id) => api.media("souvenir", id)).catch(() => null),
+          api.museums.list({ limit: 100 }).catch(() => null),
+        ])
+        if (!active) return
+        const apiSlug = museumList?.data.find((museum) => museum.id === p.museum_id)?.slug
+        setProduct((current) => current && {
+          ...current,
+          image: imageUrl || current.image,
+          // the catalog stores the Vietnamese slug; use the same one so one museum is one cart group
+          museumSlug: apiSlug ? shopMuseumSlug(apiSlug) : current.museumSlug,
+        })
       } catch {
-        // Keep any product data already available.
+        if (active) setLoadFailed(true)
       } finally {
         if (active) setLoading(false)
       }
@@ -70,20 +77,28 @@ export function ProductDetailView({
     return () => {
       active = false
     }
-  }, [slug, initialProduct])
+  }, [slug, initialProduct, attempt])
 
   if (!product) {
     return (
       <div className="gallery-page py-12">
         <div className="gallery-wrap gallery-sheet p-7 text-center sm:p-12">
-          <h1 className="font-heading text-4xl font-semibold text-black">{loading ? "Đang tải vật phẩm…" : "Không tìm thấy vật phẩm"}</h1>
-          {!loading && <Link href="/cua-hang" className="gallery-action mt-6">Về cửa hàng</Link>}
+          <h1 className="font-heading text-4xl font-semibold text-black">
+            {loading ? "Đang tải vật phẩm…" : loadFailed ? "Chưa tải được vật phẩm" : "Không tìm thấy vật phẩm"}
+          </h1>
+          {!loading && loadFailed && <p role="alert" className="mt-3 text-stone-600">Kết nối tới cửa hàng đang gián đoạn. Vật phẩm vẫn còn, bạn thử lại sau ít giây nhé.</p>}
+          {!loading && (
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              {loadFailed && <button type="button" className="gallery-action" onClick={() => { setLoading(true); setAttempt((n) => n + 1) }}>Thử lại</button>}
+              <Link href="/cua-hang" className={loadFailed ? "sota-link" : "gallery-action"}>Về cửa hàng</Link>
+            </div>
+          )}
         </div>
       </div>
     )
   }
 
-  const imageSrc = failedImage === product.image ? "/souvenirs-editorial.webp" : product.image
+  const imageSrc = product.image && failedImage !== product.image ? product.image : ""
   const viMuseumSlug = shopMuseumSlug(product.museumSlug)
   const museumName = shopMuseumName(viMuseumSlug) ?? "Bảo tàng Smithsonian"
   const inspiredBy = product.inspiredByArtifactId ? artifactById(product.inspiredByArtifactId) : null
@@ -91,15 +106,16 @@ export function ProductDetailView({
   const museumHref = hasMuseumPage ? `/bao-tang/${viMuseumSlug}` : "/kham-pha"
 
   function handleCopyLink() {
-    navigator.clipboard
-      ?.writeText(window.location.href)
-      .then(() => {
-        setCopiedLink(true)
-        setTimeout(() => setCopiedLink(false), 2000)
-      })
-      .catch(() => {
-        // Ignore clipboard denial on non-HTTPS previews.
-      })
+    const done = () => {
+      setCopiedLink(true)
+      setTimeout(() => setCopiedLink(false), 2000)
+    }
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(window.location.href).then(done, () => window.prompt("Sao chép liên kết vật phẩm:", window.location.href))
+    } else {
+      // no clipboard API on plain-HTTP previews: let the visitor copy it by hand
+      window.prompt("Sao chép liên kết vật phẩm:", window.location.href)
+    }
   }
 
   return (
@@ -119,11 +135,16 @@ export function ProductDetailView({
             type="button"
             aria-label="Phóng to ảnh sản phẩm"
             aria-haspopup="dialog"
+            disabled={!imageSrc}
             onClick={() => dialog.current?.showModal()}
             className="sota-shop-detail__vitrine gallery-enter group relative isolate block overflow-hidden cursor-pointer"
           >
             <div className="relative aspect-[4/3] overflow-hidden">
-              <Image src={imageSrc} alt={product.name} fill preload onError={() => setFailedImage(product.image)} sizes="(max-width: 1023px) 90vw, 45vw" className="object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.025]" />
+              {imageSrc ? (
+                <Image src={imageSrc} alt={product.name} fill preload onError={() => setFailedImage(product.image)} sizes="(max-width: 1023px) 90vw, 45vw" className="object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.025]" />
+              ) : (
+                <div className="sota-photo-pending absolute inset-0 grid place-items-center text-sm text-stone-500" role="img" aria-label={product.name}>Ảnh vật phẩm đang cập nhật</div>
+              )}
             </div>
             <span className="absolute bottom-5 right-5 flex size-10 items-center justify-center border border-black bg-black text-white transition-colors group-hover:bg-[#c81e1e] group-hover:border-[#c81e1e]"><Maximize2 className="size-4" /></span>
           </button>
@@ -166,7 +187,7 @@ export function ProductDetailView({
         onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close() }}
       >
         <div className="relative h-[min(72dvh,48rem)]">
-          <Image src={imageSrc} alt={product.name} fill sizes="90vw" className="object-contain" />
+          {imageSrc && <Image src={imageSrc} alt={product.name} fill sizes="90vw" className="object-contain" />}
         </div>
         <button type="button" className="gallery-icon-button absolute right-3 top-3" aria-label="Đóng ảnh" onClick={() => dialog.current?.close()}><X className="size-4" /></button>
       </dialog>

@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     siteName: "Sota · Space of the Art",
     title: "Sota · Space of the Art",
     description: "Khám phá sáu bảo tàng Smithsonian: hiện vật 3D, lịch tham quan, đặt vé điện tử và cửa hàng lưu niệm chính thức.",
-    images: [{ url: "/fossil-hall.webp", width: 1200, height: 630, alt: "Phòng trưng bày hóa thạch tại Smithsonian · Sota" }],
+    images: [{ url: "/fossil-hall.webp", width: 800, height: 530, alt: "Phòng trưng bày hóa thạch tại Smithsonian · Sota" }],
   },
   twitter: {
     card: "summary_large_image",

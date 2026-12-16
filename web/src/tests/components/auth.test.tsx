@@ -199,7 +199,7 @@ describe("Password recovery pages", () => {
     fireEvent.submit(screen.getByRole("button", { name: /Lưu mật khẩu mới/i }).closest("form")!)
 
     await waitFor(() => {
-      expect(pushMock).toHaveBeenCalledWith("/dang-nhap")
+      expect(pushMock).toHaveBeenCalledWith("/tai-khoan?reset=1")
     })
   })
 

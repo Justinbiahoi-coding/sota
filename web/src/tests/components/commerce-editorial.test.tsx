@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import ShopPage from "@/app/cua-hang/page"
 import CartPage from "@/app/gio-hang/page"
 import AccountPage from "@/app/tai-khoan/page"
@@ -325,6 +325,17 @@ describe("Cart and account workspace", () => {
     expect(screen.getByText("Giỏ hàng đang trống")).toBeInTheDocument()
   })
 
+  it("adopts cart changes made in another tab", async () => {
+    render(<CartProvider><CartPage /></CartProvider>)
+    expect(await screen.findByText("Giỏ hàng đang trống")).toBeInTheDocument()
+    const otherTab = JSON.stringify([{ productId: sample.id, name: sample.name, price: sample.price, image: sample.image, qty: 2 }])
+    localStorage.setItem("sota_cart", otherTab)
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: "sota_cart", newValue: otherTab }))
+    })
+    expect(await screen.findByText(sample.name)).toBeInTheDocument()
+  })
+
   it("restores a mixed legacy cart without NaN values or a page crash", async () => {
     localStorage.setItem("sota_cart", JSON.stringify([null, {
       productId: sample.id, name: sample.name, price: sample.price, image: sample.image, qty: 1,
@@ -333,7 +344,7 @@ describe("Cart and account workspace", () => {
     expect(await screen.findByText(/Đã khôi phục các vật phẩm hợp lệ/)).toBeInTheDocument()
     expect(screen.getByText(sample.name)).toBeInTheDocument()
     expect(screen.queryByText(/NaN/)).not.toBeInTheDocument()
-    expect(JSON.parse(localStorage.getItem("sota_cart") ?? "[]")).toHaveLength(1)
+    await waitFor(() => expect(JSON.parse(localStorage.getItem("sota_cart") ?? "[]")).toHaveLength(1))
     fireEvent.click(screen.getByRole("button", { name: "Đã hiểu" }))
     expect(screen.queryByText(/Đã khôi phục các vật phẩm hợp lệ/)).not.toBeInTheDocument()
   })

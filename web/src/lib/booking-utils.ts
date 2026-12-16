@@ -78,6 +78,9 @@ export function isSelectionValid(options: PassMuseum[], selection: string): bool
   return Boolean(selection && options.some((museum) => museum.slug === selection))
 }
 
+/** Smithsonian timed passes are issued in small groups; larger groups book separately. */
+export const MAX_TICKETS_PER_ORDER = 10
+
 export function formatTicketPrice(value: number, live: boolean): string {
   return value === 0 ? "Miễn phí" : live ? money.format(value) : formatPrice(value)
 }

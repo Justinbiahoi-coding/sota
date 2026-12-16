@@ -32,6 +32,7 @@ export default defineConfig({
         "src/lib/shop-catalog.ts",
         "src/lib/shop-discovery.ts",
         "src/lib/shop-price.ts",
+        "src/lib/utils.ts",
         "src/proxy.ts",
         "src/components/auth/**/*.tsx",
         "src/components/booking/**/*.tsx",
