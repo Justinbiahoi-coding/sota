@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { products, productBySlug } from "@/lib/mock-data"
+import { isLiveProduct } from "@/lib/shop-price"
 import { ProductDetailView } from "./product-detail-view"
 
 export async function generateMetadata({
@@ -34,6 +36,8 @@ export function generateStaticParams() {
 async function ProductFromParams({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const initial = productBySlug(slug) || products.find((p) => p.id === slug) || null
+  // sample slugs are known at build time and live ids are UUIDs; anything else is a real 404
+  if (!initial && !isLiveProduct(slug)) notFound()
   return <ProductDetailView slug={slug} initialProduct={initial} />
 }
 
@@ -42,7 +46,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
     <Suspense
       fallback={
         <div className="mx-auto max-w-6xl px-5 py-24 text-center">
-          <p className="font-heading text-2xl text-stone-400">Đang tải chi tiết vật phẩm...</p>
+          <p className="font-heading text-2xl text-stone-400">Đang tải chi tiết vật phẩm…</p>
         </div>
       }
     >

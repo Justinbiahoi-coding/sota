@@ -85,3 +85,9 @@
   0% { background-position: 100% 0; }
   100% { background-position: -100% 0; }
 }
+.sota-photo-pending {
+  background: linear-gradient(100deg, #ece3d7 20%, #f7f2ea 45%, #ece3d7 70%);
+  background-size: 220% 100%;
+  animation: sota-media-shimmer 1.35s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .sota-photo-pending { animation: none; } }

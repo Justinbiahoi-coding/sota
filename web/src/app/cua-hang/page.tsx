@@ -3,7 +3,7 @@
 import Image from "next/image"
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useState, useEffect, useMemo, useRef, Suspense } from "react"
+import { useState, useEffect, useMemo, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import {
   ShoppingBag,
@@ -122,6 +122,7 @@ function ProductCard({ product }: { product: ShopProduct }) {
 }
 
 const CHUNK_SIZE = 8 // Progressive load step
+const GALLERY_PRODUCT_LIMIT = 24 // matches MAX_GALLERY_PRODUCTS in the 3D room (kept local so the room stays lazy-loaded)
 
 function CatalogSkeletonGrid() {
   return (
@@ -171,7 +172,8 @@ function ShopContent() {
 
   // Progressive loading chunk limit
   const [visibleCount, setVisibleCount] = useState(CHUNK_SIZE)
-  const loadMoreRef = useRef<HTMLDivElement>(null)
+  // a callback ref, so the observer re-attaches when the grid comes back from the 3D view
+  const [loadMoreTarget, setLoadMoreTarget] = useState<HTMLDivElement | null>(null)
 
   // Reset chunk count whenever filters change — sync state reset, not an effect side-effect
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -246,10 +248,11 @@ function ShopContent() {
 
   const pendingIds = useMemo(
     () =>
-      visibleProducts
+      // the 3D room hangs up to 24 products at once, so it needs their photos too
+      (view === "gallery" ? filtered.slice(0, GALLERY_PRODUCT_LIMIT) : visibleProducts)
         .filter((p) => isLiveProduct(p.id) && p.mediaStatus === "loading")
         .map((p) => p.id),
-    [visibleProducts],
+    [view, filtered, visibleProducts],
   )
   const pendingKey = pendingIds.join(",")
 
@@ -292,12 +295,9 @@ function ShopContent() {
       { rootMargin: "300px" }
     )
 
-    const target = loadMoreRef.current
-    if (target) observer.observe(target)
-    return () => {
-      if (target) observer.unobserve(target)
-    }
-  }, [hasMore, filtered.length])
+    if (loadMoreTarget) observer.observe(loadMoreTarget)
+    return () => observer.disconnect()
+  }, [hasMore, filtered.length, loadMoreTarget])
 
   const categoryCounts = useMemo(() => {
     const counts: Partial<Record<ProductCategory, number>> = {}
@@ -423,7 +423,7 @@ function ShopContent() {
                 {visibleProducts.map((product) => <ProductCard key={product.id} product={product} />)}
               </div>
               {hasMore && (
-                <div className="sota-catalog-more" ref={loadMoreRef}>
+                <div className="sota-catalog-more" ref={setLoadMoreTarget}>
                   <button type="button" className="gallery-action gallery-action-muted" onClick={() => setVisibleCount((value) => Math.min(value + CHUNK_SIZE, filtered.length))}>
                     Xem thêm vật phẩm <ChevronDown size={16} aria-hidden="true" />
                   </button>

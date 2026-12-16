@@ -6,6 +6,7 @@ import Link from "next/link"
 import { X, ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import type { Product } from "@/lib/mock-data"
+import { SHOP_CATEGORY_LABELS } from "@/lib/shop-discovery"
 import { formatShopPrice } from "@/lib/shop-price"
 import type * as ThreeTypes from "three"
 
@@ -208,12 +209,23 @@ function makeProductCanvas(
 export function Shop3DGallery({ products }: { products: Product[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const walkRef = useRef<(dir: number) => void>(() => {})
+  const stepBackRef = useRef<() => void>(() => {})
+  const refreshPhotosRef = useRef<(products: Product[]) => void>(() => {})
+  const productsRef = useRef(products)
   const { addItem, items, hydrated } = useCart()
   const [panel, setPanel] = useState<Product | null>(null)
+  const [addedId, setAddedId] = useState("")
   const [failedPanelImage, setFailedPanelImage] = useState("")
+  // the room is rebuilt only when the hung products change, not each time one of their photos arrives
+  const layoutKey = products.slice(0, MAX_GALLERY_PRODUCTS).map(({ id }) => id).join("|")
 
   useEffect(() => {
-    const slots = buildGallerySlots(products)
+    productsRef.current = products
+    refreshPhotosRef.current(products)
+  }, [products])
+
+  useEffect(() => {
+    const slots = buildGallerySlots(productsRef.current)
     if (!canvasRef.current || slots.length === 0) return
     const canvas = canvasRef.current
     let disposed = false
@@ -291,6 +303,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       const frameGeo = new THREE.BoxGeometry(PW + 0.07, PH + 0.07, 0.025)
       const frameMat = new THREE.MeshBasicMaterial({ color: 0xC8A058 })
       const textureByProductId = new Map<string, ThreeTypes.CanvasTexture>()
+      const photoByProductId = new Map<string, string>()
       const printMeshes: Array<{ mesh: ThreeTypes.Mesh; product: Product; isOuter: boolean }> = []
 
       function getProductTexture(product: Product): ThreeTypes.CanvasTexture {
@@ -303,7 +316,21 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         tex = new THREE.CanvasTexture(texCanvas)
         tex.colorSpace = THREE.SRGBColorSpace
         textureByProductId.set(product.id, tex)
+        photoByProductId.set(product.id, product.image)
         return tex
+      }
+
+      // a photo that arrives later is painted onto the existing frame instead of rebuilding the room
+      refreshPhotosRef.current = (latest) => {
+        for (const product of latest.slice(0, MAX_GALLERY_PRODUCTS)) {
+          const tex = textureByProductId.get(product.id)
+          if (!tex || !product.image || photoByProductId.get(product.id) === product.image) continue
+          photoByProductId.set(product.id, product.image)
+          tex.image = makeProductCanvas(product, () => {
+            if (!disposed) tex.needsUpdate = true
+          })
+          tex.needsUpdate = true
+        }
       }
 
       for (const slot of slots) {
@@ -379,6 +406,10 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         }
         setPanel(null)
       }
+      stepBackRef.current = () => {
+        if (focused) stepBack()
+        else setPanel(null)
+      }
 
       walkRef.current = (dir: number) => {
         if (focused) {
@@ -394,6 +425,8 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       let dragged = false
 
       const onWheel = (e: WheelEvent) => {
+        // the page keeps scrolling until the visitor steps into the room (click or Tab onto it)
+        if (document.activeElement !== canvas) return
         e.preventDefault()
         if (focused) {
           stepBack()
@@ -403,6 +436,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       }
 
       const onPointerDown = (e: PointerEvent) => {
+        canvas.focus({ preventScroll: true })
         ptrDown = { x: e.clientX, y: e.clientY, th: target }
         dragged = false
         canvas.setPointerCapture?.(e.pointerId)
@@ -469,22 +503,20 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       }
 
       const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") stepBack()
-        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-          if (focused) stepBack()
-          else target += STEP * 2
-        }
-        if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-          if (focused) stepBack()
-          else target -= STEP * 2
-        }
+        if (e.key === "Escape" && focused) stepBack()
+        const forward = e.key === "ArrowRight" || e.key === "ArrowDown"
+        const backward = e.key === "ArrowLeft" || e.key === "ArrowUp"
+        if (!forward && !backward) return
+        e.preventDefault()
+        if (focused) stepBack()
+        else target += (forward ? 1 : -1) * STEP * 2
       }
 
       canvas.addEventListener("wheel", onWheel, { passive: false })
       canvas.addEventListener("pointerdown", onPointerDown)
       canvas.addEventListener("pointermove", onPointerMove)
       canvas.addEventListener("pointerup", onPointerUp)
-      window.addEventListener("keydown", onKeyDown)
+      canvas.addEventListener("keydown", onKeyDown)
 
       const obs = new ResizeObserver(() => {
         const W = canvas.clientWidth
@@ -543,7 +575,9 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         canvas.removeEventListener("pointerdown", onPointerDown)
         canvas.removeEventListener("pointermove", onPointerMove)
         canvas.removeEventListener("pointerup", onPointerUp)
-        window.removeEventListener("keydown", onKeyDown)
+        canvas.removeEventListener("keydown", onKeyDown)
+        refreshPhotosRef.current = () => {}
+        stepBackRef.current = () => {}
         outerTex.dispose()
         innerTex.dispose()
         floorTex.dispose()
@@ -561,6 +595,8 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
           }
         })
         renderer.dispose()
+        // free the GL context now rather than waiting for GC; toggling the room often can exhaust contexts
+        renderer.forceContextLoss()
       }
     })
 
@@ -568,20 +604,42 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       disposed = true
       cleanupImpl?.()
     }
-  }, [products])
+  }, [layoutKey])
 
   const hasPanelPhoto = Boolean(panel?.image) && failedPanelImage !== panel?.image
 
   return (
     <div className="relative w-full" style={{ height: "calc(100vh - 112px)", minHeight: 480 }}>
-      <canvas ref={canvasRef} className="block w-full h-full" style={{ cursor: "grab" }} />
+      <canvas
+        ref={canvasRef}
+        tabIndex={0}
+        role="img"
+        aria-label="Phòng trưng bày 3D các vật phẩm lưu niệm. Dùng phím mũi tên để đi dọc hành lang."
+        className="block w-full h-full outline-offset-[-3px] focus-visible:outline-2 focus-visible:outline-[#c81e1e]"
+        style={{ cursor: "grab" }}
+      />
+
+      {products.length === 0 ? (
+        <div className="absolute inset-0 grid place-items-center bg-[#F6EFE3]/90 p-6 text-center">
+          <div>
+            <p className="font-heading text-3xl text-stone-900">Phòng trưng bày đang trống</p>
+            <p className="mt-2 text-sm text-stone-600">Không có vật phẩm nào khớp bộ lọc hiện tại. Hãy đổi danh mục hoặc từ khóa tìm kiếm.</p>
+          </div>
+        </div>
+      ) : (
+        <ul className="sr-only" aria-label="Vật phẩm trong phòng trưng bày">
+          {products.slice(0, MAX_GALLERY_PRODUCTS).map((product) => (
+            <li key={product.id}><Link href={`/cua-hang/${product.slug}`}>{product.name}</Link></li>
+          ))}
+        </ul>
+      )}
 
       <div className="pointer-events-none absolute bottom-6 right-6 text-right font-mono text-[10px] uppercase tracking-widest text-stone-500">
-        <span className="block">Cuộn hoặc kéo để đi dọc hành lang</span>
-        <span className="block">Click sản phẩm để xem chi tiết</span>
+        <span className="block">Bấm vào phòng rồi cuộn, kéo hoặc dùng phím mũi tên để đi dọc hành lang</span>
+        <span className="block">Nhấn vào vật phẩm để xem chi tiết</span>
       </div>
 
-      <div className="absolute left-4 top-1/2 -translate-y-1/2 flex flex-col gap-2">
+      <div className={`absolute left-4 top-1/2 -translate-y-1/2 flex-col gap-2 ${products.length ? "flex" : "hidden"}`}>
         <button
           type="button"
           aria-label="Di chuyển sang trái"
@@ -604,11 +662,11 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         {panel && (
           <>
             <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-stone-500">{panel.category}</span>
+              <span className="font-mono text-[10px] uppercase tracking-widest text-stone-500">{SHOP_CATEGORY_LABELS[panel.category] ?? panel.category}</span>
               <button
                 type="button"
                 aria-label="Đóng chi tiết sản phẩm"
-                onClick={() => setPanel(null)}
+                onClick={() => stepBackRef.current()}
                 className="p-1 hover:bg-stone-100 rounded cursor-pointer"
               >
                 <X className="size-4 text-stone-500" aria-hidden="true" />
@@ -651,7 +709,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
                     museumSlug: panel.museumSlug,
                     inventory: panel.inventory,
                   })
-                  setPanel(null)
+                  setAddedId(panel.id)
                 }}
                 disabled={!hydrated || panel.inventory <= (items.find((item) => item.productId === panel.id)?.qty ?? 0)}
                 className="gallery-action w-full"
@@ -659,6 +717,9 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
                 <ShoppingBag className="size-3.5" aria-hidden="true" />
                 Thêm vào giỏ
               </button>
+              <p role="status" className="min-h-5 text-center text-xs text-emerald-800">
+                {addedId === panel.id ? <>Đã thêm vào giỏ · <Link href="/gio-hang" className="underline">Xem giỏ hàng</Link></> : null}
+              </p>
               <Link href={`/cua-hang/${panel.slug}`} className="text-center font-mono text-xs uppercase tracking-widest text-stone-500 hover:text-stone-900 transition border-b border-transparent hover:border-stone-400 pb-0.5">
                 Xem chi tiết →
               </Link>

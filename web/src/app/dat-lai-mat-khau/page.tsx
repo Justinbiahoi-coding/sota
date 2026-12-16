@@ -76,7 +76,7 @@ export default function Page() {
         setNote(translateAuthError(error.message))
         return
       }
-      router.push("/dang-nhap")
+      router.push("/tai-khoan?reset=1")
     } catch {
       setLoading(false)
       setNote("Không thể cập nhật mật khẩu lúc này. Vui lòng thử lại.")

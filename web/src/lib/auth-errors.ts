@@ -41,6 +41,16 @@ export function translateAuthError(message?: string | null): string {
   return "Không thể hoàn tất xác thực lúc này. Vui lòng thử lại."
 }
 
+const AUTH_ERROR_CODES: Record<string, string> = {
+  invalid_link: "Liên kết xác thực đã hết hạn hoặc không hợp lệ. Vui lòng yêu cầu gửi lại email.",
+}
+
+/** Codes read from the URL (?error=) are only looked up, never echoed back onto the page. */
+export function translateAuthErrorCode(code?: string | null): string {
+  const key = (code ?? "").trim().toLowerCase()
+  return AUTH_ERROR_CODES[key] ?? "Không thể hoàn tất xác thực lúc này. Vui lòng thử lại."
+}
+
 export function evaluatePasswordStrength(password: string): {
   score: 0 | 1 | 2 | 3 | 4
   label: string
@@ -73,6 +83,8 @@ export function getSafeRedirect(nextParam: string | null): string {
   try {
     const parsed = new URL(nextParam, "https://sota.local")
     if (parsed.origin !== "https://sota.local") return "/tai-khoan"
+    // URL normalisation can turn "/.//evil.com" into "//evil.com", which the router treats as external.
+    if (/^\/[/\\]/.test(parsed.pathname)) return "/tai-khoan"
     return `${parsed.pathname}${parsed.search}${parsed.hash}`
   } catch {
     return "/tai-khoan"

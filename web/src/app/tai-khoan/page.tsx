@@ -15,6 +15,9 @@ import {
 } from "@/lib/account-utils"
 import { formatVndOrPrice } from "@/lib/shop-price"
 import { cn } from "@/lib/utils"
+import { translateAuthError } from "@/lib/auth-errors"
+
+const VIETNAMESE_TEXT = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i
 import { ContentState } from "@/components/site/content-state"
 import { ConfirmDialog, GalleryDialog } from "@/components/site/gallery-dialog"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
@@ -87,6 +90,7 @@ function AccountContent() {
   const params = useSearchParams()
   const selectedTab = params.get("tab")
   const tab = selectedTab === "orders" || selectedTab === "profile" ? selectedTab : "tickets"
+  const passwordReset = params.get("reset") === "1"
   const ticketDialog = useRef<HTMLDialogElement>(null)
   const [orderDetails, setOrderDetails] = useState<Record<string, "loading" | "loaded" | "error">>({})
   const [tickets, setTickets] = useState<Ticket[]>([])
@@ -339,7 +343,7 @@ function AccountContent() {
       setProfileMsg("Đã cập nhật thông tin hồ sơ.")
     } catch (err) {
       setProfileFailed(true)
-      setProfileMsg(err instanceof Error ? err.message : "Không cập nhật được hồ sơ.")
+      setProfileMsg(err instanceof Error && VIETNAMESE_TEXT.test(err.message) ? err.message : "Không cập nhật được hồ sơ. Vui lòng thử lại sau ít phút.")
     } finally {
       setProfileSaving(false)
     }
@@ -370,7 +374,7 @@ function AccountContent() {
       setPwMsg("Đã đổi mật khẩu thành công.")
     } catch (err) {
       setPwFailed(true)
-      setPwMsg(err instanceof Error ? err.message : "Không thể đổi mật khẩu.")
+      setPwMsg(translateAuthError(err instanceof Error ? err.message : ""))
     } finally {
       setPwSaving(false)
     }
@@ -418,6 +422,7 @@ function AccountContent() {
           {isAdmin && <Link href="/admin" className="gallery-action">Bảng điều khiển quản trị</Link>}
           <button type="button" onClick={handleLogout} className="gallery-action gallery-action-muted"><LogOut className="size-4" /> Đăng xuất</button>
         </div>
+        {passwordReset && <p role="status" className="mt-3 text-sm text-white/85">Mật khẩu mới đã được lưu. Lần sau hãy đăng nhập bằng mật khẩu này.</p>}
         {logoutError && <p role="alert" className="sota-visitor-alert mt-3 text-sm">{logoutError}</p>}
       </GalleryMasthead>
       <div className="gallery-wrap grid items-start gap-7 py-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 lg:py-10">
@@ -457,8 +462,10 @@ function AccountContent() {
             <ContentState state="error" title="Chưa tải được danh sách vé"
               action={<button type="button" className="gallery-action gallery-action-muted" onClick={reloadAccount}>Tải lại vé</button>} />
           ) : tickets.length === 0 ? (
-            <ContentState state="empty" title="Bạn chưa có vé tham quan"
-              action={<Link href="/dat-ve" className="gallery-action">Đặt vé tham quan</Link>} />
+            <ContentState state="empty" title="Tài khoản chưa có vé tham quan"
+              action={<Link href="/dat-ve" className="gallery-action">Đặt vé tham quan</Link>}>
+              Vé đặt ở chế độ thử nghiệm được lưu riêng trên thiết bị này, xem ở mục bên dưới.
+            </ContentState>
           ) : (
             <ul className="space-y-4">
               {tickets.map((tk) => (
