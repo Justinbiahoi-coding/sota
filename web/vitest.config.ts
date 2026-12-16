@@ -13,6 +13,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "lcov"],
       reportsDirectory: "./coverage",
+      thresholds: { lines: 80, functions: 80 },
       include: [
         "src/lib/account-utils.ts",
         "src/lib/auth-errors.ts",
