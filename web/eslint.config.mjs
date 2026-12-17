@@ -14,7 +14,16 @@ const eslintConfig = defineConfig([
     "coverage/**",
     "public/air-space/draco/**",
     "next-env.d.ts",
+    "src/generated/**",
   ]),
+  {
+    rules: {
+      // react-hooks v5 added aggressive new rules; downgrade until team
+      // has bandwidth to refactor existing patterns
+      "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/refs": "warn",
+    },
+  },
 ]);
 
 export default eslintConfig;

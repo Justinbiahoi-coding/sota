@@ -4,56 +4,13 @@ import { useCart } from "@/lib/cart-context"
 import type { Product } from "@/lib/mock-data"
 import { formatShopPrice } from "@/lib/shop-price"
 import { ChevronLeft, ChevronRight, ShoppingBag, X } from "lucide-react"
-import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import type * as ThreeTypes from "three"
 
-export const MAX_GALLERY_PRODUCTS = 24
-export const OUTER_WALL_SLOTS = 18
-export const INNER_WALL_SLOTS = 12
-
-export interface GalleryWallSlot {
-  product: Product
-  angle: number
-  radius: number
-  faceSign: 1 | -1
-  isOuter: boolean
-}
-
-/**
- * Map catalog items onto a bounded circular corridor (18 outer + 12 inner frames,
- * using at most 24 unique products) so large live catalogs never freeze WebGL setup.
- */
-export function buildGallerySlots(products: Product[]): GalleryWallSlot[] {
-  if (products.length === 0) return []
-  const featured = products.slice(0, MAX_GALLERY_PRODUCTS)
-  const slots: GalleryWallSlot[] = []
-
-  for (let s = 0; s < OUTER_WALL_SLOTS; s += 1) {
-    slots.push({
-      product: featured[s % featured.length],
-      angle: (s * 2 * Math.PI) / OUTER_WALL_SLOTS,
-      radius: 17.98,
-      faceSign: 1,
-      isOuter: true,
-    })
-  }
-
-  for (let k = 0; k < INNER_WALL_SLOTS; k += 1) {
-    const index = (k + Math.floor(featured.length / 2)) % featured.length
-    slots.push({
-      product: featured[index],
-      angle: ((k + 0.5) * 2 * Math.PI) / INNER_WALL_SLOTS,
-      radius: 12.22,
-      faceSign: -1,
-      isOuter: false,
-    })
-  }
-
-  return slots
-}
-
+// ─────────────────────────────────────────────────────────────
+// Canvas product texture (no external images needed)
+// ─────────────────────────────────────────────────────────────
 const CAT_PALETTE: Record<string, { bg: string; fg: string }> = {
   Postcard: { bg: "#E8D4B0", fg: "#5A3E10" },
   "Sách nghệ thuật": { bg: "#C0A890", fg: "#3A2818" },
@@ -61,73 +18,22 @@ const CAT_PALETTE: Record<string, { bg: string; fg: string }> = {
   "Thời trang": { bg: "#DCA8A8", fg: "#580A0A" },
 }
 
-function drawPlaceholderArtwork(
-  ctx: CanvasRenderingContext2D,
-  product: Product,
-  fg: string,
-  centerX: number,
-  centerY: number
-) {
-  ctx.save()
-  ctx.translate(centerX, centerY)
-  ctx.strokeStyle = `${fg}cc`
-  ctx.fillStyle = `${fg}cc`
-  ctx.lineWidth = 4
-  const s = 44
-  if (product.category === "Postcard") {
-    for (let k = 2; k >= 0; k -= 1) {
-      ctx.save()
-      ctx.rotate((k - 1) * 0.18)
-      ctx.strokeRect(-s * 0.9, -s * 0.65, s * 1.8, s * 1.3)
-      ctx.restore()
-    }
-  } else if (product.category === "Sách nghệ thuật") {
-    ctx.strokeRect(-s, -s * 1.05, s * 2, s * 2)
-    for (let k = -2; k <= 2; k += 1) {
-      ctx.beginPath()
-      ctx.arc(-s, k * s * 0.35, 4.5, 0, Math.PI * 2)
-      ctx.fill()
-    }
-  } else if (product.category === "Thời trang") {
-    ctx.save()
-    ctx.rotate(-0.3)
-    ctx.lineWidth = 12
-    ctx.beginPath()
-    ctx.moveTo(-s * 0.5, -s * 0.5)
-    ctx.bezierCurveTo(-s * 0.3, s * 0.1, s * 0.3, -s * 0.1, s * 0.5, s * 0.5)
-    ctx.stroke()
-    ctx.restore()
-  } else {
-    ctx.beginPath()
-    ctx.moveTo(0, -s)
-    ctx.lineTo(s * 0.7, 0)
-    ctx.lineTo(0, s)
-    ctx.lineTo(-s * 0.7, 0)
-    ctx.closePath()
-    ctx.stroke()
-  }
-  ctx.restore()
-}
-
-function makeProductCanvas(
-  product: Product,
-  onPhotoLoaded?: (canvas: HTMLCanvasElement) => void
-): HTMLCanvasElement {
+function makeTexture(product: Product): HTMLCanvasElement {
   const W = 300
   const H = 400
-  const canvas = document.createElement("canvas")
-  canvas.width = W
-  canvas.height = H
-  const ctx = canvas.getContext("2d")
-  if (!ctx) return canvas
-
+  const c = document.createElement("canvas")
+  c.width = W
+  c.height = H
+  const ctx = c.getContext("2d")!
   const pal = CAT_PALETTE[product.category] ?? { bg: "#B8CCBE", fg: "#2A4A38" }
-  const grad = ctx.createLinearGradient(0, 0, 0, H)
-  grad.addColorStop(0, `${pal.bg}b0`)
-  grad.addColorStop(1, pal.bg)
-  ctx.fillStyle = grad
+
+  const gr = ctx.createLinearGradient(0, 0, 0, H)
+  gr.addColorStop(0, `${pal.bg}b0`)
+  gr.addColorStop(1, pal.bg)
+  ctx.fillStyle = gr
   ctx.fillRect(0, 0, W, H)
 
+  // subtle grid lines
   ctx.strokeStyle = `${pal.fg}14`
   ctx.lineWidth = 1
   for (let x = 0; x < W; x += 30) {
@@ -143,79 +49,85 @@ function makeProductCanvas(
     ctx.stroke()
   }
 
-  const matX = 22
-  const matY = 22
-  const matW = W - 44
-  const matH = 226
-  ctx.fillStyle = "#ffffff"
-  ctx.fillRect(matX, matY, matW, matH)
-  ctx.strokeStyle = `${pal.fg}28`
-  ctx.strokeRect(matX, matY, matW, matH)
-
-  drawPlaceholderArtwork(ctx, product, pal.fg, W / 2, matY + matH / 2)
+  // category shape
+  ctx.save()
+  ctx.translate(W / 2, H * 0.38)
+  ctx.strokeStyle = `${pal.fg}cc`
+  ctx.fillStyle = `${pal.fg}cc`
+  ctx.lineWidth = 5
+  const s = 55
+  if (product.category === "Postcard") {
+    for (let k = 2; k >= 0; k--) {
+      ctx.save()
+      ctx.rotate((k - 1) * 0.18)
+      ctx.strokeRect(-s * 0.9, -s * 0.65, s * 1.8, s * 1.3)
+      ctx.restore()
+    }
+  } else if (product.category === "Sách nghệ thuật") {
+    ctx.strokeRect(-s, -s * 1.1, s * 2, s * 2.1)
+    for (let k = -3; k <= 3; k++) {
+      ctx.beginPath()
+      ctx.arc(-s, k * s * 0.3, 5, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  } else if (product.category === "Thời trang") {
+    ctx.save()
+    ctx.rotate(-0.3)
+    ctx.lineWidth = 14
+    ctx.beginPath()
+    ctx.moveTo(-s * 0.5, -s * 0.5)
+    ctx.bezierCurveTo(-s * 0.3, s * 0.1, s * 0.3, -s * 0.1, s * 0.5, s * 0.5)
+    ctx.stroke()
+    ctx.restore()
+  } else {
+    ctx.beginPath()
+    ctx.moveTo(0, -s)
+    ctx.lineTo(s * 0.7, 0)
+    ctx.lineTo(0, s)
+    ctx.lineTo(-s * 0.7, 0)
+    ctx.closePath()
+    ctx.stroke()
+  }
+  ctx.restore()
 
   ctx.fillStyle = pal.fg
   ctx.textAlign = "center"
   ctx.textBaseline = "middle"
-  const rawName = product.name.length > 36 ? `${product.name.slice(0, 35)}…` : product.name
-  const words = rawName.split(" ")
+  const words = product.name.split(" ")
   const half = Math.ceil(words.length / 2)
   const line1 = words.slice(0, half).join(" ")
   const line2 = words.slice(half).join(" ")
-  ctx.font = `600 ${W * 0.056}px Georgia,serif`
+  ctx.font = `600 ${W * 0.058}px Georgia,serif`
   if (line2) {
     ctx.fillText(line1, W / 2, H * 0.72)
-    ctx.fillText(line2, W / 2, H * 0.8)
+    ctx.fillText(line2, W / 2, H * 0.82)
   } else {
-    ctx.fillText(line1, W / 2, H * 0.76)
+    ctx.fillText(line1, W / 2, H * 0.77)
   }
-  ctx.font = `${W * 0.04}px monospace`
-  ctx.fillStyle = `${pal.fg}aa`
-  ctx.fillText(formatShopPrice(product.price, product.id), W / 2, H * 0.91)
-
-  if (product.image && typeof window !== "undefined" && onPhotoLoaded) {
-    const img = new window.Image()
-    img.crossOrigin = "anonymous"
-    img.onload = () => {
-      if (!img.naturalWidth || !img.naturalHeight) return
-      const pad = 10
-      const boxW = matW - pad * 2
-      const boxH = matH - pad * 2
-      const ratio = Math.min(boxW / img.naturalWidth, boxH / img.naturalHeight)
-      const drawW = img.naturalWidth * ratio
-      const drawH = img.naturalHeight * ratio
-      ctx.fillStyle = "#ffffff"
-      ctx.fillRect(matX + 1, matY + 1, matW - 2, matH - 2)
-      ctx.drawImage(img, matX + (matW - drawW) / 2, matY + (matH - drawH) / 2, drawW, drawH)
-      onPhotoLoaded(canvas)
-    }
-    img.src = product.image
-  }
-
-  return canvas
+  ctx.font = `${W * 0.038}px monospace`
+  ctx.fillStyle = `${pal.fg}99`
+  ctx.fillText(formatShopPrice(product.price, product.id), W / 2, H * 0.92)
+  return c
 }
 
-/**
- * Interactive 3D circular gallery showcasing up to 24 featured catalog products
- * with deduplicated canvas textures and full WebGL resource cleanup.
- */
+// ─────────────────────────────────────────────────────────────
+// Shop3DGallery component
+// ─────────────────────────────────────────────────────────────
 export function Shop3DGallery({ products }: { products: Product[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const walkRef = useRef<(dir: number) => void>(() => {})
   const { addItem, items, hydrated } = useCart()
   const [panel, setPanel] = useState<Product | null>(null)
-  const [failedPanelImage, setFailedPanelImage] = useState("")
 
   useEffect(() => {
-    const slots = buildGallerySlots(products)
-    if (!canvasRef.current || slots.length === 0) return
+    if (!canvasRef.current || !products.length) return
     const canvas = canvasRef.current
     let disposed = false
-    let cleanupImpl: (() => void) | undefined
 
     void import("three").then((THREE) => {
       if (disposed) return
 
+      // ── renderer / scene / camera ──────────────────────────
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
       renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -225,6 +137,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 100)
       scene.add(new THREE.HemisphereLight(0xfffdf6, 0xe9cfa6, 1.55))
 
+      // ── corridor geometry ──────────────────────────────────
       const R = 18
       const RIN = 12.2
       const CH = 6.2
@@ -243,31 +156,35 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         return t
       }
 
-      const outerTex = gradTex([
-        [0, "#F0E5D0"],
-        [0.6, "#FAF2E2"],
-        [1, "#EBD9C0"],
-      ])
       const outerW = new THREE.Mesh(
-        Object.assign(new THREE.CylinderGeometry(R, R, CH, 120, 1, true), { name: "outer" }),
-        new THREE.MeshBasicMaterial({ side: THREE.BackSide, map: outerTex })
+        Object.assign(new THREE.CylinderGeometry(R, R, CH, 160, 1, true), { name: "outer" }),
+        new THREE.MeshBasicMaterial({
+          side: THREE.BackSide,
+          map: gradTex([
+            [0, "#F0E5D0"],
+            [0.6, "#FAF2E2"],
+            [1, "#EBD9C0"],
+          ]),
+        })
       )
       outerW.position.y = CH / 2
       scene.add(outerW)
 
-      const innerTex = gradTex([
-        [0, "#F3E8D8"],
-        [0.5, "#FFF8EE"],
-        [1, "#EDE0C8"],
-      ])
       const innerW = new THREE.Mesh(
-        new THREE.CylinderGeometry(RIN, RIN, CH, 96, 1, true),
-        new THREE.MeshBasicMaterial({ side: THREE.FrontSide, map: innerTex })
+        new THREE.CylinderGeometry(RIN, RIN, CH, 120, 1, true),
+        new THREE.MeshBasicMaterial({
+          side: THREE.FrontSide,
+          map: gradTex([
+            [0, "#F3E8D8"],
+            [0.5, "#FFF8EE"],
+            [1, "#EDE0C8"],
+          ]),
+        })
       )
       innerW.position.y = CH / 2
       scene.add(innerW)
 
-      const flGeo = new THREE.CircleGeometry(R, 120)
+      const flGeo = new THREE.CircleGeometry(R, 160)
       flGeo.rotateX(-Math.PI / 2)
       const flC = document.createElement("canvas")
       flC.width = flC.height = 512
@@ -277,10 +194,10 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       flGr.addColorStop(1, "#E0C8A0")
       flCtx.fillStyle = flGr
       flCtx.fillRect(0, 0, 512, 512)
-      const floorTex = new THREE.CanvasTexture(flC)
-      scene.add(new THREE.Mesh(flGeo, new THREE.MeshBasicMaterial({ map: floorTex })))
-
-      const clGeo = new THREE.CircleGeometry(R, 120)
+      scene.add(
+        new THREE.Mesh(flGeo, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(flC) }))
+      )
+      const clGeo = new THREE.CircleGeometry(R, 160)
       clGeo.rotateX(-Math.PI / 2)
       const cl = new THREE.Mesh(
         clGeo,
@@ -289,49 +206,63 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       cl.position.y = CH
       scene.add(cl)
 
+      // ── product frames on walls ────────────────────────────
       const PW = 1.36
       const PH = (PW * 4) / 3
       const PY = 1.95
-      const planeGeo = new THREE.PlaneGeometry(PW, PH)
-      const frameGeo = new THREE.BoxGeometry(PW + 0.07, PH + 0.07, 0.025)
-      const frameMat = new THREE.MeshBasicMaterial({ color: 0xc8a058 })
-      const textureByProductId = new Map<string, ThreeTypes.CanvasTexture>()
       const printMeshes: Array<{ mesh: ThreeTypes.Mesh; product: Product; isOuter: boolean }> = []
 
-      function getProductTexture(product: Product): ThreeTypes.CanvasTexture {
-        const cached = textureByProductId.get(product.id)
-        if (cached) return cached
-        let tex: ThreeTypes.CanvasTexture | null = null
-        const texCanvas = makeProductCanvas(product, () => {
-          if (!disposed && tex) tex.needsUpdate = true
-        })
-        tex = new THREE.CanvasTexture(texCanvas)
+      function placeProduct(
+        product: Product,
+        angle: number,
+        r: number,
+        faceSign: number,
+        isOuter: boolean
+      ) {
+        const texCanvas = makeTexture(product)
+        const tex = new THREE.CanvasTexture(texCanvas)
         tex.colorSpace = THREE.SRGBColorSpace
-        textureByProductId.set(product.id, tex)
-        return tex
-      }
-
-      for (const slot of slots) {
-        const { product, angle, radius, faceSign, isOuter } = slot
-        const tex = getProductTexture(product)
-        const mesh = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ map: tex, fog: true }))
-        const meshRadius = radius - faceSign * 0.04
-        const frameRadius = radius - faceSign * 0.015
-        const facingY = -angle - (faceSign * Math.PI) / 2
-
-        mesh.position.set(Math.cos(angle) * meshRadius, PY, Math.sin(angle) * meshRadius)
-        mesh.rotation.y = facingY
+        const mesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(PW, PH),
+          new THREE.MeshBasicMaterial({ map: tex, fog: true })
+        )
+        const offset = -faceSign * 0.015
+        mesh.position.set(Math.cos(angle) * (r + offset), PY, Math.sin(angle) * (r + offset))
+        mesh.rotation.y = -angle + (faceSign * Math.PI) / 2
         scene.add(mesh)
         printMeshes.push({ mesh, product, isOuter })
 
-        const frame = new THREE.Mesh(frameGeo, frameMat)
-        frame.position.set(Math.cos(angle) * frameRadius, PY, Math.sin(angle) * frameRadius)
-        frame.rotation.y = facingY
+        const frame = new THREE.Mesh(
+          new THREE.BoxGeometry(PW + 0.07, PH + 0.07, 0.025),
+          new THREE.MeshBasicMaterial({ color: 0xc8a058 })
+        )
+        frame.position.set(
+          Math.cos(angle) * (r + offset - faceSign * 0.02),
+          PY,
+          Math.sin(angle) * (r + offset - faceSign * 0.02)
+        )
+        frame.rotation.y = -angle + (faceSign * Math.PI) / 2
         scene.add(frame)
       }
 
+      const OUTER_N = Math.max(products.length, 10) * 3
+      for (let s = 0; s < OUTER_N; s++) {
+        placeProduct(products[s % products.length], (s * 2 * Math.PI) / OUTER_N, 17.98, 1, true)
+      }
+      const INNER_N = Math.round(OUTER_N * 0.67)
+      for (let k = 0; k < INNER_N; k++) {
+        placeProduct(
+          products[(k + Math.floor(products.length / 2)) % products.length],
+          ((k + 0.5) * 2 * Math.PI) / INNER_N,
+          12.22,
+          -1,
+          false
+        )
+      }
+
+      // ── camera walk state ─────────────────────────────────
       const D = 0.14
-      const STEP = (2 * Math.PI) / OUTER_WALL_SLOTS
+      const STEP = (2 * Math.PI) / OUTER_N
       let th = D
       let target = D
       let focused = false
@@ -353,9 +284,15 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       let glide: Glide | null = null
       const walk = { r: 15.6, yaw: -0.3, y: 1.92, pitch: -0.12 }
 
-      const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-      const easeOut4 = (t: number) => 1 - (1 - t) ** 4
-      const easeOut2 = (t: number) => 1 - (1 - t) ** 2
+      function lerp(a: number, b: number, t: number) {
+        return a + (b - a) * t
+      }
+      function easeOut4(t: number) {
+        return 1 - (1 - t) ** 4
+      }
+      function easeOut2(t: number) {
+        return 1 - (1 - t) ** 2
+      }
 
       function pose(thV: number, r: number, yaw: number, y: number, pitch: number) {
         camera.position.set(r * Math.cos(thV), y, r * Math.sin(thV))
@@ -392,36 +329,40 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         setPanel(null)
       }
 
+      // expose walk to React component
       walkRef.current = (dir: number) => {
         if (focused) {
           stepBack()
           return
         }
-        target += dir * STEP * 2
+        target += dir * STEP * 3
       }
 
+      // ── interaction ────────────────────────────────────────
       const ray = new THREE.Raycaster()
       const mouse = new THREE.Vector2()
       let ptrDown: { x: number; y: number; th: number } | null = null
       let dragged = false
 
-      const onWheel = (e: WheelEvent) => {
-        e.preventDefault()
-        if (focused) {
-          stepBack()
-          return
-        }
-        target += (e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * 0.0016
-      }
-
-      const onPointerDown = (e: PointerEvent) => {
+      canvas.addEventListener(
+        "wheel",
+        (e: WheelEvent) => {
+          e.preventDefault()
+          if (focused) {
+            stepBack()
+            return
+          }
+          target += (e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * 0.0016
+        },
+        { passive: false }
+      )
+      canvas.addEventListener("pointerdown", (e: PointerEvent) => {
         ptrDown = { x: e.clientX, y: e.clientY, th: target }
         dragged = false
-        canvas.setPointerCapture?.(e.pointerId)
+        canvas.setPointerCapture(e.pointerId)
         canvas.style.cursor = "grabbing"
-      }
-
-      const onPointerMove = (e: PointerEvent) => {
+      })
+      canvas.addEventListener("pointermove", (e: PointerEvent) => {
         if (!ptrDown) return
         const dx = e.clientX - ptrDown.x
         const dy = e.clientY - ptrDown.y
@@ -434,9 +375,8 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
           }
           target = ptrDown.th - (Math.abs(dx) > Math.abs(dy) ? dx : dy) * 0.0022
         }
-      }
-
-      const onPointerUp = (e: PointerEvent) => {
+      })
+      canvas.addEventListener("pointerup", (e: PointerEvent) => {
         canvas.style.cursor = "grab"
         if (!dragged) {
           const rect = canvas.getBoundingClientRect()
@@ -471,43 +411,41 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
               p0: walk.pitch,
               p1: 0,
             }
-            setFailedPanelImage("")
             setPanel(hit.product)
           } else if (focused) {
             stepBack()
           }
         }
         ptrDown = null
-      }
-
-      const onKeyDown = (e: KeyboardEvent) => {
+      })
+      window.addEventListener("keydown", function onKey(e: KeyboardEvent) {
+        if (disposed) {
+          window.removeEventListener("keydown", onKey)
+          return
+        }
         if (e.key === "Escape") stepBack()
         if (e.key === "ArrowRight" || e.key === "ArrowDown") {
           if (focused) stepBack()
-          else target += STEP * 2
+          else target += STEP * 3
         }
         if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
           if (focused) stepBack()
-          else target -= STEP * 2
+          else target -= STEP * 3
         }
-      }
+      })
 
-      canvas.addEventListener("wheel", onWheel, { passive: false })
-      canvas.addEventListener("pointerdown", onPointerDown)
-      canvas.addEventListener("pointermove", onPointerMove)
-      canvas.addEventListener("pointerup", onPointerUp)
-      window.addEventListener("keydown", onKeyDown)
-
+      // ── resize ─────────────────────────────────────────────
       const obs = new ResizeObserver(() => {
         const W = canvas.clientWidth
         const H = canvas.clientHeight
-        if (!W || !H) return
         renderer.setSize(W, H, false)
         camera.aspect = W / H
         camera.fov = W < H ? 70 : 56
         camera.updateProjectionMatrix()
       })
       obs.observe(canvas)
+      obs.unobserve(canvas)
+      obs.observe(canvas) // force initial call
       {
         const W = canvas.clientWidth || innerWidth
         const H = canvas.clientHeight || 480
@@ -516,6 +454,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         camera.updateProjectionMatrix()
       }
 
+      // ── render loop ────────────────────────────────────────
       let last = 0
       let rafId = 0
       function frame(now: number) {
@@ -547,73 +486,61 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       }
       rafId = requestAnimationFrame(frame)
 
-      cleanupImpl = () => {
+      // cleanup stored on canvas for effect cleanup
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ;(canvas as any).__sotaCleanup = () => {
         disposed = true
         cancelAnimationFrame(rafId)
         obs.disconnect()
-        canvas.removeEventListener("wheel", onWheel)
-        canvas.removeEventListener("pointerdown", onPointerDown)
-        canvas.removeEventListener("pointermove", onPointerMove)
-        canvas.removeEventListener("pointerup", onPointerUp)
-        window.removeEventListener("keydown", onKeyDown)
-        outerTex.dispose()
-        innerTex.dispose()
-        floorTex.dispose()
-        textureByProductId.forEach((tex) => tex.dispose())
-        textureByProductId.clear()
+        renderer.dispose()
         scene.traverse((obj) => {
           if ((obj as ThreeTypes.Mesh).isMesh) {
             const m = obj as ThreeTypes.Mesh
             m.geometry.dispose()
-            if (Array.isArray(m.material)) {
+            if (Array.isArray(m.material))
               m.material.forEach((mt: ThreeTypes.Material) => mt.dispose())
-            } else {
-              ;(m.material as ThreeTypes.Material).dispose()
-            }
+            else (m.material as ThreeTypes.Material).dispose()
           }
         })
-        renderer.dispose()
       }
     })
 
     return () => {
       disposed = true
-      cleanupImpl?.()
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ;(canvas as any).__sotaCleanup?.()
     }
   }, [products])
-
-  const hasPanelPhoto = Boolean(panel?.image) && failedPanelImage !== panel?.image
 
   return (
     <div className="relative w-full" style={{ height: "calc(100vh - 112px)", minHeight: 480 }}>
       <canvas ref={canvasRef} className="block w-full h-full" style={{ cursor: "grab" }} />
 
+      {/* walk hint */}
       <div className="pointer-events-none absolute bottom-6 right-6 text-right font-mono text-[10px] uppercase tracking-widest text-stone-500">
         <span className="block">Cuộn hoặc kéo để đi dọc hành lang</span>
         <span className="block">Click sản phẩm để xem chi tiết</span>
       </div>
 
+      {/* nav arrows */}
       <div className="absolute left-4 top-1/2 -translate-y-1/2 flex flex-col gap-2">
         <button
-          type="button"
-          aria-label="Di chuyển sang trái"
           onClick={() => walkRef.current(-1)}
-          className="size-10 rounded-full border border-stone-300 bg-white/90 flex items-center justify-center hover:bg-stone-100 shadow-sm cursor-pointer"
+          className="size-10 rounded-full border border-stone-300 bg-white/90 flex items-center justify-center hover:bg-stone-100 shadow-sm"
         >
-          <ChevronLeft className="size-4" aria-hidden="true" />
+          <ChevronLeft className="size-4" />
         </button>
         <button
-          type="button"
-          aria-label="Di chuyển sang phải"
           onClick={() => walkRef.current(1)}
-          className="size-10 rounded-full border border-stone-300 bg-white/90 flex items-center justify-center hover:bg-stone-100 shadow-sm cursor-pointer"
+          className="size-10 rounded-full border border-stone-300 bg-white/90 flex items-center justify-center hover:bg-stone-100 shadow-sm"
         >
-          <ChevronRight className="size-4" aria-hidden="true" />
+          <ChevronRight className="size-4" />
         </button>
       </div>
 
+      {/* product panel */}
       <div
-        className={`absolute inset-y-0 right-0 w-72 md:w-80 bg-white border-l border-[#e2e2df] flex flex-col transition-transform duration-300 ${panel ? "translate-x-0" : "translate-x-full"}`}
+        className={`absolute inset-y-0 right-0 w-72 md:w-80 bg-[#fcfbf9] border-l border-[#d4af37]/35 shadow-xl flex flex-col transition-transform duration-300 ${panel ? "translate-x-0" : "translate-x-full"}`}
       >
         {panel && (
           <>
@@ -621,35 +548,15 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
               <span className="font-mono text-[10px] uppercase tracking-widest text-stone-500">
                 {panel.category}
               </span>
-              <button
-                type="button"
-                aria-label="Đóng chi tiết sản phẩm"
-                onClick={() => setPanel(null)}
-                className="p-1 hover:bg-stone-100 rounded cursor-pointer"
-              >
-                <X className="size-4 text-stone-500" aria-hidden="true" />
+              <button onClick={() => setPanel(null)} className="p-1 hover:bg-stone-100 rounded">
+                <X className="size-4 text-stone-500" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-5 py-4">
-              {hasPanelPhoto ? (
-                <div className="relative w-full aspect-[4/3] border border-[#e2e2df] bg-white mb-4 overflow-hidden">
-                  <Image
-                    src={panel.image}
-                    alt={panel.name}
-                    fill
-                    sizes="320px"
-                    className="object-contain p-3"
-                    onError={() => setFailedPanelImage(panel.image)}
-                  />
-                </div>
-              ) : (
-                <div
-                  className="w-full aspect-[4/3] mb-4 flex items-center justify-center border border-[#e2e2df] text-xs text-stone-700"
-                  style={{ background: (CAT_PALETTE[panel.category] ?? { bg: "#B8CCBE" }).bg }}
-                >
-                  Ảnh đang cập nhật
-                </div>
-              )}
+              <div
+                className="w-full aspect-[3/4] rounded mb-4"
+                style={{ background: (CAT_PALETTE[panel.category] ?? { bg: "#B8CCBE" }).bg }}
+              />
               <h3 className="font-heading text-xl font-light italic text-stone-900 leading-snug">
                 {panel.name}
               </h3>
@@ -663,13 +570,12 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
             </div>
             <div className="border-t border-stone-200 px-5 py-4 flex flex-col gap-2">
               <button
-                type="button"
                 onClick={() => {
                   addItem({
                     productId: panel.id,
                     name: panel.name,
                     price: panel.price,
-                    image: panel.image || "/souvenirs-editorial.webp",
+                    image: panel.image,
                     museumSlug: panel.museumSlug,
                     inventory: panel.inventory,
                   })
@@ -679,9 +585,9 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
                   !hydrated ||
                   panel.inventory <= (items.find((item) => item.productId === panel.id)?.qty ?? 0)
                 }
-                className="gallery-action w-full"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-[#d4af37] bg-[#08162b] py-2.5 text-xs font-semibold uppercase tracking-wider text-[#fbe396] transition hover:bg-[#0f2040] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <ShoppingBag className="size-3.5" aria-hidden="true" />
+                <ShoppingBag className="size-3.5" />
                 Thêm vào giỏ
               </button>
               <Link

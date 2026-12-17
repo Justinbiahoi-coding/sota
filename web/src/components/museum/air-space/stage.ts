@@ -156,7 +156,7 @@ export function createAirStage(
     async load(exhibit: AirExhibit, signal: AbortSignal) {
       const pending = await Promise.allSettled(
         exhibit.files.map(async (file) => {
-          const res = await fetch("/air-space/" + file, { signal })
+          const res = await fetch(`/air-space/${file}`, { signal })
           if (!res.ok) throw new Error("Model download failed")
           const buffer = await res.arrayBuffer()
           if (signal.aborted || disposed) throw new DOMException("Aborted", "AbortError")

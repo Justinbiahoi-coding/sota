@@ -4,11 +4,11 @@
 let tile = ""
 const grainTile = () => {
   if (tile) return tile
-  const c = document.createElement("canvas"),
-    n = 256
+  const c = document.createElement("canvas")
+  const n = 256
   c.width = c.height = n
-  const ctx = c.getContext("2d")!,
-    img = ctx.createImageData(n, n)
+  const ctx = c.getContext("2d")!
+  const img = ctx.createImageData(n, n)
   for (let k = 0; k < n * n; k++) {
     const g = Math.random() * 255
     img.data.set([g, g, g, 255], k * 4)

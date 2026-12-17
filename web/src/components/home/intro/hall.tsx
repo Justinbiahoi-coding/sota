@@ -13,10 +13,10 @@ import type { BufferGeometry, Material } from "three"
 
 type Three = typeof import("three")
 const FLOORS = museums.slice(0, 3)
-const W = 18,
-  D = 40,
-  FH = 5.4,
-  H = FH * 3 + 1.4
+const W = 18
+const D = 40
+const FH = 5.4
+const H = FH * 3 + 1.4
 const SLAB = 4 // balcony depth
 
 // Three cannot parse oklch(); the 2D canvas can
@@ -29,8 +29,8 @@ const cssToHex = (css: string) => {
 }
 
 const tileTexture = (THREE: Three) => {
-  const s = 512,
-    cv = document.createElement("canvas")
+  const s = 512
+  const cv = document.createElement("canvas")
   cv.width = cv.height = s
   const c = cv.getContext("2d")!
   for (let i = 0; i < 2; i++)
@@ -62,8 +62,8 @@ export function Hall({ onDone }: { onDone: () => void }) {
   const hover = useRef<(k: number | null) => void>(() => {})
 
   useEffect(() => {
-    let dead = false,
-      cleanup = () => {}
+    let dead = false
+    let cleanup = () => {}
     void import("three").then((THREE) => {
       if (dead) return
       const cv = canvas.current!
@@ -226,8 +226,8 @@ export function Hall({ onDone }: { onDone: () => void }) {
       })
 
       // the camera: in through the door, gaze rising to the upper floors, then a sway after the pointer
-      const look = new THREE.Vector3(0, 2, -D / 2),
-        off = { x: 0, y: 0 }
+      const look = new THREE.Vector3(0, 2, -D / 2)
+      const off = { x: 0, y: 0 }
       cam.position.set(0, 1.6, D / 2 - 0.6)
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches
       if (still) {
@@ -261,8 +261,8 @@ export function Hall({ onDone }: { onDone: () => void }) {
       }
 
       const size = () => {
-        const w = innerWidth,
-          h = innerHeight
+        const w = innerWidth
+        const h = innerHeight
         renderer.setSize(w, h, false)
         cam.aspect = w / h
         cam.updateProjectionMatrix()

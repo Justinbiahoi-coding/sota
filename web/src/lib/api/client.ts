@@ -16,7 +16,7 @@ async function request<T>(path: string, init: RequestInit = {}, auth = false): P
 
   if (auth) {
     const token = await getToken()
-    if (token) headers["Authorization"] = `Bearer ${token}`
+    if (token) headers.Authorization = `Bearer ${token}`
   }
 
   const res = await fetch(`${BASE}/api/v1${path}`, { ...init, headers })
@@ -43,29 +43,30 @@ export class ApiClientError extends Error {
   }
 }
 
-type PaginationParams = { limit?: number; offset?: number }
-
-function paginationQuery(params?: PaginationParams): string {
-  const q = new URLSearchParams()
-  if (params?.limit) q.set("limit", String(params.limit))
-  if (params?.offset) q.set("offset", String(params.offset))
-  return q.size ? `?${q}` : ""
-}
-
 // ── Public catalog ────────────────────────────────────────────────────────────
 
 export const api = {
   museums: {
-    list: (params?: PaginationParams) =>
-      request<PaginatedResponse<import("./types").Museum>>(`/museums${paginationQuery(params)}`),
+    list: (params?: { limit?: number; offset?: number }) => {
+      const q = new URLSearchParams()
+      if (params?.limit) q.set("limit", String(params.limit))
+      if (params?.offset) q.set("offset", String(params.offset))
+      return request<PaginatedResponse<import("./types").Museum>>(
+        `/museums${q.size ? `?${q}` : ""}`
+      )
+    },
     get: (slug: string) => request<ApiResponse<import("./types").MuseumDetail>>(`/museums/${slug}`),
-    artifacts: (museumId: string, params?: PaginationParams) =>
-      request<PaginatedResponse<import("./types").Artifact>>(
-        `/museums/${museumId}/artifacts${paginationQuery(params)}`
-      ),
-    products: (museumId: string, params?: PaginationParams) =>
+    artifacts: (museumId: string, params?: { limit?: number; offset?: number }) => {
+      const q = new URLSearchParams()
+      if (params?.limit) q.set("limit", String(params.limit))
+      if (params?.offset) q.set("offset", String(params.offset))
+      return request<PaginatedResponse<import("./types").Artifact>>(
+        `/museums/${museumId}/artifacts${q.size ? `?${q}` : ""}`
+      )
+    },
+    products: (museumId: string) =>
       request<PaginatedResponse<import("./types").SouvenirProduct>>(
-        `/museums/${museumId}/products${paginationQuery(params)}`
+        `/museums/${museumId}/products`
       ),
     ticketTypes: (museumId: string) =>
       request<PaginatedResponse<import("./types").TicketType>>(`/museums/${museumId}/ticket-types`),
@@ -154,28 +155,11 @@ export const api = {
         },
         true
       ),
-    startVnpay: (
-      cartId: string,
-      shipping: import("./types").CheckoutRequest,
-      expectedTotal: string
-    ) =>
-      request<ApiResponse<{ order_id: string; payment_url: string }>>(
-        `/carts/${cartId}/vnpay-checkout`,
-        {
-          method: "POST",
-          body: JSON.stringify({ ...shipping, expected_total: expectedTotal }),
-        },
-        true
-      ),
   },
 
   ticketOrders: {
-    list: (params?: PaginationParams) =>
-      request<PaginatedResponse<import("./types").TicketOrder>>(
-        `/ticket-orders${paginationQuery(params)}`,
-        {},
-        true
-      ),
+    list: (_params?: { limit?: number; offset?: number }) =>
+      request<PaginatedResponse<import("./types").TicketOrder>>("/ticket-orders", {}, true),
     get: (id: string) =>
       request<ApiResponse<import("./types").TicketOrder>>(`/ticket-orders/${id}`, {}, true),
     create: (body: import("./types").TicketOrderRequest) =>
@@ -196,14 +180,8 @@ export const api = {
   },
 
   shopOrders: {
-    vnpayLink: (orderId: string) =>
-      request<ApiResponse<{ payment_url: string }>>(`/shop-orders/${orderId}/vnpay-link`, {}, true),
-    list: (params?: PaginationParams) =>
-      request<PaginatedResponse<import("./types").ShopOrder>>(
-        `/shop-orders${paginationQuery(params)}`,
-        {},
-        true
-      ),
+    list: (_params?: { limit?: number; offset?: number }) =>
+      request<PaginatedResponse<import("./types").ShopOrder>>("/shop-orders", {}, true),
     get: (id: string) =>
       request<
         ApiResponse<{

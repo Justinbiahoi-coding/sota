@@ -1,5 +1,6 @@
 "use client"
 
+import { StarBorder } from "@/components/reactbits/star-border"
 import { useCart } from "@/lib/cart-context"
 import type { Product } from "@/lib/mock-data"
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react"
@@ -62,21 +63,21 @@ export function ProductAddToCart({ product }: { product: Product }) {
             <Plus className="size-4" />
           </button>
         </div>
-        <button
+        <StarBorder
           type="button"
           disabled={!hydrated || !quantityToAdd}
           onClick={handleAdd}
-          className="gallery-action min-w-40 grow"
+          className="min-h-11 min-w-40 grow bg-[#d4af37] disabled:opacity-50"
         >
           <span className="inline-flex items-center gap-2">
             {added ? <Check className="size-4" /> : <ShoppingBag className="size-4" />}
             {added ? "Đã thêm vào giỏ" : "Thêm vào giỏ"}
           </span>
-        </button>
+        </StarBorder>
       </div>
       <p className="mt-3 text-sm text-stone-700" aria-live="polite">
-        {product.inventory ? "Còn " + product.inventory + " sản phẩm" : "Tạm hết hàng"}
-        {inCart > 0 && " · " + inCart + " trong giỏ"}
+        {product.inventory ? `Còn ${product.inventory} sản phẩm` : "Tạm hết hàng"}
+        {inCart > 0 && ` · ${inCart} trong giỏ`}
       </p>
     </>
   )

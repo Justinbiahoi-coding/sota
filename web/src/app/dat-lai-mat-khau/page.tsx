@@ -3,14 +3,15 @@
 import { AuthShowcase } from "@/components/auth/auth-showcase"
 import { evaluatePasswordStrength, translateAuthError } from "@/lib/auth-errors"
 import { createClient } from "@/lib/supabase/client"
+import { motion, useReducedMotion } from "framer-motion"
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { type FormEvent, useEffect, useState } from "react"
+import { type FormEvent, useState } from "react"
 import "@/components/auth/auth-editorial.css"
 
 const STRENGTH_COLORS: Record<number, string> = {
-  1: "#c81e1e",
+  1: "#eb0400",
   2: "#d97706",
   3: "#16a34a",
   4: "#000000",
@@ -19,43 +20,13 @@ const STRENGTH_COLORS: Record<number, string> = {
 const METER_SLOTS = ["slot-1", "slot-2", "slot-3", "slot-4"] as const
 
 export default function Page() {
+  const reduceMotion = useReducedMotion()
   const [password, setPassword] = useState("")
   const [confirm, setConfirm] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [note, setNote] = useState("")
   const [loading, setLoading] = useState(false)
   const router = useRouter()
-
-  useEffect(() => {
-    const url = new URL(window.location.href)
-    const code = url.searchParams.get("code")
-    if (!code) return
-    let active = true
-    const supabase = createClient()
-    if (typeof supabase.auth.exchangeCodeForSession !== "function") return
-    void supabase.auth
-      .exchangeCodeForSession(code)
-      .then(({ error }) => {
-        if (!active) return
-        if (error) {
-          setNote(translateAuthError(error.message))
-        }
-      })
-      .catch(() => {
-        if (active) setNote(translateAuthError("invalid_link"))
-      })
-      .finally(() => {
-        url.searchParams.delete("code")
-        window.history.replaceState(
-          window.history.state,
-          "",
-          `${url.pathname}${url.search}${url.hash}`
-        )
-      })
-    return () => {
-      active = false
-    }
-  }, [])
 
   const strength = evaluatePasswordStrength(password)
   const mismatch = confirm.length > 0 && password !== confirm
@@ -84,16 +55,23 @@ export default function Page() {
   }
 
   return (
-    <section className="sota-auth-shell gallery-page" aria-label="Đặt lại mật khẩu">
+    <section className="sota-auth-shell" aria-label="Đặt lại mật khẩu">
+      <AuthShowcase mode="recovery" previewName="" previewEmail="" />
+
       <div className="sota-auth-panel">
         <div className="sota-auth-inner">
           <div className="sota-auth-header">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#c81e1e]">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#eb0400]">
               Cập nhật khóa bảo mật · Hồ sơ Sota
             </p>
-            <h1 className="sota-auth-title mt-3 gallery-enter" data-enter>
+            <motion.h1
+              className="sota-auth-title mt-3"
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            >
               Đặt lại mật khẩu.
-            </h1>
+            </motion.h1>
             <p className="sota-auth-lead">
               Thiết lập mật khẩu mới dài tối thiểu 8 ký tự để tiếp tục truy cập vé và đơn hàng của
               bạn.
@@ -173,33 +151,19 @@ export default function Page() {
                 />
               </div>
               {mismatch && (
-                <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[#c81e1e]">
+                <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[#eb0400]">
                   Mật khẩu xác nhận chưa trùng khớp
                 </p>
               )}
             </div>
 
             {note && (
-              <div role="alert" className="sota-auth-alert space-y-2">
-                <p>{note}</p>
-                {(note.includes("hết hạn") || note.includes("gửi lại")) && (
-                  <p>
-                    <Link
-                      href="/quen-mat-khau"
-                      className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] underline underline-offset-4 hover:text-black"
-                    >
-                      Yêu cầu liên kết đặt lại mới
-                    </Link>
-                  </p>
-                )}
-              </div>
+              <p role="alert" className="sota-auth-alert">
+                {note}
+              </p>
             )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="gallery-action sota-auth-btn-primary mt-1"
-            >
+            <button type="submit" disabled={loading} className="sota-auth-btn-primary mt-1">
               <span>{loading ? "Đang lưu…" : "Lưu mật khẩu mới"}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </button>
@@ -208,7 +172,7 @@ export default function Page() {
           <div className="mt-7 border-t border-[#e5e5e5] pt-5">
             <Link
               href="/dang-nhap"
-              className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#c81e1e]"
+              className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#eb0400]"
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
               Quay lại đăng nhập
@@ -216,7 +180,6 @@ export default function Page() {
           </div>
         </div>
       </div>
-      <AuthShowcase />
     </section>
   )
 }

@@ -13,6 +13,7 @@ export function PfFrontSection() {
           position: relative;
           isolation: isolate;
           z-index: 1;
+          padding-top: 3rem;
         }
         .pf-root a { color: inherit; text-decoration: none; }
         .pf-root a:hover { color: #eb0400; }

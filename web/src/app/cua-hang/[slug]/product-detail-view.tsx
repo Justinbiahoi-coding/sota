@@ -1,23 +1,37 @@
 "use client"
 
 import { ProductAddToCart } from "@/components/shop/product-add-to-cart"
-import { RelatedProducts } from "@/components/shop/related-products"
 import { api } from "@/lib/api/client"
 import { type Product, artifactById } from "@/lib/mock-data"
-import { museumVisits } from "@/lib/museum-visit"
-import {
-  SHOP_CATEGORY_LABELS,
-  inferShopCategory,
-  shopMuseumName,
-  shopMuseumSlug,
-} from "@/lib/shop-discovery"
-import { getCachedProductImage, resolveProductImage } from "@/lib/shop-media"
 import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
-import { Check, Landmark, Maximize2, Share2, X } from "lucide-react"
+import { Landmark, Maximize2, X } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
-import "../shop-editorial.css"
+
+const MUSEUM_NAMES: Record<string, string> = {
+  "lich-su-tu-nhien": "Bảo tàng Lịch sử Tự nhiên",
+  "hang-khong-vu-tru": "Bảo tàng Hàng không & Vũ trụ",
+  "lich-su-hoa-ky": "Bảo tàng Lịch sử Hoa Kỳ",
+  "phong-tranh-chan-dung": "Phòng tranh Chân dung",
+  hirshhorn: "Vườn Điêu khắc Hirshhorn",
+  "nghe-thuat-chau-a": "Bảo tàng Nghệ thuật Châu Á",
+  "national-museum-of-natural-history": "Bảo tàng Lịch sử Tự nhiên",
+  "national-air-and-space-museum": "Bảo tàng Hàng không & Vũ trụ",
+  "national-museum-of-american-history": "Bảo tàng Lịch sử Hoa Kỳ",
+  "national-portrait-gallery": "Phòng tranh Chân dung",
+  "hirshhorn-museum-and-sculpture-garden": "Vườn Điêu khắc Hirshhorn",
+  "national-museum-of-asian-art": "Bảo tàng Nghệ thuật Châu Á",
+}
+
+const DB_TO_VI_SLUG: Record<string, string> = {
+  "national-museum-of-natural-history": "lich-su-tu-nhien",
+  "national-air-and-space-museum": "hang-khong-vu-tru",
+  "national-museum-of-american-history": "lich-su-hoa-ky",
+  "national-portrait-gallery": "phong-tranh-chan-dung",
+  "hirshhorn-museum-and-sculpture-garden": "hirshhorn",
+  "national-museum-of-asian-art": "nghe-thuat-chau-a",
+}
 
 export function ProductDetailView({
   slug,
@@ -28,8 +42,6 @@ export function ProductDetailView({
 }) {
   const [product, setProduct] = useState<Product | null>(initialProduct)
   const [loading, setLoading] = useState(!initialProduct && isLiveProduct(slug))
-  const [failedImage, setFailedImage] = useState("")
-  const [copiedLink, setCopiedLink] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -40,11 +52,40 @@ export function ProductDetailView({
         const res = await api.products.get(slug)
         if (active && res?.data) {
           const p = res.data
-          const cached = getCachedProductImage(p.id)
-          const resolvedUrl = cached.hit
-            ? cached.url
-            : await resolveProductImage(p.id, (id) => api.media("souvenir", id))
-          const imageUrl = resolvedUrl || initialProduct?.image || "/souvenirs-editorial.webp"
+          let imageUrl = ""
+          try {
+            const mediaRes = await api.media("souvenir", p.id)
+            if (mediaRes?.data && mediaRes.data.length > 0) {
+              const item =
+                mediaRes.data.find((asset) => asset.media_type === "image" && asset.is_primary) ??
+                mediaRes.data.find((asset) => asset.media_type === "image")
+              if (!item) throw new Error("No product image")
+              if (
+                item.storage_path.startsWith("http://") ||
+                item.storage_path.startsWith("https://")
+              ) {
+                imageUrl = item.storage_path
+              } else {
+                const base =
+                  process.env.NEXT_PUBLIC_SUPABASE_URL || "https://onauuvsjpnmjxqxeiuvy.supabase.co"
+                imageUrl = `${base}/storage/v1/object/public/${item.storage_bucket}/${item.storage_path}`
+              }
+            }
+          } catch {}
+
+          if (!imageUrl) {
+            imageUrl = initialProduct?.image ?? "/map-art-cua-hang.webp"
+          }
+
+          const text = `${p.name} ${p.sku ?? ""}`.toLowerCase()
+          const category =
+            text.includes("postcard") || text.includes("thiệp") || text.includes("print")
+              ? "Postcard"
+              : text.includes("book") || text.includes("sách")
+                ? "Sách nghệ thuật"
+                : text.includes("hoodie") || text.includes("shirt") || text.includes("lụa")
+                  ? "Thời trang"
+                  : "Lưu niệm"
 
           const museumList = await api.museums.list({ limit: 100 }).catch(() => null)
           const resolvedMuseumSlug =
@@ -62,7 +103,7 @@ export function ProductDetailView({
             inventory: p.stock_quantity ?? 0,
             museumSlug: resolvedMuseumSlug,
             inspiredByArtifactId: null,
-            category: inferShopCategory(p.name, p.sku),
+            category,
             description: p.description ?? "",
           })
         }
@@ -95,37 +136,26 @@ export function ProductDetailView({
     )
   }
 
-  const imageSrc = failedImage === product.image ? "/souvenirs-editorial.webp" : product.image
-  const viMuseumSlug = shopMuseumSlug(product.museumSlug)
-  const museumName = shopMuseumName(viMuseumSlug) ?? "Bảo tàng Smithsonian"
+  const viMuseumSlug = DB_TO_VI_SLUG[product.museumSlug] ?? product.museumSlug
+  const museumName =
+    MUSEUM_NAMES[viMuseumSlug] ?? MUSEUM_NAMES[product.museumSlug] ?? "Bảo tàng Smithsonian"
   const inspiredBy = product.inspiredByArtifactId
     ? artifactById(product.inspiredByArtifactId)
     : null
-  const hasMuseumPage = museumVisits.some((m) => m.slug === viMuseumSlug)
-  const museumHref = hasMuseumPage ? `/bao-tang/${viMuseumSlug}` : "/kham-pha"
-
-  function handleCopyLink() {
-    navigator.clipboard
-      ?.writeText(window.location.href)
-      .then(() => {
-        setCopiedLink(true)
-        setTimeout(() => setCopiedLink(false), 2000)
-      })
-      .catch(() => {
-        // Ignore clipboard denial on non-HTTPS previews.
-      })
-  }
+  const hasDedicatedMuseum =
+    viMuseumSlug === "lich-su-tu-nhien" || viMuseumSlug === "hang-khong-vu-tru"
+  const museumHref = hasDedicatedMuseum ? `/bao-tang/${viMuseumSlug}` : "/kham-pha"
 
   return (
-    <section className="gallery-page sota-shop-detail py-7 md:py-12">
+    <section className="gallery-page py-10 md:py-14">
       <div className="gallery-wrap">
         <nav
           aria-label="Đường dẫn"
-          className="mb-6 flex min-h-11 flex-wrap items-center gap-2 text-sm text-[#525252]"
+          className="mb-7 flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-stone-500"
         >
           <Link
             href="/cua-hang"
-            className="font-bold text-black underline-offset-4 hover:text-[#c81e1e] hover:underline"
+            className="font-bold text-black underline-offset-4 hover:text-[#eb0400] hover:underline"
           >
             Cửa hàng
           </Link>
@@ -133,7 +163,7 @@ export function ProductDetailView({
             <>
               <span aria-hidden="true">/</span>
               <Link
-                href={"/cua-hang?museum=" + viMuseumSlug}
+                href={`/cua-hang?museum=${viMuseumSlug}`}
                 className="underline-offset-4 hover:text-black hover:underline"
               >
                 {museumName}
@@ -141,37 +171,35 @@ export function ProductDetailView({
             </>
           )}
         </nav>
-        <div className="grid items-start gap-7 lg:grid-cols-[1.12fr_1fr] lg:gap-16">
+        <div className="grid items-center gap-8 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
           <button
             type="button"
             aria-label="Phóng to ảnh sản phẩm"
             aria-haspopup="dialog"
             onClick={() => dialog.current?.showModal()}
-            className="sota-shop-detail__vitrine gallery-enter group relative isolate block overflow-hidden cursor-pointer"
+            className="gallery-enter gallery-sheet group relative isolate block overflow-hidden bg-[#f7f7f5] p-2 sm:p-3 cursor-pointer"
           >
-            <div className="relative aspect-[4/3] overflow-hidden">
+            <div className="relative aspect-[5/4] overflow-hidden bg-[#f0f0ee]">
               <Image
-                src={imageSrc}
+                src={product.image}
                 alt={product.name}
                 fill
-                preload
-                onError={() => setFailedImage(product.image)}
+                priority
                 sizes="(max-width: 1023px) 90vw, 45vw"
                 className="object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.025]"
               />
             </div>
-            <span className="absolute bottom-5 right-5 flex size-10 items-center justify-center border border-black bg-black text-white transition-colors group-hover:bg-[#c81e1e] group-hover:border-[#c81e1e]">
+            <span className="absolute bottom-5 right-5 flex size-10 items-center justify-center border border-black bg-black text-white transition-colors group-hover:bg-[#eb0400] group-hover:border-[#eb0400]">
               <Maximize2 className="size-4" />
             </span>
           </button>
 
-          <div className="sota-shop-detail__label gallery-enter">
-            <p className="gallery-kicker">
-              {SHOP_CATEGORY_LABELS[product.category]}
-              {!isLiveProduct(product.id) && " · Mẫu minh họa"}
-            </p>
-            <h1 className="gallery-title !text-[clamp(2.7rem,5vw,5.6rem)]">{product.name}</h1>
-            <p className="mt-5 font-mono text-xl font-semibold tabular-nums">
+          <div className="gallery-enter">
+            <p className="gallery-kicker">{product.category}</p>
+            <h1 className="mt-4 break-words font-heading text-4xl font-semibold leading-[1.02] tracking-tight text-black sm:text-5xl">
+              {product.name}
+            </h1>
+            <p className="mt-5 font-mono text-2xl font-bold text-black">
               {formatShopPrice(product.price, product.id)}
             </p>
             {product.description && (
@@ -184,41 +212,24 @@ export function ProductDetailView({
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
               <span className="flex items-center gap-2 font-semibold text-black">
-                <Landmark className="size-4 text-[#c81e1e]" />
+                <Landmark className="size-4 text-[#eb0400]" />
                 {museumName}
               </span>
               {viMuseumSlug && (
                 <Link
                   href={museumHref}
-                  className="font-mono text-xs font-bold uppercase tracking-wider text-black underline underline-offset-4 hover:text-[#c81e1e]"
+                  className="font-mono text-xs font-bold uppercase tracking-wider text-black underline underline-offset-4 hover:text-[#eb0400]"
                 >
                   Tham quan bảo tàng
                 </Link>
               )}
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className="inline-flex min-h-9 items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#525252] underline-offset-4 hover:text-black hover:underline cursor-pointer"
-              >
-                {copiedLink ? (
-                  <Check className="size-3.5 text-emerald-700" aria-hidden="true" />
-                ) : (
-                  <Share2 className="size-3.5" aria-hidden="true" />
-                )}
-                {copiedLink ? "Đã sao chép liên kết" : "Sao chép liên kết"}
-              </button>
             </div>
-            {copiedLink && (
-              <p className="sr-only" role="status">
-                Đã sao chép liên kết vật phẩm.
-              </p>
-            )}
             {inspiredBy && (
               <p className="mt-4 text-sm text-stone-600">
                 Lấy cảm hứng từ{" "}
                 <Link
                   href={museumHref}
-                  className="font-semibold text-black underline underline-offset-4 hover:text-[#c81e1e]"
+                  className="font-semibold text-black underline underline-offset-4 hover:text-[#eb0400]"
                 >
                   {inspiredBy.title}
                 </Link>
@@ -227,7 +238,6 @@ export function ProductDetailView({
           </div>
         </div>
       </div>
-      <RelatedProducts currentId={product.id} museumSlug={viMuseumSlug} museumName={museumName} />
       <dialog
         ref={dialog}
         aria-label="Ảnh sản phẩm"
@@ -237,7 +247,13 @@ export function ProductDetailView({
         }}
       >
         <div className="relative h-[min(72dvh,48rem)]">
-          <Image src={imageSrc} alt={product.name} fill sizes="90vw" className="object-contain" />
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            sizes="90vw"
+            className="object-contain"
+          />
         </div>
         <button
           type="button"

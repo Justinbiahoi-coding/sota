@@ -17,8 +17,8 @@ export function PfShopReviews() {
   const go = (dir: 1 | -1) => setPage((p) => Math.max(0, Math.min(totalPages - 1, p + dir)))
 
   const onWheel = (e: React.WheelEvent) => {
-    const dx = Math.abs(e.deltaX),
-      dy = Math.abs(e.deltaY)
+    const dx = Math.abs(e.deltaX)
+    const dy = Math.abs(e.deltaY)
     if (dx < 5 && dy < 5) return
     if (dy > dx * 2) return
     e.preventDefault()
