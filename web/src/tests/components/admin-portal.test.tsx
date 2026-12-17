@@ -187,7 +187,7 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
     expect(screen.queryByLabelText("Mật khẩu")).not.toBeInTheDocument()
   })
 
-  it("renders Overview KPIs, 30-day & 12-month bar charts, keeps timestamp on retry failure, and opens pending orders", async () => {
+  it("renders Overview KPIs, 24-hour & 12-month charts, keeps timestamp on retry failure, and opens pending orders", async () => {
     let failNextStats = false
     const statsCalls: string[] = []
     vi.stubGlobal(
@@ -221,6 +221,7 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
               data: {
                 summary: { tickets_sold: 25, ticket_revenue: "1500000.00", pending_shop_orders: 4 },
                 daily: [{ date: "2026-12-16", tickets_sold: 25, ticket_revenue: "1500000.00" }],
+                hourly: [{ hour: 9, tickets_sold: 25, ticket_revenue: "1500000.00" }],
               },
             }),
           )
@@ -241,7 +242,10 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
     expect(screen.queryByText("66 Nguyễn Thái Học")).not.toBeInTheDocument()
     expect(screen.getByText(/Cập nhật lúc \d{2}:\d{2}/)).toBeInTheDocument()
     const chartSection = screen.getByRole("region", { name: "Biểu đồ vé đã bán" })
-    expect(within(chartSection).getAllByRole("button")).toHaveLength(30)
+    expect(within(chartSection).getAllByRole("button")).toHaveLength(24)
+    expect(within(chartSection).getByRole("button", { name: "09:00 – 09:59: 25 vé" })).toBeInTheDocument()
+    const dayQuery = new URL(statsCalls[0]).searchParams
+    expect(dayQuery.get("from")).toBe(dayQuery.get("to"))
 
     // Switch to Theo tháng -> 12 bars
     fireEvent.click(screen.getByRole("button", { name: "Theo tháng" }))

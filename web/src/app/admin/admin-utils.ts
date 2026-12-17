@@ -17,6 +17,7 @@ export interface NormalizedAdminStats {
     pending_shop_orders: number
   }
   daily: NormalizedStatsDailyPoint[]
+  hourly: { hour: number; tickets_sold: number; ticket_revenue: number }[]
 }
 
 export interface OverviewChartBar {
@@ -87,7 +88,7 @@ export function getOverviewDateRange(
 ): { from: string; to: string } {
   const to = getVietnamDateKey(0, now)
   if (mode === "day") {
-    return { from: getVietnamDateKey(-29, now), to }
+    return { from: to, to }
   }
   const [year, month] = to.split("-").map(Number)
   const startTotalMonths = year * 12 + (month - 1) - 11
@@ -101,33 +102,21 @@ export function getOverviewDateRange(
 
 export function buildOverviewChartSeries(
   mode: OverviewPeriodMode,
-  daily: NormalizedStatsDailyPoint[],
-  now = new Date(),
+  { daily, hourly }: Pick<NormalizedAdminStats, "daily" | "hourly">,
+  periodEnd = getVietnamDateKey(),
 ): OverviewChartBar[] {
   if (mode === "day") {
-    const byDay = new Map<string, { tickets: number; revenue: number }>()
-    for (const row of daily) {
-      const key = row.date.slice(0, 10)
-      const prev = byDay.get(key) ?? { tickets: 0, revenue: 0 }
-      byDay.set(key, {
-        tickets: prev.tickets + row.tickets_sold,
-        revenue: prev.revenue + row.ticket_revenue,
-      })
-    }
-    const bars: OverviewChartBar[] = []
-    for (let offset = -29; offset <= 0; offset += 1) {
-      const key = getVietnamDateKey(offset, now)
-      const [, m, d] = key.split("-")
-      const val = byDay.get(key) ?? { tickets: 0, revenue: 0 }
-      bars.push({
-        key,
-        label: `${d}/${m}`,
-        fullLabel: formatShortDateVi(key),
-        tickets: val.tickets,
-        revenue: val.revenue,
-      })
-    }
-    return bars
+    const byHour = new Map(hourly.map((row) => [row.hour, row]))
+    return Array.from({ length: 24 }, (_, hour) => {
+      const label = `${pad2(hour)}:00`
+      return {
+        key: `${periodEnd}T${label}`,
+        label,
+        fullLabel: `${label} – ${pad2(hour)}:59`,
+        tickets: byHour.get(hour)?.tickets_sold ?? 0,
+        revenue: byHour.get(hour)?.ticket_revenue ?? 0,
+      }
+    })
   }
 
   const byMonth = new Map<string, { tickets: number; revenue: number }>()
@@ -141,8 +130,7 @@ export function buildOverviewChartSeries(
     })
   }
 
-  const to = getVietnamDateKey(0, now)
-  const [endYear, endMonth] = to.split("-").map(Number)
+  const [endYear, endMonth] = periodEnd.split("-").map(Number)
   const endTotalMonths = endYear * 12 + (endMonth - 1)
   const bars: OverviewChartBar[] = []
   for (let i = 11; i >= 0; i -= 1) {
@@ -175,6 +163,7 @@ export function normalizeAdminStats(raw: unknown): NormalizedAdminStats {
 
   const summaryRaw = (root.summary ?? {}) as Record<string, unknown>
   const dailyRaw = Array.isArray(root.daily) ? root.daily : []
+  const hourlyRaw = Array.isArray(root.hourly) ? root.hourly : []
 
   return {
     summary: {
@@ -190,6 +179,14 @@ export function normalizeAdminStats(raw: unknown): NormalizedAdminStats {
         ticket_revenue: toFiniteNumber(entry.ticket_revenue ?? entry.revenue),
       }))
       .filter((entry) => /^\d{4}-\d{2}-\d{2}$/.test(entry.date)),
+    hourly: hourlyRaw
+      .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === "object"))
+      .map((entry) => ({
+        hour: Number(entry.hour ?? NaN),
+        tickets_sold: toFiniteNumber(entry.tickets_sold),
+        ticket_revenue: toFiniteNumber(entry.ticket_revenue),
+      }))
+      .filter((entry) => Number.isInteger(entry.hour) && entry.hour >= 0 && entry.hour < 24),
   }
 }
 

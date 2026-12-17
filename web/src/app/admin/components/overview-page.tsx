@@ -35,10 +35,11 @@ export function OverviewPage({
   const activeUpdatedAt = matchesCurrentScope ? overview.lastUpdatedAt : null
   const isLoading = overview.loading && matchesCurrentScope
 
-  const periodLabel = mode === "day" ? "30 ngày gần nhất" : "12 tháng gần nhất"
-  const bars = activeData ? buildOverviewChartSeries(mode, activeData.daily) : []
+  const periodLabel = mode === "day" ? "Hôm nay" : "12 tháng gần nhất"
+  const bars = activeData ? buildOverviewChartSeries(mode, activeData, overview.to) : []
   const maxTickets = Math.max(1, ...bars.map((b) => b.tickets))
-  const activeBar = bars.find((b) => b.key === hoveredKey) ?? bars[bars.length - 1] ?? null
+  const currentHour = Number(formatVietnamTimeHHmm().slice(0, 2))
+  const activeBar = bars.find((b) => b.key === hoveredKey) ?? bars[mode === "day" ? currentHour : bars.length - 1] ?? null
 
   return (
     <div className="space-y-6">
@@ -91,7 +92,9 @@ export function OverviewPage({
         <div className="flex items-center gap-3 text-xs text-[#53685f]">
           {matchesCurrentScope && overview.from && overview.to && (
             <span className="font-mono">
-              {formatShortDateVi(overview.from)} – {formatShortDateVi(overview.to)}
+              {overview.from === overview.to
+                ? formatShortDateVi(overview.to)
+                : `${formatShortDateVi(overview.from)} – ${formatShortDateVi(overview.to)}`}
             </span>
           )}
           {activeUpdatedAt && (
@@ -169,7 +172,7 @@ export function OverviewPage({
                 <h2 className="text-base font-bold text-[#202d2a]">Vé đã bán</h2>
                 <p className="text-xs text-[#53685f]">
                   {mode === "day"
-                    ? "Số lượng vé bán theo từng ngày (30 ngày gần nhất)"
+                    ? "Số lượng vé bán theo giờ đặt hôm nay · Giờ Việt Nam"
                     : "Tổng hợp số lượng vé bán theo từng tháng (12 tháng gần nhất)"}
                 </p>
               </div>
@@ -196,7 +199,7 @@ export function OverviewPage({
                 {bars.map((bar, index) => {
                   const pct = bar.tickets > 0 ? Math.max(6, Math.round((bar.tickets / maxTickets) * 100)) : 0
                   const showLabel =
-                    mode === "month" || index === 0 || index === bars.length - 1 || index % 5 === 0
+                    mode === "month" || index === bars.length - 1 || index % 3 === 0
                   const isSelected = activeBar?.key === bar.key
 
                   return (

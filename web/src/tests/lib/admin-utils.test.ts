@@ -23,10 +23,10 @@ describe("admin-utils date and chart calculations in Asia/Ho_Chi_Minh", () => {
     expect(formatVietnamDateTime("2026-12-16T18:05:00.000Z")).toBe("17/12/2026 01:05")
   })
 
-  it("computes 30-day and 12-calendar-month date ranges", () => {
+  it("computes today's Vietnam date and the 12-calendar-month range", () => {
     const marchMid = new Date("2026-03-15T04:00:00.000Z") // 11:00 VN
     expect(getOverviewDateRange("day", marchMid)).toEqual({
-      from: "2026-02-14",
+      from: "2026-03-15",
       to: "2026-03-15",
     })
     expect(getOverviewDateRange("month", marchMid)).toEqual({
@@ -35,32 +35,30 @@ describe("admin-utils date and chart calculations in Asia/Ho_Chi_Minh", () => {
     })
   })
 
-  it("builds 30 daily bars and zero-fills missing days", () => {
-    const now = new Date("2026-12-16T05:00:00.000Z") // 2026-12-16 12:00 VN
+  it("builds 24 hourly bars and zero-fills missing hours", () => {
     const bars = buildOverviewChartSeries(
       "day",
-      [
-        { date: "2026-11-17", tickets_sold: 4, ticket_revenue: 240000 },
-        { date: "2026-12-16", tickets_sold: 7, ticket_revenue: 420000 },
-      ],
-      now,
+      { daily: [], hourly: [
+        { hour: 0, tickets_sold: 4, ticket_revenue: 240000 },
+        { hour: 23, tickets_sold: 7, ticket_revenue: 420000 },
+      ] },
+      "2026-12-16",
     )
-    expect(bars).toHaveLength(30)
-    expect(bars[0]).toMatchObject({ key: "2026-11-17", tickets: 4, revenue: 240000 })
-    expect(bars[1]).toMatchObject({ key: "2026-11-18", tickets: 0, revenue: 0 })
-    expect(bars[29]).toMatchObject({ key: "2026-12-16", tickets: 7, revenue: 420000 })
+    expect(bars).toHaveLength(24)
+    expect(bars[0]).toMatchObject({ label: "00:00", tickets: 4, revenue: 240000 })
+    expect(bars[1]).toMatchObject({ label: "01:00", tickets: 0, revenue: 0 })
+    expect(bars[23]).toMatchObject({ label: "23:00", tickets: 7, revenue: 420000 })
   })
 
   it("aggregates daily data into 12 calendar months and zero-fills empty months", () => {
-    const now = new Date("2026-03-15T04:00:00.000Z")
     const bars = buildOverviewChartSeries(
       "month",
-      [
+      { hourly: [], daily: [
         { date: "2025-04-02", tickets_sold: 2, ticket_revenue: 120000 },
         { date: "2025-04-20", tickets_sold: 3, ticket_revenue: 180000 },
         { date: "2026-03-01", tickets_sold: 10, ticket_revenue: 600000 },
-      ],
-      now,
+      ] },
+      "2026-03-15",
     )
     expect(bars).toHaveLength(12)
     expect(bars[0]).toMatchObject({ key: "2025-04", tickets: 5, revenue: 300000 })

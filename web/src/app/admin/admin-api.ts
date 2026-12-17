@@ -729,7 +729,8 @@ export class AdminBackendStore {
     const controller = this.beginScreenController("overview")
     const range = getOverviewDateRange(mode)
     const cacheKey = `${museum}:${mode}`
-    const cached = this.overviewCache.get(cacheKey)
+    const previous = this.overviewCache.get(cacheKey)
+    const cached = previous?.from === range.from && previous.to === range.to ? previous : undefined
 
     this.overviewState = {
       museumId: museum,
@@ -771,7 +772,6 @@ export class AdminBackendStore {
       if (err instanceof AdminRequestAbortedError || generation !== this.generation || this.selectedMuseum !== museum) {
         return
       }
-      const preserved = this.overviewCache.get(cacheKey)
       this.overviewState = {
         museumId: museum,
         mode,
@@ -779,8 +779,8 @@ export class AdminBackendStore {
         to: range.to,
         loading: false,
         error: err instanceof Error ? err.message : "Không tải được dữ liệu thống kê tổng quan.",
-        data: preserved ? preserved.data : null,
-        lastUpdatedAt: preserved ? preserved.updatedAt : null,
+        data: cached?.data ?? null,
+        lastUpdatedAt: cached?.updatedAt ?? null,
       }
     } finally {
       this.finishScreenController("overview", controller)

@@ -193,6 +193,15 @@ export default function AdminPortalPage() {
   ])
 
   useEffect(() => {
+    if (page !== "home" || overviewMode !== "day" || !museumId || !adminStore.overviewState.to) return
+    const midnight = Date.parse(`${getVietnamDateKey(1)}T00:00:00+07:00`)
+    const timer = window.setTimeout(() => {
+      void adminStore.loadOverviewStats(museumId, "day")
+    }, midnight - Date.now())
+    return () => window.clearTimeout(timer)
+  }, [adminStore, adminStore.overviewState.to, museumId, overviewMode, page])
+
+  useEffect(() => {
     if (contentRef.current) contentRef.current.scrollTop = 0
   }, [page, museumId])
 
