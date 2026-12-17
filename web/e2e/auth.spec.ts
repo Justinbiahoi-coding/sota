@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test"
 
+// Disable tracing for auth tests — credentials must never appear in traces/reports
+test.use({ trace: "off", video: "off" })
+
 test.describe("Authentication flow", () => {
   test("trang đăng nhập hiển thị đúng", async ({ page }) => {
     await page.goto("/dang-nhap")
