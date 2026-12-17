@@ -1,15 +1,17 @@
 "use client"
 
-import Link from "next/link"
-import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
-import { UserRound } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import type { User } from "@supabase/supabase-js"
+import { UserRound } from "lucide-react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
 
-const icon = "inline-flex size-9 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-[#2b2b2b] hover:text-white"
-const actionBtn = "inline-flex h-[26px] items-center justify-center rounded-[2px] border border-white/30 bg-transparent px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:border-white hover:bg-white hover:text-black cursor-pointer"
+const icon =
+  "inline-flex size-9 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-[#2b2b2b] hover:text-white"
+const actionBtn =
+  "inline-flex h-[26px] items-center justify-center rounded-[2px] border border-white/30 bg-transparent px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:border-white hover:bg-white hover:text-black cursor-pointer"
 
 export function AuthActions() {
   const [user, setUser] = useState<User | null | undefined>(undefined) // undefined = loading
@@ -19,25 +21,31 @@ export function AuthActions() {
     try {
       if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
         // Chế độ Mock Test độc lập: đọc từ localStorage client
-        const localUser = typeof window !== "undefined" ? localStorage.getItem("sota_user_name") : null
+        const localUser =
+          typeof window !== "undefined" ? localStorage.getItem("sota_user_name") : null
         queueMicrotask(() => setUser(localUser ? ({ email: localUser } as unknown as User) : null))
         return
       }
 
       const supabase = createClient()
-      supabase.auth.getUser()
+      supabase.auth
+        .getUser()
         .then(({ data }) => setUser(data?.user ?? null))
         .catch(() => {
-          const localUser = typeof window !== "undefined" ? localStorage.getItem("sota_user_name") : null
+          const localUser =
+            typeof window !== "undefined" ? localStorage.getItem("sota_user_name") : null
           setUser(localUser ? ({ email: localUser } as unknown as User) : null)
         })
 
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((_, session) => {
         setUser(session?.user ?? null)
       })
       return () => subscription?.unsubscribe()
     } catch {
-      const localUser = typeof window !== "undefined" ? localStorage.getItem("sota_user_name") : null
+      const localUser =
+        typeof window !== "undefined" ? localStorage.getItem("sota_user_name") : null
       queueMicrotask(() => setUser(localUser ? ({ email: localUser } as unknown as User) : null))
     }
   }, [])
@@ -64,16 +72,28 @@ export function AuthActions() {
   if (user) {
     return (
       <span className="inline-flex items-center gap-2">
-        <Link href="/tai-khoan" className={cn(icon, "hidden sm:inline-flex")} aria-label="Tài khoản"><UserRound className="size-[17px]" /></Link>
-        <button type="button" onClick={signOut} className={cn(actionBtn, "hidden sm:inline-flex")}>Đăng xuất</button>
+        <Link
+          href="/tai-khoan"
+          className={cn(icon, "hidden sm:inline-flex")}
+          aria-label="Tài khoản"
+        >
+          <UserRound className="size-[17px]" />
+        </Link>
+        <button type="button" onClick={signOut} className={cn(actionBtn, "hidden sm:inline-flex")}>
+          Đăng xuất
+        </button>
       </span>
     )
   }
 
   return (
     <span className="inline-flex items-center gap-2">
-      <Link href="/tai-khoan" className={cn(icon, "hidden sm:inline-flex")} aria-label="Tài khoản"><UserRound className="size-[17px]" /></Link>
-      <Link href="/dang-nhap" className={cn(actionBtn, "hidden sm:inline-flex")}>Đăng nhập</Link>
+      <Link href="/tai-khoan" className={cn(icon, "hidden sm:inline-flex")} aria-label="Tài khoản">
+        <UserRound className="size-[17px]" />
+      </Link>
+      <Link href="/dang-nhap" className={cn(actionBtn, "hidden sm:inline-flex")}>
+        Đăng nhập
+      </Link>
     </span>
   )
 }

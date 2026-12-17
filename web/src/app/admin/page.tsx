@@ -1,16 +1,11 @@
 "use client"
 
-import React, { useState, useEffect, useMemo, useCallback, useSyncExternalStore } from "react"
-import Link from "next/link"
-import {
-  formatVND,
-  getAdminDay,
-  ADMIN_STATUS_LABELS,
-  type AdminKind,
-} from "@/lib/mock-data"
-import { AdminBackendStore, type ConnectedOrder } from "./admin-api"
-import { AdminAccess } from "./admin-access"
+import { ADMIN_STATUS_LABELS, type AdminKind, formatVND, getAdminDay } from "@/lib/mock-data"
 import { cn } from "@/lib/utils"
+import Link from "next/link"
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { AdminAccess } from "./admin-access"
+import { AdminBackendStore, type ConnectedOrder } from "./admin-api"
 
 type PageId =
   | "home"
@@ -55,7 +50,13 @@ export default function AdminPortalPage() {
   // Toast notice and Modals
   const [notice, setNotice] = useState<string | null>(null)
   const [modalType, setModalType] = useState<
-    "edit-item" | "order-detail" | "redeem-ticket" | "upload-media" | "asset-detail" | "create-museum" | null
+    | "edit-item"
+    | "order-detail"
+    | "redeem-ticket"
+    | "upload-media"
+    | "asset-detail"
+    | "create-museum"
+    | null
   >(null)
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
   const [modalError, setModalError] = useState<string | null>(null)
@@ -68,11 +69,20 @@ export default function AdminPortalPage() {
     void adminStore.initialize()
     const unsubscribe = adminStore.watchAuth()
     const unsubscribeStore = adminStore.subscribe(() => {
-      if (!adminStore.profile) { setModalType(null); setSelectedItemId(null) }
+      if (!adminStore.profile) {
+        setModalType(null)
+        setSelectedItemId(null)
+      }
     })
-    const refresh = () => { void adminStore.revalidateAccess() }
+    const refresh = () => {
+      void adminStore.revalidateAccess()
+    }
     window.addEventListener("focus", refresh)
-    return () => { unsubscribe(); unsubscribeStore(); window.removeEventListener("focus", refresh) }
+    return () => {
+      unsubscribe()
+      unsubscribeStore()
+      window.removeEventListener("focus", refresh)
+    }
   }, [adminStore])
 
   useEffect(() => {
@@ -97,10 +107,18 @@ export default function AdminPortalPage() {
   }, [accessibleMuseums, museumId])
 
   const handleLogout = async () => {
-    try { await adminStore.signOut(); setPage("home"); setModalType(null) }
-    catch (error) { showNotice(error instanceof Error ? error.message : "Không đăng xuất được.") }
+    try {
+      await adminStore.signOut()
+      setPage("home")
+      setModalType(null)
+    } catch (error) {
+      showNotice(error instanceof Error ? error.message : "Không đăng xuất được.")
+    }
   }
-  const handleRefresh = () => { setModalType(null); void adminStore.initialize() }
+  const handleRefresh = () => {
+    setModalType(null)
+    void adminStore.initialize()
+  }
 
   // Pill badge helper matching museum-admin/style.css
   const renderPill = (status: string) => {
@@ -114,14 +132,23 @@ export default function AdminPortalPage() {
       style = "bg-[#dbeafe] text-[#1e40af]"
     }
     return (
-      <span className={cn("inline-block px-2.5 py-0.5 rounded-full text-[13px] font-medium tracking-normal", style)}>
+      <span
+        className={cn(
+          "inline-block px-2.5 py-0.5 rounded-full text-[13px] font-medium tracking-normal",
+          style
+        )}
+      >
         {label}
       </span>
     )
   }
 
   if (!adminStore.ready || adminStore.loading) {
-    return <div className="p-10 bg-[#f7f6ef]" role="status">Đang tải quyền và dữ liệu quản trị…</div>
+    return (
+      <div className="p-10 bg-[#f7f6ef]" role="status">
+        Đang tải quyền và dữ liệu quản trị…
+      </div>
+    )
   }
   if (!adminStore.profile || !accessibleMuseums.length) {
     return <AdminAccess store={adminStore} />
@@ -129,15 +156,30 @@ export default function AdminPortalPage() {
 
   const catalogRows = adminStore.list(museumId, page as AdminKind)
   const productTerm = productQuery.trim().toLocaleLowerCase("vi")
-  const visibleCatalog = page === "product" && productTerm
-    ? catalogRows.filter((item) => [item.name, item.fields.code].some((value) =>
-        value?.toLocaleLowerCase("vi").includes(productTerm)))
-    : catalogRows
+  const visibleCatalog =
+    page === "product" && productTerm
+      ? catalogRows.filter((item) =>
+          [item.name, item.fields.code].some((value) =>
+            value?.toLocaleLowerCase("vi").includes(productTerm)
+          )
+        )
+      : catalogRows
 
   return (
     <div className="min-h-screen bg-[#f7f6ef] text-[#202d2a] font-sans">
-      {adminStore.saving && <div className="fixed inset-0 z-[100] bg-white/60 flex items-center justify-center" role="status">Đang xử lý…</div>}
-      {adminStore.error && <p role="alert" className="p-4 bg-red-50 text-red-800">{adminStore.error} <button onClick={handleRefresh}>Thử lại</button></p>}
+      {adminStore.saving && (
+        <div
+          className="fixed inset-0 z-[100] bg-white/60 flex items-center justify-center"
+          role="status"
+        >
+          Đang xử lý…
+        </div>
+      )}
+      {adminStore.error && (
+        <p role="alert" className="p-4 bg-red-50 text-red-800">
+          {adminStore.error} <button onClick={handleRefresh}>Thử lại</button>
+        </p>
+      )}
       {/* Notice Toast */}
       {notice && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-[#203e33] text-white px-5 py-2.5 rounded text-sm max-w-[92vw]">
@@ -243,7 +285,9 @@ export default function AdminPortalPage() {
               <div className="flex items-center gap-3 flex-wrap text-xs font-semibold">
                 {adminStore.profile && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d6ddd3] bg-white px-3 py-1 text-[#184c40]">
-                    <span className="font-bold">{adminStore.profile.display_name || "Quản trị viên"}</span>
+                    <span className="font-bold">
+                      {adminStore.profile.display_name || "Quản trị viên"}
+                    </span>
                     <span className="text-[#749187]">·</span>
                     <span className="uppercase tracking-wider text-[10px] text-[#53685f]">
                       {role === "super_admin" ? "Super Admin" : "Admin Bảo tàng"}
@@ -301,9 +345,10 @@ export default function AdminPortalPage() {
 
                 {page === "artifact" && (
                   <>
-                    <button disabled title="Backend chưa có API nhập Smithsonian"
+                    <button
+                      disabled
+                      title="Backend chưa có API nhập Smithsonian"
                       type="button"
-
                       className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] px-3.5 py-1.5 rounded text-xs font-semibold cursor-pointer"
                     >
                       Nhập mẫu Smithsonian
@@ -322,7 +367,9 @@ export default function AdminPortalPage() {
                 )}
 
                 {page === "exhibit" && (
-                  <button disabled title="Backend chưa có API triển lãm"
+                  <button
+                    disabled
+                    title="Backend chưa có API triển lãm"
                     type="button"
                     onClick={async () => {
                       setSelectedItemId(null)
@@ -386,7 +433,12 @@ export default function AdminPortalPage() {
                 PAGE BODIES (matching app.js home, catalog, orders, media, report)
             ────────────────────────────────────────────────────────────────── */}
 
-            {(page === "home" || page === "report") && <p className="mb-4 text-sm">Tổng hợp vé từ đơn hàng Express theo ngày tạo đơn (Asia/Ho_Chi_Minh). Thanh toán được backend mô phỏng.</p>}
+            {(page === "home" || page === "report") && (
+              <p className="mb-4 text-sm">
+                Tổng hợp vé từ đơn hàng Express theo ngày tạo đơn (Asia/Ho_Chi_Minh). Thanh toán
+                được backend mô phỏng.
+              </p>
+            )}
             {/* 1. TỔNG QUAN (HOME) */}
             {page === "home" && activeMuseum && (
               <div className="space-y-6">
@@ -414,21 +466,27 @@ export default function AdminPortalPage() {
                   return (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <article className="bg-white border border-[#d6ddd3] rounded-[6px] p-4 sm:p-5">
-                        <span className="text-[#53685f] text-xs font-semibold block">Số vé đã bán · 30 ngày</span>
+                        <span className="text-[#53685f] text-xs font-semibold block">
+                          Số vé đã bán · 30 ngày
+                        </span>
                         <strong className="block font-sans lining-nums tabular-nums text-[clamp(1.45rem,2.4vw,2.35rem)] text-[#202d2a] font-normal mt-2">
                           {summary.qty}
                         </strong>
                       </article>
 
                       <article className="bg-white border border-[#d6ddd3] rounded-[6px] p-4 sm:p-5">
-                        <span className="text-[#53685f] text-xs font-semibold block">Doanh thu vé · 30 ngày</span>
+                        <span className="text-[#53685f] text-xs font-semibold block">
+                          Doanh thu vé · 30 ngày
+                        </span>
                         <strong className="block font-sans lining-nums tabular-nums text-[clamp(1.45rem,2.4vw,2.35rem)] text-[#202d2a] font-normal mt-2">
                           {formatVND(summary.total)}
                         </strong>
                       </article>
 
                       <article className="bg-white border border-[#d6ddd3] rounded-[6px] p-4 sm:p-5">
-                        <span className="text-[#53685f] text-xs font-semibold block">Đơn chờ giao</span>
+                        <span className="text-[#53685f] text-xs font-semibold block">
+                          Đơn chờ giao
+                        </span>
                         <strong className="block font-sans lining-nums tabular-nums text-[clamp(1.45rem,2.4vw,2.35rem)] text-[#202d2a] font-normal mt-2">
                           {pendingCount}
                         </strong>
@@ -472,22 +530,29 @@ export default function AdminPortalPage() {
                   {page === "artifact"
                     ? "Danh mục hiện vật"
                     : page === "exhibit"
-                    ? "Lịch triển lãm"
-                    : page === "ticket"
-                    ? "Bảng giá vé"
-                    : page === "product"
-                    ? "Sản phẩm trong kho"
-                    : "Thông tin bảo tàng"}
+                      ? "Lịch triển lãm"
+                      : page === "ticket"
+                        ? "Bảng giá vé"
+                        : page === "product"
+                          ? "Sản phẩm trong kho"
+                          : "Thông tin bảo tàng"}
                 </h2>
 
                 {page === "product" && (
                   <div className="gallery-sheet mb-5 flex flex-wrap items-end justify-between gap-4 rounded-md p-4">
                     <label className="grid w-full max-w-sm gap-1.5 text-sm font-semibold">
                       Tìm sản phẩm
-                      <input type="search" value={productQuery} onChange={(event) => setProductQuery(event.target.value)}
-                        placeholder="Tên hoặc mã sản phẩm" className="gallery-control w-full px-3 font-normal" />
+                      <input
+                        type="search"
+                        value={productQuery}
+                        onChange={(event) => setProductQuery(event.target.value)}
+                        placeholder="Tên hoặc mã sản phẩm"
+                        className="gallery-control w-full px-3 font-normal"
+                      />
                     </label>
-                    <p aria-live="polite" className="text-sm text-[#77531c]">{visibleCatalog.length} / {catalogRows.length} sản phẩm</p>
+                    <p aria-live="polite" className="text-sm text-[#77531c]">
+                      {visibleCatalog.length} / {catalogRows.length} sản phẩm
+                    </p>
                   </div>
                 )}
                 {visibleCatalog.map((item) => {
@@ -496,22 +561,36 @@ export default function AdminPortalPage() {
                   if (item.fields.period) details.push(`Niên đại · ${item.fields.period}`)
                   if (item.fields.price) details.push(formatVND(Number(item.fields.price)))
                   if (item.fields.stock) details.push(`Tồn kho · ${item.fields.stock}`)
-                  if (item.fields.start && item.fields.end) details.push(`${item.fields.start} đến ${item.fields.end}`)
+                  if (item.fields.start && item.fields.end)
+                    details.push(`${item.fields.start} đến ${item.fields.end}`)
                   if (page === "exhibit") details.push(`${item.links.length} hiện vật`)
                   if (item.source) details.push(item.source.code)
 
                   return (
                     <article
                       key={item.id}
-                      className={cn("rounded-md p-4 flex items-center justify-between gap-4 flex-wrap", page === "product" ? "gallery-sheet" : "bg-white border border-[#d6ddd3]")}
+                      className={cn(
+                        "rounded-md p-4 flex items-center justify-between gap-4 flex-wrap",
+                        page === "product" ? "gallery-sheet" : "bg-white border border-[#d6ddd3]"
+                      )}
                     >
                       <div className="flex-1 min-w-[140px] space-y-1">
-                        <h3 className={page === "product" ? "font-heading text-2xl text-[#08162b]" : "text-[1.06rem] font-bold text-[#202d2a]"}>{item.name}</h3>
+                        <h3
+                          className={
+                            page === "product"
+                              ? "font-heading text-2xl text-[#08162b]"
+                              : "text-[1.06rem] font-bold text-[#202d2a]"
+                          }
+                        >
+                          {item.name}
+                        </h3>
                         {details.length > 0 && (
                           <p className="text-xs text-[#53685f]">{details.join("　/　")}</p>
                         )}
                         {item.fields.description && (
-                          <p className="text-xs text-[#53685f] line-clamp-2">{item.fields.description}</p>
+                          <p className="text-xs text-[#53685f] line-clamp-2">
+                            {item.fields.description}
+                          </p>
                         )}
                       </div>
 
@@ -536,12 +615,16 @@ export default function AdminPortalPage() {
 
                 {!visibleCatalog.length && (
                   <p className="p-6 border border-dashed border-[#92a598] rounded text-[#53685f] text-sm text-center">
-                    {page === "product" && productTerm ? "Không tìm thấy sản phẩm theo từ khóa." : "Chưa có bản ghi cho bảo tàng này."}
+                    {page === "product" && productTerm
+                      ? "Không tìm thấy sản phẩm theo từ khóa."
+                      : "Chưa có bản ghi cho bảo tàng này."}
                   </p>
                 )}
 
                 {page === "ticket" && (
-                  <p className="text-[#53685f] text-xs mt-3">Vé bảo tàng dùng các khung giờ cố định.</p>
+                  <p className="text-[#53685f] text-xs mt-3">
+                    Vé bảo tàng dùng các khung giờ cố định.
+                  </p>
                 )}
               </div>
             )}
@@ -612,9 +695,12 @@ export default function AdminPortalPage() {
                       className="bg-white border border-[#d6ddd3] rounded-[6px] p-3.5 sm:p-4 flex items-center justify-between gap-4 flex-wrap"
                     >
                       <div className="flex-1 min-w-[140px] space-y-1">
-                        <h3 className="text-[1.06rem] font-bold text-[#202d2a]">{o.code || o.id}</h3>
+                        <h3 className="text-[1.06rem] font-bold text-[#202d2a]">
+                          {o.code || o.id}
+                        </h3>
                         <p className="text-xs text-[#53685f]">
-                          {page === "gate" ? `${o.visit} · ${o.slot}` : o.label} · {formatVND(Number(o.total))}
+                          {page === "gate" ? `${o.visit} · ${o.slot}` : o.label} ·{" "}
+                          {formatVND(Number(o.total))}
                         </p>
                       </div>
 
@@ -628,7 +714,11 @@ export default function AdminPortalPage() {
                               setSelectedItemId(o.id)
                               setModalType("order-detail")
                             } catch (error) {
-                              showNotice(error instanceof Error ? error.message : "Cannot load order details.")
+                              showNotice(
+                                error instanceof Error
+                                  ? error.message
+                                  : "Cannot load order details."
+                              )
                             }
                           }}
                           className="bg-white hover:bg-[#edf2eb] text-[#184c40] border border-[#d6ddd3] py-1.5 px-3 rounded text-xs font-semibold cursor-pointer"
@@ -657,16 +747,22 @@ export default function AdminPortalPage() {
             {/* 4. THƯ VIỆN MEDIA */}
             {page === "media" && (
               <div className="space-y-4">
-                <p className="text-[#53685f] text-xs">Ảnh và video gắn với hiện vật hoặc sản phẩm của bảo tàng.</p>
+                <p className="text-[#53685f] text-xs">
+                  Ảnh và video gắn với hiện vật hoặc sản phẩm của bảo tàng.
+                </p>
 
                 {adminStore.loadingMedia && (
-                  <p className="p-4 bg-white border border-[#d6ddd3] rounded text-[#53685f] text-sm" role="status">
+                  <p
+                    className="p-4 bg-white border border-[#d6ddd3] rounded text-[#53685f] text-sm"
+                    role="status"
+                  >
                     Đang tải thư viện media từ bảo tàng…
                   </p>
                 )}
 
                 {adminStore.media(museumId).map((a) => {
-                  const targetName = adminStore.items.find((x) => x.id === a.target)?.name || a.target
+                  const targetName =
+                    adminStore.items.find((x) => x.id === a.target)?.name || a.target
                   return (
                     <article
                       key={a.id}
@@ -678,11 +774,15 @@ export default function AdminPortalPage() {
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={a.url} alt="" className="w-full h-full object-contain" />
                           ) : (
-                            <span className="text-[10px] font-mono uppercase text-[#184c40]">Video</span>
+                            <span className="text-[10px] font-mono uppercase text-[#184c40]">
+                              Video
+                            </span>
                           )}
                         </div>
                         <div className="min-w-0 space-y-1">
-                          <h3 className="text-[1.06rem] font-bold text-[#202d2a] truncate">{a.name}</h3>
+                          <h3 className="text-[1.06rem] font-bold text-[#202d2a] truncate">
+                            {a.name}
+                          </h3>
                           <p className="text-xs text-[#53685f] truncate">
                             {targetName} · Thứ tự {a.sequence} {a.primary ? "· Tệp chính" : ""}
                           </p>
@@ -783,13 +883,17 @@ export default function AdminPortalPage() {
                       {/* KPIs */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
                         <article className="bg-white border border-[#d6ddd3] rounded-[6px] p-4 sm:p-5">
-                          <span className="text-[#53685f] text-xs font-semibold block">Vé đã bán</span>
+                          <span className="text-[#53685f] text-xs font-semibold block">
+                            Vé đã bán
+                          </span>
                           <strong className="block font-sans lining-nums tabular-nums text-[clamp(1.45rem,2.4vw,2.35rem)] text-[#202d2a] font-normal mt-2">
                             {r.qty}
                           </strong>
                         </article>
                         <article className="bg-white border border-[#d6ddd3] rounded-[6px] p-4 sm:p-5">
-                          <span className="text-[#53685f] text-xs font-semibold block">Doanh thu vé</span>
+                          <span className="text-[#53685f] text-xs font-semibold block">
+                            Doanh thu vé
+                          </span>
                           <strong className="block font-sans lining-nums tabular-nums text-[clamp(1.45rem,2.4vw,2.35rem)] text-[#202d2a] font-normal mt-2">
                             {formatVND(r.total)}
                           </strong>
@@ -818,11 +922,15 @@ export default function AdminPortalPage() {
                                         <span className="font-mono w-6">{v[0]}</span>
                                         <div
                                           className="bg-[#51836e] h-[9px] min-w-[3px] rounded-sm"
-                                          style={{ width: `${Math.round((100 * v[0]) / maxVal)}px` }}
+                                          style={{
+                                            width: `${Math.round((100 * v[0]) / maxVal)}px`,
+                                          }}
                                         />
                                       </div>
                                     </td>
-                                    <td className="py-2.5 px-3 font-mono font-semibold">{formatVND(v[1])}</td>
+                                    <td className="py-2.5 px-3 font-mono font-semibold">
+                                      {formatVND(v[1])}
+                                    </td>
                                   </tr>
                                 ))}
                             </tbody>
@@ -857,7 +965,9 @@ export default function AdminPortalPage() {
         <div className="fixed inset-0 z-50 bg-[#162b25]/50 flex items-center justify-center p-4">
           {(() => {
             const kind: AdminKind = modalType === "create-museum" ? "museum" : (page as AdminKind)
-            const item = selectedItemId ? adminStore.list(museumId, kind).find((x) => x.id === selectedItemId) : null
+            const item = selectedItemId
+              ? adminStore.list(museumId, kind).find((x) => x.id === selectedItemId)
+              : null
             const isEditing = Boolean(item)
 
             return (
@@ -867,12 +977,12 @@ export default function AdminPortalPage() {
                   {kind === "museum"
                     ? "bảo tàng"
                     : kind === "artifact"
-                    ? "hiện vật"
-                    : kind === "exhibit"
-                    ? "triển lãm"
-                    : kind === "ticket"
-                    ? "loại vé"
-                    : "sản phẩm"}
+                      ? "hiện vật"
+                      : kind === "exhibit"
+                        ? "triển lãm"
+                        : kind === "ticket"
+                          ? "loại vé"
+                          : "sản phẩm"}
                 </h2>
 
                 <form
@@ -906,8 +1016,6 @@ export default function AdminPortalPage() {
                       fields.stock = String(f.get("stock") || "").trim()
                       fields.description = String(f.get("description") || "").trim()
                     }
-
-
 
                     try {
                       await adminStore.save(
@@ -1022,13 +1130,18 @@ export default function AdminPortalPage() {
                       </div>
 
                       <fieldset className="border border-[#d6ddd3] rounded p-3 bg-white">
-                        <legend className="text-xs font-semibold px-1 text-[#53685f]">Hiện vật liên kết</legend>
+                        <legend className="text-xs font-semibold px-1 text-[#53685f]">
+                          Hiện vật liên kết
+                        </legend>
                         <div className="max-h-32 overflow-y-auto space-y-1 mt-1">
                           {adminStore
                             .list(museumId, "artifact")
                             .filter((a) => a.status === "published" || item?.links.includes(a.id))
                             .map((art) => (
-                              <label key={art.id} className="flex items-center gap-2 cursor-pointer text-xs">
+                              <label
+                                key={art.id}
+                                className="flex items-center gap-2 cursor-pointer text-xs"
+                              >
                                 <input
                                   type="checkbox"
                                   name="links"
@@ -1036,11 +1149,15 @@ export default function AdminPortalPage() {
                                   defaultChecked={item?.links.includes(art.id)}
                                   className="w-4 h-4"
                                 />
-                                <span>{art.name} ({art.fields.code || art.id})</span>
+                                <span>
+                                  {art.name} ({art.fields.code || art.id})
+                                </span>
                               </label>
                             ))}
                           {!adminStore.list(museumId, "artifact").length && (
-                            <span className="text-[#53685f] text-xs">Chưa có hiện vật đã xuất bản.</span>
+                            <span className="text-[#53685f] text-xs">
+                              Chưa có hiện vật đã xuất bản.
+                            </span>
                           )}
                         </div>
                       </fieldset>
@@ -1178,7 +1295,9 @@ export default function AdminPortalPage() {
       {modalType === "redeem-ticket" && (
         <div className="fixed inset-0 z-50 bg-[#162b25]/50 flex items-center justify-center p-4">
           <div className="bg-white border border-[#d6ddd3] rounded-[8px] p-6 sm:p-7 max-w-[520px] w-[94vw]">
-            <h2 className="font-heading text-[1.85rem] leading-tight mb-3 font-normal">Soát vé vào cửa</h2>
+            <h2 className="font-heading text-[1.85rem] leading-tight mb-3 font-normal">
+              Soát vé vào cửa
+            </h2>
 
             <form
               onSubmit={async (e) => {
@@ -1241,10 +1360,13 @@ export default function AdminPortalPage() {
             const o = adminStore.queue(museumId).find((x) => x.id === selectedItemId)
             if (!o) return null
 
-            const canCancel = o.status === "confirmed" && (o.kind === "shop" || o.visit > getAdminDay())
+            const canCancel =
+              o.status === "confirmed" && (o.kind === "shop" || o.visit > getAdminDay())
             const next =
               o.kind === "shop" && o.paid
-                ? (({ confirmed: "shipped", shipped: "completed" } as Record<string, string>)[o.status] || "")
+                ? ({ confirmed: "shipped", shipped: "completed" } as Record<string, string>)[
+                    o.status
+                  ] || ""
                 : ""
 
             return (
@@ -1256,22 +1378,31 @@ export default function AdminPortalPage() {
                 <div className="text-sm space-y-1 text-[#202d2a]">
                   <p>
                     {o.lines.map((line, index) => (
-                      <span className="block" key={index}>{line.name} × {line.quantity} · {formatVND(Number(line.price))} = {formatVND(Number(line.total))}</span>
+                      <span className="block" key={index}>
+                        {line.name} × {line.quantity} · {formatVND(Number(line.price))} ={" "}
+                        {formatVND(Number(line.total))}
+                      </span>
                     ))}
                   </p>
                   {o.kind === "ticket" ? (
-                    <p className="text-[#53685f]">Ngày tham quan · {o.visit} {o.slot}</p>
+                    <p className="text-[#53685f]">
+                      Ngày tham quan · {o.visit} {o.slot}
+                    </p>
                   ) : (
                     <p className="text-[#53685f]">Phí giao hàng · {formatVND(o.fee)}</p>
                   )}
                   <p className="font-semibold">
-                    {o.paid ? "Đã thanh toán mô phỏng" : "Chưa thanh toán"} · {formatVND(Number(o.total))}
+                    {o.paid ? "Đã thanh toán mô phỏng" : "Chưa thanh toán"} ·{" "}
+                    {formatVND(Number(o.total))}
                   </p>
-                  {o.invoiceNumber && <p className="text-xs text-[#53685f]">Hóa đơn chỉ đọc · {o.invoiceNumber}</p>}
+                  {o.invoiceNumber && (
+                    <p className="text-xs text-[#53685f]">Hóa đơn chỉ đọc · {o.invoiceNumber}</p>
+                  )}
                   {o.shipping && <p>{o.shipping}</p>}
                   {o.usedAt && (
                     <p className="text-xs text-[#184c40] font-medium">
-                      Đã soát · {new Date(o.usedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
+                      Đã soát ·{" "}
+                      {new Date(o.usedAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
                     </p>
                   )}
                 </div>
@@ -1435,7 +1566,11 @@ export default function AdminPortalPage() {
                 <div className="max-h-[45vh] overflow-hidden flex items-center justify-center bg-[#edf2eb] rounded border border-[#d6ddd3]">
                   {a.mime.startsWith("image/") ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={a.url} alt={a.name} className="max-w-full max-h-[45vh] object-contain" />
+                    <img
+                      src={a.url}
+                      alt={a.name}
+                      className="max-w-full max-h-[45vh] object-contain"
+                    />
                   ) : (
                     <video src={a.url} controls className="max-w-full max-h-[45vh]" />
                   )}

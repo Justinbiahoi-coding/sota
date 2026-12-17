@@ -1,12 +1,12 @@
-// @vitest-environment jsdom
-import type { ReactNode } from "react"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { RelatedProducts } from "@/components/shop/related-products"
 import { ProductDetailView } from "@/app/cua-hang/[slug]/product-detail-view"
+import { RelatedProducts } from "@/components/shop/related-products"
 import { CartProvider } from "@/lib/cart-context"
 import { products as mockProducts } from "@/lib/mock-data"
 import { resetShopMediaCache, setCachedShopCatalog } from "@/lib/shop-media"
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+// @vitest-environment jsdom
+import type { ReactNode } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   museums: vi.fn(),
@@ -22,7 +22,11 @@ vi.mock("next/image", () => ({
 }))
 
 vi.mock("next/link", () => ({
-  default: ({ href, children, ...rest }: { href: string; children: ReactNode; className?: string }) => (
+  default: ({
+    href,
+    children,
+    ...rest
+  }: { href: string; children: ReactNode; className?: string }) => (
     <a href={href} {...rest}>
       {children}
     </a>
@@ -58,7 +62,9 @@ describe("RelatedProducts and upgraded ProductDetailView", () => {
       ],
     })
     mocks.media.mockResolvedValue({
-      data: [{ media_type: "image", is_primary: true, storage_path: "https://cdn.shopify.com/mug.jpg" }],
+      data: [
+        { media_type: "image", is_primary: true, storage_path: "https://cdn.shopify.com/mug.jpg" },
+      ],
     })
 
     render(
@@ -66,14 +72,14 @@ describe("RelatedProducts and upgraded ProductDetailView", () => {
         currentId={currentId}
         museumSlug="hirshhorn"
         museumName="Bảo tàng Hirshhorn"
-      />,
+      />
     )
 
     expect(await screen.findByText("Mondrian Color-Changing Mug")).toBeInTheDocument()
     expect(screen.queryByText("Current Vase")).not.toBeInTheDocument()
     expect(screen.getByRole("link", { name: /Xem tất cả vật phẩm/i })).toHaveAttribute(
       "href",
-      "/cua-hang?museum=hirshhorn",
+      "/cua-hang?museum=hirshhorn"
     )
     await waitFor(() => expect(mocks.media).toHaveBeenCalledWith("souvenir", otherId))
   })
@@ -90,16 +96,15 @@ describe("RelatedProducts and upgraded ProductDetailView", () => {
     render(
       <CartProvider>
         <ProductDetailView slug={hirshhornSample.slug} initialProduct={hirshhornSample} />
-      </CartProvider>,
+      </CartProvider>
     )
 
     expect(screen.getByRole("link", { name: "Tham quan bảo tàng" })).toHaveAttribute(
       "href",
-      "/bao-tang/hirshhorn",
+      "/bao-tang/hirshhorn"
     )
     fireEvent.click(screen.getByRole("button", { name: "Sao chép liên kết" }))
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
     expect(await screen.findByRole("status")).toHaveTextContent("Đã sao chép liên kết")
   })
 })
-

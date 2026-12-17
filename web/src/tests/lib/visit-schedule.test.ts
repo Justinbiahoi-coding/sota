@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest"
 import { getMuseumHours, getWashingtonDate, museumVisits } from "@/lib/museum-visit"
 import { getVisitSchedule, isVisitDate } from "@/lib/visit-schedule"
+import { describe, expect, it } from "vitest"
 
 const naturalHistory = museumVisits[0]
 const hirshhorn = museumVisits[4]
@@ -16,14 +16,24 @@ describe("Washington museum schedules", () => {
     expect(getMuseumHours(hirshhorn, "2026-12-21")).toEqual({ opens: "12:00", closes: "17:30" })
     expect(getMuseumHours(hirshhorn, "2026-12-22")?.opens).toBe("10:00")
     expect(getMuseumHours(naturalHistory, "2026-12-25")).toBeNull()
-    expect(getVisitSchedule(naturalHistory, "2026-12-25", winterMorning)).toMatchObject({ issue: "closed", slots: [] })
+    expect(getVisitSchedule(naturalHistory, "2026-12-25", winterMorning)).toMatchObject({
+      issue: "closed",
+      slots: [],
+    })
     expect(getVisitSchedule(hirshhorn, "2026-12-21", winterMorning).slots).toEqual(["14:00-16:00"])
   })
 
   it("offers only upcoming slots contained in opening hours", () => {
-    expect(getVisitSchedule(naturalHistory, "2026-12-22", winterMorning).slots).toEqual(["11:00-13:00", "14:00-16:00"])
-    expect(getVisitSchedule(naturalHistory, "2026-12-21", new Date("2026-12-21T16:01:00Z")).slots).toEqual(["14:00-16:00"])
-    expect(getVisitSchedule(naturalHistory, "2026-07-10", new Date("2026-07-10T15:01:00Z")).slots).toEqual(["14:00-16:00"])
+    expect(getVisitSchedule(naturalHistory, "2026-12-22", winterMorning).slots).toEqual([
+      "11:00-13:00",
+      "14:00-16:00",
+    ])
+    expect(
+      getVisitSchedule(naturalHistory, "2026-12-21", new Date("2026-12-21T16:01:00Z")).slots
+    ).toEqual(["14:00-16:00"])
+    expect(
+      getVisitSchedule(naturalHistory, "2026-07-10", new Date("2026-07-10T15:01:00Z")).slots
+    ).toEqual(["14:00-16:00"])
     expect(getVisitSchedule(undefined, "2026-12-22", winterMorning).slots).toHaveLength(4)
   })
 

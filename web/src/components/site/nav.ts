@@ -9,7 +9,9 @@ export const CART_LINK = { href: "/gio-hang", label: "Giỏ hàng" } as const
 
 export function isNavCurrent(pathname: string, href: string) {
   if (href === "/kham-pha") {
-    return pathname === href || pathname.startsWith("/bao-tang/") || pathname.startsWith("/tham-quan/")
+    return (
+      pathname === href || pathname.startsWith("/bao-tang/") || pathname.startsWith("/tham-quan/")
+    )
   }
   return pathname === href || pathname.startsWith(href + "/")
 }

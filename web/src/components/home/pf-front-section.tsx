@@ -149,35 +149,56 @@ export function PfFrontSection() {
       {/* Promo bar */}
       <div className="pf-promo">
         <div className="pf-promo__inner">
-          <p className="pf-promo__text"><strong>KHÁM PHÁ MIỄN PHÍ:</strong> Vào cửa tự do tại 6 bảo tàng Smithsonian.</p>
-          <Link className="pf-promo__btn" href="/dat-ve">Đặt vé tham quan</Link>
+          <p className="pf-promo__text">
+            <strong>KHÁM PHÁ MIỄN PHÍ:</strong> Vào cửa tự do tại 6 bảo tàng Smithsonian.
+          </p>
+          <Link className="pf-promo__btn" href="/dat-ve">
+            Đặt vé tham quan
+          </Link>
         </div>
       </div>
 
       {/* Front grid */}
       <div className="pf-wrap">
         <div className="pf-front-grid">
-
           {/* col-left: 2 feed cards — 2 bảo tàng nhỏ */}
           <div className="pf-col-left">
             <article className="pf-feed-card">
               <Link href="/bao-tang/hang-khong-vu-tru" className="pf-feed-card__img">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/air-space/launch-poster.webp" alt="National Air and Space Museum" loading="lazy" />
+                <img
+                  src="/air-space/launch-poster.webp"
+                  alt="National Air and Space Museum"
+                  loading="lazy"
+                />
               </Link>
               <p className="pf-rubric">Hàng không &amp; Vũ trụ</p>
-              <h2 className="pf-feed-hed"><Link href="/bao-tang/hang-khong-vu-tru">National Air and Space Museum</Link></h2>
-              <p className="pf-meta">Flyer của anh em Wright, Apollo 11 và những hiện vật hàng đầu về lịch sử hàng không vũ trụ nhân loại.</p>
+              <h2 className="pf-feed-hed">
+                <Link href="/bao-tang/hang-khong-vu-tru">National Air and Space Museum</Link>
+              </h2>
+              <p className="pf-meta">
+                Flyer của anh em Wright, Apollo 11 và những hiện vật hàng đầu về lịch sử hàng không
+                vũ trụ nhân loại.
+              </p>
               <p className="pf-meta pf-meta--date">Washington D.C. · Mở cửa 10:00 — 17:30</p>
             </article>
             <article className="pf-feed-card">
               <Link href="/kham-pha" className="pf-feed-card__img">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/museum-elephant.webp" alt="National Museum of American History" loading="lazy" />
+                <img
+                  src="/museum-elephant.webp"
+                  alt="National Museum of American History"
+                  loading="lazy"
+                />
               </Link>
               <p className="pf-rubric">Lịch sử Hoa Kỳ</p>
-              <h2 className="pf-feed-hed"><Link href="/kham-pha">National Museum of American History</Link></h2>
-              <p className="pf-meta">Từ lá cờ Star-Spangled Banner đến máy Atari — kho tàng hiện vật định hình bản sắc văn hóa Mỹ.</p>
+              <h2 className="pf-feed-hed">
+                <Link href="/kham-pha">National Museum of American History</Link>
+              </h2>
+              <p className="pf-meta">
+                Từ lá cờ Star-Spangled Banner đến máy Atari — kho tàng hiện vật định hình bản sắc
+                văn hóa Mỹ.
+              </p>
               <p className="pf-meta pf-meta--date">Washington D.C. · Mở cửa 10:00 — 17:30</p>
             </article>
           </div>
@@ -185,15 +206,42 @@ export function PfFrontSection() {
           {/* col-center: bảo tàng nổi bật + thông tin chung */}
           <div className="pf-col-center">
             <article className="pf-feature-lead">
-              <Link href="/bao-tang/lich-su-tu-nhien" className="pf-dino-banner" aria-label="Khám phá Bảo tàng Lịch sử Tự nhiên">
+              <Link
+                href="/bao-tang/lich-su-tu-nhien"
+                className="pf-dino-banner"
+                aria-label="Khám phá Bảo tàng Lịch sử Tự nhiên"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/fossil-hall.webp" alt="Fossil Hall — National Museum of Natural History" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                <span className="pf-dino-label" style={{ background: "rgba(0,0,0,0.7)", padding: "0.25rem 0.55rem", color: "#fff" }}>Scale 1:10 · Fossil Hall</span>
-                <span className="pf-dino-fig" style={{ background: "rgba(0,0,0,0.7)", padding: "0.2rem 0.5rem", color: "#fff" }}>Fig. 01</span>
+                <img
+                  src="/fossil-hall.webp"
+                  alt="Fossil Hall — National Museum of Natural History"
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+                <span
+                  className="pf-dino-label"
+                  style={{
+                    background: "rgba(0,0,0,0.7)",
+                    padding: "0.25rem 0.55rem",
+                    color: "#fff",
+                  }}
+                >
+                  Scale 1:10 · Fossil Hall
+                </span>
+                <span
+                  className="pf-dino-fig"
+                  style={{ background: "rgba(0,0,0,0.7)", padding: "0.2rem 0.5rem", color: "#fff" }}
+                >
+                  Fig. 01
+                </span>
               </Link>
               <p className="pf-rubric">Lịch sử Tự nhiên</p>
-              <h1 className="pf-feature-hed"><Link href="/bao-tang/lich-su-tu-nhien">National Museum of Natural History</Link></h1>
-              <p className="pf-meta">Một trong những bảo tàng được ghé thăm nhiều nhất thế giới — hóa thạch khủng long, thiên thạch, kim cương Hope và hơn 145 triệu mẫu vật.</p>
+              <h1 className="pf-feature-hed">
+                <Link href="/bao-tang/lich-su-tu-nhien">National Museum of Natural History</Link>
+              </h1>
+              <p className="pf-meta">
+                Một trong những bảo tàng được ghé thăm nhiều nhất thế giới — hóa thạch khủng long,
+                thiên thạch, kim cương Hope và hơn 145 triệu mẫu vật.
+              </p>
               <p className="pf-meta pf-meta--date">Washington D.C. · Vào cửa miễn phí</p>
             </article>
 
@@ -201,7 +249,9 @@ export function PfFrontSection() {
               <h2 className="pf-section-label">Triển lãm đang diễn ra</h2>
               <article className="pf-split-card">
                 <div className="pf-split-card__text">
-                  <h3 className="pf-split-hed"><Link href="/bao-tang/lich-su-tu-nhien">Hóa thạch: Dòng thời gian sâu</Link></h3>
+                  <h3 className="pf-split-hed">
+                    <Link href="/bao-tang/lich-su-tu-nhien">Hóa thạch: Dòng thời gian sâu</Link>
+                  </h3>
                   <p className="pf-meta">Lịch sử Tự nhiên</p>
                   <p className="pf-meta pf-meta--date">Đến 30 tháng 6, 2027</p>
                 </div>
@@ -212,13 +262,21 @@ export function PfFrontSection() {
               </article>
               <article className="pf-split-card">
                 <div className="pf-split-card__text">
-                  <h3 className="pf-split-hed"><Link href="/bao-tang/hang-khong-vu-tru">Bước ra quỹ đạo: Kỷ nguyên vũ trụ mới</Link></h3>
+                  <h3 className="pf-split-hed">
+                    <Link href="/bao-tang/hang-khong-vu-tru">
+                      Bước ra quỹ đạo: Kỷ nguyên vũ trụ mới
+                    </Link>
+                  </h3>
                   <p className="pf-meta">Hàng không &amp; Vũ trụ</p>
                   <p className="pf-meta pf-meta--date">Đến 15 tháng 9, 2027</p>
                 </div>
                 <Link href="/bao-tang/hang-khong-vu-tru" className="pf-split-card__img">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/air-space/first-flight.webp" alt="Kỷ nguyên vũ trụ mới" loading="lazy" />
+                  <img
+                    src="/air-space/first-flight.webp"
+                    alt="Kỷ nguyên vũ trụ mới"
+                    loading="lazy"
+                  />
                 </Link>
               </article>
             </section>
@@ -229,15 +287,42 @@ export function PfFrontSection() {
             <h2 className="pf-latest__title">Mới nhất</h2>
             <ul className="pf-latest__list">
               {[
-                { title: "Phát hiện mới: Mẫu thiên thạch hiếm tại NHM", by: "Lịch sử Tự nhiên", credit: "Bộ sưu tập Meteorite Hall", href: "/bao-tang/lich-su-tu-nhien" },
-                { title: "Triển lãm Apollo 50 năm: Hành trình lên Mặt Trăng", by: "Hàng không & Vũ trụ", href: "/bao-tang/hang-khong-vu-tru" },
-                { title: "Star-Spangled Banner được phục chế hoàn toàn", by: "Lịch sử Hoa Kỳ", href: "/kham-pha" },
-                { title: "37 mẫu vật 3D mới từ Smithsonian Open Access", by: "Sota · Toàn hệ thống", href: "/tham-quan/lich-su-tu-nhien" },
-                { title: "Hướng dẫn tham quan cụm bảo tàng National Mall", by: "Sota · Lịch tham quan", href: "/kham-pha" },
-                { title: "Đặt vé trực tuyến — miễn phí, không xếp hàng", by: "Sota · Dịch vụ", href: "/dat-ve" },
+                {
+                  title: "Phát hiện mới: Mẫu thiên thạch hiếm tại NHM",
+                  by: "Lịch sử Tự nhiên",
+                  credit: "Bộ sưu tập Meteorite Hall",
+                  href: "/bao-tang/lich-su-tu-nhien",
+                },
+                {
+                  title: "Triển lãm Apollo 50 năm: Hành trình lên Mặt Trăng",
+                  by: "Hàng không & Vũ trụ",
+                  href: "/bao-tang/hang-khong-vu-tru",
+                },
+                {
+                  title: "Star-Spangled Banner được phục chế hoàn toàn",
+                  by: "Lịch sử Hoa Kỳ",
+                  href: "/kham-pha",
+                },
+                {
+                  title: "37 mẫu vật 3D mới từ Smithsonian Open Access",
+                  by: "Sota · Toàn hệ thống",
+                  href: "/tham-quan/lich-su-tu-nhien",
+                },
+                {
+                  title: "Hướng dẫn tham quan cụm bảo tàng National Mall",
+                  by: "Sota · Lịch tham quan",
+                  href: "/kham-pha",
+                },
+                {
+                  title: "Đặt vé trực tuyến — miễn phí, không xếp hàng",
+                  by: "Sota · Dịch vụ",
+                  href: "/dat-ve",
+                },
               ].map((item) => (
                 <li key={item.title}>
-                  <Link className="pf-latest__hed" href={item.href}>{item.title}</Link>
+                  <Link className="pf-latest__hed" href={item.href}>
+                    {item.title}
+                  </Link>
                   <p className="pf-meta">{item.by}</p>
                   {item.credit && <p className="pf-meta pf-latest__credit">{item.credit}</p>}
                 </li>

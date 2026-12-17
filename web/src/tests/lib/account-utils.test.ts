@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest"
+import { resolveAdminAssetUrl } from "@/app/admin/admin-api"
 import {
   canCancelOrder,
   canCancelTicket,
   ticketStatusBadgeClass,
   translateCancelError,
 } from "@/lib/account-utils"
-import { resolveAdminAssetUrl } from "@/app/admin/admin-api"
+import { describe, expect, it } from "vitest"
 
 describe("account cancellation & admin asset helpers", () => {
   it("checks ticket and order cancellation eligibility accurately", () => {
@@ -26,7 +26,9 @@ describe("account cancellation & admin asset helpers", () => {
     expect(translateCancelError({ code: "visit_date_passed" }, "ticket")).toContain("đã qua")
     expect(translateCancelError({ code: "already_shipped" }, "order")).toContain("đang được giao")
     expect(translateCancelError({ code: "order_not_cancellable" }, "ticket")).toContain("Vé này")
-    expect(translateCancelError({ code: "order_not_cancellable" }, "order")).toContain("Đơn hàng này")
+    expect(translateCancelError({ code: "order_not_cancellable" }, "order")).toContain(
+      "Đơn hàng này"
+    )
     expect(translateCancelError(new Error("network"), "ticket")).toContain("Chưa thể hủy vé")
     expect(translateCancelError(null, "order")).toContain("Chưa thể hủy đơn hàng")
   })
@@ -45,8 +47,8 @@ describe("account cancellation & admin asset helpers", () => {
           storage_bucket: "museum-media",
           storage_path: "https://cdn.shopify.com/s/files/1/mug.jpg",
         },
-        "https://proj.supabase.co",
-      ),
+        "https://proj.supabase.co"
+      )
     ).toBe("https://cdn.shopify.com/s/files/1/mug.jpg")
 
     expect(
@@ -55,9 +57,10 @@ describe("account cancellation & admin asset helpers", () => {
           storage_bucket: "museum-media",
           storage_path: "m1/souvenir/p1/hero image.webp",
         },
-        "https://proj.supabase.co/",
-      ),
-    ).toBe("https://proj.supabase.co/storage/v1/object/public/museum-media/m1/souvenir/p1/hero%20image.webp")
+        "https://proj.supabase.co/"
+      )
+    ).toBe(
+      "https://proj.supabase.co/storage/v1/object/public/museum-media/m1/souvenir/p1/hero%20image.webp"
+    )
   })
 })
-

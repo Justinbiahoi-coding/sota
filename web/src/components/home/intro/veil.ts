@@ -16,7 +16,15 @@
 export type Veil = "signal" | "burn" | "soak"
 // origin: the point of light, in the painting being left (0..1 from its top left); fromPos, toPos: the
 // object-position of each picture
-export type VeilDraw = (from: TexImageSource, to: TexImageSource, t: number, mode: Veil, origin: [number, number], fromPos: [number, number], toPos?: [number, number]) => void
+export type VeilDraw = (
+  from: TexImageSource,
+  to: TexImageSource,
+  t: number,
+  mode: Veil,
+  origin: [number, number],
+  fromPos: [number, number],
+  toPos?: [number, number]
+) => void
 
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p*0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`
 
@@ -151,21 +159,36 @@ void main(){
 
 // the size of whatever is being drawn
 const dims = (s: TexImageSource): [number, number] =>
-  s instanceof HTMLVideoElement ? [s.videoWidth, s.videoHeight] : s instanceof HTMLImageElement ? [s.naturalWidth, s.naturalHeight] : [1, 1]
+  s instanceof HTMLVideoElement
+    ? [s.videoWidth, s.videoHeight]
+    : s instanceof HTMLImageElement
+      ? [s.naturalWidth, s.naturalHeight]
+      : [1, 1]
 
 // a picture is ready to upload once it has a frame
 export const ready = (s: TexImageSource | null | undefined): s is TexImageSource =>
-  !!s && (s instanceof HTMLVideoElement ? s.readyState >= 2 : s instanceof HTMLImageElement ? s.complete && s.naturalWidth > 0 : true)
+  !!s &&
+  (s instanceof HTMLVideoElement
+    ? s.readyState >= 2
+    : s instanceof HTMLImageElement
+      ? s.complete && s.naturalWidth > 0
+      : true)
 
 // null when WebGL is not there: the films then dissolve in as before
 // (the context is never lost on purpose: in development React runs the effect twice on one canvas, and
 // a lost context cannot be had back; the browser frees it with the canvas)
 export function makeVeil(canvas: HTMLCanvasElement): { draw: VeilDraw; size: () => void } | null {
-  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: false })
+  const gl = canvas.getContext("webgl", {
+    alpha: false,
+    antialias: false,
+    premultipliedAlpha: false,
+    preserveDrawingBuffer: false,
+  })
   if (!gl) return null
   const shader = (type: number, code: string) => {
     const s = gl.createShader(type)!
-    gl.shaderSource(s, code); gl.compileShader(s)
+    gl.shaderSource(s, code)
+    gl.compileShader(s)
     return s
   }
   const prog = gl.createProgram()!
@@ -190,7 +213,8 @@ export function makeVeil(canvas: HTMLCanvasElement): { draw: VeilDraw; size: () 
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     return tx
   })
-  gl.uniform1i(u("uA"), 0); gl.uniform1i(u("uB"), 1)
+  gl.uniform1i(u("uA"), 0)
+  gl.uniform1i(u("uB"), 1)
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
   const MODE = { signal: 0, burn: 1, soak: 2 }
   const t0 = performance.now()
@@ -204,14 +228,19 @@ export function makeVeil(canvas: HTMLCanvasElement): { draw: VeilDraw; size: () 
   }
   // object-fit: cover, with object-position pos (0..1 each way), as uv scale and offset (y up)
   const fit = (s: TexImageSource, pos: [number, number]) => {
-    const [w, h] = dims(s), ca = canvas.width / canvas.height, ia = w / h
-    const sx = ca < ia ? ca / ia : 1, sy = ca < ia ? 1 : ia / ca
+    const [w, h] = dims(s),
+      ca = canvas.width / canvas.height,
+      ia = w / h
+    const sx = ca < ia ? ca / ia : 1,
+      sy = ca < ia ? 1 : ia / ca
     return [sx, sy, (1 - sx) * pos[0], (1 - sy) * (1 - pos[1])] as const
   }
   const draw: VeilDraw = (from, to, t, mode, origin, fromPos, toPos = [0.5, 0.5]) => {
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texs[0])
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, texs[0])
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, from)
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texs[1])
+    gl.activeTexture(gl.TEXTURE1)
+    gl.bindTexture(gl.TEXTURE_2D, texs[1])
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, to)
     const fa = fit(from, fromPos)
     gl.uniform4f(u("uFitA"), ...fa)

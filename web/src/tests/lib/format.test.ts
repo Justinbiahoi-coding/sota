@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, expect, it } from "vitest"
 
 // Kiểm tra định dạng giá tiền — logic dùng khắp shop và đặt vé
 function formatPrice(cents: number, currency = "USD"): string {

@@ -1,13 +1,13 @@
 "use client"
 
-import React, { useState, useRef } from "react"
+import { BrassPlacardPin, RenaissanceCorners } from "@/components/renaissance/deco-assets"
+import type { Artifact } from "@/lib/mock-data"
+import { AnimatePresence, motion } from "framer-motion"
+import { ArrowLeft, ArrowRight, ArrowUpRight, Sparkles } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { motion, AnimatePresence } from "framer-motion"
-import { ArrowLeft, ArrowRight, ArrowUpRight, Sparkles, Eye } from "lucide-react"
-import { type Artifact } from "@/lib/mock-data"
-import { BrassPlacardPin, RenaissanceCorners } from "@/components/renaissance/deco-assets"
-import { StarBorder } from "@/components/reactbits/star-border"
+import type React from "react"
+import { useRef, useState } from "react"
 
 interface MuseumHall3DProps {
   artifacts: Artifact[]
@@ -47,7 +47,9 @@ export function MuseumHall3D({ artifacts, museumName, museumSlug }: MuseumHall3D
             KHÔNG GIAN TRƯNG BÀY 3D · HALL OF MASTERPIECES
           </span>
           <span className="hidden sm:inline text-xs text-stone-400">|</span>
-          <span className="hidden sm:inline font-serif text-xs italic text-stone-300">{museumName}</span>
+          <span className="hidden sm:inline font-serif text-xs italic text-stone-300">
+            {museumName}
+          </span>
         </div>
 
         {/* Navigation Selector Tabs */}
@@ -244,4 +246,3 @@ export function MuseumHall3D({ artifacts, museumName, museumSlug }: MuseumHall3D
     </div>
   )
 }
-

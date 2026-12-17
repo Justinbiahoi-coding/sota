@@ -4,25 +4,29 @@ import { useRef, useState } from "react"
 
 const REVIEWS = [
   {
-    quote: "Viên Kim cương Hope một mình đã xứng đáng cả chuyến đi. Vào cửa miễn phí mà trải nghiệm đẳng cấp thế giới.",
+    quote:
+      "Viên Kim cương Hope một mình đã xứng đáng cả chuyến đi. Vào cửa miễn phí mà trải nghiệm đẳng cấp thế giới.",
     name: "Sarah M.",
     museum: "Lịch sử Tự nhiên",
     stars: 5,
   },
   {
-    quote: "Đứng cạnh module chỉ huy Apollo 11 khiến tôi rùng mình. Lịch sử hiện ra trước mắt một cách rất thật.",
+    quote:
+      "Đứng cạnh module chỉ huy Apollo 11 khiến tôi rùng mình. Lịch sử hiện ra trước mắt một cách rất thật.",
     name: "James K.",
     museum: "Hàng không & Vũ trụ",
     stars: 5,
   },
   {
-    quote: "Bộ xương T-rex trong sảnh chính thật ấn tượng. Các con tôi đứng há hốc mồm cả tiếng đồng hồ.",
+    quote:
+      "Bộ xương T-rex trong sảnh chính thật ấn tượng. Các con tôi đứng há hốc mồm cả tiếng đồng hồ.",
     name: "Lisa T.",
     museum: "Lịch sử Tự nhiên",
     stars: 5,
   },
   {
-    quote: "Chiếc Flyer của anh em Wright — nhìn thật mà như không thật. Đáng để dành cả buổi ở đây.",
+    quote:
+      "Chiếc Flyer của anh em Wright — nhìn thật mà như không thật. Đáng để dành cả buổi ở đây.",
     name: "David R.",
     museum: "Hàng không & Vũ trụ",
     stars: 5,
@@ -46,7 +50,8 @@ const REVIEWS = [
     stars: 5,
   },
   {
-    quote: "Bảo tàng miễn phí hay nhất thế giới. Bộ sưu tập lịch sử tự nhiên ở đây thật sự choáng ngợp.",
+    quote:
+      "Bảo tàng miễn phí hay nhất thế giới. Bộ sưu tập lịch sử tự nhiên ở đây thật sự choáng ngợp.",
     name: "Ana P.",
     museum: "Lịch sử Tự nhiên",
     stars: 5,
@@ -62,18 +67,21 @@ export function PfVisitorReviews() {
   const wheelCooldown = useRef(false)
 
   const go = (dir: 1 | -1) => {
-    setPage(p => Math.max(0, Math.min(totalPages - 1, p + dir)))
+    setPage((p) => Math.max(0, Math.min(totalPages - 1, p + dir)))
   }
 
   const onWheel = (e: React.WheelEvent) => {
-    const dx = Math.abs(e.deltaX), dy = Math.abs(e.deltaY)
-    if (dx < 5 && dy < 5) return          // ignore tiny jitter
-    if (dy > dx * 2) return               // mostly vertical → let page scroll
+    const dx = Math.abs(e.deltaX),
+      dy = Math.abs(e.deltaY)
+    if (dx < 5 && dy < 5) return // ignore tiny jitter
+    if (dy > dx * 2) return // mostly vertical → let page scroll
     e.preventDefault()
     if (wheelCooldown.current) return
     wheelCooldown.current = true
     go(e.deltaX > 0 ? 1 : -1)
-    setTimeout(() => { wheelCooldown.current = false }, 500)
+    setTimeout(() => {
+      wheelCooldown.current = false
+    }, 500)
   }
 
   const slice = REVIEWS.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE)
@@ -164,8 +172,24 @@ export function PfVisitorReviews() {
         <div className="pf-vr-head">
           <h2 className="pf-vr-title">Đánh giá từ khách tham quan</h2>
           <div className="pf-vr-arrows">
-            <button type="button" className="pf-vr-arrow" onClick={() => go(-1)} disabled={page === 0} aria-label="Trang trước">‹</button>
-            <button type="button" className="pf-vr-arrow" onClick={() => go(1)} disabled={page === totalPages - 1} aria-label="Trang sau">›</button>
+            <button
+              type="button"
+              className="pf-vr-arrow"
+              onClick={() => go(-1)}
+              disabled={page === 0}
+              aria-label="Trang trước"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="pf-vr-arrow"
+              onClick={() => go(1)}
+              disabled={page === totalPages - 1}
+              aria-label="Trang sau"
+            >
+              ›
+            </button>
           </div>
         </div>
 
@@ -177,7 +201,9 @@ export function PfVisitorReviews() {
               <p className="pf-vr-museum">{r.museum}</p>
               <div className="pf-vr-stars" aria-label={`${r.stars} sao`}>
                 {Array.from({ length: r.stars }).map((_, i) => (
-                  <span key={i} className="pf-vr-star">★</span>
+                  <span key={i} className="pf-vr-star">
+                    ★
+                  </span>
                 ))}
               </div>
             </div>
@@ -196,7 +222,9 @@ export function PfVisitorReviews() {
           ))}
         </div>
 
-        <p className="pf-vr-source">★ 4.8 / 5 · tổng hợp từ Google Maps & TripAdvisor · hơn 150,000 đánh giá</p>
+        <p className="pf-vr-source">
+          ★ 4.8 / 5 · tổng hợp từ Google Maps & TripAdvisor · hơn 150,000 đánh giá
+        </p>
       </div>
     </div>
   )

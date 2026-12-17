@@ -15,7 +15,7 @@
 
 .asa-globe-container {
   position: absolute;
-  inset: 72px 0 0;        /* respect navbar */
+  inset: 72px 0 0; /* respect navbar */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -36,7 +36,9 @@
   touch-action: pan-y;
   cursor: grab;
 }
-.asa-globe-canvas.drag { cursor: grabbing; }
+.asa-globe-canvas.drag {
+  cursor: grabbing;
+}
 
 .asa-globe-fallback {
   display: none;
@@ -45,13 +47,19 @@
   border-radius: 50%;
   background: radial-gradient(circle, #bfc8d1, #adb6c0);
 }
-.no-asa-webgl .asa-globe-fallback { display: block; }
-.no-asa-webgl .asa-globe-canvas   { display: none; }
+.no-asa-webgl .asa-globe-fallback {
+  display: block;
+}
+.no-asa-webgl .asa-globe-canvas {
+  display: none;
+}
 
 /* ── Top bar ─── */
 .asa-hero-topbar {
   position: absolute;
-  top: calc(72px + 14px); left: 28px; right: 28px;
+  top: calc(72px + 14px);
+  left: 28px;
+  right: 28px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -91,7 +99,9 @@
   color: #1a1a1a;
   margin: 0;
 }
-.asa-title-gap { height: 0.1em; }
+.asa-title-gap {
+  height: 0.1em;
+}
 .asa-hero-journey {
   display: inline-flex;
   align-items: center;
@@ -108,9 +118,13 @@
   font-family: inherit;
   transition: opacity .2s;
 }
-.asa-hero-journey:hover { opacity: .65; }
+.asa-hero-journey:hover {
+  opacity: 0.65;
+}
 .asa-journey-dot {
-  width: 22px; height: 22px; border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
   background: #f97316;
   flex-shrink: 0;
   display: inline-block;
@@ -119,7 +133,8 @@
 /* ── Upper-right subtitle ─── */
 .asa-hero-right-text {
   position: absolute;
-  top: calc(72px + 52px); right: 28px;
+  top: calc(72px + 52px);
+  right: 28px;
   z-index: 10;
   pointer-events: none;
   max-width: 220px;
@@ -128,11 +143,20 @@
   gap: 10px;
 }
 .asa-hero-right-label {
-  font-size: 11px; color: #555; letter-spacing: .12em; margin: 0;
-  text-transform: uppercase; font-family: "Courier New", monospace; font-weight: 600;
+  font-size: 11px;
+  color: #555;
+  letter-spacing: .12em;
+  margin: 0;
+  text-transform: uppercase;
+  font-family: "Courier New", monospace;
+  font-weight: 600;
 }
 .asa-hero-right-desc {
-  font-size: 15px; color: #1a1a1a; line-height: 1.6; margin: 0; font-weight: 400;
+  font-size: 15px;
+  color: #1a1a1a;
+  line-height: 1.6;
+  margin: 0;
+  font-weight: 400;
 }
 
 /* ── Mid-left stats ─── */
@@ -173,10 +197,15 @@
 /* ── Bottom-left blurb ─── */
 .asa-hero-para {
   position: absolute;
-  bottom: 44px; left: 32px;
+  bottom: 44px;
+  left: 32px;
   max-width: 260px;
-  font-size: 14px; line-height: 1.7; color: #2a2a2a;
-  z-index: 10; pointer-events: none; margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #2a2a2a;
+  z-index: 10;
+  pointer-events: none;
+  margin: 0;
   font-weight: 400;
 }
 
@@ -197,9 +226,11 @@
   flex-direction: column;
   gap: 3px;
   padding: 14px 0;
-  border-top: 1px solid rgba(0,0,0,0.12);
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
 }
-.asa-right-list-item:last-child { border-bottom: 1px solid rgba(0,0,0,0.12); }
+.asa-right-list-item:last-child {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
 .asa-right-list-tag {
   font-size: 10px;
   font-family: "Courier New", monospace;
@@ -220,38 +251,65 @@
 /* ── Bottom-right decorative ─── */
 .asa-hero-deco {
   position: absolute;
-  bottom: 28px; right: 28px;
-  z-index: 10; pointer-events: none;
+  bottom: 28px;
+  right: 28px;
+  z-index: 10;
+  pointer-events: none;
   text-align: right;
-  display: flex; flex-direction: column; gap: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .asa-deco-pixel {
   font-family: "Courier New", monospace;
-  font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
-  color: #888; display: block;
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: #888;
+  display: block;
   /* Bitmap-style via outline — no extra font needed */
   font-weight: 700;
 }
 .asa-deco-large {
   font-family: "Newsreader", Georgia, serif;
   font-size: clamp(22px, 3.2vw, 46px);
-  font-weight: 400; line-height: 1.0;
-  letter-spacing: -.025em; color: #1a1a1a;
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: -.025em;
+  color: #1a1a1a;
 }
 
 /* ── TABLET ──────────────────────────────────────────── */
 @media (max-width: 1100px) {
-  .asa-hero-h1 { font-size: clamp(28px, 5.5vw, 60px); }
+  .asa-hero-h1 {
+    font-size: clamp(28px, 5.5vw, 60px);
+  }
 }
 
 /* ── PHONE ───────────────────────────────────────────── */
 @media (max-width: 760px) {
-  .asa-hero-h1 { font-size: clamp(22px, 7vw, 40px); white-space: normal; }
-  .asa-hero-heading { top: calc(72px + 32px); transform: none; }
-  .asa-globe-wrapper { width: 92vw; height: 92vw; }
-  .asa-hero-right-text { display: none; }
-  .asa-hero-para { max-width: 160px; font-size: 11px; }
-  .asa-deco-large { font-size: 20px; }
+  .asa-hero-h1 {
+    font-size: clamp(22px, 7vw, 40px);
+    white-space: normal;
+  }
+  .asa-hero-heading {
+    top: calc(72px + 32px);
+    transform: none;
+  }
+  .asa-globe-wrapper {
+    width: 92vw;
+    height: 92vw;
+  }
+  .asa-hero-right-text {
+    display: none;
+  }
+  .asa-hero-para {
+    max-width: 160px;
+    font-size: 11px;
+  }
+  .asa-deco-large {
+    font-size: 20px;
+  }
 }
 
 /* ── REDUCED MOTION ──────────────────────────────────── */
@@ -261,4 +319,3 @@
     animation: none !important;
   }
 }
-

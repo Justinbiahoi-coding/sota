@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
 import { api } from "@/lib/api/client"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 const getSessionMock = vi.fn().mockResolvedValue({
   data: { session: { access_token: "test-token" } },
@@ -25,8 +25,8 @@ describe("API client pagination params", () => {
         new Response(JSON.stringify({ data: [], pagination: { limit: 50, offset: 0, total: 0 } }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
-        }),
-      ),
+        })
+      )
     )
     vi.stubGlobal("fetch", fetchMock)
 
@@ -42,4 +42,3 @@ describe("API client pagination params", () => {
     expect(urls[3]).toMatch(/\/api\/v1\/ticket-orders$/)
   })
 })
-

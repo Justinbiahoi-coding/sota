@@ -1,5 +1,10 @@
 import { TIME_SLOTS, type TimeSlot } from "@/lib/api/types"
-import { getMuseumHours, getWashingtonDate, WASHINGTON_TIME_ZONE, type MuseumVisit } from "@/lib/museum-visit"
+import {
+  type MuseumVisit,
+  WASHINGTON_TIME_ZONE,
+  getMuseumHours,
+  getWashingtonDate,
+} from "@/lib/museum-visit"
 
 const washingtonClock = new Intl.DateTimeFormat("en-GB", {
   timeZone: WASHINGTON_TIME_ZONE,
@@ -20,7 +25,11 @@ type VisitSchedule = {
   issue: "invalid" | "closed" | null
 }
 
-export function getVisitSchedule(museum: MuseumVisit | undefined, date: string, now: Date): VisitSchedule {
+export function getVisitSchedule(
+  museum: MuseumVisit | undefined,
+  date: string,
+  now: Date
+): VisitSchedule {
   const today = getWashingtonDate(now)
   if (!isVisitDate(date) || date < today) return { hours: null, slots: [], issue: "invalid" }
   const hours = museum ? getMuseumHours(museum, date) : null

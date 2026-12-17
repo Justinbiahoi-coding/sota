@@ -1,10 +1,10 @@
-import type { Metadata } from "next"
-import { Suspense, type ReactNode } from "react"
 import { PostHogProvider } from "@/components/providers/posthog-provider"
-import { Geist_Mono, Hanken_Grotesk, Newsreader, Pinyon_Script } from "next/font/google"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { CartProvider } from "@/lib/cart-context"
+import type { Metadata } from "next"
+import { Geist_Mono, Hanken_Grotesk, Newsreader, Pinyon_Script } from "next/font/google"
+import { type ReactNode, Suspense } from "react"
 import "./globals.css"
 import "./gallery-commerce.css"
 

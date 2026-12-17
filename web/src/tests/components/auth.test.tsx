@@ -1,11 +1,11 @@
-// @vitest-environment jsdom
-import type { ReactNode } from "react"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import DatLaiMatKhauPage from "@/app/dat-lai-mat-khau/page"
+import QuenMatKhauPage from "@/app/quen-mat-khau/page"
 import { AuthScene } from "@/components/auth/auth-scene"
 import { AuthShowcase } from "@/components/auth/auth-showcase"
-import QuenMatKhauPage from "@/app/quen-mat-khau/page"
-import DatLaiMatKhauPage from "@/app/dat-lai-mat-khau/page"
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+// @vitest-environment jsdom
+import type { ReactNode } from "react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const pushMock = vi.fn()
 const refreshMock = vi.fn()
@@ -114,9 +114,7 @@ describe("AuthScene", () => {
     })
     fireEvent.submit(screen.getByRole("button", { name: /Đăng nhập vào Sota/i }).closest("form")!)
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Email hoặc mật khẩu chưa chính xác"
-    )
+    expect(await screen.findByRole("alert")).toHaveTextContent("Email hoặc mật khẩu chưa chính xác")
 
     signInWithPasswordMock.mockResolvedValueOnce({ error: null })
     fireEvent.submit(screen.getByRole("button", { name: /Đăng nhập vào Sota/i }).closest("form")!)
@@ -212,7 +210,7 @@ describe("Password recovery pages", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("hết hạn")
     expect(screen.getByRole("link", { name: /Yêu cầu liên kết đặt lại mới/i })).toHaveAttribute(
       "href",
-      "/quen-mat-khau",
+      "/quen-mat-khau"
     )
     expect(window.location.search).toBe("")
   })

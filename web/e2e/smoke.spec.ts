@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { expect, test } from "@playwright/test"
 
 // Smoke tests cho trang public — không cần auth, chạy được trên mọi môi trường
 test.describe("Public pages load", () => {

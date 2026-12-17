@@ -1,18 +1,18 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { ArrowUpRight, Bone, Dna, Gem, Leaf, BookOpen } from "lucide-react"
-import { SandTransitionImage } from "./sand-transition-image"
+import { AnimatePresence, motion } from "framer-motion"
+import { ArrowUpRight, Bone, BookOpen, Dna, Gem, Leaf } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import { FloralCanvas } from "./floral-canvas"
+import { SandTransitionImage } from "./sand-transition-image"
 
 // ── Data ────────────────────────────────────────────────────────────────────
 const chapters = [
-  { name: "Thời đại Khủng long",         image: "/nhm/01.webp" },
-  { name: "Hóa thạch Sự sống Cổ đại",    image: "/nhm/02.webp" },
-  { name: "Bò sát Kỷ Trung sinh",        image: "/nhm/03.webp" },
+  { name: "Thời đại Khủng long", image: "/nhm/01.webp" },
+  { name: "Hóa thạch Sự sống Cổ đại", image: "/nhm/02.webp" },
+  { name: "Bò sát Kỷ Trung sinh", image: "/nhm/03.webp" },
   { name: "Phòng trưng bày Hóa thạch Biển", image: "/nhm/04.webp" },
-  { name: "Những Khổng lồ Tiền sử",      image: "/nhm/05.webp" },
+  { name: "Những Khổng lồ Tiền sử", image: "/nhm/05.webp" },
 ]
 
 // ── Animation variants ───────────────────────────────────────────────────────
@@ -69,7 +69,8 @@ function MuseumTitle() {
               variants={{
                 initial: { opacity: 0, y: "0.06em" },
                 animate: {
-                  opacity: 1, y: 0,
+                  opacity: 1,
+                  y: 0,
                   transition: { duration: 0.18, ease: "easeOut", delay: TITLE_LINE1.length * 0.07 },
                 },
               }}
@@ -86,7 +87,7 @@ function MuseumTitle() {
 
 // ── Main Page ────────────────────────────────────────────────────────────────
 export function NHMPage() {
-  const [showVideo,     setShowVideo]     = useState(false)
+  const [showVideo, setShowVideo] = useState(false)
   const [activeChapter, setActiveChapter] = useState(2)
 
   useEffect(() => {
@@ -95,18 +96,19 @@ export function NHMPage() {
   }, [])
 
   useEffect(() => {
-    const iv = setInterval(() => setActiveChapter(p => (p + 1) % 5), 3500)
+    const iv = setInterval(() => setActiveChapter((p) => (p + 1) % 5), 3500)
     return () => clearInterval(iv)
   }, [])
 
   return (
     <div className="bg-[#fcfcfc] text-[#111] overflow-x-hidden font-sans selection:bg-black selection:text-white">
-      <div className="fixed inset-0 pointer-events-none z-[55]"
-        style={{ background: "rgba(10, 40, 80, 0.22)" }} />
+      <div
+        className="fixed inset-0 pointer-events-none z-[55]"
+        style={{ background: "rgba(10, 40, 80, 0.22)" }}
+      />
 
       {/* ══ SECTION 1: HERO ══════════════════════════════════════════════════ */}
       <section className="relative w-full min-h-screen flex flex-col overflow-hidden mt-[-112px] pt-[112px]">
-
         {/* Background video */}
         {showVideo && (
           <div className="absolute inset-0 pointer-events-none z-0">
@@ -123,11 +125,9 @@ export function NHMPage() {
           animate="animate"
           variants={{ animate: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } } }}
         >
-
           {/* Big title below the sub-nav */}
           <MuseumTitle />
         </motion.header>
-
 
         {/* Hero content — 2 col: headline left, descriptions right */}
         <motion.div
@@ -138,29 +138,41 @@ export function NHMPage() {
         >
           {/* Left: 01 + headline */}
           <div className="flex-shrink-0">
-            <motion.div variants={fadeUp} transition={{ duration: 0.8 }} className="flex items-center gap-3 mb-5">
+            <motion.div
+              variants={fadeUp}
+              transition={{ duration: 0.8 }}
+              className="flex items-center gap-3 mb-5"
+            >
               <span className="text-xs font-mono text-gray-500">01</span>
               <div className="w-16 h-[1.5px] bg-black/20" />
             </motion.div>
 
-            <motion.h2 variants={fadeUp} transition={{ duration: 0.8 }}
+            <motion.h2
+              variants={fadeUp}
+              transition={{ duration: 0.8 }}
               className="text-[3.5rem] md:text-[5rem] font-normal tracking-tight leading-[1]"
-              style={{ fontFamily: "var(--font-display)" }}>
-              DI SẢN<br/>ĐẤT TRỜI
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              DI SẢN
+              <br />
+              ĐẤT TRỜI
             </motion.h2>
           </div>
 
           {/* Right: 2 descriptions, bigger */}
           <motion.div
-            variants={fadeUp} transition={{ duration: 0.8 }}
+            variants={fadeUp}
+            transition={{ duration: 0.8 }}
             className="flex flex-col gap-6 max-w-[480px] pb-2"
           >
             <p className="text-[1.1rem] md:text-[1.25rem] text-gray-800 leading-[1.55] font-mono">
-              Khám phá câu chuyện về sự sống trên Trái Đất<br className="hidden md:block"/>
+              Khám phá câu chuyện về sự sống trên Trái Đất
+              <br className="hidden md:block" />
               qua khoa học, khám phá và kỳ quan.
             </p>
             <p className="text-[1.1rem] md:text-[1.25rem] text-gray-600 leading-[1.55] font-mono">
-              Bước vào thế giới tự nhiên và khám phá<br className="hidden md:block"/>
+              Bước vào thế giới tự nhiên và khám phá
+              <br className="hidden md:block" />
               những câu chuyện được viết từ hàng triệu năm trước.
             </p>
           </motion.div>
@@ -177,52 +189,66 @@ export function NHMPage() {
             <div className="w-[1px] h-[12px] bg-gray-600" />
             <div className="w-[1px] h-[12px] bg-gray-600" />
           </div>
-          <span className="text-[10px] font-mono tracking-widest uppercase text-gray-500 font-semibold">Cuộn để khám phá</span>
+          <span className="text-[10px] font-mono tracking-widest uppercase text-gray-500 font-semibold">
+            Cuộn để khám phá
+          </span>
         </motion.div>
       </section>
 
       {/* ══ SECTION 2: EXPLORE OUR WORLD ════════════════════════════════════ */}
       <section className="relative w-full bg-[#fcfcfc] flex flex-col pt-6 md:pt-8 pb-6 md:pb-8 z-20 px-8 md:px-16 overflow-hidden">
-
         {/* 2-col: label+text left | pterodactyl right */}
         <div className="flex flex-col md:flex-row md:items-center gap-0 mb-5 w-full">
           <motion.div
             className="md:w-[44%] flex-shrink-0 flex flex-col gap-5"
-            initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.8 }}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.8 }}
           >
             {/* Label */}
             <div className="text-[20px] md:text-[26px] font-mono tracking-[0.2em] flex items-center gap-4">
               <span className="text-gray-400">02</span>
-              <span className="text-gray-900 font-bold uppercase tracking-[0.22em]">Khám Phá Thế Giới</span>
+              <span className="text-gray-900 font-bold uppercase tracking-[0.22em]">
+                Khám Phá Thế Giới
+              </span>
             </div>
             {/* Body */}
             <h2 className="text-[1.25rem] md:text-[1.6rem] lg:text-[1.9rem] leading-[1.45] font-medium tracking-tight text-[#111]">
-              Giải mã câu chuyện của hành tinh chúng ta qua hóa thạch, khoáng vật và những kỳ quan cổ đại.
+              Giải mã câu chuyện của hành tinh chúng ta qua hóa thạch, khoáng vật và những kỳ quan
+              cổ đại.
             </h2>
           </motion.div>
 
           {/* Pterodactyl — bigger, flush right, bleed edge */}
           <motion.div
             className="hidden md:flex flex-1 items-center justify-end -mr-16"
-            initial={{ opacity: 0, x: 80 }} whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }} transition={{ duration: 1.3, ease: "easeOut" }}
+            initial={{ opacity: 0, x: 80 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 1.3, ease: "easeOut" }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/nhm/pterodactyl.png" alt="Pterodactyl fossil" className="w-full max-w-[1100px]" />
+            <img
+              src="/nhm/pterodactyl.png"
+              alt="Pterodactyl fossil"
+              className="w-full max-w-[1100px]"
+            />
           </motion.div>
         </div>
 
         {/* Buttons — full width below both columns */}
         <motion.div
           className="flex flex-wrap justify-center gap-3 md:gap-4"
-          initial="initial" whileInView="animate" viewport={{ once: true }}
+          initial="initial"
+          whileInView="animate"
+          viewport={{ once: true }}
           variants={{ animate: { transition: { staggerChildren: 0.1, delayChildren: 0.3 } } }}
         >
           {[
             { icon: <Bone size={14} strokeWidth={2} />, label: "Khủng long" },
-            { icon: <Dna size={14} strokeWidth={2} />,  label: "Sự sống Cổ đại" },
-            { icon: <Gem size={14} strokeWidth={2} />,  label: "Khoáng vật" },
+            { icon: <Dna size={14} strokeWidth={2} />, label: "Sự sống Cổ đại" },
+            { icon: <Gem size={14} strokeWidth={2} />, label: "Khoáng vật" },
             { icon: <Leaf size={14} strokeWidth={2} />, label: "Hóa thạch" },
             { icon: <BookOpen size={14} strokeWidth={2} />, label: "Tìm hiểu thêm" },
           ].map(({ icon, label }) => (
@@ -232,7 +258,8 @@ export function NHMPage() {
               transition={{ duration: 0.5 }}
               className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 text-[11px] font-medium uppercase tracking-wider bg-white/50 backdrop-blur-sm text-gray-800 hover:border-black hover:bg-black hover:text-white transition-colors duration-300"
             >
-              {icon}{label}
+              {icon}
+              {label}
             </motion.button>
           ))}
         </motion.div>
@@ -240,30 +267,43 @@ export function NHMPage() {
 
       {/* ══ SECTION 3: ANCIENT COLLECTION ═══════════════════════════════════ */}
       <section className="relative w-full bg-[#0a0a0a] text-white flex flex-col z-30">
-
         {/* Heading area */}
         <div className="px-8 md:px-16 pt-32 md:pt-48 mb-16 z-10 flex flex-col xl:flex-row justify-between gap-12">
           <h2 className="text-[1.8rem] md:text-[3rem] lg:text-[3.8rem] xl:text-[4rem] leading-[1.15] font-medium tracking-tight text-white max-w-3xl">
             Được chắt lọc từ hàng triệu năm kỳ quan{" "}
-            <span className="inline-flex gap-2 md:gap-3 align-middle mx-2 md:mx-4" style={{ transform: "translateY(-4px)" }}>
+            <span
+              className="inline-flex gap-2 md:gap-3 align-middle mx-2 md:mx-4"
+              style={{ transform: "translateY(-4px)" }}
+            >
               {[Bone, Dna, Leaf].map((Icon, i) => (
-                <button key={i} className="w-10 h-10 md:w-14 md:h-14 rounded-full border border-gray-600 bg-black text-gray-400 flex items-center justify-center hover:bg-white hover:text-black hover:border-white transition-colors duration-300">
+                <button
+                  key={i}
+                  className="w-10 h-10 md:w-14 md:h-14 rounded-full border border-gray-600 bg-black text-gray-400 flex items-center justify-center hover:bg-white hover:text-black hover:border-white transition-colors duration-300"
+                >
                   <Icon size={22} />
                 </button>
               ))}
-            </span>
-            {" "}& khám phá.
+            </span>{" "}
+            & khám phá.
           </h2>
 
           <div className="flex flex-col gap-6 xl:items-end">
             <p className="text-[9px] md:text-[10px] font-mono tracking-widest text-gray-400 uppercase leading-relaxed">
-              CHÚNG TÔI KHÔNG CHỈ TRƯNG BÀY HÓA THẠCH<br/>CHÚNG TÔI CHIA SẺ CÂU CHUYỆN CỦA TRÁI ĐẤT
+              CHÚNG TÔI KHÔNG CHỈ TRƯNG BÀY HÓA THẠCH
+              <br />
+              CHÚNG TÔI CHIA SẺ CÂU CHUYỆN CỦA TRÁI ĐẤT
             </p>
             <div className="flex flex-wrap gap-3">
-              <a href="/dat-ve" className="px-6 py-2.5 rounded-full bg-white text-black text-[10px] font-semibold tracking-widest uppercase hover:bg-gray-100 transition-colors duration-300">
+              <a
+                href="/dat-ve"
+                className="px-6 py-2.5 rounded-full bg-white text-black text-[10px] font-semibold tracking-widest uppercase hover:bg-gray-100 transition-colors duration-300"
+              >
                 Đặt vé ngay
               </a>
-              <a href="/tham-quan/lich-su-tu-nhien" className="px-6 py-2.5 rounded-full border border-gray-600 text-[10px] font-mono tracking-widest uppercase text-gray-300 hover:bg-white hover:text-black hover:border-white transition-colors duration-300">
+              <a
+                href="/tham-quan/lich-su-tu-nhien"
+                className="px-6 py-2.5 rounded-full border border-gray-600 text-[10px] font-mono tracking-widest uppercase text-gray-300 hover:bg-white hover:text-black hover:border-white transition-colors duration-300"
+              >
                 Tham quan hiện vật số
               </a>
             </div>
@@ -273,7 +313,6 @@ export function NHMPage() {
         {/* Two-column panel */}
         <div className="border-t border-gray-800" />
         <div className="flex flex-col md:flex-row">
-
           {/* Left: image viewer */}
           <div className="relative md:w-[35%] border-b md:border-b-0 md:border-r border-gray-800 min-h-[400px] md:min-h-[500px] flex flex-col justify-between p-8">
             <div className="text-gray-500 text-xl tracking-[0.3em]">***</div>
@@ -311,7 +350,9 @@ export function NHMPage() {
           {/* Right: chapter list */}
           <div className="md:w-[65%] flex flex-col">
             <div className="border-b border-gray-800 p-8 flex justify-between items-center">
-              <span className="text-[10px] font-mono text-gray-400 tracking-widest uppercase">Khám phá quá khứ. Hiểu hiện tại.</span>
+              <span className="text-[10px] font-mono text-gray-400 tracking-widest uppercase">
+                Khám phá quá khứ. Hiểu hiện tại.
+              </span>
               <AnimatePresence mode="wait">
                 <motion.span
                   key={activeChapter}
@@ -334,7 +375,9 @@ export function NHMPage() {
                   i === activeChapter ? "text-white" : "text-[#444] hover:text-[#999]"
                 }`}
               >
-                <span className="text-2xl md:text-[2rem] font-medium tracking-tight">{ch.name}</span>
+                <span className="text-2xl md:text-[2rem] font-medium tracking-tight">
+                  {ch.name}
+                </span>
                 {i === activeChapter && (
                   <motion.span
                     initial={{ opacity: 0, scale: 0.8 }}
@@ -358,4 +401,3 @@ export function NHMPage() {
     </div>
   )
 }
-

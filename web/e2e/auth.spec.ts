@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { expect, test } from "@playwright/test"
 
 // Credentials không bao giờ đi qua UI — globalSetup đã xác thực qua Supabase
 // REST API và lưu vào storageState. Project "chromium-auth" load state đó trước

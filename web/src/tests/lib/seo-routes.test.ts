@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { generateMetadata, generateStaticParams } from "@/app/cua-hang/[slug]/page"
 import robots from "@/app/robots"
 import sitemap from "@/app/sitemap"
-import { generateMetadata, generateStaticParams } from "@/app/cua-hang/[slug]/page"
 import { products } from "@/lib/mock-data"
 import { museumVisits } from "@/lib/museum-visit"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -14,9 +14,7 @@ describe("SEO routes: robots, sitemap, and product metadata", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://sota.example.com/")
     const result = robots()
     expect(result.sitemap).toBe("https://sota.example.com/sitemap.xml")
-    expect(result.rules).toEqual([
-      { userAgent: "*", allow: "/", disallow: ["/admin", "/auth/"] },
-    ])
+    expect(result.rules).toEqual([{ userAgent: "*", allow: "/", disallow: ["/admin", "/auth/"] }])
   })
 
   it("generates sitemap including all 6 museums, 3D tours, and static products", () => {

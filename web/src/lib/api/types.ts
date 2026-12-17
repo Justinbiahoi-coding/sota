@@ -91,7 +91,7 @@ export interface SouvenirProduct {
   name: string
   description: string | null
   sku: string | null
-  price: string         // VND decimal string e.g. "150000.00"
+  price: string // VND decimal string e.g. "150000.00"
   currency: string
   stock_quantity: number
   status: PublicationStatus
@@ -106,7 +106,7 @@ export interface TicketType {
   museum_id: string
   name: string
   description: string | null
-  price: string         // VND decimal string
+  price: string // VND decimal string
   currency: string
   is_available: boolean
   created_at: string
@@ -180,7 +180,7 @@ export interface TicketOrder {
   id: string
   user_id: string
   museum_id: string
-  visit_date: string        // YYYY-MM-DD
+  visit_date: string // YYYY-MM-DD
   time_slot: TimeSlot
   status: TicketOrderStatus
   payment_status: PaymentStatus
@@ -245,7 +245,7 @@ export interface ShopOrder {
 
 export interface TicketOrderRequest {
   museum_id: string
-  visit_date: string        // YYYY-MM-DD
+  visit_date: string // YYYY-MM-DD
   time_slot: TimeSlot
   items: Array<{ ticket_type_id: string; quantity: number }>
 }

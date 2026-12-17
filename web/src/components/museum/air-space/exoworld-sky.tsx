@@ -21,7 +21,9 @@ export function ExoworldSky({ lit = false }: { lit?: boolean }) {
       if (!context) return
       context.clearRect(0, 0, width, height)
       for (const star of stars) {
-        const alpha = motion.matches ? star.opacity : star.opacity * (.76 + .24 * Math.sin(time * .0015 + star.phase))
+        const alpha = motion.matches
+          ? star.opacity
+          : star.opacity * (0.76 + 0.24 * Math.sin(time * 0.0015 + star.phase))
         context.fillStyle = (lit ? "rgba(43, 80, 109," : "rgba(249, 221, 163,") + alpha + ")"
         context.beginPath()
         context.arc(star.x, star.y, star.r, 0, Math.PI * 2)
@@ -43,13 +45,13 @@ export function ExoworldSky({ lit = false }: { lit?: boolean }) {
       element.width = Math.floor(width * dpr)
       element.height = Math.floor(height * dpr)
       context.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const count = Math.min(155, Math.round(width * height / 6600))
+      const count = Math.min(155, Math.round((width * height) / 6600))
       stars = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: .25 + Math.random() * 1.1,
+        r: 0.25 + Math.random() * 1.1,
         phase: Math.random() * Math.PI * 2,
-        opacity: .18 + Math.random() * .5,
+        opacity: 0.18 + Math.random() * 0.5,
       }))
       refresh()
     }

@@ -1,7 +1,7 @@
 "use client"
-import { useState, useRef, useEffect, useCallback } from "react"
 import Link from "next/link"
-import { ORNAMENT_TOP, ORNAMENT_BOTTOM, ORNAMENT_LEFT, ORNAMENT_RIGHT } from "./ornament-assets"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { ORNAMENT_BOTTOM, ORNAMENT_LEFT, ORNAMENT_RIGHT, ORNAMENT_TOP } from "./ornament-assets"
 
 // --- Museum destination data ---
 const PINS = [
@@ -90,14 +90,56 @@ const PINS = [
 // Building sprite positions extracted from colosseum site CSS
 // left/top/width/height as fractions of the base map canvas (1672×941)
 const BUILDINGS = [
-  { slug: "lich-su-hoa-ky",       src: "/map-art-arbitrum.webp",   left:0.0898, top:0.0528, w:0.2258, h:0.3801 },
-  { slug: "phong-tranh-chan-dung", src: "/map-art-zcash.webp",      left:0.2666, top:0.0844, w:0.2248, h:0.2475 },
-  { slug: "dat-ve",               src: "/map-art-ethereum.webp",   left:0.5088, top:0.2231, w:0.1803, h:0.3955 },
-  { slug: "lich-su-tu-nhien",     src: "/map-art-robinhood.webp",  left:0.0420, top:0.3390, w:0.2029, h:0.2631 },
-  { slug: "trang-chu",            src: "/map-art-base.webp",       left:0.0740, top:0.5389, w:0.2161, h:0.3201 },
-  { slug: "cua-hang",             src: "/map-art-tempo.webp",      left:0.4155, top:0.5146, w:0.2443, h:0.3140 },
-  { slug: "trien-lam",           src: "/map-art-solana.webp",     left:0.4004, top:0.1366, w:0.1977, h:0.3152 },
-  { slug: "lien-he",             src: "/map-art-hyperliquid.webp",left:0.2583, top:0.6156, w:0.2077, h:0.2869 },
+  {
+    slug: "lich-su-hoa-ky",
+    src: "/map-art-arbitrum.webp",
+    left: 0.0898,
+    top: 0.0528,
+    w: 0.2258,
+    h: 0.3801,
+  },
+  {
+    slug: "phong-tranh-chan-dung",
+    src: "/map-art-zcash.webp",
+    left: 0.2666,
+    top: 0.0844,
+    w: 0.2248,
+    h: 0.2475,
+  },
+  {
+    slug: "dat-ve",
+    src: "/map-art-ethereum.webp",
+    left: 0.5088,
+    top: 0.2231,
+    w: 0.1803,
+    h: 0.3955,
+  },
+  {
+    slug: "lich-su-tu-nhien",
+    src: "/map-art-robinhood.webp",
+    left: 0.042,
+    top: 0.339,
+    w: 0.2029,
+    h: 0.2631,
+  },
+  { slug: "trang-chu", src: "/map-art-base.webp", left: 0.074, top: 0.5389, w: 0.2161, h: 0.3201 },
+  { slug: "cua-hang", src: "/map-art-tempo.webp", left: 0.4155, top: 0.5146, w: 0.2443, h: 0.314 },
+  {
+    slug: "trien-lam",
+    src: "/map-art-solana.webp",
+    left: 0.4004,
+    top: 0.1366,
+    w: 0.1977,
+    h: 0.3152,
+  },
+  {
+    slug: "lien-he",
+    src: "/map-art-hyperliquid.webp",
+    left: 0.2583,
+    top: 0.6156,
+    w: 0.2077,
+    h: 0.2869,
+  },
 ]
 
 // --- GLSL ---
@@ -138,7 +180,8 @@ void main() {
 function makeProgram(gl: WebGLRenderingContext, vs: string, fs: string) {
   const compile = (type: number, src: string) => {
     const s = gl.createShader(type)!
-    gl.shaderSource(s, src); gl.compileShader(s)
+    gl.shaderSource(s, src)
+    gl.compileShader(s)
     return s
   }
   const p = gl.createProgram()!
@@ -160,18 +203,25 @@ function makeTexture(gl: WebGLRenderingContext, img: HTMLImageElement) {
 }
 
 // Convert CSS % rect [0,1] → 4-vertex triangle-strip buffer (pos xy + uv)
-function buildQuadBuffer(gl: WebGLRenderingContext, left: number, top: number, w: number, h: number) {
-  const x0 = left * 2 - 1,         x1 = (left + w) * 2 - 1
-  const y0 = 1 - top * 2,           y1 = 1 - (top + h) * 2
+function buildQuadBuffer(
+  gl: WebGLRenderingContext,
+  left: number,
+  top: number,
+  w: number,
+  h: number
+) {
+  const x0 = left * 2 - 1,
+    x1 = (left + w) * 2 - 1
+  const y0 = 1 - top * 2,
+    y1 = 1 - (top + h) * 2
   const buf = gl.createBuffer()!
   gl.bindBuffer(gl.ARRAY_BUFFER, buf)
   // TL, BL, TR, BR  (triangle strip)
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-    x0, y0,  0, 0,
-    x0, y1,  0, 1,
-    x1, y0,  1, 0,
-    x1, y1,  1, 1,
-  ]), gl.STATIC_DRAW)
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([x0, y0, 0, 0, x0, y1, 0, 1, x1, y0, 1, 0, x1, y1, 1, 1]),
+    gl.STATIC_DRAW
+  )
   return buf
 }
 
@@ -190,7 +240,8 @@ function buildHitData(img: HTMLImageElement, scale = 0.5): HitData {
   const w = Math.round(img.naturalWidth * scale)
   const h = Math.round(img.naturalHeight * scale)
   const c = document.createElement("canvas")
-  c.width = w; c.height = h
+  c.width = w
+  c.height = h
   c.getContext("2d")!.drawImage(img, 0, 0, w, h)
   return { data: c.getContext("2d")!.getImageData(0, 0, w, h).data, w, h }
 }
@@ -198,11 +249,11 @@ function buildHitData(img: HTMLImageElement, scale = 0.5): HitData {
 function bindBuffer(gl: WebGLRenderingContext, prog: WebGLProgram, buf: WebGLBuffer) {
   gl.bindBuffer(gl.ARRAY_BUFFER, buf)
   const pos = gl.getAttribLocation(prog, "aPos")
-  const uv  = gl.getAttribLocation(prog, "aUv")
+  const uv = gl.getAttribLocation(prog, "aUv")
   gl.enableVertexAttribArray(pos)
   gl.enableVertexAttribArray(uv)
   gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 16, 0)
-  gl.vertexAttribPointer(uv,  2, gl.FLOAT, false, 16, 8)
+  gl.vertexAttribPointer(uv, 2, gl.FLOAT, false, 16, 8)
 }
 
 // --- Component ---
@@ -211,28 +262,33 @@ export function MuseumMapGL() {
   const [active, setActive] = useState("trang-chu")
   const [loaded, setLoaded] = useState(false)
   const activeRef = useRef("trang-chu")
-  useEffect(() => { activeRef.current = active }, [active])
+  useEffect(() => {
+    activeRef.current = active
+  }, [active])
 
   const glowRef = useRef<Record<string, number>>(
-    Object.fromEntries(PINS.map(p => [p.slug, p.slug === "trang-chu" ? 1 : 0]))
+    Object.fromEntries(PINS.map((p) => [p.slug, p.slug === "trang-chu" ? 1 : 0]))
   )
   const hitRef = useRef<Record<string, HitData>>({})
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    let disposed = false, rafId = 0
+    let disposed = false,
+      rafId = 0
 
     const glRaw = canvas.getContext("webgl", { alpha: false })
     if (!glRaw) return
     const gl: WebGLRenderingContext = glRaw
 
-    const W = 1672, H = 941
-    canvas.width = W; canvas.height = H
+    const W = 1672,
+      H = 941
+    canvas.width = W
+    canvas.height = H
     gl.viewport(0, 0, W, H)
     gl.clearColor(0.11, 0.09, 0.06, 1)
 
-    const progBase  = makeProgram(gl, VS, FS_BASE)
+    const progBase = makeProgram(gl, VS, FS_BASE)
     const progLayer = makeProgram(gl, VS, FS_LAYER)
 
     // Fullscreen quad for base map
@@ -246,23 +302,28 @@ export function MuseumMapGL() {
       if (disposed) return
       baseTex = makeTexture(gl, baseImg)
 
-      await Promise.all(BUILDINGS.map(async (b, i) => {
-        const img = await loadImage(b.src)
-        if (disposed) return
-        layerData[i] = {
-          tex: makeTexture(gl, img),
-          buf: buildQuadBuffer(gl, b.left, b.top, b.w, b.h),
-        }
-        hitRef.current[b.slug] = buildHitData(img)
-      }))
+      await Promise.all(
+        BUILDINGS.map(async (b, i) => {
+          const img = await loadImage(b.src)
+          if (disposed) return
+          layerData[i] = {
+            tex: makeTexture(gl, img),
+            buf: buildQuadBuffer(gl, b.left, b.top, b.w, b.h),
+          }
+          hitRef.current[b.slug] = buildHitData(img)
+        })
+      )
 
-      if (!disposed) { setLoaded(true); startLoop() }
+      if (!disposed) {
+        setLoaded(true)
+        startLoop()
+      }
     }
 
     // Cache uniform locations once (getUniformLocation is an IPC call to GPU driver)
-    const uBaseTex  = gl.getUniformLocation(progBase,  "uTex")
+    const uBaseTex = gl.getUniformLocation(progBase, "uTex")
     const uLayerTex = gl.getUniformLocation(progLayer, "uTex")
-    const uGlow     = gl.getUniformLocation(progLayer, "uGlow")
+    const uGlow = gl.getUniformLocation(progLayer, "uGlow")
 
     let lastT = 0
     let inView = false
@@ -325,7 +386,9 @@ export function MuseumMapGL() {
         if (visible) {
           if (!initialized) {
             initialized = true
-            init().catch(() => { /* images failed to load — stay in loading state */ })
+            init().catch(() => {
+              /* images failed to load — stay in loading state */
+            })
           } else {
             startLoop()
           }
@@ -348,7 +411,12 @@ export function MuseumMapGL() {
       gl.deleteBuffer(baseQuad)
       gl.deleteProgram(progBase)
       gl.deleteProgram(progLayer)
-      layerData.forEach(ld => { if (ld) { gl.deleteTexture(ld.tex); gl.deleteBuffer(ld.buf) } })
+      layerData.forEach((ld) => {
+        if (ld) {
+          gl.deleteTexture(ld.tex)
+          gl.deleteBuffer(ld.buf)
+        }
+      })
     }
   }, [])
 
@@ -358,13 +426,16 @@ export function MuseumMapGL() {
     const rect = canvas.getBoundingClientRect()
     const mx = e.clientX - rect.left
     const my = e.clientY - rect.top
-    const cw = rect.width, ch = rect.height
+    const cw = rect.width,
+      ch = rect.height
 
     // Test front-to-back (last rendered = frontmost)
     for (let i = BUILDINGS.length - 1; i >= 0; i--) {
       const b = BUILDINGS[i]
-      const bx = b.left * cw, by = b.top * ch
-      const bw = b.w * cw,   bh = b.h * ch
+      const bx = b.left * cw,
+        by = b.top * ch
+      const bw = b.w * cw,
+        bh = b.h * ch
 
       if (mx < bx || mx > bx + bw || my < by || my > by + bh) continue
 
@@ -377,11 +448,14 @@ export function MuseumMapGL() {
       const py = Math.floor(v * hd.h)
       const alpha = hd.data[(py * hd.w + px) * 4 + 3]
 
-      if (alpha > 32) { setActive(b.slug); return }
+      if (alpha > 32) {
+        setActive(b.slug)
+        return
+      }
     }
   }, [])
 
-  const sel = PINS.find(p => p.slug === active)!
+  const sel = PINS.find((p) => p.slug === active)!
 
   return (
     <div className="mm-root">
@@ -488,20 +562,47 @@ export function MuseumMapGL() {
         <div className="mm-body">
           {/* WebGL canvas */}
           <div className="mm-canvas-wrap">
-            <div className="mm-ornament-t" style={{ backgroundImage:`url("${ORNAMENT_TOP}")` }} />
-            <div className="mm-ornament-b" style={{ backgroundImage:`url("${ORNAMENT_BOTTOM}")` }} />
-            <div className="mm-ornament-l" style={{ backgroundImage:`url("${ORNAMENT_LEFT}")` }} />
-            <div className="mm-ornament-r" style={{ backgroundImage:`url("${ORNAMENT_RIGHT}")` }} />
+            <div className="mm-ornament-t" style={{ backgroundImage: `url("${ORNAMENT_TOP}")` }} />
+            <div
+              className="mm-ornament-b"
+              style={{ backgroundImage: `url("${ORNAMENT_BOTTOM}")` }}
+            />
+            <div className="mm-ornament-l" style={{ backgroundImage: `url("${ORNAMENT_LEFT}")` }} />
+            <div
+              className="mm-ornament-r"
+              style={{ backgroundImage: `url("${ORNAMENT_RIGHT}")` }}
+            />
             <div className="mm-canvas-inner">
               <div className="mm-canvas-frame">
                 <canvas
                   ref={canvasRef}
                   onMouseMove={handleMouseMove}
                   onClick={handleMouseMove as unknown as React.MouseEventHandler<HTMLCanvasElement>}
-                  style={{ width:"135%", aspectRatio:"1672/941", display:"block", cursor:"crosshair", opacity:loaded ? 1 : 0, transition:"opacity .5s" }}
+                  style={{
+                    width: "135%",
+                    aspectRatio: "1672/941",
+                    display: "block",
+                    cursor: "crosshair",
+                    opacity: loaded ? 1 : 0,
+                    transition: "opacity .5s",
+                  }}
                 />
                 {!loaded && (
-                  <div className="font-mono" style={{ position:"absolute", inset:4, display:"flex", alignItems:"center", justifyContent:"center", background:"#0d0a14", color:"#7A5A3A", fontSize:11, letterSpacing:"0.2em", textTransform:"uppercase" }}>
+                  <div
+                    className="font-mono"
+                    style={{
+                      position: "absolute",
+                      inset: 4,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      background: "#0d0a14",
+                      color: "#7A5A3A",
+                      fontSize: 11,
+                      letterSpacing: "0.2em",
+                      textTransform: "uppercase",
+                    }}
+                  >
                     Đang tải…
                   </div>
                 )}
@@ -510,7 +611,11 @@ export function MuseumMapGL() {
           </div>
 
           {/* Info panel */}
-          <div key={active} className="mm-panel" style={{ "--accent": sel.accent } as React.CSSProperties}>
+          <div
+            key={active}
+            className="mm-panel"
+            style={{ "--accent": sel.accent } as React.CSSProperties}
+          >
             <p className="mm-panel-label font-mono">
               {sel.hours ? "Mở cửa hàng ngày" : "Smithsonian"}
             </p>
@@ -521,7 +626,7 @@ export function MuseumMapGL() {
               {sel.cta} →
             </Link>
             <div className="mm-panel-dots">
-              {PINS.map(p => (
+              {PINS.map((p) => (
                 <button
                   key={p.slug}
                   type="button"

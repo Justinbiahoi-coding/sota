@@ -1,19 +1,23 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import Image from "next/image"
-import Link from "next/link"
-import { Check, Landmark, Maximize2, Share2, X } from "lucide-react"
-import { artifactById, type Product } from "@/lib/mock-data"
-import { museumVisits } from "@/lib/museum-visit"
 import { ProductAddToCart } from "@/components/shop/product-add-to-cart"
 import { RelatedProducts } from "@/components/shop/related-products"
-import { inferShopCategory, SHOP_CATEGORY_LABELS, shopMuseumName, shopMuseumSlug } from "@/lib/shop-discovery"
-import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
-import { getCachedProductImage, resolveProductImage } from "@/lib/shop-media"
 import { api } from "@/lib/api/client"
+import { type Product, artifactById } from "@/lib/mock-data"
+import { museumVisits } from "@/lib/museum-visit"
+import {
+  SHOP_CATEGORY_LABELS,
+  inferShopCategory,
+  shopMuseumName,
+  shopMuseumSlug,
+} from "@/lib/shop-discovery"
+import { getCachedProductImage, resolveProductImage } from "@/lib/shop-media"
+import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
+import { Check, Landmark, Maximize2, Share2, X } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
+import { useEffect, useRef, useState } from "react"
 import "../shop-editorial.css"
-
 
 export function ProductDetailView({
   slug,
@@ -43,8 +47,10 @@ export function ProductDetailView({
           const imageUrl = resolvedUrl || initialProduct?.image || "/souvenirs-editorial.webp"
 
           const museumList = await api.museums.list({ limit: 100 }).catch(() => null)
-          const resolvedMuseumSlug = museumList?.data.find((museum) => museum.id === p.museum_id)?.slug
-            ?? initialProduct?.museumSlug ?? ""
+          const resolvedMuseumSlug =
+            museumList?.data.find((museum) => museum.id === p.museum_id)?.slug ??
+            initialProduct?.museumSlug ??
+            ""
           if (!active) return
 
           setProduct({
@@ -76,8 +82,14 @@ export function ProductDetailView({
     return (
       <div className="gallery-page py-12">
         <div className="gallery-wrap gallery-sheet p-7 text-center sm:p-12">
-          <h1 className="font-heading text-4xl font-semibold text-black">{loading ? "Đang tải vật phẩm…" : "Không tìm thấy vật phẩm"}</h1>
-          {!loading && <Link href="/cua-hang" className="gallery-action mt-6">Về cửa hàng</Link>}
+          <h1 className="font-heading text-4xl font-semibold text-black">
+            {loading ? "Đang tải vật phẩm…" : "Không tìm thấy vật phẩm"}
+          </h1>
+          {!loading && (
+            <Link href="/cua-hang" className="gallery-action mt-6">
+              Về cửa hàng
+            </Link>
+          )}
         </div>
       </div>
     )
@@ -86,7 +98,9 @@ export function ProductDetailView({
   const imageSrc = failedImage === product.image ? "/souvenirs-editorial.webp" : product.image
   const viMuseumSlug = shopMuseumSlug(product.museumSlug)
   const museumName = shopMuseumName(viMuseumSlug) ?? "Bảo tàng Smithsonian"
-  const inspiredBy = product.inspiredByArtifactId ? artifactById(product.inspiredByArtifactId) : null
+  const inspiredBy = product.inspiredByArtifactId
+    ? artifactById(product.inspiredByArtifactId)
+    : null
   const hasMuseumPage = museumVisits.some((m) => m.slug === viMuseumSlug)
   const museumHref = hasMuseumPage ? `/bao-tang/${viMuseumSlug}` : "/kham-pha"
 
@@ -105,12 +119,25 @@ export function ProductDetailView({
   return (
     <section className="gallery-page sota-shop-detail py-7 md:py-12">
       <div className="gallery-wrap">
-        <nav aria-label="Đường dẫn" className="mb-6 flex min-h-11 flex-wrap items-center gap-2 text-sm text-[#525252]">
-          <Link href="/cua-hang" className="font-bold text-black underline-offset-4 hover:text-[#c81e1e] hover:underline">Cửa hàng</Link>
+        <nav
+          aria-label="Đường dẫn"
+          className="mb-6 flex min-h-11 flex-wrap items-center gap-2 text-sm text-[#525252]"
+        >
+          <Link
+            href="/cua-hang"
+            className="font-bold text-black underline-offset-4 hover:text-[#c81e1e] hover:underline"
+          >
+            Cửa hàng
+          </Link>
           {viMuseumSlug && (
             <>
               <span aria-hidden="true">/</span>
-              <Link href={"/cua-hang?museum=" + viMuseumSlug} className="underline-offset-4 hover:text-black hover:underline">{museumName}</Link>
+              <Link
+                href={"/cua-hang?museum=" + viMuseumSlug}
+                className="underline-offset-4 hover:text-black hover:underline"
+              >
+                {museumName}
+              </Link>
             </>
           )}
         </nav>
@@ -123,36 +150,78 @@ export function ProductDetailView({
             className="sota-shop-detail__vitrine gallery-enter group relative isolate block overflow-hidden cursor-pointer"
           >
             <div className="relative aspect-[4/3] overflow-hidden">
-              <Image src={imageSrc} alt={product.name} fill preload onError={() => setFailedImage(product.image)} sizes="(max-width: 1023px) 90vw, 45vw" className="object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.025]" />
+              <Image
+                src={imageSrc}
+                alt={product.name}
+                fill
+                preload
+                onError={() => setFailedImage(product.image)}
+                sizes="(max-width: 1023px) 90vw, 45vw"
+                className="object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.025]"
+              />
             </div>
-            <span className="absolute bottom-5 right-5 flex size-10 items-center justify-center border border-black bg-black text-white transition-colors group-hover:bg-[#c81e1e] group-hover:border-[#c81e1e]"><Maximize2 className="size-4" /></span>
+            <span className="absolute bottom-5 right-5 flex size-10 items-center justify-center border border-black bg-black text-white transition-colors group-hover:bg-[#c81e1e] group-hover:border-[#c81e1e]">
+              <Maximize2 className="size-4" />
+            </span>
           </button>
 
           <div className="sota-shop-detail__label gallery-enter">
-            <p className="gallery-kicker">{SHOP_CATEGORY_LABELS[product.category]}{!isLiveProduct(product.id) && " · Mẫu minh họa"}</p>
+            <p className="gallery-kicker">
+              {SHOP_CATEGORY_LABELS[product.category]}
+              {!isLiveProduct(product.id) && " · Mẫu minh họa"}
+            </p>
             <h1 className="gallery-title !text-[clamp(2.7rem,5vw,5.6rem)]">{product.name}</h1>
-            <p className="mt-5 font-mono text-xl font-semibold tabular-nums">{formatShopPrice(product.price, product.id)}</p>
-            {product.description && <p className="mt-5 whitespace-pre-line text-base leading-relaxed text-stone-600">{product.description}</p>}
+            <p className="mt-5 font-mono text-xl font-semibold tabular-nums">
+              {formatShopPrice(product.price, product.id)}
+            </p>
+            {product.description && (
+              <p className="mt-5 whitespace-pre-line text-base leading-relaxed text-stone-600">
+                {product.description}
+              </p>
+            )}
             <div className="mt-6 border-y border-[#e5e5e5] py-5">
               <ProductAddToCart product={product} />
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-              <span className="flex items-center gap-2 font-semibold text-black"><Landmark className="size-4 text-[#c81e1e]" />{museumName}</span>
-              {viMuseumSlug && <Link href={museumHref} className="font-mono text-xs font-bold uppercase tracking-wider text-black underline underline-offset-4 hover:text-[#c81e1e]">Tham quan bảo tàng</Link>}
+              <span className="flex items-center gap-2 font-semibold text-black">
+                <Landmark className="size-4 text-[#c81e1e]" />
+                {museumName}
+              </span>
+              {viMuseumSlug && (
+                <Link
+                  href={museumHref}
+                  className="font-mono text-xs font-bold uppercase tracking-wider text-black underline underline-offset-4 hover:text-[#c81e1e]"
+                >
+                  Tham quan bảo tàng
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={handleCopyLink}
                 className="inline-flex min-h-9 items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#525252] underline-offset-4 hover:text-black hover:underline cursor-pointer"
               >
-                {copiedLink ? <Check className="size-3.5 text-emerald-700" aria-hidden="true" /> : <Share2 className="size-3.5" aria-hidden="true" />}
+                {copiedLink ? (
+                  <Check className="size-3.5 text-emerald-700" aria-hidden="true" />
+                ) : (
+                  <Share2 className="size-3.5" aria-hidden="true" />
+                )}
                 {copiedLink ? "Đã sao chép liên kết" : "Sao chép liên kết"}
               </button>
             </div>
-            {copiedLink && <p className="sr-only" role="status">Đã sao chép liên kết vật phẩm.</p>}
+            {copiedLink && (
+              <p className="sr-only" role="status">
+                Đã sao chép liên kết vật phẩm.
+              </p>
+            )}
             {inspiredBy && (
               <p className="mt-4 text-sm text-stone-600">
                 Lấy cảm hứng từ{" "}
-                <Link href={museumHref} className="font-semibold text-black underline underline-offset-4 hover:text-[#c81e1e]">{inspiredBy.title}</Link>
+                <Link
+                  href={museumHref}
+                  className="font-semibold text-black underline underline-offset-4 hover:text-[#c81e1e]"
+                >
+                  {inspiredBy.title}
+                </Link>
               </p>
             )}
           </div>
@@ -163,12 +232,21 @@ export function ProductDetailView({
         ref={dialog}
         aria-label="Ảnh sản phẩm"
         className="fixed inset-0 m-auto w-[min(92vw,64rem)] max-w-none overflow-visible border border-black bg-black p-3 backdrop:bg-black/80 sm:p-5"
-        onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close() }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialog.current?.close()
+        }}
       >
         <div className="relative h-[min(72dvh,48rem)]">
           <Image src={imageSrc} alt={product.name} fill sizes="90vw" className="object-contain" />
         </div>
-        <button type="button" className="gallery-icon-button absolute right-3 top-3" aria-label="Đóng ảnh" onClick={() => dialog.current?.close()}><X className="size-4" /></button>
+        <button
+          type="button"
+          className="gallery-icon-button absolute right-3 top-3"
+          aria-label="Đóng ảnh"
+          onClick={() => dialog.current?.close()}
+        >
+          <X className="size-4" />
+        </button>
       </dialog>
     </section>
   )

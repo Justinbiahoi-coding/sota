@@ -1,8 +1,9 @@
 "use client"
 
-import React, { useRef, useState } from "react"
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion"
 import { cn } from "@/lib/utils"
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion"
+import type React from "react"
+import { useRef, useState } from "react"
 
 interface TiltedCardProps {
   children: React.ReactNode
@@ -91,14 +92,18 @@ export function TiltedCard({
         <motion.div
           className="pointer-events-none absolute -inset-full z-20 transition-opacity duration-500"
           style={{
-            background: "radial-gradient(circle at center, rgba(255, 236, 179, 0.35) 0%, rgba(212, 175, 55, 0.1) 35%, transparent 70%)",
+            background:
+              "radial-gradient(circle at center, rgba(255, 236, 179, 0.35) 0%, rgba(212, 175, 55, 0.1) 35%, transparent 70%)",
             top: glareY,
             left: glareX,
             opacity: isHovered ? 0.35 : 0,
           }}
           aria-hidden="true"
         />
-        <div className="relative z-10 h-full w-full transform-gpu" style={{ transform: "translateZ(10px)" }}>
+        <div
+          className="relative z-10 h-full w-full transform-gpu"
+          style={{ transform: "translateZ(10px)" }}
+        >
           {children}
         </div>
       </motion.div>

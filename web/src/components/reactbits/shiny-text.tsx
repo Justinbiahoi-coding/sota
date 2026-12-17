@@ -9,12 +9,7 @@ interface ShinyTextProps {
   className?: string
 }
 
-export function ShinyText({
-  text,
-  disabled = false,
-  speed = 4,
-  className = "",
-}: ShinyTextProps) {
+export function ShinyText({ text, disabled = false, speed = 4, className = "" }: ShinyTextProps) {
   const animationDuration = `${speed}s`
 
   return (
@@ -34,4 +29,3 @@ export function ShinyText({
     </span>
   )
 }
-

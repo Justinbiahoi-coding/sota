@@ -1,5 +1,5 @@
-import React from "react"
 import { cn } from "@/lib/utils"
+import type React from "react"
 
 /**
  * 1. Góc hoa văn mạ vàng bảo tàng (Gilded Museum Corner Brackets)
@@ -52,10 +52,15 @@ export function RenaissanceDivider({ title, className }: { title?: string; class
   return (
     <div className={cn("relative my-10 flex items-center justify-center", className)}>
       <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#d4af37]/50 to-[#d4af37]" />
-      
+
       {/* Floral / Sun medallion in center */}
       <div className="mx-4 flex items-center gap-3">
-        <svg className="size-4 text-[#d4af37]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg
+          className="size-4 text-[#d4af37]"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
         </svg>
 
@@ -65,7 +70,12 @@ export function RenaissanceDivider({ title, className }: { title?: string; class
           </span>
         )}
 
-        <svg className="size-4 text-[#d4af37]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg
+          className="size-4 text-[#d4af37]"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
         </svg>
       </div>
@@ -89,9 +99,16 @@ export function ClassicalMuseumMedallion({ className }: { className?: string }) 
       aria-hidden="true"
     >
       {/* Outer decorative ring */}
-      <circle cx="50" cy="50" r="46" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 2" />
+      <circle
+        cx="50"
+        cy="50"
+        r="46"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeDasharray="3 2"
+      />
       <circle cx="50" cy="50" r="41" stroke="currentColor" strokeWidth="1" opacity="0.6" />
-      
+
       {/* Smithsonian Sunburst Rays */}
       <g stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
         <line x1="50" y1="12" x2="50" y2="22" />
@@ -105,7 +122,15 @@ export function ClassicalMuseumMedallion({ className }: { className?: string }) 
       </g>
 
       {/* Sun Center with Gold Glow */}
-      <circle cx="50" cy="50" r="14" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="1.5" />
+      <circle
+        cx="50"
+        cy="50"
+        r="14"
+        fill="currentColor"
+        fillOpacity="0.15"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
       <polygon points="50,40 53,47 60,50 53,53 50,60 47,53 40,50 47,47" fill="currentColor" />
     </svg>
   )
@@ -148,10 +173,26 @@ export function GildedMuseumFrame({
  */
 export function RenaissanceFrieze({ className }: { className?: string }) {
   return (
-    <div className={cn("flex w-full items-center justify-center overflow-hidden opacity-30 select-none", className)} aria-hidden="true">
-      <svg className="w-full h-3 text-[#d4af37]" viewBox="0 0 1200 12" fill="none" preserveAspectRatio="repeat-x">
+    <div
+      className={cn(
+        "flex w-full items-center justify-center overflow-hidden opacity-30 select-none",
+        className
+      )}
+      aria-hidden="true"
+    >
+      <svg
+        className="w-full h-3 text-[#d4af37]"
+        viewBox="0 0 1200 12"
+        fill="none"
+        preserveAspectRatio="repeat-x"
+      >
         <pattern id="frieze" width="40" height="12" patternUnits="userSpaceOnUse">
-          <path d="M 0 6 L 10 0 L 20 6 L 30 0 L 40 6 L 30 12 L 20 6 L 10 12 Z" stroke="currentColor" strokeWidth="0.8" fill="none" />
+          <path
+            d="M 0 6 L 10 0 L 20 6 L 30 0 L 40 6 L 30 12 L 20 6 L 10 12 Z"
+            stroke="currentColor"
+            strokeWidth="0.8"
+            fill="none"
+          />
           <circle cx="20" cy="6" r="1.5" fill="currentColor" />
         </pattern>
         <rect width="100%" height="100%" fill="url(#frieze)" />

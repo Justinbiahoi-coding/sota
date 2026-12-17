@@ -1,9 +1,9 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { Check, Minus, Plus, ShoppingBag } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import type { Product } from "@/lib/mock-data"
+import { Check, Minus, Plus, ShoppingBag } from "lucide-react"
+import { useEffect, useState } from "react"
 
 export function ProductAddToCart({ product }: { product: Product }) {
   const { addItem, items, hydrated } = useCart()
@@ -21,14 +21,17 @@ export function ProductAddToCart({ product }: { product: Product }) {
 
   function handleAdd() {
     if (!quantityToAdd) return
-    addItem({
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.image,
-      museumSlug: product.museumSlug,
-      inventory: product.inventory,
-    }, quantityToAdd)
+    addItem(
+      {
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        museumSlug: product.museumSlug,
+        inventory: product.inventory,
+      },
+      quantityToAdd
+    )
     setQuantity(1)
     setAdded(true)
   }
@@ -37,14 +40,34 @@ export function ProductAddToCart({ product }: { product: Product }) {
     <>
       <div className="flex flex-wrap items-center gap-3">
         <div aria-label="Số lượng" className="flex items-center">
-          <button type="button" onClick={() => setQuantity(quantityToAdd - 1)} disabled={quantityToAdd <= 1}
-            className="gallery-icon-button" aria-label="Giảm số lượng"><Minus className="size-4" /></button>
-          <span className="w-10 text-center font-mono text-sm tabular-nums" aria-live="polite">{quantityToAdd}</span>
-          <button type="button" onClick={() => setQuantity(quantityToAdd + 1)} disabled={quantityToAdd >= remaining}
-            className="gallery-icon-button" aria-label="Tăng số lượng"><Plus className="size-4" /></button>
+          <button
+            type="button"
+            onClick={() => setQuantity(quantityToAdd - 1)}
+            disabled={quantityToAdd <= 1}
+            className="gallery-icon-button"
+            aria-label="Giảm số lượng"
+          >
+            <Minus className="size-4" />
+          </button>
+          <span className="w-10 text-center font-mono text-sm tabular-nums" aria-live="polite">
+            {quantityToAdd}
+          </span>
+          <button
+            type="button"
+            onClick={() => setQuantity(quantityToAdd + 1)}
+            disabled={quantityToAdd >= remaining}
+            className="gallery-icon-button"
+            aria-label="Tăng số lượng"
+          >
+            <Plus className="size-4" />
+          </button>
         </div>
-        <button type="button" disabled={!hydrated || !quantityToAdd} onClick={handleAdd}
-          className="gallery-action min-w-40 grow">
+        <button
+          type="button"
+          disabled={!hydrated || !quantityToAdd}
+          onClick={handleAdd}
+          className="gallery-action min-w-40 grow"
+        >
           <span className="inline-flex items-center gap-2">
             {added ? <Check className="size-4" /> : <ShoppingBag className="size-4" />}
             {added ? "Đã thêm vào giỏ" : "Thêm vào giỏ"}

@@ -4,9 +4,11 @@
 let tile = ""
 const grainTile = () => {
   if (tile) return tile
-  const c = document.createElement("canvas"), n = 256
+  const c = document.createElement("canvas"),
+    n = 256
   c.width = c.height = n
-  const ctx = c.getContext("2d")!, img = ctx.createImageData(n, n)
+  const ctx = c.getContext("2d")!,
+    img = ctx.createImageData(n, n)
   for (let k = 0; k < n * n; k++) {
     const g = Math.random() * 255
     img.data.set([g, g, g, 255], k * 4)
@@ -14,4 +16,5 @@ const grainTile = () => {
   ctx.putImageData(img, 0, 0)
   return (tile = c.toDataURL())
 }
-export const readGrain = () => `url(${grainTile()}) 0 0 / ${256 / Math.min(devicePixelRatio || 1, 3)}px`
+export const readGrain = () =>
+  `url(${grainTile()}) 0 0 / ${256 / Math.min(devicePixelRatio || 1, 3)}px`

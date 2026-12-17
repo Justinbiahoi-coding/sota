@@ -85,12 +85,30 @@ export type MuseumVisit = (typeof museumVisits)[number]
 export type FeaturedMuseum = Extract<MuseumVisit, { detail: string }>
 
 export const museumPhotographs: Record<MuseumVisit["slug"], { src: string; alt: string }> = {
-  "lich-su-tu-nhien": { src: "/museum-elephant.webp", alt: "Sảnh mái vòm với tiêu bản voi châu Phi" },
-  "hang-khong-vu-tru": { src: "/museum-photos/air-space.webp", alt: "Máy bay treo trong sảnh trưng bày hàng không" },
-  "lich-su-hoa-ky": { src: "/museum-photos/american-history.webp", alt: "Bảo tàng Lịch sử Hoa Kỳ và National Mall nhìn từ trên cao" },
-  "phong-tranh-chan-dung": { src: "/museum-photos/portrait.webp", alt: "Sân trong Kogod dưới mái kính uốn lượn" },
-  hirshhorn: { src: "/museum-photos/hirshhorn.webp", alt: "Kiến trúc hình trụ của Bảo tàng Hirshhorn" },
-  "nghe-thuat-chau-a": { src: "/museum-photos/asian-art.webp", alt: "Mặt tiền bằng đá của Phòng trưng bày Freer" },
+  "lich-su-tu-nhien": {
+    src: "/museum-elephant.webp",
+    alt: "Sảnh mái vòm với tiêu bản voi châu Phi",
+  },
+  "hang-khong-vu-tru": {
+    src: "/museum-photos/air-space.webp",
+    alt: "Máy bay treo trong sảnh trưng bày hàng không",
+  },
+  "lich-su-hoa-ky": {
+    src: "/museum-photos/american-history.webp",
+    alt: "Bảo tàng Lịch sử Hoa Kỳ và National Mall nhìn từ trên cao",
+  },
+  "phong-tranh-chan-dung": {
+    src: "/museum-photos/portrait.webp",
+    alt: "Sân trong Kogod dưới mái kính uốn lượn",
+  },
+  hirshhorn: {
+    src: "/museum-photos/hirshhorn.webp",
+    alt: "Kiến trúc hình trụ của Bảo tàng Hirshhorn",
+  },
+  "nghe-thuat-chau-a": {
+    src: "/museum-photos/asian-art.webp",
+    alt: "Mặt tiền bằng đá của Phòng trưng bày Freer",
+  },
 }
 
 const washingtonDate = new Intl.DateTimeFormat("sv-SE", {

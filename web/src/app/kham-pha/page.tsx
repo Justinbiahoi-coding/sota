@@ -1,8 +1,8 @@
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
 import { MuseumDirectory } from "@/components/museum/museum-directory"
 import { museumVisits } from "@/lib/museum-visit"
+import { ArrowUpRight } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
 import "../museum-editorial.css"
 
 export const metadata = { title: "Khám phá các bảo tàng" }
@@ -12,9 +12,15 @@ export default function KhamPhaPage() {
     <div className="gallery-page museum-editorial">
       <MuseumDirectory standalone />
 
-      <section className="sota-editorial-section sota-section-surface" id="phong-trung-bay-3d" aria-labelledby="tours-title">
+      <section
+        className="sota-editorial-section sota-section-surface"
+        id="phong-trung-bay-3d"
+        aria-labelledby="tours-title"
+      >
         <div className="gallery-wrap">
-          <div className="sota-section-heading"><h2 id="tours-title">Hiện vật 3D</h2></div>
+          <div className="sota-section-heading">
+            <h2 id="tours-title">Hiện vật 3D</h2>
+          </div>
           <div className="sota-tour-grid">
             {[
               { museum: museumVisits[0], image: "/nhm/04.webp" },

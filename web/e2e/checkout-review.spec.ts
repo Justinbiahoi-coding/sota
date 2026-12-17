@@ -3,31 +3,68 @@ import { expect, test } from "@playwright/test"
 const productId = "ec90895e-efa1-4f6a-8f88-63c340e4de61"
 const name = "Bưu thiếp minh họa"
 
-test("reviews a price and stock change before confirming the demonstration order", async ({ page }) => {
-  await page.addInitScript(({ productId, name }) => {
-    localStorage.setItem("sota_cart", JSON.stringify([{
-      productId, name, qty: 2, price: 54000, inventory: 5, image: "/souvenirs-editorial.webp", museumSlug: "lich-su-tu-nhien",
-    }]))
-  }, { productId, name })
+test("reviews a price and stock change before confirming the demonstration order", async ({
+  page,
+}) => {
+  await page.addInitScript(
+    ({ productId, name }) => {
+      localStorage.setItem(
+        "sota_cart",
+        JSON.stringify([
+          {
+            productId,
+            name,
+            qty: 2,
+            price: 54000,
+            inventory: 5,
+            image: "/souvenirs-editorial.webp",
+            museumSlug: "lich-su-tu-nhien",
+          },
+        ])
+      )
+    },
+    { productId, name }
+  )
   const orderCalls: string[] = []
   await page.route("**/api/v1/**", async (route) => {
     const request = route.request()
     const method = request.method()
     const path = new URL(request.url()).pathname
-    const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type,authorization", "Access-Control-Allow-Methods": "GET,POST,OPTIONS" }
+    const headers = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "content-type,authorization",
+      "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    }
     if (method === "OPTIONS") return route.fulfill({ status: 204, headers })
     if (path.endsWith(`/products/${productId}`)) {
-      return route.fulfill({ headers, json: { data: { id: productId, name, museum_id: "museum-1", stock_quantity: 1, price: "55000", status: "published" } } })
+      return route.fulfill({
+        headers,
+        json: {
+          data: {
+            id: productId,
+            name,
+            museum_id: "museum-1",
+            stock_quantity: 1,
+            price: "55000",
+            status: "published",
+          },
+        },
+      })
     }
-    if (path === "/api/v1/carts" && method === "GET") return route.fulfill({ headers, json: { data: [] } })
-    if (path === "/api/v1/carts" && method === "POST") return route.fulfill({ headers, json: { data: { id: "cart-1", items: [] } } })
+    if (path === "/api/v1/carts" && method === "GET")
+      return route.fulfill({ headers, json: { data: [] } })
+    if (path === "/api/v1/carts" && method === "POST")
+      return route.fulfill({ headers, json: { data: { id: "cart-1", items: [] } } })
     if (path.endsWith("/cart-1/items") && method === "POST") {
       expect(request.postDataJSON()).toMatchObject({ product_id: productId, quantity: 1 })
       return route.fulfill({ headers, json: { data: {} } })
     }
     if (path.endsWith("/cart-1/checkout")) {
       orderCalls.push(path)
-      return route.fulfill({ headers, json: { data: { invoice: { invoice_number: "INV-DEMO-001" } } } })
+      return route.fulfill({
+        headers,
+        json: { data: { invoice: { invoice_number: "INV-DEMO-001" } } },
+      })
     }
     return route.abort()
   })

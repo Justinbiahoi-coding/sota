@@ -1,6 +1,6 @@
+import { middleware } from "@/middleware"
 import { NextRequest } from "next/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { middleware } from "@/middleware"
 
 const getUserMock = vi.fn()
 const createServerClientMock = vi.fn<(...args: unknown[]) => void>()
@@ -12,7 +12,9 @@ vi.mock("@supabase/ssr", () => ({
     options: {
       cookies: {
         getAll: () => unknown[]
-        setAll: (c: Array<{ name: string; value: string; options?: Record<string, unknown> }>) => void
+        setAll: (
+          c: Array<{ name: string; value: string; options?: Record<string, unknown> }>
+        ) => void
       }
     }
   ) => {

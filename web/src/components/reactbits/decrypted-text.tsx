@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, useRef, useCallback } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 interface DecryptedTextProps {
   text: string
@@ -62,10 +62,7 @@ export function DecryptedText({
   }, [animateOn, triggerAnimation, text])
 
   return (
-    <span
-      onMouseEnter={animateOn === "hover" ? triggerAnimation : undefined}
-      className={className}
-    >
+    <span onMouseEnter={animateOn === "hover" ? triggerAnimation : undefined} className={className}>
       {displayText}
     </span>
   )

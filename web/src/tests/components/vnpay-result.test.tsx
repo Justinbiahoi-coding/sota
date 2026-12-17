@@ -1,23 +1,37 @@
-// @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { afterEach, expect, it, vi } from "vitest"
 import ResultPage from "@/app/gio-hang/ket-qua-vnpay/page"
 import { CartProvider } from "@/lib/cart-context"
 import { cartFingerprint, readVnpayDraft, saveVnpayDraft } from "@/lib/vnpay-checkout"
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { afterEach, expect, it, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), link: vi.fn() }))
 const id = "ec90895e-efa1-4f6a-8f88-63c340e4de61"
-const item = { productId: id, name: "Bưu thiếp", price: 40000, qty: 1, image: "/souvenirs-editorial.webp" }
+const item = {
+  productId: id,
+  name: "Bưu thiếp",
+  price: 40000,
+  qty: 1,
+  image: "/souvenirs-editorial.webp",
+}
 
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search) }))
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}))
 vi.mock("@/lib/api/client", () => ({
-  ApiClientError: class extends Error { status = 401 },
+  ApiClientError: class extends Error {
+    status = 401
+  },
   api: { shopOrders: { get: mocks.get, vnpayLink: mocks.link } },
 }))
 
 function open(query = `?vnp_TxnRef=${id.replaceAll("-", "")}&vnp_ResponseCode=00`) {
   window.history.replaceState(null, "", "/gio-hang/ket-qua-vnpay" + query)
-  render(<CartProvider><ResultPage /></CartProvider>)
+  render(
+    <CartProvider>
+      <ResultPage />
+    </CartProvider>
+  )
 }
 
 afterEach(() => {
@@ -30,9 +44,16 @@ afterEach(() => {
 it("ignores a successful return parameter until the server confirms the stored order", async () => {
   localStorage.setItem("sota_cart", JSON.stringify([item]))
   saveVnpayDraft({ cartId: id, orderId: id, fingerprint: cartFingerprint([item]) })
-  mocks.get.mockResolvedValueOnce({ data: { order: { payment_method: "vnpay_sandbox", payment_status: "unpaid" } } })
+  mocks.get.mockResolvedValueOnce({
+    data: { order: { payment_method: "vnpay_sandbox", payment_status: "unpaid" } },
+  })
   mocks.link.mockResolvedValue({ data: { payment_url: "https://invalid.example/payment" } })
-  mocks.get.mockResolvedValueOnce({ data: { order: { payment_method: "vnpay_sandbox", payment_status: "paid" }, invoice: { invoice_number: "SHP-27" } } })
+  mocks.get.mockResolvedValueOnce({
+    data: {
+      order: { payment_method: "vnpay_sandbox", payment_status: "paid" },
+      invoice: { invoice_number: "SHP-27" },
+    },
+  })
   open()
   expect(await screen.findByText("Chờ VNPay Sandbox xác nhận")).toBeInTheDocument()
   expect(localStorage.getItem("sota_cart")).toContain(id)
@@ -47,7 +68,9 @@ it("ignores a successful return parameter until the server confirms the stored o
 it("shows a failed order and preserves the cart for another attempt", async () => {
   localStorage.setItem("sota_cart", JSON.stringify([item]))
   saveVnpayDraft({ cartId: id, orderId: id, fingerprint: cartFingerprint([item]) })
-  mocks.get.mockResolvedValue({ data: { order: { payment_method: "vnpay_sandbox", payment_status: "failed" } } })
+  mocks.get.mockResolvedValue({
+    data: { order: { payment_method: "vnpay_sandbox", payment_status: "failed" } },
+  })
   open()
   expect(await screen.findByRole("alert")).toHaveTextContent("Thanh toán Sandbox chưa hoàn tất")
   expect(localStorage.getItem("sota_cart")).toContain(id)
@@ -59,7 +82,9 @@ it("rejects missing references and non-Sandbox orders", async () => {
   expect(screen.getByRole("alert")).toHaveTextContent("Thiếu mã đơn")
   expect(mocks.get).not.toHaveBeenCalled()
   cleanup()
-  mocks.get.mockResolvedValue({ data: { order: { payment_method: "simulation", payment_status: "paid" } } })
+  mocks.get.mockResolvedValue({
+    data: { order: { payment_method: "simulation", payment_status: "paid" } },
+  })
   open(`?order=${id}`)
   expect(await screen.findByRole("alert")).toHaveTextContent("Chưa xem được trạng thái")
 })

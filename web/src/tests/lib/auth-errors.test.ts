@@ -1,4 +1,3 @@
-import { describe, expect, it } from "vitest"
 import {
   buildAuthHref,
   buildBarcodePattern,
@@ -7,6 +6,7 @@ import {
   getSafeRedirect,
   translateAuthError,
 } from "@/lib/auth-errors"
+import { describe, expect, it } from "vitest"
 
 describe("translateAuthError", () => {
   it("translates known Supabase English auth error messages to Vietnamese", () => {
@@ -85,4 +85,3 @@ describe("patron card helpers", () => {
     expect(bars[0]?.x).toBe(0)
   })
 })
-

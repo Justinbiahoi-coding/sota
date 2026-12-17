@@ -1,9 +1,10 @@
 "use client"
 
-import React, { useRef, useState } from "react"
-import Link from "next/link"
-import { ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { ArrowRight } from "lucide-react"
+import Link from "next/link"
+import type React from "react"
+import { useRef, useState } from "react"
 
 interface MuseumButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   href?: string
@@ -46,14 +47,11 @@ export function MuseumButton({
   }
 
   const variantStyles = {
-    primary:
-      "bg-foreground text-background shadow-sm hover:bg-foreground/90 hover:shadow-md",
+    primary: "bg-foreground text-background shadow-sm hover:bg-foreground/90 hover:shadow-md",
     outline:
       "border border-foreground/25 bg-background/60 backdrop-blur-sm text-foreground hover:border-foreground hover:bg-foreground hover:text-background",
-    ghost:
-      "bg-transparent text-foreground hover:bg-muted/70",
-    shine:
-      "border border-foreground/20 bg-foreground text-background shadow-sm hover:shadow-lg",
+    ghost: "bg-transparent text-foreground hover:bg-muted/70",
+    shine: "border border-foreground/20 bg-foreground text-background shadow-sm hover:shadow-lg",
   }
 
   const content = (
@@ -106,4 +104,3 @@ export function MuseumButton({
     </button>
   )
 }
-

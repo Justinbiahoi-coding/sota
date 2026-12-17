@@ -1,6 +1,11 @@
+import {
+  type BookingDraft,
+  clearBookingDraft,
+  readBookingDraft,
+  saveBookingDraft,
+} from "@/lib/booking-draft"
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { clearBookingDraft, readBookingDraft, saveBookingDraft, type BookingDraft } from "@/lib/booking-draft"
 
 const draft: BookingDraft = {
   museum: "lich-su-tu-nhien",
@@ -31,19 +36,32 @@ describe("Booking draft", () => {
     expect(readBookingDraft()).toBeUndefined()
     sessionStorage.setItem("sota_booking_draft", "{")
     expect(readBookingDraft()).toBeUndefined()
-    sessionStorage.setItem("sota_booking_draft", JSON.stringify({ ...draft, date: "2026-02-30", savedAt: Date.now() }))
+    sessionStorage.setItem(
+      "sota_booking_draft",
+      JSON.stringify({ ...draft, date: "2026-02-30", savedAt: Date.now() })
+    )
     expect(readBookingDraft()).toBeUndefined()
-    sessionStorage.setItem("sota_booking_draft", JSON.stringify({ ...draft, slot: "late", savedAt: Date.now() }))
+    sessionStorage.setItem(
+      "sota_booking_draft",
+      JSON.stringify({ ...draft, slot: "late", savedAt: Date.now() })
+    )
     expect(readBookingDraft()).toBeUndefined()
-    sessionStorage.setItem("sota_booking_draft", JSON.stringify({ ...draft, quantities: [], savedAt: Date.now() }))
+    sessionStorage.setItem(
+      "sota_booking_draft",
+      JSON.stringify({ ...draft, quantities: [], savedAt: Date.now() })
+    )
     expect(readBookingDraft()).toBeUndefined()
   })
 
   it("drops invalid quantities and tolerates restricted storage", () => {
     saveBookingDraft({ ...draft, quantities: { adult: 2, child: -2, extra: 1.5 } })
     expect(readBookingDraft()?.quantities).toEqual({ adult: 2 })
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked") })
-    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => { throw new Error("blocked") })
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked")
+    })
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new Error("blocked")
+    })
     expect(() => saveBookingDraft(draft)).not.toThrow()
     expect(() => clearBookingDraft()).not.toThrow()
   })

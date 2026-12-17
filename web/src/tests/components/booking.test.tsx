@@ -1,12 +1,17 @@
+import DatVePage from "@/app/dat-ve/page"
+import { ConfirmStep, MuseumStep, TierStep } from "@/components/booking/booking-steps"
+import { ApiClientError } from "@/lib/api/client"
+import {
+  BOOKING_RESUME_PATH,
+  BOOKING_SIGN_IN_PATH,
+  readBookingDraft,
+  saveBookingDraft,
+} from "@/lib/booking-draft"
+import { DEFAULT_MUSEUMS } from "@/lib/booking-utils"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 // @vitest-environment jsdom
 import type { ReactNode } from "react"
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import DatVePage from "@/app/dat-ve/page"
-import { ApiClientError } from "@/lib/api/client"
-import { BOOKING_RESUME_PATH, BOOKING_SIGN_IN_PATH, readBookingDraft, saveBookingDraft } from "@/lib/booking-draft"
-import { ConfirmStep, MuseumStep, TierStep } from "@/components/booking/booking-steps"
-import { DEFAULT_MUSEUMS } from "@/lib/booking-utils"
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
@@ -76,14 +81,30 @@ afterEach(() => {
 describe("Booking steps guards", () => {
   it("shows a scoped sign-in link and lets visitors adjust a ticket quantity", () => {
     const changeQuantity = vi.fn()
-    render(<TierStep tiers={[{ id: "adult", name: "Vé người lớn", price: 0 }]}
-      quantities={{ adult: 1 }} hasMuseumId totalTickets={1} submitting={false}
-      error="Vui lòng đăng nhập" formatTicketPrice={() => "Miễn phí"}
-      onChangeQuantity={changeQuantity} onBack={vi.fn()} onConfirm={vi.fn()} />)
+    render(
+      <TierStep
+        tiers={[{ id: "adult", name: "Vé người lớn", price: 0 }]}
+        quantities={{ adult: 1 }}
+        hasMuseumId
+        totalTickets={1}
+        submitting={false}
+        error="Vui lòng đăng nhập"
+        formatTicketPrice={() => "Miễn phí"}
+        onChangeQuantity={changeQuantity}
+        onBack={vi.fn()}
+        onConfirm={vi.fn()}
+      />
+    )
     fireEvent.click(screen.getByRole("button", { name: "Giảm Vé người lớn" }))
     fireEvent.click(screen.getByRole("button", { name: "Tăng Vé người lớn" }))
-    expect(changeQuantity.mock.calls).toEqual([["adult", 0], ["adult", 2]])
-    expect(within(screen.getByRole("alert")).getByRole("link")).toHaveAttribute("href", BOOKING_SIGN_IN_PATH)
+    expect(changeQuantity.mock.calls).toEqual([
+      ["adult", 0],
+      ["adult", 2],
+    ])
+    expect(within(screen.getByRole("alert")).getByRole("link")).toHaveAttribute(
+      "href",
+      BOOKING_SIGN_IN_PATH
+    )
   })
 
   it("blocks invalid museum selection on step 0", () => {
@@ -124,11 +145,14 @@ describe("DatVePage end-to-end flow", () => {
     museumsListMock.mockResolvedValue({ data: [] })
     render(<DatVePage />)
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /Bảo tàng Hàng không và Vũ trụ/i })).toHaveAttribute("aria-pressed", "true")
-      expect(within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn ngày và giờ" })).toBeEnabled()
+      expect(
+        screen.getByRole("button", { name: /Bảo tàng Hàng không và Vũ trụ/i })
+      ).toHaveAttribute("aria-pressed", "true")
+      expect(
+        within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn ngày và giờ" })
+      ).toBeEnabled()
     })
   })
-
 
   function useApiMuseum() {
     museumsListMock.mockResolvedValue({
@@ -166,7 +190,9 @@ describe("DatVePage end-to-end flow", () => {
 
   async function chooseVisitDate() {
     fireEvent.click(await screen.findByRole("button", { name: /11:00-13:00/ }))
-    fireEvent.click(within(screen.getByRole("complementary")).getByRole("button", { name: /Chọn loại vé/i }))
+    fireEvent.click(
+      within(screen.getByRole("complementary")).getByRole("button", { name: /Chọn loại vé/i })
+    )
     await screen.findByText("Chọn loại vé & số lượng")
   }
 
@@ -194,7 +220,9 @@ describe("DatVePage end-to-end flow", () => {
     fireEvent.click(nhmCard)
 
     // Both step action and sticky pass quick action advance step cleanly
-    const passNextBtn = within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn ngày và giờ" })
+    const passNextBtn = within(screen.getByRole("complementary")).getByRole("button", {
+      name: "Chọn ngày và giờ",
+    })
     expect(passNextBtn).not.toBeDisabled()
     fireEvent.click(passNextBtn)
     expect(await screen.findByText(/01 · Chọn nhanh 7 ngày tới/i)).toBeInTheDocument()
@@ -234,14 +262,24 @@ describe("DatVePage end-to-end flow", () => {
     ticketOrderCreateMock.mockRejectedValueOnce(new ApiClientError("unauthorized", "Sign in", 401))
     window.history.replaceState({}, "", "/dat-ve?mode=demo&museum=lich-su-tu-nhien")
     const { unmount } = render(<DatVePage />)
-    const advance = within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn ngày và giờ" })
+    const advance = within(screen.getByRole("complementary")).getByRole("button", {
+      name: "Chọn ngày và giờ",
+    })
     await waitFor(() => expect(advance).toBeEnabled())
     fireEvent.click(advance)
     await chooseVisitDate()
     fireEvent.click(await screen.findByRole("button", { name: "Tăng Vé vào cổng miễn phí" }))
     fireEvent.click(screen.getByRole("button", { name: "Xác nhận đặt vé" }))
-    expect(await screen.findByRole("link", { name: /Đăng nhập ngay/ })).toHaveAttribute("href", BOOKING_SIGN_IN_PATH)
-    expect(readBookingDraft()).toEqual({ museum: "lich-su-tu-nhien", date: "2026-12-21", slot: "11:00-13:00", quantities: { "tier-adult": 2 } })
+    expect(await screen.findByRole("link", { name: /Đăng nhập ngay/ })).toHaveAttribute(
+      "href",
+      BOOKING_SIGN_IN_PATH
+    )
+    expect(readBookingDraft()).toEqual({
+      museum: "lich-su-tu-nhien",
+      date: "2026-12-21",
+      slot: "11:00-13:00",
+      quantities: { "tier-adult": 2 },
+    })
 
     unmount()
     window.history.replaceState({}, "", BOOKING_RESUME_PATH)
@@ -254,21 +292,35 @@ describe("DatVePage end-to-end flow", () => {
 
   it("sends stale drafts back to the schedule with an explanation", async () => {
     useApiMuseum()
-    saveBookingDraft({ museum: "lich-su-tu-nhien", date: "2026-12-25", slot: "11:00-13:00", quantities: { "tier-adult": 2 } })
+    saveBookingDraft({
+      museum: "lich-su-tu-nhien",
+      date: "2026-12-25",
+      slot: "11:00-13:00",
+      quantities: { "tier-adult": 2 },
+    })
     window.history.replaceState({}, "", BOOKING_RESUME_PATH)
     render(<DatVePage />)
-    expect(await screen.findByText(/Ngày, khung giờ hoặc loại vé trước đó đã thay đổi/)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/Ngày, khung giờ hoặc loại vé trước đó đã thay đổi/)
+    ).toBeInTheDocument()
     expect(await screen.findByText(/Bảo tàng đóng cửa ngày 25\/12/)).toBeInTheDocument()
-    expect(within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn loại vé" })).toBeDisabled()
+    expect(
+      within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn loại vé" })
+    ).toBeDisabled()
     expect(ticketOrderCreateMock).not.toHaveBeenCalled()
   })
 
   it("offers retry for a failed tier request and allows a local sample if the catalogue is empty", async () => {
     useApiMuseum()
-    ticketTypesMock.mockReset().mockRejectedValueOnce(new Error("service unavailable")).mockResolvedValueOnce({ data: [] })
+    ticketTypesMock
+      .mockReset()
+      .mockRejectedValueOnce(new Error("service unavailable"))
+      .mockResolvedValueOnce({ data: [] })
     window.history.replaceState({}, "", "/dat-ve?mode=demo&museum=lich-su-tu-nhien")
     render(<DatVePage />)
-    const advance = within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn ngày và giờ" })
+    const advance = within(screen.getByRole("complementary")).getByRole("button", {
+      name: "Chọn ngày và giờ",
+    })
     await waitFor(() => expect(advance).toBeEnabled())
     fireEvent.click(advance)
     fireEvent.click(await screen.findByRole("button", { name: "Thử lại" }))
