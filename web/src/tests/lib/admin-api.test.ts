@@ -467,5 +467,99 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
     expect(store.media("m-1")[0].entityName).toBe("Bình gốm nháp")
     expect(requestedUrls.some((url) => /\/(artifacts|products)\?/.test(url))).toBe(false)
   })
+
+  it("aggregates full ticket type revenue across report pages when by_type omits revenue", async () => {
+    const store = await initTwoMuseums((url) => {
+      if (url.endsWith("/api/v1/me")) {
+        return Promise.resolve(
+          jsonResponse({
+            data: { id: "u-1", display_name: "Admin", phone: null, roles: ["super_admin"], managed_museums: [] },
+          }),
+        )
+      }
+      if (url.includes("/api/v1/admin/museums?")) {
+        return Promise.resolve(
+          jsonResponse({ data: [museumA], pagination: { limit: 100, offset: 0, total: 1 } }),
+        )
+      }
+      if (url.includes("/stats/report?")) {
+        const parsed = new URL(url)
+        const limit = Number(parsed.searchParams.get("limit"))
+        if (limit === 20) {
+          return Promise.resolve(
+            jsonResponse({
+              data: {
+                kind: "ticket",
+                from: "2026-12-01",
+                to: "2026-12-02",
+                limit: 20,
+                offset: 0,
+                total: 25,
+                tickets_sold: 25,
+                revenue: "1350000",
+                daily: [{ date: "2026-12-01", revenue: "1350000" }],
+                by_type: [
+                  { id: "t-1", name: "Vé thường", quantity: 20 },
+                  { id: "t-2", name: "Vé sinh viên", quantity: 5 },
+                ],
+                rows: Array.from({ length: 20 }, (_, i) => ({
+                  id: `r-${i}`,
+                  order_id: `o-${i}`,
+                  created_at: "2026-12-01T02:00:00Z",
+                  ticket_type_name: "Vé thường",
+                  quantity: 1,
+                  line_total: "60000",
+                })),
+              },
+            }),
+          )
+        }
+        return Promise.resolve(
+          jsonResponse({
+            data: {
+              kind: "ticket",
+              from: "2026-12-01",
+              to: "2026-12-02",
+              limit: 100,
+              offset: 0,
+              total: 25,
+              tickets_sold: 25,
+              revenue: "1350000",
+              daily: [{ date: "2026-12-01", revenue: "1350000" }],
+              by_type: [
+                { id: "t-1", name: "Vé thường", quantity: 20 },
+                { id: "t-2", name: "Vé sinh viên", quantity: 5 },
+              ],
+              rows: [
+                ...Array.from({ length: 20 }, (_, i) => ({
+                  id: `r-${i}`,
+                  order_id: `o-${i}`,
+                  created_at: "2026-12-01T02:00:00Z",
+                  ticket_type_name: "Vé thường",
+                  quantity: 1,
+                  line_total: "60000",
+                })),
+                ...Array.from({ length: 5 }, (_, i) => ({
+                  id: `r-${20 + i}`,
+                  order_id: `o-${20 + i}`,
+                  created_at: "2026-12-01T03:00:00Z",
+                  ticket_type_name: "Vé sinh viên",
+                  quantity: 1,
+                  line_total: "30000",
+                })),
+              ],
+            },
+          }),
+        )
+      }
+      throw new Error(`Unexpected URL ${url}`)
+    })
+
+    await store.loadReportStats("m-1", "2026-12-01", "2026-12-02", "ticket", 0)
+    expect(store.reportState.ticketTypeBreakdown).toEqual([
+      { id: "t-1", name: "Vé thường", quantity: 20, revenue: 1200000 },
+      { id: "t-2", name: "Vé sinh viên", quantity: 5, revenue: 150000 },
+    ])
+  })
 })
 

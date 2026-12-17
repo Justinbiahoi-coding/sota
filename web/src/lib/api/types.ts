@@ -166,7 +166,7 @@ export type AdminMuseumReport = AdminReportPeriod & (
   | {
       kind: "ticket"
       tickets_sold: number
-      by_type: { id: string; name: string; quantity: number }[]
+      by_type: { id: string; name: string; quantity: number; revenue?: string | number }[]
       rows: {
         id: string
         order_id: string

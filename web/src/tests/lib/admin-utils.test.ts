@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 import type { AdminItem } from "@/lib/mock-data"
 import {
   buildOverviewChartSeries,
+  buildReportDailyChartSeries,
+  buildTicketTypeBreakdown,
   filterAndPaginateProducts,
   formatVietnamDateTime,
   formatVietnamTimeHHmm,
@@ -127,6 +129,46 @@ describe("admin-utils stats normalization, error mapping, and product filtering"
 
     expect(getAdminOrderStatusLabel("confirmed", "shop")).toBe("Chờ giao")
     expect(getAdminOrderStatusLabel("confirmed", "ticket")).toBe("Đã xác nhận")
+  })
+
+  it("builds zero-filled report daily revenue bars and computes ticket type revenue breakdown", () => {
+    const dailyBars = buildReportDailyChartSeries("2026-12-01", "2026-12-03", [
+      { date: "2026-12-01", revenue: "120000" },
+      { date: "2026-12-03", revenue: "60000" },
+    ])
+    expect(dailyBars).toEqual([
+      { key: "2026-12-01", label: "01/12", fullLabel: "01/12/2026", revenue: 120000 },
+      { key: "2026-12-02", label: "02/12", fullLabel: "02/12/2026", revenue: 0 },
+      { key: "2026-12-03", label: "03/12", fullLabel: "03/12/2026", revenue: 60000 },
+    ])
+
+    const serverBreakdown = buildTicketTypeBreakdown(
+      [
+        { id: "t-1", name: "Vé thường", quantity: 3, revenue: "180000" },
+        { id: "t-2", name: "Vé sinh viên", quantity: 2, revenue: "60000" },
+      ],
+      [],
+    )
+    expect(serverBreakdown).toEqual([
+      { id: "t-1", name: "Vé thường", quantity: 3, revenue: 180000 },
+      { id: "t-2", name: "Vé sinh viên", quantity: 2, revenue: 60000 },
+    ])
+
+    const rowFallbackBreakdown = buildTicketTypeBreakdown(
+      [
+        { id: "t-1", name: "Vé thường", quantity: 3 },
+        { id: "t-2", name: "Vé sinh viên", quantity: 2 },
+      ],
+      [
+        { ticket_type_name: "Vé thường", quantity: 2, line_total: "120000" },
+        { ticket_type_name: "Vé thường", quantity: 1, line_total: "60000" },
+        { ticket_type_name: "Vé sinh viên", quantity: 2, line_total: "60000" },
+      ],
+    )
+    expect(rowFallbackBreakdown).toEqual([
+      { id: "t-1", name: "Vé thường", quantity: 3, revenue: 180000 },
+      { id: "t-2", name: "Vé sinh viên", quantity: 2, revenue: 60000 },
+    ])
   })
 })
 

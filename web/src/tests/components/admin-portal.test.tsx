@@ -331,6 +331,91 @@ describe("AdminPortalPage reports", () => {
       expect(reports.at(-1)?.searchParams.get("kind")).toBe("shop")
     })
   })
+
+  it("renders ticket daily column bar chart and both pie charts comparing ticket types by count and revenue", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      const url = new URL(input)
+      if (url.pathname === "/api/v1/me") {
+        return jsonResponse({
+          data: { id: "u-1", display_name: "Admin", roles: ["super_admin"], managed_museums: [] },
+        })
+      }
+      if (url.pathname === "/api/v1/admin/museums") {
+        return jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } })
+      }
+      if (url.pathname.endsWith("/stats")) {
+        return jsonResponse({
+          data: { summary: { tickets_sold: 0, ticket_revenue: "0", pending_shop_orders: 0 }, daily: [] },
+        })
+      }
+      if (url.pathname.endsWith("/stats/report")) {
+        return jsonResponse({
+          data: {
+            kind: "ticket",
+            from: "2026-12-01",
+            to: "2026-12-03",
+            limit: 20,
+            offset: 0,
+            total: 2,
+            tickets_sold: 5,
+            revenue: "240000",
+            daily: [
+              { date: "2026-12-01", revenue: "180000" },
+              { date: "2026-12-03", revenue: "60000" },
+            ],
+            by_type: [
+              { id: "t-1", name: "Vé thường", quantity: 3 },
+              { id: "t-2", name: "Vé sinh viên", quantity: 2 },
+            ],
+            rows: [
+              {
+                id: "line-1",
+                order_id: "o-1",
+                created_at: "2026-12-01T02:00:00Z",
+                ticket_type_name: "Vé thường",
+                quantity: 3,
+                line_total: "180000",
+              },
+              {
+                id: "line-2",
+                order_id: "o-2",
+                created_at: "2026-12-03T02:00:00Z",
+                ticket_type_name: "Vé sinh viên",
+                quantity: 2,
+                line_total: "60000",
+              },
+            ],
+          },
+        })
+      }
+      throw new Error(`Unexpected URL ${input}`)
+    }))
+
+    render(<AdminPortalPage />)
+    fireEvent.click(await screen.findByRole("button", { name: "Thống kê" }))
+
+    const barChart = await screen.findByRole("region", { name: "Biểu đồ doanh thu vé theo ngày" })
+    expect(within(barChart).getAllByRole("button")).toHaveLength(3)
+    expect(within(barChart).getByRole("button", { name: /01\/12\/2026: 180\.000/ })).toBeInTheDocument()
+
+    const qtyPie = screen.getByRole("region", { name: "Biểu đồ tròn so sánh số lượng loại vé" })
+    expect(within(qtyPie).getByRole("heading", { name: "Số vé bán theo loại" })).toBeInTheDocument()
+    expect(within(qtyPie).getByText(/3 vé/)).toBeInTheDocument()
+    expect(within(qtyPie).getByText(/60%/)).toBeInTheDocument()
+    expect(within(qtyPie).getByText(/2 vé/)).toBeInTheDocument()
+    expect(within(qtyPie).getByText(/40%/)).toBeInTheDocument()
+
+    const revPie = screen.getByRole("region", { name: "Biểu đồ tròn so sánh doanh thu giữa các loại vé" })
+    expect(within(revPie).getByRole("heading", { name: "Doanh thu theo loại vé" })).toBeInTheDocument()
+    expect(within(revPie).getByText(/180\.000 ₫/)).toBeInTheDocument()
+    expect(within(revPie).getByText(/75%/)).toBeInTheDocument()
+    expect(within(revPie).getByText(/60\.000 ₫/)).toBeInTheDocument()
+    expect(within(revPie).getByText(/25%/)).toBeInTheDocument()
+
+    // Clicking a slice/legend highlights its breakdown summary
+    fireEvent.click(within(revPie).getByRole("button", { name: /Vé sinh viên/ }))
+    expect(within(revPie).getByText("Vé sinh viên:")).toBeInTheDocument()
+  })
 })
 
 describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {

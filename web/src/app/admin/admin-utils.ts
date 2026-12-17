@@ -28,6 +28,20 @@ export interface OverviewChartBar {
   revenue: number
 }
 
+export interface TicketTypeBreakdownSlice {
+  id: string
+  name: string
+  quantity: number
+  revenue: number
+}
+
+export interface ReportDailyChartBar {
+  key: string
+  label: string
+  fullLabel: string
+  revenue: number
+}
+
 const vnIsoDateFormatter = new Intl.DateTimeFormat("sv-SE", {
   timeZone: VN_TIME_ZONE,
   year: "numeric",
@@ -148,6 +162,101 @@ export function buildOverviewChartSeries(
     })
   }
   return bars
+}
+
+export function buildReportDailyChartSeries(
+  from: string,
+  to: string,
+  daily: { date: string; revenue: string | number }[],
+): ReportDailyChartBar[] {
+  const byDay = new Map<string, number>()
+  for (const row of daily) {
+    const key = row.date.slice(0, 10)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) continue
+    byDay.set(key, (byDay.get(key) ?? 0) + toFiniteNumber(row.revenue))
+  }
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from <= to) {
+    const [fy, fm, fd] = from.split("-").map(Number)
+    const [ty, tm, td] = to.split("-").map(Number)
+    const startMs = Date.UTC(fy, fm - 1, fd)
+    const endMs = Date.UTC(ty, tm - 1, td)
+    const spanDays = Math.round((endMs - startMs) / 86_400_000) + 1
+    if (spanDays >= 1 && spanDays <= 62) {
+      const bars: ReportDailyChartBar[] = []
+      for (let i = 0; i < spanDays; i += 1) {
+        const key = new Date(startMs + i * 86_400_000).toISOString().slice(0, 10)
+        const [, m, d] = key.split("-")
+        bars.push({
+          key,
+          label: `${d}/${m}`,
+          fullLabel: formatShortDateVi(key),
+          revenue: byDay.get(key) ?? 0,
+        })
+      }
+      return bars
+    }
+  }
+
+  return Array.from(byDay.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([key, revenue]) => {
+      const [, m, d] = key.split("-")
+      return {
+        key,
+        label: `${d}/${m}`,
+        fullLabel: formatShortDateVi(key),
+        revenue,
+      }
+    })
+}
+
+export function buildTicketTypeBreakdown(
+  byType: { id: string; name: string; quantity: number; revenue?: string | number }[],
+  rows: { ticket_type_name: string; quantity: number; line_total: string | number }[],
+): TicketTypeBreakdownSlice[] {
+  const hasServerRevenue =
+    byType.length > 0 && byType.every((item) => item.revenue !== undefined && item.revenue !== null)
+
+  if (hasServerRevenue) {
+    return byType.map((item) => ({
+      id: item.id,
+      name: item.name,
+      quantity: toFiniteNumber(item.quantity),
+      revenue: toFiniteNumber(item.revenue),
+    }))
+  }
+
+  const revenueByName = new Map<string, number>()
+  const quantityByName = new Map<string, number>()
+  for (const row of rows) {
+    const name = row.ticket_type_name
+    revenueByName.set(name, (revenueByName.get(name) ?? 0) + toFiniteNumber(row.line_total))
+    quantityByName.set(name, (quantityByName.get(name) ?? 0) + toFiniteNumber(row.quantity))
+  }
+
+  const seenNames = new Set<string>()
+  const result: TicketTypeBreakdownSlice[] = byType.map((item) => {
+    seenNames.add(item.name)
+    return {
+      id: item.id,
+      name: item.name,
+      quantity: toFiniteNumber(item.quantity),
+      revenue: revenueByName.get(item.name) ?? 0,
+    }
+  })
+
+  for (const [name, revenue] of revenueByName.entries()) {
+    if (seenNames.has(name)) continue
+    result.push({
+      id: name,
+      name,
+      quantity: quantityByName.get(name) ?? 0,
+      revenue,
+    })
+  }
+
+  return result
 }
 
 function toFiniteNumber(value: unknown): number {

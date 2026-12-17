@@ -16,12 +16,14 @@ import type {
   UserProfile,
 } from "@/lib/api/types"
 import {
+  buildTicketTypeBreakdown,
   getOverviewDateRange,
   getVietnamDateKey,
   isStaleOrderError,
   normalizeAdminStats,
   type NormalizedAdminStats,
   type OverviewPeriodMode,
+  type TicketTypeBreakdownSlice,
 } from "./admin-utils"
 
 export class AdminApiError extends Error {
@@ -79,6 +81,7 @@ export interface ReportScreenState {
   loading: boolean
   error: string
   data: AdminMuseumReport | null
+  ticketTypeBreakdown: TicketTypeBreakdownSlice[]
 }
 
 export interface GateOrdersState {
@@ -181,6 +184,7 @@ function emptyReportState(): ReportScreenState {
     loading: false,
     error: "",
     data: null,
+    ticketTypeBreakdown: [],
   }
 }
 
@@ -247,6 +251,7 @@ export class AdminBackendStore {
   mediaState: MediaLibraryState = emptyMediaState()
 
   private overviewCache = new Map<string, { data: NormalizedAdminStats; updatedAt: Date; from: string; to: string }>()
+  private reportTypeRevenueCache = new Map<string, TicketTypeBreakdownSlice[]>()
   private activeControllers = new Set<AbortController>()
   private screenRequests = new Map<string, AbortController>()
   private revision = 0
@@ -305,6 +310,7 @@ export class AdminBackendStore {
     this.shopOrdersState = emptyShopOrdersState()
     this.mediaState = emptyMediaState()
     this.overviewCache.clear()
+    this.reportTypeRevenueCache.clear()
   }
 
   private clearSession() {
@@ -802,6 +808,7 @@ export class AdminBackendStore {
         loading: false,
         error: "Khoảng ngày không hợp lệ. Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.",
         data: null,
+        ticketTypeBreakdown: [],
       }
       this.publish()
       return
@@ -814,6 +821,7 @@ export class AdminBackendStore {
       loading: true,
       error: "",
       data: null,
+      ticketTypeBreakdown: [],
     }
     this.publish()
 
@@ -824,6 +832,51 @@ export class AdminBackendStore {
         { signal: controller.signal, museumScope: museum },
       )
       if (generation !== this.generation || this.selectedMuseum !== museum) return
+
+      let ticketTypeBreakdown: TicketTypeBreakdownSlice[] = []
+      if (data.kind === "ticket") {
+        const hasServerRevenue =
+          data.by_type.length > 0 &&
+          data.by_type.every((item) => item.revenue !== undefined && item.revenue !== null)
+
+        if (hasServerRevenue || data.total <= data.rows.length) {
+          ticketTypeBreakdown = buildTicketTypeBreakdown(data.by_type, data.rows)
+        } else {
+          const cacheKey = `${museum}:${from}:${to}`
+          const cachedBreakdown = offset > 0 ? this.reportTypeRevenueCache.get(cacheKey) : undefined
+          if (cachedBreakdown) {
+            ticketTypeBreakdown = cachedBreakdown
+          } else {
+            try {
+              const allRows: Extract<AdminMuseumReport, { kind: "ticket" }>["rows"] = []
+              let nextOffset = 0
+              while (nextOffset < data.total) {
+                const pageQuery = new URLSearchParams({
+                  from,
+                  to,
+                  kind: "ticket",
+                  limit: "100",
+                  offset: String(nextOffset),
+                })
+                const pageRes = await this.request<ApiResponse<AdminMuseumReport>>(
+                  `/admin/museums/${museum}/stats/report?${pageQuery}`,
+                  { signal: controller.signal, museumScope: museum },
+                )
+                if (generation !== this.generation || this.selectedMuseum !== museum) return
+                if (pageRes.data.kind !== "ticket" || !pageRes.data.rows.length) break
+                allRows.push(...pageRes.data.rows)
+                nextOffset += pageRes.data.rows.length
+              }
+              ticketTypeBreakdown = buildTicketTypeBreakdown(data.by_type, allRows)
+              this.reportTypeRevenueCache.set(cacheKey, ticketTypeBreakdown)
+            } catch (aggErr) {
+              if (aggErr instanceof AdminRequestAbortedError) throw aggErr
+              ticketTypeBreakdown = buildTicketTypeBreakdown(data.by_type, data.rows)
+            }
+          }
+        }
+      }
+
       this.reportState = {
         museumId: museum,
         from,
@@ -831,6 +884,7 @@ export class AdminBackendStore {
         loading: false,
         error: "",
         data,
+        ticketTypeBreakdown,
       }
     } catch (err) {
       if (err instanceof AdminRequestAbortedError || generation !== this.generation || this.selectedMuseum !== museum) {
