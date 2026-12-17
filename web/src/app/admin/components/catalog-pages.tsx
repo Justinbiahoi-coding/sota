@@ -1,8 +1,8 @@
 "use client"
 
-import React, { useState } from "react"
-import { formatVND, type AdminItem, type AdminKind } from "@/lib/mock-data"
 import type { MediaEntityType } from "@/lib/api/types"
+import { type AdminItem, type AdminKind, formatVND } from "@/lib/mock-data"
+import { useState } from "react"
 import { AdminApiError, type AdminBackendStore } from "../admin-api"
 import { filterAndPaginateProducts, translateAdminError } from "../admin-utils"
 import { ErrorRetryBanner, PaginationBar, StatusPill } from "./admin-badges"
@@ -42,10 +42,10 @@ export function CatalogPageView({
     page === "artifact"
       ? store.artifactsState
       : page === "ticket"
-      ? store.ticketsState
-      : page === "product"
-      ? store.productsState
-      : null
+        ? store.ticketsState
+        : page === "product"
+          ? store.productsState
+          : null
 
   const isLoading = Boolean(listState && listState.museumId === museumId && listState.loading)
   const loadError = listState && listState.museumId === museumId ? listState.error : ""
@@ -53,8 +53,8 @@ export function CatalogPageView({
     page === "museum"
       ? store.museums()
       : listState && listState.museumId === museumId
-      ? listState.items
-      : []
+        ? listState.items
+        : []
 
   const reloadCurrent = () => {
     if (page === "artifact") void store.loadArtifacts(museumId, true)
@@ -66,14 +66,20 @@ export function CatalogPageView({
     page === "artifact"
       ? "Danh mục hiện vật"
       : page === "ticket"
-      ? "Bảng giá vé"
-      : page === "product"
-      ? "Sản phẩm trong kho"
-      : "Thông tin bảo tàng"
+        ? "Bảng giá vé"
+        : page === "product"
+          ? "Sản phẩm trong kho"
+          : "Thông tin bảo tàng"
 
   const paginatedProducts =
     page === "product"
-      ? filterAndPaginateProducts(rows, productQuery, outOfStockOnly, productPage, PRODUCT_PAGE_SIZE)
+      ? filterAndPaginateProducts(
+          rows,
+          productQuery,
+          outOfStockOnly,
+          productPage,
+          PRODUCT_PAGE_SIZE
+        )
       : null
 
   const handleToggleTicketAvailability = async (ticket: AdminItem, nextAvailable: boolean) => {
@@ -97,9 +103,7 @@ export function CatalogPageView({
         <ErrorRetryBanner message={loadError} onRetry={reloadCurrent} retrying={isLoading} />
       )}
 
-      {page === "ticket" && availabilityError && (
-        <ErrorRetryBanner message={availabilityError} />
-      )}
+      {page === "ticket" && availabilityError && <ErrorRetryBanner message={availabilityError} />}
 
       {isLoading && !rows.length && (
         <div
@@ -184,9 +188,7 @@ export function CatalogPageView({
                           <td className="px-4 py-3 text-right font-mono text-xs whitespace-nowrap">
                             <span
                               className={
-                                stockNum === 0
-                                  ? "font-semibold text-[#991b1b]"
-                                  : "text-[#202d2a]"
+                                stockNum === 0 ? "font-semibold text-[#991b1b]" : "text-[#202d2a]"
                               }
                             >
                               {stockNum}
@@ -345,7 +347,8 @@ export function CatalogPageView({
             </h3>
             <p className="text-sm text-[#53685f]">
               Bạn có chắc muốn ngừng bán loại vé{" "}
-              <strong className="text-[#202d2a]">{pendingStopTicket.name}</strong>? Lượt mua mới sẽ bị từ chối; vé đã mua trước đó vẫn được soát bình thường.
+              <strong className="text-[#202d2a]">{pendingStopTicket.name}</strong>? Lượt mua mới sẽ
+              bị từ chối; vé đã mua trước đó vẫn được soát bình thường.
             </p>
             <div className="flex items-center justify-end gap-2 border-t border-[#d6ddd3] pt-3">
               <button
@@ -399,13 +402,11 @@ export function ItemEditorModal({
   const [code, setCode] = useState(item?.fields.code ?? "")
   const [period, setPeriod] = useState(item?.fields.period ?? "")
   const [price, setPrice] = useState(
-    item?.fields.price ?? (kind === "ticket" ? "60000" : kind === "product" ? "45000" : ""),
+    item?.fields.price ?? (kind === "ticket" ? "60000" : kind === "product" ? "45000" : "")
   )
   const [stock, setStock] = useState(item?.fields.stock ?? "10")
   const [description, setDescription] = useState(item?.fields.description ?? "")
-  const [status, setStatus] = useState(
-    item?.status ?? (kind === "museum" ? "draft" : "published"),
-  )
+  const [status, setStatus] = useState(item?.status ?? (kind === "museum" ? "draft" : "published"))
   const [submitting, setSubmitting] = useState(false)
   const [modalError, setModalError] = useState("")
   const [skuError, setSkuError] = useState("")
@@ -414,10 +415,10 @@ export function ItemEditorModal({
     kind === "museum"
       ? "bảo tàng"
       : kind === "artifact"
-      ? "hiện vật"
-      : kind === "ticket"
-      ? "loại vé"
-      : "sản phẩm"
+        ? "hiện vật"
+        : kind === "ticket"
+          ? "loại vé"
+          : "sản phẩm"
 
   return (
     <div
@@ -428,7 +429,10 @@ export function ItemEditorModal({
     >
       <div className="max-h-full w-full max-w-[520px] overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 id="item-editor-title" className="font-heading text-[1.85rem] font-normal leading-tight">
+          <h2
+            id="item-editor-title"
+            className="font-heading text-[1.85rem] font-normal leading-tight"
+          >
             {isEditing ? `Chỉnh sửa ${titleNoun}` : `Thêm ${titleNoun}`}
           </h2>
 
@@ -473,7 +477,11 @@ export function ItemEditorModal({
               await store.save(museumId, kind, item ? item.id : "", name.trim(), status, fields)
               onSaved(name.trim())
             } catch (err: unknown) {
-              if (kind === "product" && err instanceof AdminApiError && err.code === "duplicate_sku") {
+              if (
+                kind === "product" &&
+                err instanceof AdminApiError &&
+                err.code === "duplicate_sku"
+              ) {
                 setSkuError(translateAdminError(err, "product"))
               } else {
                 setModalError(translateAdminError(err, kind === "product" ? "product" : "general"))
@@ -687,4 +695,3 @@ export function ItemEditorModal({
     </div>
   )
 }
-

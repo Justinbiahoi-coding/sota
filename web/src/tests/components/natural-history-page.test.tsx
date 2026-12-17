@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import fs from "fs"
 import path from "path"
-import type { ReactNode } from "react"
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
 import NaturalHistoryPage from "@/components/museum/natural-history-page"
 import { specimens } from "@/lib/natural-history-specimens"
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import type { ReactNode } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt?: string }) => (
@@ -49,7 +49,7 @@ describe("NaturalHistoryPage and specimen thumbnails", () => {
 
     const { container } = render(<NaturalHistoryPage />)
     const listImgs = Array.from(
-      container.querySelectorAll(".sota-object-index__thumb [data-src]"),
+      container.querySelectorAll(".sota-object-index__thumb [data-src]")
     ).map((el) => el.getAttribute("data-src"))
 
     expect(listImgs).toHaveLength(specimens.length)
@@ -67,11 +67,12 @@ describe("NaturalHistoryPage and specimen thumbnails", () => {
     const mammothLink = within(indexSection).getByRole("link", { name: /Voi ma mút lông mịn/i })
     fireEvent.click(mammothLink)
 
-    expect(screen.getByRole("heading", { level: 2, name: "Voi ma mút lông mịn" })).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Voi ma mút lông mịn" })
+    ).toBeInTheDocument()
     const stageImgs = screen.getAllByRole("img")
     expect(
-      stageImgs.some((el) => el.getAttribute("data-src") === "/nhm/specimens/mammoth.webp"),
+      stageImgs.some((el) => el.getAttribute("data-src") === "/nhm/specimens/mammoth.webp")
     ).toBe(true)
   })
 })
-

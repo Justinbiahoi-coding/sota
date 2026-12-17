@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest"
 import {
   hasSupabaseAuthCookie,
   isProtectedRoute,
   shouldCheckSupabaseSession,
 } from "@/lib/middleware-utils"
+import { describe, expect, it } from "vitest"
 
 describe("middleware-utils", () => {
   it("detects protected routes accurately", () => {
@@ -32,4 +32,3 @@ describe("middleware-utils", () => {
     )
   })
 })
-

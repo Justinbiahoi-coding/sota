@@ -57,3 +57,8 @@ frontend env/
 api-contract.md
 auth-guide.md
 database-design.md
+
+# Playwright auth state — chứa session token, không commit
+web/e2e/.auth-state.json
+web/playwright-report/
+web/test-results/

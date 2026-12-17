@@ -1,27 +1,26 @@
 "use client"
 
-import Image from "next/image"
-import Link from "next/link"
-import { useEffect, useMemo, useState } from "react"
-import { ArrowRight } from "lucide-react"
 import { api } from "@/lib/api/client"
-import { products as initialMockProducts, type Product } from "@/lib/mock-data"
-import { inferShopCategory, SHOP_CATEGORY_LABELS, shopMuseumSlug } from "@/lib/shop-discovery"
+import { type Product, products as initialMockProducts } from "@/lib/mock-data"
+import { SHOP_CATEGORY_LABELS, inferShopCategory, shopMuseumSlug } from "@/lib/shop-discovery"
 import {
   getCachedProductImage,
   getCachedShopCatalog,
   prefetchProductImages,
 } from "@/lib/shop-media"
 import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
+import { ArrowRight } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
+import { useEffect, useMemo, useState } from "react"
 
 function pickRelatedFallback(currentId: string, museumSlug: string): Product[] {
   const sameMuseum = initialMockProducts.filter(
-    (item) => item.id !== currentId && (!museumSlug || shopMuseumSlug(item.museumSlug) === museumSlug),
+    (item) =>
+      item.id !== currentId && (!museumSlug || shopMuseumSlug(item.museumSlug) === museumSlug)
   )
   const pool =
-    sameMuseum.length > 0
-      ? sameMuseum
-      : initialMockProducts.filter((item) => item.id !== currentId)
+    sameMuseum.length > 0 ? sameMuseum : initialMockProducts.filter((item) => item.id !== currentId)
   return pool.slice(0, 4)
 }
 
@@ -39,8 +38,7 @@ export function RelatedProducts({
     if (cached && cached.length > 0) {
       const sameMuseum = cached.filter(
         (item) =>
-          item.id !== currentId &&
-          (!museumSlug || shopMuseumSlug(item.museumSlug) === museumSlug),
+          item.id !== currentId && (!museumSlug || shopMuseumSlug(item.museumSlug) === museumSlug)
       )
       if (sameMuseum.length > 0) return sameMuseum.slice(0, 4)
     }
@@ -53,8 +51,7 @@ export function RelatedProducts({
     if (
       cached?.some(
         (item) =>
-          item.id !== currentId &&
-          (!museumSlug || shopMuseumSlug(item.museumSlug) === museumSlug),
+          item.id !== currentId && (!museumSlug || shopMuseumSlug(item.museumSlug) === museumSlug)
       )
     ) {
       return
@@ -63,15 +60,11 @@ export function RelatedProducts({
     async function loadRelated() {
       try {
         const museumsRes = await api.museums.list({ limit: 20 })
-        const matched = (museumsRes?.data ?? []).find(
-          (m) => shopMuseumSlug(m.slug) === museumSlug,
-        )
+        const matched = (museumsRes?.data ?? []).find((m) => shopMuseumSlug(m.slug) === museumSlug)
         if (!matched || !active) return
 
         const productsRes = await api.museums.products(matched.id, { limit: 12 })
-        const rows = (productsRes?.data ?? [])
-          .filter((row) => row.id !== currentId)
-          .slice(0, 4)
+        const rows = (productsRes?.data ?? []).filter((row) => row.id !== currentId).slice(0, 4)
         if (!active || rows.length === 0) return
 
         const mapped: Product[] = rows.map((p) => {
@@ -103,7 +96,7 @@ export function RelatedProducts({
 
   const liveIds = useMemo(
     () => items.filter((item) => isLiveProduct(item.id)).map((item) => item.id),
-    [items],
+    [items]
   )
   const liveKey = liveIds.join(",")
 
@@ -114,10 +107,8 @@ export function RelatedProducts({
       (id) => api.media("souvenir", id),
       (id, url) => {
         if (!url) return
-        setItems((prev) =>
-          prev.map((item) => (item.id === id ? { ...item, image: url } : item)),
-        )
-      },
+        setItems((prev) => prev.map((item) => (item.id === id ? { ...item, image: url } : item)))
+      }
     )
   }, [liveKey])
 
@@ -131,7 +122,10 @@ export function RelatedProducts({
       <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <p className="gallery-kicker">Cùng bảo tàng</p>
-          <h2 id="related-products-title" className="font-heading text-3xl font-semibold text-black">
+          <h2
+            id="related-products-title"
+            className="font-heading text-3xl font-semibold text-black"
+          >
             Vật phẩm từ {museumName}
           </h2>
         </div>
@@ -179,4 +173,3 @@ export function RelatedProducts({
     </section>
   )
 }
-

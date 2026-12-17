@@ -2,6 +2,36 @@
 
 ---
 
+## Phiên 2026-12-16 23:10 +07
+
+- **Thời gian:** Thứ Ba 16/12/2026, 23:10 +07
+- **Làm việc gì:** Nâng cấp toàn bộ CI/CD pipeline — thêm typecheck job, E2E Playwright chạy được trên CI, smoke tests, branch protection gate
+- **Ứng dụng/module:** `.github/workflows/ci.yml`, `web/playwright.config.ts`, `web/e2e/smoke.spec.ts`
+- **Tác dụng:** (1) Bỏ `continue-on-error` → lint/format lỗi thực sự chặn PR. (2) Thêm job `typecheck` (`tsc --noEmit`) chạy song song với lint — catches type errors ESLint bỏ qua. (3) Job `e2e` hoạt động thực sự: build artifact được upload từ job `build` và download lại, `next start` phục vụ app cho Playwright thay vì `undefined`. (4) Thay Snyk (cần token trả phí) bằng `npm audit --audit-level=high`. (5) `concurrency` group hủy run cũ khi force-push. (6) Job `ci-pass` tổng hợp cho branch protection — chỉ cần bật 1 check thay vì 6. (7) Thêm `smoke.spec.ts` test 5 trang public không cần auth.
+- **Làm như thế nào:** Đọc `playwright.config.ts` phát hiện `webServer: undefined` trên CI → fix thành `npm run start` với `reuseExistingServer: false`; upload `.next` artifact từ build job, download lại ở e2e job; thêm `E2E_USER_EMAIL`/`E2E_USER_PASSWORD` secrets vào e2e job env; dùng `join(needs.*.result)` + grep để ci-pass gate detect cả failure lẫn cancelled
+
+---
+
+## Phiên 2026-12-09 21:12 +07
+
+- **Thời gian:** Thứ Ba 09/12/2026, 21:12 +07
+- **Làm việc gì:** Review chi tiết PR #26 và PR #27 (CattoMeowz); fix 3 bugs trong PR #27 trên branch `feat/redesign-museum-ui`
+- **Module/ứng dụng:** `web/src/app/dat-ve/page.tsx`
+- **Tác dụng:** (1) Guard double-submit: `confirm()` kiểm tra `step !== 2` trước khi submit — ngăn double-click từ TicketPassPreview preview CTA gửi đơn khi vẫn ở step 1. (2) Freeze museum khi confirmed: snapshot `visit` vào `confirmedMuseum` state trước async call, truyền snapshot cho `TicketPassPreview` ở step 3 — ngăn race condition thay đổi museum trong khi đang submit khiến pass hiển thị sai điểm đến. (3) Skip reset slot/qty khi chọn lại cùng bảo tàng trong `chooseMuseum`
+- **Làm như thế nào:** Đọc diff của cả 2 PR qua `gh pr diff`; parse CodeRabbit review JSON; xác định 3 bugs cụ thể trong `dat-ve/page.tsx`; sửa trong 1 commit duy nhất trên branch PR; build để xác nhận TypeScript pass; gặp lỗi ESLint `react-hooks/refs` khi dùng `useRef.current` trong render → đổi sang `useState<PassMuseum | undefined>` thay thế; commit `9e141e0` sẵn sàng để push
+
+---
+
+## Phiên 2026-12-07 11:03 +07
+
+- **Thời gian:** 2026-12-07 10:30 – 11:03 +07
+- **Làm việc gì:** Chuyển toàn bộ trang chủ sang Pitchfork white design; fix dark navy flash khi scroll; thêm shop section; thay ảnh thật cho sản phẩm
+- **Ứng dụng/module:** `web/src/app/layout.tsx`, `web/src/app/page.tsx`, `web/src/components/home/museum-map-gl.tsx`, `web/src/components/home/pf-shop-reviews.tsx` (mới), `web/src/lib/mock-data.ts`
+- **Tác dụng:** Homepage nhất quán trắng sáng (Pitchfork style) từ trên xuống dưới; không còn flash nền xanh navy khi scroll; section bản đồ và accelerator đều dùng white card, Source Serif 4, border-top 2px; shop carousel hiển thị ảnh thật từ Wikimedia Commons thay vì Unsplash placeholder
+- **Làm như thế nào:** `bg-white` trên `main#main-content` trong layout.tsx để fix GPU compositing leak; viết lại museum-map-gl và accelerator section dùng inline `<style>` với `.mm-*`/`.ac-*` class pattern giống các pf-* component; thêm `pf-shop-reviews.tsx` với Link component (fix ESLint no-html-link-for-pages); cập nhật 8 image URL trong mock-data.ts sang Wikimedia Commons CC0; ghost dino image dùng `mix-blend-mode: multiply` để hiện đen thay vì xám nhạt
+
+---
+
 ## Phiên 2026-12-07 09:56 +07
 
 - **Thời gian:** 2026-12-07 ~09:00–09:56 +07

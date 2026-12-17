@@ -1,9 +1,9 @@
 "use client"
 
+import { Menu, UserRound, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
-import { Menu, UserRound, X } from "lucide-react"
 import { CartIcon } from "./cart-icon"
 import { ACCOUNT_LINK, CART_LINK, NAV, VISIT_LINK, isNavCurrent } from "./nav"
 
@@ -26,7 +26,7 @@ export function SiteHeader() {
   if (pathname.startsWith("/admin")) return null
 
   const closeMenu = () => setOpenedOn(null)
-  const current = (href: string) => isNavCurrent(pathname, href) ? "page" : undefined
+  const current = (href: string) => (isNavCurrent(pathname, href) ? "page" : undefined)
 
   return (
     <header
@@ -40,7 +40,9 @@ export function SiteHeader() {
       }}
     >
       <div className="wrap gallery-wrap sota-header-bar">
-        <Link href="/" className="sota-wordmark" aria-label="Sota — Trang chủ" onClick={closeMenu}>Sota<span aria-hidden="true">.</span></Link>
+        <Link href="/" className="sota-wordmark" aria-label="Sota — Trang chủ" onClick={closeMenu}>
+          Sota<span aria-hidden="true">.</span>
+        </Link>
         <button
           ref={menuButton}
           type="button"
@@ -52,16 +54,42 @@ export function SiteHeader() {
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
-        <nav className="sota-nav" id="site-navigation" data-open={menuOpen} aria-label="Điều hướng chính">
+        <nav
+          className="sota-nav"
+          id="site-navigation"
+          data-open={menuOpen}
+          aria-label="Điều hướng chính"
+        >
           {NAV.map(({ href, label }) => (
-            <Link key={href} href={href} className="sota-nav-link" aria-current={current(href)} onClick={closeMenu}>{label}</Link>
+            <Link
+              key={href}
+              href={href}
+              className="sota-nav-link"
+              aria-current={current(href)}
+              onClick={closeMenu}
+            >
+              {label}
+            </Link>
           ))}
           <CartIcon current={Boolean(current(CART_LINK.href))} onNavigate={closeMenu} />
-          <Link href={ACCOUNT_LINK.href} className="sota-nav-link" aria-current={current(ACCOUNT_LINK.href)} onClick={closeMenu}>
-            <UserRound size={17} aria-hidden="true" />{ACCOUNT_LINK.label}
+          <Link
+            href={ACCOUNT_LINK.href}
+            className="sota-nav-link"
+            aria-current={current(ACCOUNT_LINK.href)}
+            onClick={closeMenu}
+          >
+            <UserRound size={17} aria-hidden="true" />
+            {ACCOUNT_LINK.label}
           </Link>
         </nav>
-        <Link href={VISIT_LINK.href} className="gallery-action sota-ticket-link" aria-current={current(VISIT_LINK.href)} onClick={closeMenu}>{VISIT_LINK.label}</Link>
+        <Link
+          href={VISIT_LINK.href}
+          className="gallery-action sota-ticket-link"
+          aria-current={current(VISIT_LINK.href)}
+          onClick={closeMenu}
+        >
+          {VISIT_LINK.label}
+        </Link>
       </div>
     </header>
   )

@@ -1,4 +1,4 @@
-import { museums, type Product, type ProductCategory } from "@/lib/mock-data"
+import { type Product, type ProductCategory, museums } from "@/lib/mock-data"
 
 const MUSEUM_SLUGS: Record<string, string> = {
   "national-museum-of-natural-history": "lich-su-tu-nhien",
@@ -27,7 +27,8 @@ export function shopMuseumName(slug: string) {
 }
 
 export function normalizeShopText(value: string) {
-  return value.toLowerCase()
+  return value
+    .toLowerCase()
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .replaceAll("đ", "d")
@@ -38,22 +39,26 @@ export function normalizeShopText(value: string) {
 
 export function inferShopCategory(name: string, sku?: string | null): ProductCategory {
   const text = normalizeShopText(`${name} ${sku ?? ""}`)
-  if (/\b(postcards?|note ?cards?|greeting cards?|cards?|prints?|thiep)\b/.test(text)) return "Postcard"
+  if (/\b(postcards?|note ?cards?|greeting cards?|cards?|prints?|thiep)\b/.test(text))
+    return "Postcard"
   if (/\b(books?|guides?|sach|chuyen khao|tap chi)\b/.test(text)) return "Sách nghệ thuật"
-  if (/\b(hoodies?|shirts?|sweatshirts?|pullovers?|silk|lua|ao|apparel|totes?)\b/.test(text)) return "Thời trang"
+  if (/\b(hoodies?|shirts?|sweatshirts?|pullovers?|silk|lua|ao|apparel|totes?)\b/.test(text))
+    return "Thời trang"
   return "Lưu niệm"
 }
 
 export function shopSearchText(product: Product, sourceMuseumName = "") {
   const museum = MUSEUMS_BY_SLUG.get(shopMuseumSlug(product.museumSlug))
-  return normalizeShopText([
-    product.name,
-    product.description,
-    SHOP_CATEGORY_LABELS[product.category],
-    product.category,
-    museum?.name,
-    museum?.nameEn,
-    product.museumSlug,
-    sourceMuseumName,
-  ].join(" "))
+  return normalizeShopText(
+    [
+      product.name,
+      product.description,
+      SHOP_CATEGORY_LABELS[product.category],
+      product.category,
+      museum?.name,
+      museum?.nameEn,
+      product.museumSlug,
+      sourceMuseumName,
+    ].join(" ")
+  )
 }

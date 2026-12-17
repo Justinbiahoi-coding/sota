@@ -1,30 +1,30 @@
 "use client"
 
-import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
-import Link from "next/link"
-import type { AdminItem, AdminKind } from "@/lib/mock-data"
 import type { AdminReportKind, MediaEntityType } from "@/lib/api/types"
+import type { AdminItem, AdminKind } from "@/lib/mock-data"
 import { cn } from "@/lib/utils"
+import Link from "next/link"
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { AdminAccess } from "./admin-access"
 import {
   AdminBackendStore,
   AdminRequestAbortedError,
   type ConnectedMediaAsset,
   type ConnectedOrder,
 } from "./admin-api"
-import { AdminAccess } from "./admin-access"
 import {
+  type OverviewPeriodMode,
   formatVietnamDateTime,
   getVietnamDateKey,
   translateAdminError,
-  type OverviewPeriodMode,
 } from "./admin-utils"
-import { OverviewPage } from "./components/overview-page"
 import { CatalogPageView, ItemEditorModal } from "./components/catalog-pages"
 import { GatePageView, RedeemTicketModal } from "./components/gate-page"
-import { OrdersPageView } from "./components/orders-page"
 import { AssetDetailModal, MediaPageView, UploadMediaModal } from "./components/media-page"
-import { ReportPageView } from "./components/report-page"
 import { OrderDetailModal } from "./components/order-detail-modal"
+import { OrdersPageView } from "./components/orders-page"
+import { OverviewPage } from "./components/overview-page"
+import { ReportPageView } from "./components/report-page"
 
 type PageId =
   | "home"
@@ -90,7 +90,13 @@ export default function AdminPortalPage() {
   // Notices & Modals
   const [notice, setNotice] = useState<string | null>(null)
   const [modalType, setModalType] = useState<
-    "edit-item" | "create-museum" | "order-detail" | "redeem-ticket" | "upload-media" | "asset-detail" | null
+    | "edit-item"
+    | "create-museum"
+    | "order-detail"
+    | "redeem-ticket"
+    | "upload-media"
+    | "asset-detail"
+    | null
   >(null)
   const [editingItem, setEditingItem] = useState<AdminItem | null>(null)
   const [detailOrder, setDetailOrder] = useState<ConnectedOrder | null>(null)
@@ -170,7 +176,7 @@ export default function AdminPortalPage() {
         museumId,
         reportFrom || getVietnamDateKey(-29),
         reportTo || getVietnamDateKey(0),
-        reportKind,
+        reportKind
       )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -193,7 +199,8 @@ export default function AdminPortalPage() {
   ])
 
   useEffect(() => {
-    if (page !== "home" || overviewMode !== "day" || !museumId || !adminStore.overviewState.to) return
+    if (page !== "home" || overviewMode !== "day" || !museumId || !adminStore.overviewState.to)
+      return
     const midnight = Date.parse(`${getVietnamDateKey(1)}T00:00:00+07:00`)
     const timer = window.setTimeout(() => {
       void adminStore.loadOverviewStats(museumId, "day")
@@ -208,7 +215,7 @@ export default function AdminPortalPage() {
   const accessibleMuseums = adminStore.museums()
   const activeMuseum = useMemo(
     () => accessibleMuseums.find((m) => m.id === museumId) ?? null,
-    [accessibleMuseums, museumId],
+    [accessibleMuseums, museumId]
   )
 
   const resetScreenFilters = useCallback(() => {
@@ -226,7 +233,10 @@ export default function AdminPortalPage() {
   }, [])
 
   const navigateToPage = useCallback(
-    (nextPage: PageId, options?: { orderStatus?: string; mediaType?: "" | MediaEntityType; mediaEntityId?: string }) => {
+    (
+      nextPage: PageId,
+      options?: { orderStatus?: string; mediaType?: "" | MediaEntityType; mediaEntityId?: string }
+    ) => {
       setModalType(null)
       setEditingItem(null)
       setDetailOrder(null)
@@ -250,7 +260,7 @@ export default function AdminPortalPage() {
         setProductPage(1)
       }
     },
-    [],
+    []
   )
 
   const handleLogout = async () => {
@@ -368,7 +378,7 @@ export default function AdminPortalPage() {
             id="admin-navigation"
             className={cn(
               "max-h-[50dvh] min-h-0 flex-1 flex-col justify-between gap-4 overflow-y-auto overscroll-none pb-4 md:flex md:max-h-none",
-              navigationOpen ? "flex" : "hidden",
+              navigationOpen ? "flex" : "hidden"
             )}
           >
             <nav aria-label="Chức năng quản trị" className="grid shrink-0 gap-1 max-md:grid-cols-2">
@@ -388,7 +398,7 @@ export default function AdminPortalPage() {
                       "w-full cursor-pointer rounded px-3.5 py-2 text-left text-sm font-semibold",
                       isActive
                         ? "bg-[#326656] text-white"
-                        : "text-[#e8f0e8] hover:bg-[#326656]/70 hover:text-white",
+                        : "text-[#e8f0e8] hover:bg-[#326656]/70 hover:text-white"
                     )}
                   >
                     {item.label}
@@ -489,7 +499,9 @@ export default function AdminPortalPage() {
                   </button>
                 )}
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d6ddd3] bg-white px-3 py-1 text-[#184c40]">
-                  <span className="font-bold">{adminStore.profile.display_name || "Quản trị viên"}</span>
+                  <span className="font-bold">
+                    {adminStore.profile.display_name || "Quản trị viên"}
+                  </span>
                   <span className="text-[#749187]">·</span>
                   <span className="text-[10px] uppercase tracking-wider text-[#53685f]">
                     {role === "super_admin" ? "Super Admin" : "Admin Bảo tàng"}
@@ -619,7 +631,10 @@ export default function AdminPortalPage() {
               />
             )}
 
-            {(page === "museum" || page === "artifact" || page === "ticket" || page === "product") && (
+            {(page === "museum" ||
+              page === "artifact" ||
+              page === "ticket" ||
+              page === "product") && (
               <CatalogPageView
                 page={page}
                 museumId={museumId}
@@ -732,7 +747,9 @@ export default function AdminPortalPage() {
                 onKindChange={setReportKind}
                 onFromChange={setReportFrom}
                 onToChange={setReportTo}
-                onApply={() => void adminStore.loadReportStats(museumId, reportFrom, reportTo, reportKind)}
+                onApply={() =>
+                  void adminStore.loadReportStats(museumId, reportFrom, reportTo, reportKind)
+                }
                 onPageChange={(offset) => {
                   const { from, to } = adminStore.reportState
                   void adminStore.loadReportStats(museumId, from, to, reportKind, offset)

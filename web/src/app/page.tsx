@@ -1,9 +1,9 @@
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { MuseumEntrance } from "@/components/home/museum-entrance"
 import { MuseumDirectory } from "@/components/museum/museum-directory"
 import { museumVisits } from "@/lib/museum-visit"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
 import "./museum-editorial.css"
 
 const [naturalHistory, airAndSpace] = museumVisits
@@ -33,9 +33,24 @@ const exhibitions = [
 ]
 
 const highlights = [
-  { name: "Voi ma mút lông mịn", period: "Kỷ Pleistocene", image: "/nhm/05.webp", href: naturalHistory.tour + "#mammoth" },
-  { name: "Khoang chỉ huy Columbia", period: "Apollo 11 · 1969", image: "/air-space/columbia-preview.webp", href: airAndSpace.tour + "#columbia" },
-  { name: "Hóa thạch bọ ba thùy", period: "Đại Cổ Sinh", image: "/nhm/02.webp", href: naturalHistory.detail + "#deep-time" },
+  {
+    name: "Voi ma mút lông mịn",
+    period: "Kỷ Pleistocene",
+    image: "/nhm/05.webp",
+    href: naturalHistory.tour + "#mammoth",
+  },
+  {
+    name: "Khoang chỉ huy Columbia",
+    period: "Apollo 11 · 1969",
+    image: "/air-space/columbia-preview.webp",
+    href: airAndSpace.tour + "#columbia",
+  },
+  {
+    name: "Hóa thạch bọ ba thùy",
+    period: "Đại Cổ Sinh",
+    image: "/nhm/02.webp",
+    href: naturalHistory.detail + "#deep-time",
+  },
 ]
 
 export default function Home() {
@@ -44,17 +59,28 @@ export default function Home() {
       <MuseumEntrance />
       <MuseumDirectory />
 
-      <section className="wrap gallery-wrap sota-editorial-section" id="trien-lam" aria-labelledby="exhibitions-title">
+      <section
+        className="wrap gallery-wrap sota-editorial-section"
+        id="trien-lam"
+        aria-labelledby="exhibitions-title"
+      >
         <div className="sota-section-heading">
           <h2 id="exhibitions-title">Triển lãm</h2>
-          <Link href="/kham-pha" className="sota-link">Khám phá các bảo tàng <ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link href="/kham-pha" className="sota-link">
+            Khám phá các bảo tàng <ArrowRight size={17} aria-hidden="true" />
+          </Link>
         </div>
         <div className="sota-exhibition-grid">
           {exhibitions.map((item) => (
             <article className="sota-exhibition" key={item.title}>
               <Link href={item.href} className="sota-editorial-card">
                 <div className="sota-editorial-image">
-                  <Image src={item.image} alt="" fill sizes="(min-width: 960px) 54vw, (min-width: 640px) 48vw, 92vw" />
+                  <Image
+                    src={item.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 960px) 54vw, (min-width: 640px) 48vw, 92vw"
+                  />
                 </div>
                 <div className="sota-editorial-card-copy">
                   <p className="sota-meta">{item.label}</p>
@@ -68,9 +94,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="sota-editorial-section sota-section-surface" aria-labelledby="objects-title">
+      <section
+        className="sota-editorial-section sota-section-surface"
+        aria-labelledby="objects-title"
+      >
         <div className="wrap gallery-wrap">
-          <div className="sota-section-heading"><h2 id="objects-title">Hiện vật tiêu biểu</h2></div>
+          <div className="sota-section-heading">
+            <h2 id="objects-title">Hiện vật tiêu biểu</h2>
+          </div>
           <div className="sota-object-grid">
             {highlights.map((item) => (
               <article key={item.name}>
@@ -93,12 +124,18 @@ export default function Home() {
       <section className="sota-home-outro" aria-labelledby="next-visit">
         <div className="gallery-wrap">
           <div>
-            <h2 id="next-visit">Hẹn gặp tại <em>Smithsonian.</em></h2>
+            <h2 id="next-visit">
+              Hẹn gặp tại <em>Smithsonian.</em>
+            </h2>
             <p>Chọn khung giờ tham quan hoặc xem trước các hiện vật từ xa.</p>
           </div>
           <div className="sota-home-actions">
-            <Link href="/dat-ve" className="gallery-action">Đặt vé tham quan <ArrowRight size={18} aria-hidden="true" /></Link>
-            <Link href="/kham-pha#phong-trung-bay-3d" className="sota-link">Xem hiện vật 3D <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link href="/dat-ve" className="gallery-action">
+              Đặt vé tham quan <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <Link href="/kham-pha#phong-trung-bay-3d" className="sota-link">
+              Xem hiện vật 3D <ArrowRight size={17} aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>

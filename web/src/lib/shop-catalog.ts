@@ -1,5 +1,5 @@
 import type { Museum, SouvenirProduct } from "@/lib/api/types"
-import { products as samples, type Product } from "@/lib/mock-data"
+import { type Product, products as samples } from "@/lib/mock-data"
 import { inferShopCategory, shopMuseumSlug } from "@/lib/shop-discovery"
 import { getCachedProductImage } from "@/lib/shop-media"
 import { isLiveProduct } from "@/lib/shop-price"
@@ -38,16 +38,18 @@ function toShopProduct(product: SouvenirProduct, museum: ShopMuseum): ShopProduc
 
 export async function loadMuseumProducts(
   museums: ShopMuseum[],
-  fetchProducts: (museumId: string) => Promise<{ data: SouvenirProduct[] }>,
+  fetchProducts: (museumId: string) => Promise<{ data: SouvenirProduct[] }>
 ) {
-  const results = await Promise.all(museums.map(async (museum) => {
-    try {
-      const response = await fetchProducts(museum.id)
-      return { museum, products: response.data.map((product) => toShopProduct(product, museum)) }
-    } catch {
-      return { museum }
-    }
-  }))
+  const results = await Promise.all(
+    museums.map(async (museum) => {
+      try {
+        const response = await fetchProducts(museum.id)
+        return { museum, products: response.data.map((product) => toShopProduct(product, museum)) }
+      } catch {
+        return { museum }
+      }
+    })
+  )
 
   const loaded: MuseumProducts[] = []
   const failed: ShopMuseum[] = []

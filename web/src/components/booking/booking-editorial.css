@@ -6,23 +6,50 @@
   margin-inline: auto;
   padding-inline: var(--sota-gutter);
 }
-.sota-bk-root { background:#f8f0e7; }
-.sota-bk-hero { padding-block:clamp(1.45rem,3vw,3rem); background:#4b252e; color:#fff2e5; }
-.sota-bk-hero-grid { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); align-items:center; gap:clamp(1rem,4vw,4rem); }
-.sota-bk-hero-window { position:relative; aspect-ratio:2.8; background:#714d46; overflow:hidden; }
-.sota-bk-hero-window img { object-fit:cover; object-position:center 45%; }
+.sota-bk-root {
+  background: #f8f0e7;
+}
+.sota-bk-hero {
+  padding-block: clamp(1.45rem, 3vw, 3rem);
+  background: #4b252e;
+  color: #fff2e5;
+}
+.sota-bk-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 4rem);
+}
+.sota-bk-hero-window {
+  position: relative;
+  aspect-ratio: 2.8;
+  background: #714d46;
+  overflow: hidden;
+}
+.sota-bk-hero-window img {
+  object-fit: cover;
+  object-position: center 45%;
+}
 .sota-bk-title {
-  font: 480 clamp(2.9rem, 6.5vw, 6.3rem)/0.96 var(--font-display), Georgia, serif;
+  font: 480 clamp(2.9rem, 6.5vw, 6.3rem) / 0.96 var(--font-display), Georgia, serif;
   letter-spacing: -0.048em;
 }
-.sota-bk-title em { font-weight:inherit; color:#ffdbc7; }
-.sota-bk-lead { font-size:1.0625rem; line-height:1.5; margin-top:.7rem; color:#f2dad1; }
+.sota-bk-title em {
+  font-weight: inherit;
+  color: #ffdbc7;
+}
+.sota-bk-lead {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  margin-top: .7rem;
+  color: #f2dad1;
+}
 /* ── Editorial Step Progress Rail ────────────────────────────────────────── */
 .sota-bk-rail {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-bottom: 1px solid var(--sota-line);
-  background:#eee0d5;
+  background: #eee0d5;
 }
 
 .sota-bk-rail-item {
@@ -60,11 +87,11 @@
 }
 
 .sota-bk-rail-item[data-clickable="true"]:hover {
-  background:#e8d3c9;
+  background: #e8d3c9;
 }
 
 .sota-bk-rail-item[data-active="true"] {
-  background:#fff8ef;
+  background: #fff8ef;
 }
 
 .sota-bk-rail-item[data-active="true"]::after {
@@ -93,8 +120,8 @@
 }
 
 .sota-bk-rail-item[data-done="true"] .sota-bk-rail-num {
-  background:#59303c;
-  border-color:#59303c;
+  background: #59303c;
+  border-color: #59303c;
   color: #ffffff;
 }
 
@@ -144,16 +171,34 @@
   margin-bottom: 1.5rem;
 }
 
-@media (max-width:767px) {
-  .sota-bk-hero-grid { grid-template-columns:minmax(0,1fr); }
-  .sota-bk-hero-window { aspect-ratio:4.6; }
+@media (max-width: 767px) {
+  .sota-bk-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sota-bk-hero-window {
+    aspect-ratio: 4.6;
+  }
 }
-@media (prefers-reduced-motion:no-preference) {
-  .sota-bk-hero-window img { animation:sota-ticket-frame .45s ease-out; }
-  .sota-pass-stamp { animation:sota-ticket-stamp .35s cubic-bezier(.22,.63,.32,1) both; }
+@media (prefers-reduced-motion: no-preference) {
+  .sota-bk-hero-window img {
+    animation: sota-ticket-frame .45s ease-out;
+  }
+  .sota-pass-stamp {
+    animation: sota-ticket-stamp .35s cubic-bezier(0.22, 0.63, 0.32, 1) both;
+  }
 }
-@keyframes sota-ticket-frame { from { opacity:.35; transform:scale(1.035); } }
-@keyframes sota-ticket-stamp { from { opacity:.4; transform:rotate(-4deg) scale(1.12); } }
+@keyframes sota-ticket-frame {
+  from {
+    opacity: 0.35;
+    transform: scale(1.035);
+  }
+}
+@keyframes sota-ticket-stamp {
+  from {
+    opacity: 0.4;
+    transform: rotate(-4deg) scale(1.12);
+  }
+}
 
 .sota-bk-section-title {
   font-family: var(--font-display), Georgia, serif;
@@ -334,14 +379,20 @@
 }
 
 /* ── Action Buttons ──────────────────────────────────────────────────────── */
-.sota-pass-aside { position: static; min-width: 0; }
+.sota-pass-aside {
+  position: static;
+  min-width: 0;
+}
 @media (min-width: 1024px) {
-  .sota-pass-aside { position: sticky; top: calc(var(--sota-header-height) + 1rem); }
+  .sota-pass-aside {
+    position: sticky;
+    top: calc(var(--sota-header-height) + 1rem);
+  }
 }
 .sota-pass {
   border: 1px solid #c8aea2;
   border-radius: 2px;
-  background:#fff9ef;
+  background: #fff9ef;
   color: var(--sota-ink);
   overflow: hidden;
 }
@@ -350,7 +401,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  background:#482b3e;
+  background: #482b3e;
   color: #ffffff;
   padding: 0.75rem 1.15rem;
   font-family: var(--font-label), monospace;
@@ -363,7 +414,9 @@
 .sota-pass-body {
   padding: 1.15rem 1.15rem 1rem;
 }
-.sota-pass[data-issued="true"] { border-color:#95717f; }
+.sota-pass[data-issued="true"] {
+  border-color: #95717f;
+}
 
 .sota-pass-tear {
   position: relative;
@@ -381,8 +434,8 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background:#f8f0e7;
-  border:1px solid #a58789;
+  background: #f8f0e7;
+  border: 1px solid #a58789;
 }
 
 .sota-pass-tear::before {
@@ -455,26 +508,46 @@
     align-items: stretch;
     grid-template-columns: minmax(5rem, 0.46fr) minmax(0, 1fr);
   }
-  .sota-bk-museum-thumb { height: 100%; min-height: 7.5rem; aspect-ratio: auto; border: none; }
-  .sota-bk-museum-selected-tag { top: auto; right: auto; left: 0.35rem; bottom: 0.35rem; }
-  .sota-bk-museum-highlights { display: none; }
+  .sota-bk-museum-thumb {
+    height: 100%;
+    min-height: 7.5rem;
+    aspect-ratio: auto;
+    border: none;
+  }
+  .sota-bk-museum-selected-tag {
+    top: auto;
+    right: auto;
+    left: 0.35rem;
+    bottom: 0.35rem;
+  }
+  .sota-bk-museum-highlights {
+    display: none;
+  }
 }
 
 @media screen and (min-width: 1024px) {
-  .sota-bk-main-col .sota-bk-btn-primary:not(a) { display: none; }
+  .sota-bk-main-col .sota-bk-btn-primary:not(a) {
+    display: none;
+  }
 }
 @media screen and (max-width: 1023px) {
-  .sota-pass-aside .sota-bk-btn-primary { display: none; }
-  .sota-bk-museum-actions[data-ready="true"] {
-    position:sticky;
-    z-index:3;
-    bottom:0;
-    background:#f8f0e7;
-    padding-block:.7rem max(.7rem,env(safe-area-inset-bottom));
-    border-top-color:#c8aea2;
+  .sota-pass-aside .sota-bk-btn-primary {
+    display: none;
   }
-  .sota-bk-museum-actions .sota-bk-btn-primary { width:100%; }
+  .sota-bk-museum-actions[data-ready="true"] {
+    position: sticky;
+    z-index: 3;
+    bottom: 0;
+    background: #f8f0e7;
+    padding-block: .7rem max(.7rem, env(safe-area-inset-bottom));
+    border-top-color: #c8aea2;
+  }
+  .sota-bk-museum-actions .sota-bk-btn-primary {
+    width: 100%;
+  }
 }
 @media (max-width: 639px) {
-  .sota-bk-museum-card h3 { font-size: 1.35rem; }
+  .sota-bk-museum-card h3 {
+    font-size: 1.35rem;
+  }
 }

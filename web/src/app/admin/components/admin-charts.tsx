@@ -1,7 +1,7 @@
 "use client"
 
-import React, { useState } from "react"
 import { cn } from "@/lib/utils"
+import { useState } from "react"
 
 export interface VerticalBarItem {
   key: string
@@ -20,15 +20,7 @@ export interface PieSliceItem {
   display: string
 }
 
-const PIE_COLORS = [
-  "#184c40",
-  "#51836e",
-  "#bb763c",
-  "#2c6e8a",
-  "#7a5c8d",
-  "#c95d4b",
-  "#5c6f68",
-]
+const PIE_COLORS = ["#184c40", "#51836e", "#bb763c", "#2c6e8a", "#7a5c8d", "#c95d4b", "#5c6f68"]
 
 function formatPercentVi(part: number, total: number): string {
   if (total <= 0 || part <= 0) return "0%"
@@ -78,9 +70,7 @@ export function VerticalBarChart({
         {activeBar && (
           <div className="rounded border border-[#e5ebe3] bg-[#f7f6ef] px-3 py-1.5 text-xs text-[#202d2a]">
             <span className="font-semibold">{activeBar.fullLabel}:</span>{" "}
-            <span className="font-mono font-bold text-[#184c40]">
-              {activeBar.primaryDisplay}
-            </span>
+            <span className="font-mono font-bold text-[#184c40]">{activeBar.primaryDisplay}</span>
             {activeBar.secondaryDisplay && (
               <span className="text-[#53685f]"> · {activeBar.secondaryDisplay}</span>
             )}
@@ -93,12 +83,11 @@ export function VerticalBarChart({
           <div
             className={cn(
               "flex h-48 items-end gap-1 border-b border-[#d6ddd3] pt-6",
-              minWidthClass,
+              minWidthClass
             )}
           >
             {bars.map((bar, index) => {
-              const pct =
-                bar.value > 0 ? Math.max(6, Math.round((bar.value / maxVal) * 100)) : 0
+              const pct = bar.value > 0 ? Math.max(6, Math.round((bar.value / maxVal) * 100)) : 0
               const showLabel =
                 showAllLabels ||
                 index === bars.length - 1 ||
@@ -126,8 +115,8 @@ export function VerticalBarChart({
                         bar.value === 0
                           ? "h-[2px] bg-[#e2e8e1]"
                           : isSelected
-                          ? "bg-[#184c40]"
-                          : "bg-[#51836e] group-hover:bg-[#184c40]",
+                            ? "bg-[#184c40]"
+                            : "bg-[#51836e] group-hover:bg-[#184c40]"
                       )}
                       style={bar.value > 0 ? { height: `${pct}%` } : undefined}
                     />
@@ -216,9 +205,7 @@ export function PieChartCard({
             {activeSlice ? (
               <>
                 <span className="font-semibold">{activeSlice.label}:</span>{" "}
-                <span className="font-mono font-bold text-[#184c40]">
-                  {activeSlice.display}
-                </span>{" "}
+                <span className="font-mono font-bold text-[#184c40]">{activeSlice.display}</span>{" "}
                 <span className="text-[#53685f]">
                   ({formatPercentVi(activeSlice.value, total)})
                 </span>
@@ -255,7 +242,7 @@ export function PieChartCard({
                   onMouseLeave={() => setActiveId(null)}
                   onClick={() =>
                     setActiveId((prev) =>
-                      prev === positiveSlices[0].id ? null : positiveSlices[0].id,
+                      prev === positiveSlices[0].id ? null : positiveSlices[0].id
                     )
                   }
                   className="cursor-pointer transition-opacity"
@@ -275,9 +262,7 @@ export function PieChartCard({
                       aria-label={`${arc.label}: ${arc.display} (${pctText})`}
                       onMouseEnter={() => setActiveId(arc.id)}
                       onMouseLeave={() => setActiveId(null)}
-                      onClick={() =>
-                        setActiveId((prev) => (prev === arc.id ? null : arc.id))
-                      }
+                      onClick={() => setActiveId((prev) => (prev === arc.id ? null : arc.id))}
                       className="cursor-pointer transition-opacity"
                     />
                   )
@@ -298,12 +283,10 @@ export function PieChartCard({
                     onMouseLeave={() => setActiveId(null)}
                     onFocus={() => setActiveId(slice.id)}
                     onBlur={() => setActiveId(null)}
-                    onClick={() =>
-                      setActiveId((prev) => (prev === slice.id ? null : slice.id))
-                    }
+                    onClick={() => setActiveId((prev) => (prev === slice.id ? null : slice.id))}
                     className={cn(
                       "flex w-full cursor-pointer items-center justify-between gap-3 rounded px-2 py-1.5 text-left transition-colors",
-                      isSelected ? "bg-[#edf2eb]" : "hover:bg-[#f7f6ef]",
+                      isSelected ? "bg-[#edf2eb]" : "hover:bg-[#f7f6ef]"
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2">
@@ -312,13 +295,10 @@ export function PieChartCard({
                         className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
                         style={{ backgroundColor: slice.color }}
                       />
-                      <span className="truncate font-medium text-[#202d2a]">
-                        {slice.label}
-                      </span>
+                      <span className="truncate font-medium text-[#202d2a]">{slice.label}</span>
                     </span>
                     <span className="shrink-0 font-mono tabular-nums text-[#202d2a]">
-                      {slice.display}{" "}
-                      <span className="text-[#53685f]">({pctText})</span>
+                      {slice.display} <span className="text-[#53685f]">({pctText})</span>
                     </span>
                   </button>
                 </li>
@@ -332,4 +312,3 @@ export function PieChartCard({
     </section>
   )
 }
-

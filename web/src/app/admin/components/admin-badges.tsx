@@ -1,6 +1,4 @@
 "use client"
-
-import React from "react"
 import { cn } from "@/lib/utils"
 import { getAdminOrderStatusLabel } from "../admin-utils"
 
@@ -15,7 +13,12 @@ export function StatusPill({
   let style = "bg-[#e6eee5] text-[#32583d]"
   if (status === "draft" || status === "pending") {
     style = "bg-[#f6ead0] text-[#694a10]"
-  } else if (status === "archived" || status === "cancelled" || status === "used" || status === "unavailable") {
+  } else if (
+    status === "archived" ||
+    status === "cancelled" ||
+    status === "used" ||
+    status === "unavailable"
+  ) {
     style = "bg-[#ececea] text-[#4d504c]"
   } else if (status === "confirmed" || status === "shipped") {
     style = "bg-[#dbeafe] text-[#1e40af]"
@@ -24,7 +27,7 @@ export function StatusPill({
     <span
       className={cn(
         "inline-block rounded-full px-2.5 py-0.5 text-[13px] font-medium tracking-normal whitespace-nowrap",
-        style,
+        style
       )}
     >
       {label}
@@ -90,7 +93,8 @@ export function PaginationBar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#d6ddd3] pt-3 text-xs text-[#53685f]">
       <span>
-        Trang <strong className="text-[#202d2a]">{currentPage}</strong> / {totalPages} · Tổng {total} {noun}
+        Trang <strong className="text-[#202d2a]">{currentPage}</strong> / {totalPages} · Tổng{" "}
+        {total} {noun}
       </span>
       <div className="flex items-center gap-2">
         <button
@@ -113,4 +117,3 @@ export function PaginationBar({
     </div>
   )
 }
-

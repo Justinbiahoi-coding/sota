@@ -1,7 +1,7 @@
 "use client"
 
-import React, { useState } from "react"
 import { formatVND } from "@/lib/mock-data"
+import { useState } from "react"
 import type { AdminBackendStore, ConnectedOrder, GateOrdersState } from "../admin-api"
 import {
   formatShortDateVi,
@@ -81,13 +81,12 @@ export function GatePageView({
         </div>
 
         <p className="text-xs text-[#53685f]">
-          Hiển thị ngày <strong className="font-mono text-[#202d2a]">{formatShortDateVi(visitDate)}</strong>
+          Hiển thị ngày{" "}
+          <strong className="font-mono text-[#202d2a]">{formatShortDateVi(visitDate)}</strong>
         </p>
       </div>
 
-      {loadError && (
-        <ErrorRetryBanner message={loadError} onRetry={onRetry} retrying={isLoading} />
-      )}
+      {loadError && <ErrorRetryBanner message={loadError} onRetry={onRetry} retrying={isLoading} />}
 
       {isLoading && !rows.length && (
         <div
@@ -205,7 +204,10 @@ export function RedeemTicketModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#162b25]/50 p-4"
     >
       <div className="max-h-full w-full max-w-[480px] overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
-        <h2 id="redeem-ticket-title" className="mb-3 font-heading text-[1.85rem] font-normal leading-tight">
+        <h2
+          id="redeem-ticket-title"
+          className="mb-3 font-heading text-[1.85rem] font-normal leading-tight"
+        >
           Soát vé vào cửa
         </h2>
 
@@ -243,7 +245,10 @@ export function RedeemTicketModal({
           </label>
 
           {modalError && (
-            <div role="alert" className="rounded border border-[#fecaca] bg-[#fef2f2] p-3 text-xs font-semibold text-[#9c3026]">
+            <div
+              role="alert"
+              className="rounded border border-[#fecaca] bg-[#fef2f2] p-3 text-xs font-semibold text-[#9c3026]"
+            >
               {modalError}
             </div>
           )}
@@ -270,4 +275,3 @@ export function RedeemTicketModal({
     </div>
   )
 }
-

@@ -1,5 +1,3 @@
-import { createClient } from "@/lib/supabase/client"
-import type { AdminAsset, AdminFields, AdminItem, AdminKind, AdminOrder, AdminRole } from "@/lib/mock-data"
 import type {
   AdminMuseumReport,
   AdminReportKind,
@@ -15,19 +13,32 @@ import type {
   TicketType,
   UserProfile,
 } from "@/lib/api/types"
+import type {
+  AdminAsset,
+  AdminFields,
+  AdminItem,
+  AdminKind,
+  AdminOrder,
+  AdminRole,
+} from "@/lib/mock-data"
+import { createClient } from "@/lib/supabase/client"
 import {
+  type NormalizedAdminStats,
+  type OverviewPeriodMode,
+  type TicketTypeBreakdownSlice,
   buildTicketTypeBreakdown,
   getOverviewDateRange,
   getVietnamDateKey,
   isStaleOrderError,
   normalizeAdminStats,
-  type NormalizedAdminStats,
-  type OverviewPeriodMode,
-  type TicketTypeBreakdownSlice,
 } from "./admin-utils"
 
 export class AdminApiError extends Error {
-  constructor(public status: number, public code: string, message: string) {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string
+  ) {
     super(message)
     this.name = "AdminApiError"
   }
@@ -44,7 +55,7 @@ export type ConnectedOrder = AdminOrder & {
   total: string
   createdAt: string
   detailLoaded?: boolean
-  lines: Array<{ name: string; quantity: number; price: string; total: string }>
+  lines: Array<{ id: string; name: string; quantity: number; price: string; total: string }>
   invoiceNumber?: string
   shipping?: string
 }
@@ -120,7 +131,12 @@ export interface MediaLibraryState {
 }
 
 type CatalogRow = Museum | Artifact | SouvenirProduct | TicketType
-const resources = { museum: "museums", artifact: "artifacts", product: "products", ticket: "ticket-types" } as const
+const resources = {
+  museum: "museums",
+  artifact: "artifacts",
+  product: "products",
+  ticket: "ticket-types",
+} as const
 
 function catalogItem(kind: Exclude<AdminKind, "exhibit">, row: CatalogRow): AdminItem {
   const fields: AdminFields = { description: row.description ?? "" }
@@ -132,7 +148,11 @@ function catalogItem(kind: Exclude<AdminKind, "exhibit">, row: CatalogRow): Admi
     Object.assign(fields, { code: a.inventory_code ?? "", period: a.period ?? "" })
   } else if (kind === "product") {
     const p = row as SouvenirProduct
-    Object.assign(fields, { code: p.sku ?? "", price: String(p.price), stock: String(p.stock_quantity) })
+    Object.assign(fields, {
+      code: p.sku ?? "",
+      price: String(p.price),
+      stock: String(p.stock_quantity),
+    })
   } else {
     fields.price = String((row as TicketType).price)
   }
@@ -149,7 +169,7 @@ function catalogItem(kind: Exclude<AdminKind, "exhibit">, row: CatalogRow): Admi
 
 export function resolveAdminAssetUrl(
   asset: Pick<MediaAsset, "storage_bucket" | "storage_path">,
-  supabaseUrl?: string,
+  supabaseUrl?: string
 ): string {
   if (asset.storage_path.startsWith("http://") || asset.storage_path.startsWith("https://")) {
     return asset.storage_path
@@ -250,7 +270,10 @@ export class AdminBackendStore {
   shopOrdersState: ShopOrdersState = emptyShopOrdersState()
   mediaState: MediaLibraryState = emptyMediaState()
 
-  private overviewCache = new Map<string, { data: NormalizedAdminStats; updatedAt: Date; from: string; to: string }>()
+  private overviewCache = new Map<
+    string,
+    { data: NormalizedAdminStats; updatedAt: Date; from: string; to: string }
+  >()
   private reportTypeRevenueCache = new Map<string, TicketTypeBreakdownSlice[]>()
   private activeControllers = new Set<AbortController>()
   private screenRequests = new Map<string, AbortController>()
@@ -270,7 +293,7 @@ export class AdminBackendStore {
 
   private publish() {
     this.revision++
-    this.listeners.forEach((listener) => listener())
+    for (const listener of this.listeners) listener()
   }
 
   private abortAllReads() {
@@ -337,7 +360,9 @@ export class AdminBackendStore {
   private isPermittedMuseum(profile: UserProfile, museumId: string): boolean {
     if (profile.roles.includes("super_admin")) return true
     if (!profile.roles.includes("admin_user")) return false
-    return profile.managed_museums.some((link) => link.museum_id === museumId && link.status === "active")
+    return profile.managed_museums.some(
+      (link) => link.museum_id === museumId && link.status === "active"
+    )
   }
 
   private async handleForbidden(museumScope?: string, message?: string) {
@@ -371,7 +396,8 @@ export class AdminBackendStore {
         if (this.selectedMuseum === museumScope) {
           this.selectedMuseum = this.museumsList.length === 1 ? this.museumsList[0].id : ""
         }
-        this.error = message || "Quyền quản lý bảo tàng đã bị thu hồi. Dữ liệu thuộc phạm vi này đã được xóa."
+        this.error =
+          message || "Quyền quản lý bảo tàng đã bị thu hồi. Dữ liệu thuộc phạm vi này đã được xóa."
         this.publish()
         return
       }
@@ -383,7 +409,7 @@ export class AdminBackendStore {
 
   private async request<T>(
     path: string,
-    init: RequestInit & { skipForbiddenHandling?: boolean; museumScope?: string } = {},
+    init: RequestInit & { skipForbiddenHandling?: boolean; museumScope?: string } = {}
   ): Promise<T> {
     const generation = this.generation
     const { skipForbiddenHandling, museumScope, ...fetchInit } = init
@@ -458,7 +484,7 @@ export class AdminBackendStore {
       const apiError = new AdminApiError(
         response.status,
         payload.error?.code ?? "request_failed",
-        payload.error?.message ?? "Không thực hiện được yêu cầu.",
+        payload.error?.message ?? "Không thực hiện được yêu cầu."
       )
       if (apiError.status === 401) {
         this.deny(401)
@@ -478,7 +504,7 @@ export class AdminBackendStore {
       const sep = path.includes("?") ? "&" : "?"
       const result = await this.request<PaginatedResponse<T>>(
         `${path}${sep}limit=100&offset=${offset}`,
-        { signal, museumScope },
+        { signal, museumScope }
       )
       rows.push(...result.data)
       offset += result.data.length
@@ -487,15 +513,20 @@ export class AdminBackendStore {
     }
   }
 
-  private mapOrder(o: TicketOrder | ShopOrder, kind: "ticket" | "shop", detailLoaded = false): ConnectedOrder {
+  private mapOrder(
+    o: TicketOrder | ShopOrder,
+    kind: "ticket" | "shop",
+    detailLoaded = false
+  ): ConnectedOrder {
     const ticket = o as TicketOrder
     const shop = o as ShopOrder
     const ticketTypes = this.ticketsState.museumId === o.museum_id ? this.ticketsState.items : []
     const lines = (o.items ?? []).map((item) => ({
+      id: item.id,
       name:
         "product_name" in item
           ? item.product_name
-          : ticketTypes.find((i) => i.id === item.ticket_type_id)?.name ?? "Loại vé",
+          : (ticketTypes.find((i) => i.id === item.ticket_type_id)?.name ?? "Loại vé"),
       quantity: item.quantity,
       price: String(item.unit_price),
       total: String(item.line_total),
@@ -695,9 +726,12 @@ export class AdminBackendStore {
 
   list(museum: string, kind: AdminKind): AdminItem[] {
     if (kind === "museum") return this.museumsList
-    if (kind === "artifact") return this.artifactsState.museumId === museum ? this.artifactsState.items : []
-    if (kind === "ticket") return this.ticketsState.museumId === museum ? this.ticketsState.items : []
-    if (kind === "product") return this.productsState.museumId === museum ? this.productsState.items : []
+    if (kind === "artifact")
+      return this.artifactsState.museumId === museum ? this.artifactsState.items : []
+    if (kind === "ticket")
+      return this.ticketsState.museumId === museum ? this.ticketsState.items : []
+    if (kind === "product")
+      return this.productsState.museumId === museum ? this.productsState.items : []
     return []
   }
 
@@ -713,7 +747,8 @@ export class AdminBackendStore {
   }
 
   resolveTargetName(museum: string, targetId: string, preferredName?: string | null): string {
-    if (preferredName && preferredName.trim()) return preferredName.trim()
+    const suppliedName = preferredName?.trim()
+    if (suppliedName) return suppliedName
     const artifact =
       this.artifactsState.museumId === museum
         ? this.artifactsState.items.find((x) => x.id === targetId)
@@ -753,7 +788,7 @@ export class AdminBackendStore {
     try {
       const raw = await this.request<unknown>(
         `/admin/museums/${museum}/stats?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`,
-        { signal: controller.signal, museumScope: museum },
+        { signal: controller.signal, museumScope: museum }
       )
       if (generation !== this.generation || this.selectedMuseum !== museum) return
       const normalized = normalizeAdminStats(raw)
@@ -775,7 +810,11 @@ export class AdminBackendStore {
         lastUpdatedAt: now,
       }
     } catch (err) {
-      if (err instanceof AdminRequestAbortedError || generation !== this.generation || this.selectedMuseum !== museum) {
+      if (
+        err instanceof AdminRequestAbortedError ||
+        generation !== this.generation ||
+        this.selectedMuseum !== museum
+      ) {
         return
       }
       this.overviewState = {
@@ -796,7 +835,13 @@ export class AdminBackendStore {
 
   // ── Page 9: Report stats ────────────────────────────────────────────────────
 
-  async loadReportStats(museum: string, from: string, to: string, kind: AdminReportKind, offset = 0) {
+  async loadReportStats(
+    museum: string,
+    from: string,
+    to: string,
+    kind: AdminReportKind,
+    offset = 0
+  ) {
     this.guard(museum)
     const controller = this.beginScreenController("report")
     if (!from || !to || from > to) {
@@ -829,7 +874,7 @@ export class AdminBackendStore {
       const query = new URLSearchParams({ from, to, kind, limit: "20", offset: String(offset) })
       const { data } = await this.request<ApiResponse<AdminMuseumReport>>(
         `/admin/museums/${museum}/stats/report?${query}`,
-        { signal: controller.signal, museumScope: museum },
+        { signal: controller.signal, museumScope: museum }
       )
       if (generation !== this.generation || this.selectedMuseum !== museum) return
 
@@ -860,7 +905,7 @@ export class AdminBackendStore {
                 })
                 const pageRes = await this.request<ApiResponse<AdminMuseumReport>>(
                   `/admin/museums/${museum}/stats/report?${pageQuery}`,
-                  { signal: controller.signal, museumScope: museum },
+                  { signal: controller.signal, museumScope: museum }
                 )
                 if (generation !== this.generation || this.selectedMuseum !== museum) return
                 if (pageRes.data.kind !== "ticket" || !pageRes.data.rows.length) break
@@ -887,7 +932,11 @@ export class AdminBackendStore {
         ticketTypeBreakdown,
       }
     } catch (err) {
-      if (err instanceof AdminRequestAbortedError || generation !== this.generation || this.selectedMuseum !== museum) {
+      if (
+        err instanceof AdminRequestAbortedError ||
+        generation !== this.generation ||
+        this.selectedMuseum !== museum
+      ) {
         return
       }
       this.reportState = {
@@ -896,9 +945,12 @@ export class AdminBackendStore {
         from,
         to,
         loading: false,
-        error: err instanceof AdminApiError && err.code === "shop_delivery_report_disabled"
-          ? "Báo cáo doanh thu theo ngày giao đang tạm hoãn. Báo cáo vé vẫn sử dụng được."
-          : err instanceof Error ? err.message : "Không tải được báo cáo thống kê.",
+        error:
+          err instanceof AdminApiError && err.code === "shop_delivery_report_disabled"
+            ? "Báo cáo doanh thu theo ngày giao đang tạm hoãn. Báo cáo vé vẫn sử dụng được."
+            : err instanceof Error
+              ? err.message
+              : "Không tải được báo cáo thống kê.",
       }
     } finally {
       this.finishScreenController("report", controller)
@@ -910,7 +962,11 @@ export class AdminBackendStore {
 
   async loadArtifacts(museum: string, force = false) {
     this.guard(museum)
-    if (!force && this.artifactsState.museumId === museum && (this.artifactsState.loaded || this.artifactsState.loading)) {
+    if (
+      !force &&
+      this.artifactsState.museumId === museum &&
+      (this.artifactsState.loaded || this.artifactsState.loading)
+    ) {
       return
     }
     const generation = this.generation
@@ -925,7 +981,11 @@ export class AdminBackendStore {
     this.publish()
 
     try {
-      const rows = await this.all<Artifact>(`/admin/museums/${museum}/artifacts`, controller.signal, museum)
+      const rows = await this.all<Artifact>(
+        `/admin/museums/${museum}/artifacts`,
+        controller.signal,
+        museum
+      )
       if (generation !== this.generation || this.selectedMuseum !== museum) return
       this.artifactsState = {
         museumId: museum,
@@ -935,7 +995,11 @@ export class AdminBackendStore {
         loaded: true,
       }
     } catch (err) {
-      if (err instanceof AdminRequestAbortedError || generation !== this.generation || this.selectedMuseum !== museum) {
+      if (
+        err instanceof AdminRequestAbortedError ||
+        generation !== this.generation ||
+        this.selectedMuseum !== museum
+      ) {
         return
       }
       this.artifactsState = {
@@ -952,7 +1016,11 @@ export class AdminBackendStore {
 
   async loadTicketTypes(museum: string, force = false) {
     this.guard(museum)
-    if (!force && this.ticketsState.museumId === museum && (this.ticketsState.loaded || this.ticketsState.loading)) {
+    if (
+      !force &&
+      this.ticketsState.museumId === museum &&
+      (this.ticketsState.loaded || this.ticketsState.loading)
+    ) {
       return
     }
     const generation = this.generation
@@ -967,7 +1035,11 @@ export class AdminBackendStore {
     this.publish()
 
     try {
-      const rows = await this.all<TicketType>(`/admin/museums/${museum}/ticket-types`, controller.signal, museum)
+      const rows = await this.all<TicketType>(
+        `/admin/museums/${museum}/ticket-types`,
+        controller.signal,
+        museum
+      )
       if (generation !== this.generation || this.selectedMuseum !== museum) return
       this.ticketsState = {
         museumId: museum,
@@ -977,7 +1049,11 @@ export class AdminBackendStore {
         loaded: true,
       }
     } catch (err) {
-      if (err instanceof AdminRequestAbortedError || generation !== this.generation || this.selectedMuseum !== museum) {
+      if (
+        err instanceof AdminRequestAbortedError ||
+        generation !== this.generation ||
+        this.selectedMuseum !== museum
+      ) {
         return
       }
       this.ticketsState = {
@@ -994,7 +1070,11 @@ export class AdminBackendStore {
 
   async loadProducts(museum: string, force = false) {
     this.guard(museum)
-    if (!force && this.productsState.museumId === museum && (this.productsState.loaded || this.productsState.loading)) {
+    if (
+      !force &&
+      this.productsState.museumId === museum &&
+      (this.productsState.loaded || this.productsState.loading)
+    ) {
       return
     }
     const generation = this.generation
@@ -1009,7 +1089,11 @@ export class AdminBackendStore {
     this.publish()
 
     try {
-      const rows = await this.all<SouvenirProduct>(`/admin/museums/${museum}/products`, controller.signal, museum)
+      const rows = await this.all<SouvenirProduct>(
+        `/admin/museums/${museum}/products`,
+        controller.signal,
+        museum
+      )
       if (generation !== this.generation || this.selectedMuseum !== museum) return
       this.productsState = {
         museumId: museum,
@@ -1019,7 +1103,11 @@ export class AdminBackendStore {
         loaded: true,
       }
     } catch (err) {
-      if (err instanceof AdminRequestAbortedError || generation !== this.generation || this.selectedMuseum !== museum) {
+      if (
+        err instanceof AdminRequestAbortedError ||
+        generation !== this.generation ||
+        this.selectedMuseum !== museum
+      ) {
         return
       }
       this.productsState = {
@@ -1038,7 +1126,7 @@ export class AdminBackendStore {
 
   async loadTicketOrders(
     museum: string,
-    params: { visitDate: string; status?: string; limit?: number; offset?: number },
+    params: { visitDate: string; status?: string; limit?: number; offset?: number }
   ) {
     this.guard(museum)
     const generation = this.generation
@@ -1070,7 +1158,7 @@ export class AdminBackendStore {
 
       const result = await this.request<PaginatedResponse<TicketOrder>>(
         `/admin/museums/${museum}/ticket-orders?${q.toString()}`,
-        { signal: controller.signal, museumScope: museum },
+        { signal: controller.signal, museumScope: museum }
       )
       if (generation !== this.generation || this.selectedMuseum !== museum) return
       this.gateOrdersState = {
@@ -1085,7 +1173,11 @@ export class AdminBackendStore {
         error: "",
       }
     } catch (err) {
-      if (err instanceof AdminRequestAbortedError || generation !== this.generation || this.selectedMuseum !== museum) {
+      if (
+        err instanceof AdminRequestAbortedError ||
+        generation !== this.generation ||
+        this.selectedMuseum !== museum
+      ) {
         return
       }
       this.gateOrdersState = {
@@ -1108,7 +1200,7 @@ export class AdminBackendStore {
 
   async loadShopOrders(
     museum: string,
-    params: { status?: string; limit?: number; offset?: number },
+    params: { status?: string; limit?: number; offset?: number }
   ) {
     this.guard(museum)
     const generation = this.generation
@@ -1137,7 +1229,7 @@ export class AdminBackendStore {
 
       const result = await this.request<PaginatedResponse<ShopOrder>>(
         `/admin/museums/${museum}/shop-orders?${q.toString()}`,
-        { signal: controller.signal, museumScope: museum },
+        { signal: controller.signal, museumScope: museum }
       )
       if (generation !== this.generation || this.selectedMuseum !== museum) return
       this.shopOrdersState = {
@@ -1151,7 +1243,11 @@ export class AdminBackendStore {
         error: "",
       }
     } catch (err) {
-      if (err instanceof AdminRequestAbortedError || generation !== this.generation || this.selectedMuseum !== museum) {
+      if (
+        err instanceof AdminRequestAbortedError ||
+        generation !== this.generation ||
+        this.selectedMuseum !== museum
+      ) {
         return
       }
       this.shopOrdersState = {
@@ -1173,7 +1269,12 @@ export class AdminBackendStore {
 
   async loadMedia(
     museum: string,
-    params: { entityType?: "" | MediaEntityType; entityId?: string; limit?: number; offset?: number } = {},
+    params: {
+      entityType?: "" | MediaEntityType
+      entityId?: string
+      limit?: number
+      offset?: number
+    } = {}
   ) {
     this.guard(museum)
     const generation = this.generation
@@ -1206,7 +1307,7 @@ export class AdminBackendStore {
 
       const result = await this.request<PaginatedResponse<MediaAsset>>(
         `/admin/media?${q.toString()}`,
-        { signal: controller.signal, museumScope: museum },
+        { signal: controller.signal, museumScope: museum }
       )
       if (generation !== this.generation || this.selectedMuseum !== museum) return
 
@@ -1222,7 +1323,11 @@ export class AdminBackendStore {
         error: "",
       }
     } catch (err) {
-      if (err instanceof AdminRequestAbortedError || generation !== this.generation || this.selectedMuseum !== museum) {
+      if (
+        err instanceof AdminRequestAbortedError ||
+        generation !== this.generation ||
+        this.selectedMuseum !== museum
+      ) {
         return
       }
       this.mediaState = {
@@ -1268,7 +1373,14 @@ export class AdminBackendStore {
 
   // ── Catalog Writes ──────────────────────────────────────────────────────────
 
-  async save(museum: string, kind: AdminKind, id: string, name: string, status: string, fields: AdminFields) {
+  async save(
+    museum: string,
+    kind: AdminKind,
+    id: string,
+    name: string,
+    status: string,
+    fields: AdminFields
+  ) {
     if (kind === "exhibit") throw new Error("Backend chưa hỗ trợ triển lãm.")
     if (id || kind !== "museum") this.guard(museum)
 
@@ -1307,8 +1419,8 @@ export class AdminBackendStore {
       const path = id
         ? `/admin/${resources[kind]}/${id}`
         : kind === "museum"
-        ? "/admin/museums"
-        : `/admin/museums/${museum}/${resources[kind]}`
+          ? "/admin/museums"
+          : `/admin/museums/${museum}/${resources[kind]}`
 
       const result = await this.request<ApiResponse<CatalogRow>>(path, {
         method: id ? "PATCH" : "POST",
@@ -1353,7 +1465,11 @@ export class AdminBackendStore {
     })
   }
 
-  async setTicketAvailability(museum: string, id: string, isAvailable: boolean): Promise<AdminItem> {
+  async setTicketAvailability(
+    museum: string,
+    id: string,
+    isAvailable: boolean
+  ): Promise<AdminItem> {
     this.guard(museum)
     return this.write(async () => {
       const result = await this.request<ApiResponse<TicketType>>(`/admin/ticket-types/${id}`, {
@@ -1373,14 +1489,24 @@ export class AdminBackendStore {
 
   // ── Order Details & Mutations ───────────────────────────────────────────────
 
-  async loadOrderDetail(museum: string, id: string, kind: "ticket" | "shop"): Promise<ConnectedOrder> {
+  async loadOrderDetail(
+    museum: string,
+    id: string,
+    kind: "ticket" | "shop"
+  ): Promise<ConnectedOrder> {
     this.guard(museum)
     const resource = kind === "ticket" ? "ticket-orders" : "shop-orders"
     const res = await this.request<
-      ApiResponse<(TicketOrder | ShopOrder) | { order: ShopOrder; items: ShopOrder["items"]; invoice: ShopOrder["invoice"] }>
+      ApiResponse<
+        | (TicketOrder | ShopOrder)
+        | { order: ShopOrder; items: ShopOrder["items"]; invoice: ShopOrder["invoice"] }
+      >
     >(`/${resource}/${id}`, { museumScope: museum })
 
-    const rawOrder = "order" in res.data ? { ...res.data.order, items: res.data.items, invoice: res.data.invoice } : res.data
+    const rawOrder =
+      "order" in res.data
+        ? { ...res.data.order, items: res.data.items, invoice: res.data.invoice }
+        : res.data
     if (kind === "ticket" && (this.ticketsState.museumId !== museum || !this.ticketsState.loaded)) {
       await this.loadTicketTypes(museum).catch(() => {})
     }
@@ -1401,7 +1527,10 @@ export class AdminBackendStore {
     return detail
   }
 
-  async redeem(museum: string, code: string): Promise<{ status: string; usedAt?: string; id?: string; entryCode: string }> {
+  async redeem(
+    museum: string,
+    code: string
+  ): Promise<{ status: string; usedAt?: string; id?: string; entryCode: string }> {
     this.guard(museum)
     const normalized = code.trim()
     return this.write(async () => {
@@ -1413,10 +1542,14 @@ export class AdminBackendStore {
             body: JSON.stringify({ entry_code: normalized }),
             skipForbiddenHandling: true,
             museumScope: museum,
-          },
+          }
         )
         const orderData =
-          res && typeof res === "object" && "data" in res && res.data && typeof res.data === "object"
+          res &&
+          typeof res === "object" &&
+          "data" in res &&
+          res.data &&
+          typeof res.data === "object"
             ? (res.data as Partial<TicketOrder>)
             : undefined
         const nextStatus = orderData?.status ?? "used"
@@ -1427,10 +1560,15 @@ export class AdminBackendStore {
           rows: this.gateOrdersState.rows.map((o) =>
             (orderData?.id && o.id === orderData.id) || (o.code && o.code === normalized)
               ? { ...o, status: nextStatus, usedAt: nextUsedAt }
-              : o,
+              : o
           ),
         }
-        return { status: nextStatus, usedAt: nextUsedAt, id: orderData?.id, entryCode: orderData?.entry_code ?? normalized }
+        return {
+          status: nextStatus,
+          usedAt: nextUsedAt,
+          id: orderData?.id,
+          entryCode: orderData?.entry_code ?? normalized,
+        }
       } catch (err) {
         if (err instanceof AdminApiError && err.status === 403) {
           // Verify whether the user lost access to selectedMuseum or entered a ticket from another museum.
@@ -1441,7 +1579,12 @@ export class AdminBackendStore {
     })
   }
 
-  async advance(museum: string, id: string, kind: "ticket" | "shop", targetStatus: string): Promise<string> {
+  async advance(
+    museum: string,
+    id: string,
+    kind: "ticket" | "shop",
+    targetStatus: string
+  ): Promise<string> {
     this.guard(museum)
     return this.write(async () => {
       const path =
@@ -1450,13 +1593,23 @@ export class AdminBackendStore {
           : `/admin/shop-orders/${id}/fulfillment`
 
       try {
-        const res = await this.request<ApiResponse<Partial<ShopOrder | TicketOrder>> | undefined>(path, {
-          method: targetStatus === "cancelled" ? "POST" : "PATCH",
-          ...(targetStatus === "cancelled" ? {} : { body: JSON.stringify({ status: targetStatus }) }),
-          museumScope: museum,
-        })
+        const res = await this.request<ApiResponse<Partial<ShopOrder | TicketOrder>> | undefined>(
+          path,
+          {
+            method: targetStatus === "cancelled" ? "POST" : "PATCH",
+            ...(targetStatus === "cancelled"
+              ? {}
+              : { body: JSON.stringify({ status: targetStatus }) }),
+            museumScope: museum,
+          }
+        )
         const serverStatus =
-          res && typeof res === "object" && "data" in res && res.data && typeof res.data === "object" && "status" in res.data
+          res &&
+          typeof res === "object" &&
+          "data" in res &&
+          res.data &&
+          typeof res.data === "object" &&
+          "status" in res.data
             ? String(res.data.status)
             : targetStatus
 
@@ -1514,7 +1667,8 @@ export class AdminBackendStore {
   async upload(museum: string, target: string, file: File) {
     this.guard(museum)
     const item = [...this.artifactsState.items, ...this.productsState.items].find(
-      (i) => i.id === target && i.museum === museum && (i.kind === "artifact" || i.kind === "product"),
+      (i) =>
+        i.id === target && i.museum === museum && (i.kind === "artifact" || i.kind === "product")
     )
     if (!item) throw new Error("Chọn hiện vật hoặc sản phẩm trong bảo tàng.")
     if (!file.size || file.size > 10 * 1024 * 1024) {
@@ -1563,7 +1717,11 @@ export class AdminBackendStore {
       this.mediaState = {
         ...this.mediaState,
         assets: this.mediaState.assets.map((a) =>
-          a.id === id ? updated : primary && a.target === data.entity_id ? { ...a, primary: false } : a,
+          a.id === id
+            ? updated
+            : primary && a.target === data.entity_id
+              ? { ...a, primary: false }
+              : a
         ),
       }
     })

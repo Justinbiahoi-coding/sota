@@ -1,5 +1,3 @@
-import { describe, expect, it } from "vitest"
-import type { AdminItem } from "@/lib/mock-data"
 import {
   buildOverviewChartSeries,
   buildReportDailyChartSeries,
@@ -14,6 +12,8 @@ import {
   normalizeAdminStats,
   translateAdminError,
 } from "@/app/admin/admin-utils"
+import type { AdminItem } from "@/lib/mock-data"
+import { describe, expect, it } from "vitest"
 
 describe("admin-utils date and chart calculations in Asia/Ho_Chi_Minh", () => {
   it("computes Vietnam calendar dates across UTC midnight boundaries", () => {
@@ -40,11 +40,14 @@ describe("admin-utils date and chart calculations in Asia/Ho_Chi_Minh", () => {
   it("builds 24 hourly bars and zero-fills missing hours", () => {
     const bars = buildOverviewChartSeries(
       "day",
-      { daily: [], hourly: [
-        { hour: 0, tickets_sold: 4, ticket_revenue: 240000 },
-        { hour: 23, tickets_sold: 7, ticket_revenue: 420000 },
-      ] },
-      "2026-12-16",
+      {
+        daily: [],
+        hourly: [
+          { hour: 0, tickets_sold: 4, ticket_revenue: 240000 },
+          { hour: 23, tickets_sold: 7, ticket_revenue: 420000 },
+        ],
+      },
+      "2026-12-16"
     )
     expect(bars).toHaveLength(24)
     expect(bars[0]).toMatchObject({ label: "00:00", tickets: 4, revenue: 240000 })
@@ -55,12 +58,15 @@ describe("admin-utils date and chart calculations in Asia/Ho_Chi_Minh", () => {
   it("aggregates daily data into 12 calendar months and zero-fills empty months", () => {
     const bars = buildOverviewChartSeries(
       "month",
-      { hourly: [], daily: [
-        { date: "2025-04-02", tickets_sold: 2, ticket_revenue: 120000 },
-        { date: "2025-04-20", tickets_sold: 3, ticket_revenue: 180000 },
-        { date: "2026-03-01", tickets_sold: 10, ticket_revenue: 600000 },
-      ] },
-      "2026-03-15",
+      {
+        hourly: [],
+        daily: [
+          { date: "2025-04-02", tickets_sold: 2, ticket_revenue: 120000 },
+          { date: "2025-04-20", tickets_sold: 3, ticket_revenue: 180000 },
+          { date: "2026-03-01", tickets_sold: 10, ticket_revenue: 600000 },
+        ],
+      },
+      "2026-03-15"
     )
     expect(bars).toHaveLength(12)
     expect(bars[0]).toMatchObject({ key: "2025-04", tickets: 5, revenue: 300000 })
@@ -103,7 +109,7 @@ describe("admin-utils stats normalization, error mapping, and product filtering"
     })
 
     const products = Array.from({ length: 25 }, (_, i) =>
-      makeProduct(`p-${i}`, `Sản phẩm ${i}`, `SKU-${i}`, i === 24 ? "0" : "5"),
+      makeProduct(`p-${i}`, `Sản phẩm ${i}`, `SKU-${i}`, i === 24 ? "0" : "5")
     )
     products.push(makeProduct("p-special", "Bưu thiếp đặc biệt", "POST-99", "0"))
 
@@ -119,7 +125,9 @@ describe("admin-utils stats normalization, error mapping, and product filtering"
 
   it("translates redeem, duplicate_sku, and stale order errors clearly", () => {
     expect(translateAdminError({ code: "already_used" }, "redeem")).toContain("đã được sử dụng")
-    expect(translateAdminError({ code: "wrong_visit_date" }, "redeem")).toContain("sai ngày tham quan")
+    expect(translateAdminError({ code: "wrong_visit_date" }, "redeem")).toContain(
+      "sai ngày tham quan"
+    )
     expect(translateAdminError({ code: "duplicate_sku" }, "product")).toContain("SKU")
     expect(translateAdminError({ code: "invalid_transition" }, "order")).toContain("đã thay đổi")
 
@@ -147,7 +155,7 @@ describe("admin-utils stats normalization, error mapping, and product filtering"
         { id: "t-1", name: "Vé thường", quantity: 3, revenue: "180000" },
         { id: "t-2", name: "Vé sinh viên", quantity: 2, revenue: "60000" },
       ],
-      [],
+      []
     )
     expect(serverBreakdown).toEqual([
       { id: "t-1", name: "Vé thường", quantity: 3, revenue: 180000 },
@@ -163,7 +171,7 @@ describe("admin-utils stats normalization, error mapping, and product filtering"
         { ticket_type_name: "Vé thường", quantity: 2, line_total: "120000" },
         { ticket_type_name: "Vé thường", quantity: 1, line_total: "60000" },
         { ticket_type_name: "Vé sinh viên", quantity: 2, line_total: "60000" },
-      ],
+      ]
     )
     expect(rowFallbackBreakdown).toEqual([
       { id: "t-1", name: "Vé thường", quantity: 3, revenue: 180000 },
@@ -171,4 +179,3 @@ describe("admin-utils stats normalization, error mapping, and product filtering"
     ])
   })
 })
-

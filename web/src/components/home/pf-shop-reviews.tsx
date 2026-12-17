@@ -1,32 +1,33 @@
 "use client"
 
-import { useRef, useState } from "react"
-import Link from "next/link"
 import { products } from "@/lib/mock-data"
+import Link from "next/link"
+import { useRef, useState } from "react"
 
 const ITEMS = products.slice(0, 8)
 const PER_PAGE = 4
 
-const fmtPrice = (cents: number) =>
-  cents === 0 ? "Miễn phí" : `$${(cents / 100).toFixed(2)}`
+const fmtPrice = (cents: number) => (cents === 0 ? "Miễn phí" : `$${(cents / 100).toFixed(2)}`)
 
 export function PfShopReviews() {
   const [page, setPage] = useState(0)
   const totalPages = Math.ceil(ITEMS.length / PER_PAGE)
   const wheelCooldown = useRef(false)
 
-  const go = (dir: 1 | -1) =>
-    setPage((p) => Math.max(0, Math.min(totalPages - 1, p + dir)))
+  const go = (dir: 1 | -1) => setPage((p) => Math.max(0, Math.min(totalPages - 1, p + dir)))
 
   const onWheel = (e: React.WheelEvent) => {
-    const dx = Math.abs(e.deltaX), dy = Math.abs(e.deltaY)
+    const dx = Math.abs(e.deltaX),
+      dy = Math.abs(e.deltaY)
     if (dx < 5 && dy < 5) return
     if (dy > dx * 2) return
     e.preventDefault()
     if (wheelCooldown.current) return
     wheelCooldown.current = true
     go(e.deltaX > 0 ? 1 : -1)
-    setTimeout(() => { wheelCooldown.current = false }, 500)
+    setTimeout(() => {
+      wheelCooldown.current = false
+    }, 500)
   }
 
   const slice = ITEMS.slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE)
@@ -126,8 +127,24 @@ export function PfShopReviews() {
         <div className="pf-sr-head">
           <h2 className="pf-sr-title">Cửa hàng lưu niệm</h2>
           <div className="pf-sr-arrows">
-            <button type="button" className="pf-sr-arrow" onClick={() => go(-1)} disabled={page === 0} aria-label="Trang trước">‹</button>
-            <button type="button" className="pf-sr-arrow" onClick={() => go(1)} disabled={page === totalPages - 1} aria-label="Trang sau">›</button>
+            <button
+              type="button"
+              className="pf-sr-arrow"
+              onClick={() => go(-1)}
+              disabled={page === 0}
+              aria-label="Trang trước"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="pf-sr-arrow"
+              onClick={() => go(1)}
+              disabled={page === totalPages - 1}
+              aria-label="Trang sau"
+            >
+              ›
+            </button>
           </div>
         </div>
 
@@ -162,7 +179,9 @@ export function PfShopReviews() {
               />
             ))}
           </div>
-          <Link href="/cua-hang" className="pf-sr-more">Xem tất cả sản phẩm →</Link>
+          <Link href="/cua-hang" className="pf-sr-more">
+            Xem tất cả sản phẩm →
+          </Link>
         </div>
       </div>
     </div>

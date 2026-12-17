@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
+import { useState } from "react"
 import type { AdminBackendStore } from "./admin-api"
 import { StatusPill } from "./components/admin-badges"
 
@@ -13,7 +13,7 @@ export function AdminAccess({ store }: { store: AdminBackendStore }) {
   const configured = Boolean(
     process.env.NEXT_PUBLIC_API_URL &&
       process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   )
 
   const museums = store.museums()
@@ -22,7 +22,7 @@ export function AdminAccess({ store }: { store: AdminBackendStore }) {
     store.hasSession &&
       store.error &&
       store.role !== "normal_user" &&
-      (!store.profile || !store.museumsLoaded),
+      (!store.profile || !store.museumsLoaded)
   )
 
   return (
@@ -43,7 +43,10 @@ export function AdminAccess({ store }: { store: AdminBackendStore }) {
         </div>
 
         {!configured && (
-          <p role="alert" className="rounded border border-[#fecaca] bg-[#fef2f2] p-3 text-xs text-[#991b1b]">
+          <p
+            role="alert"
+            className="rounded border border-[#fecaca] bg-[#fef2f2] p-3 text-xs text-[#991b1b]"
+          >
             Cần cấu hình địa chỉ Express và Supabase để đăng nhập quản trị.
           </p>
         )}
@@ -140,20 +143,26 @@ export function AdminAccess({ store }: { store: AdminBackendStore }) {
           </>
         ) : hasLoadError ? (
           <div className="rounded border border-[#e5ebe3] bg-[#f7f6ef] p-4 text-sm text-[#53685f]">
-            <p>Phiên đăng nhập của bạn vẫn được giữ. Nhấn <strong>Thử lại</strong> để tải lại quyền và danh sách bảo tàng.</p>
+            <p>
+              Phiên đăng nhập của bạn vẫn được giữ. Nhấn <strong>Thử lại</strong> để tải lại quyền
+              và danh sách bảo tàng.
+            </p>
           </div>
         ) : store.profile && store.role === "normal_user" ? (
           <div className="space-y-3 rounded border border-[#f6ead0] bg-[#fffdf7] p-4 text-sm">
             <p className="font-semibold text-[#694a10]">Tài khoản thiếu quyền quản trị</p>
             <p className="text-[#53685f]">
-              Tài khoản <strong>{store.profile.display_name || store.profile.id}</strong> hiện có vai trò khách tham quan và chưa được cấp quyền quản trị hệ thống hoặc quản trị bảo tàng.
+              Tài khoản <strong>{store.profile.display_name || store.profile.id}</strong> hiện có
+              vai trò khách tham quan và chưa được cấp quyền quản trị hệ thống hoặc quản trị bảo
+              tàng.
             </p>
           </div>
         ) : store.profile && store.role === "admin_user" && museums.length === 0 ? (
           <div className="space-y-3 rounded border border-[#f6ead0] bg-[#fffdf7] p-4 text-sm">
             <p className="font-semibold text-[#694a10]">Admin chưa được phân công bảo tàng</p>
             <p className="text-[#53685f]">
-              Tài khoản chưa được phân công bảo tàng với quyền đang hoạt động. Liên hệ quản trị hệ thống để được cấp quyền.
+              Tài khoản chưa được phân công bảo tàng với quyền đang hoạt động. Liên hệ quản trị hệ
+              thống để được cấp quyền.
             </p>
           </div>
         ) : store.profile && store.role === "super_admin" && museums.length === 0 ? (
@@ -184,7 +193,12 @@ export function AdminAccess({ store }: { store: AdminBackendStore }) {
               <h2 className="font-semibold text-base">Tạo bảo tàng đầu tiên</h2>
               <label className="grid gap-1 text-sm font-semibold">
                 Tên
-                <input className="w-full rounded border border-[#a8b6aa] p-2 font-normal" name="name" required maxLength={160} />
+                <input
+                  className="w-full rounded border border-[#a8b6aa] p-2 font-normal"
+                  name="name"
+                  required
+                  maxLength={160}
+                />
               </label>
               <label className="grid gap-1 text-sm font-semibold">
                 Slug
@@ -208,8 +222,11 @@ export function AdminAccess({ store }: { store: AdminBackendStore }) {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#53685f]">
               <span>
-                Đang đăng nhập: <strong className="text-[#202d2a]">{store.profile?.display_name || "Quản trị viên"}</strong> ·{" "}
-                {store.role === "super_admin" ? "Super Admin" : "Admin Bảo tàng"}
+                Đang đăng nhập:{" "}
+                <strong className="text-[#202d2a]">
+                  {store.profile?.display_name || "Quản trị viên"}
+                </strong>{" "}
+                · {store.role === "super_admin" ? "Super Admin" : "Admin Bảo tàng"}
               </span>
               <span>{museums.length} bảo tàng khả dụng</span>
             </div>
@@ -222,11 +239,15 @@ export function AdminAccess({ store }: { store: AdminBackendStore }) {
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-heading text-xl font-normal text-[#202d2a]">{museum.name}</h2>
+                      <h2 className="font-heading text-xl font-normal text-[#202d2a]">
+                        {museum.name}
+                      </h2>
                       <StatusPill status={museum.status} />
                     </div>
                     <p className="text-xs text-[#53685f]">
-                      {[museum.fields.city || "Việt Nam", museum.fields.address].filter(Boolean).join(" · ")}
+                      {[museum.fields.city || "Việt Nam", museum.fields.address]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
                   </div>
                   <button
@@ -260,9 +281,16 @@ export function AdminAccess({ store }: { store: AdminBackendStore }) {
                       setBusy(true)
                       setError("")
                       try {
-                        const created = await store.save("", "museum", "", String(form.get("name")), "draft", {
-                          slug: String(form.get("slug")),
-                        })
+                        const created = await store.save(
+                          "",
+                          "museum",
+                          "",
+                          String(form.get("name")),
+                          "draft",
+                          {
+                            slug: String(form.get("slug")),
+                          }
+                        )
                         store.selectMuseum(created.id)
                       } catch (err) {
                         setError(err instanceof Error ? err.message : "Không tạo được bảo tàng.")
@@ -274,7 +302,12 @@ export function AdminAccess({ store }: { store: AdminBackendStore }) {
                     <h3 className="font-semibold text-sm">Tạo bảo tàng mới</h3>
                     <label className="grid gap-1 text-xs font-semibold">
                       Tên
-                      <input className="w-full rounded border border-[#a8b6aa] bg-white p-2 text-sm font-normal" name="name" required maxLength={160} />
+                      <input
+                        className="w-full rounded border border-[#a8b6aa] bg-white p-2 text-sm font-normal"
+                        name="name"
+                        required
+                        maxLength={160}
+                      />
                     </label>
                     <label className="grid gap-1 text-xs font-semibold">
                       Slug

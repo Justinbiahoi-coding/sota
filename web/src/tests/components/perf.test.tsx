@@ -1,9 +1,9 @@
+import { Pf3dFeature } from "@/components/home/pf-3d-feature"
+import { LiquidCanvas } from "@/components/liquid-canvas"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 // @vitest-environment jsdom
 import type { ReactNode } from "react"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { LiquidCanvas } from "@/components/liquid-canvas"
-import { Pf3dFeature } from "@/components/home/pf-3d-feature"
 
 let currentPathname = "/"
 
@@ -64,7 +64,8 @@ describe("Pf3dFeature lazy Sketchfab mounting", () => {
     fireEvent.click(activateBtns[0])
     const iframes = container.querySelectorAll("iframe")
     expect(iframes).toHaveLength(1)
-    expect(iframes[0]?.getAttribute("src")).toContain("sketchfab.com/models/62c596640dad4f15b36e751225bf6fca")
+    expect(iframes[0]?.getAttribute("src")).toContain(
+      "sketchfab.com/models/62c596640dad4f15b36e751225bf6fca"
+    )
   })
 })
-

@@ -91,7 +91,7 @@ export interface SouvenirProduct {
   name: string
   description: string | null
   sku: string | null
-  price: string         // VND decimal string e.g. "150000.00"
+  price: string // VND decimal string e.g. "150000.00"
   currency: string
   stock_quantity: number
   status: PublicationStatus
@@ -106,7 +106,7 @@ export interface TicketType {
   museum_id: string
   name: string
   description: string | null
-  price: string         // VND decimal string
+  price: string // VND decimal string
   currency: string
   is_available: boolean
   created_at: string
@@ -162,26 +162,27 @@ interface AdminReportPeriod {
   daily: { date: string; revenue: string }[]
 }
 
-export type AdminMuseumReport = AdminReportPeriod & (
-  | {
-      kind: "ticket"
-      tickets_sold: number
-      by_type: { id: string; name: string; quantity: number; revenue?: string | number }[]
-      rows: {
-        id: string
-        order_id: string
-        created_at: string
-        ticket_type_name: string
-        quantity: number
-        line_total: string
-      }[]
-    }
-  | {
-      kind: "shop"
-      missing_delivery_date: number
-      rows: { id: string; completed_at: string; subtotal: string; shipping_fee: string }[]
-    }
-)
+export type AdminMuseumReport = AdminReportPeriod &
+  (
+    | {
+        kind: "ticket"
+        tickets_sold: number
+        by_type: { id: string; name: string; quantity: number; revenue?: string | number }[]
+        rows: {
+          id: string
+          order_id: string
+          created_at: string
+          ticket_type_name: string
+          quantity: number
+          line_total: string
+        }[]
+      }
+    | {
+        kind: "shop"
+        missing_delivery_date: number
+        rows: { id: string; completed_at: string; subtotal: string; shipping_fee: string }[]
+      }
+  )
 
 // ── Cart ──────────────────────────────────────────────────────────────────────
 
@@ -233,7 +234,7 @@ export interface TicketOrder {
   id: string
   user_id: string
   museum_id: string
-  visit_date: string        // YYYY-MM-DD
+  visit_date: string // YYYY-MM-DD
   time_slot: TimeSlot
   status: TicketOrderStatus
   payment_status: PaymentStatus
@@ -298,7 +299,7 @@ export interface ShopOrder {
 
 export interface TicketOrderRequest {
   museum_id: string
-  visit_date: string        // YYYY-MM-DD
+  visit_date: string // YYYY-MM-DD
   time_slot: TimeSlot
   items: Array<{ ticket_type_id: string; quantity: number }>
 }

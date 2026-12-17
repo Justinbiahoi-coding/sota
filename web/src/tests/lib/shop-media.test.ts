@@ -1,4 +1,3 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   getCachedProductImage,
   getCachedShopCatalog,
@@ -9,6 +8,7 @@ import {
   setCachedProductImage,
   setCachedShopCatalog,
 } from "@/lib/shop-media"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 afterEach(() => {
   resetShopMediaCache()
@@ -26,20 +26,20 @@ describe("shop-media helper", () => {
         { media_type: "video", is_primary: true, public_url: "https://cdn.test/v.mp4" },
         { media_type: "image", is_primary: false, public_url: "https://cdn.test/secondary.jpg" },
         { media_type: "image", is_primary: true, public_url: "https://cdn.test/primary.jpg" },
-      ]),
+      ])
     ).toBe("https://cdn.test/primary.jpg")
 
-    expect(
-      selectPrimaryImageUrl([{ storage_path: "https://cdn.shopify.com/mug.jpg" }]),
-    ).toBe("https://cdn.shopify.com/mug.jpg")
+    expect(selectPrimaryImageUrl([{ storage_path: "https://cdn.shopify.com/mug.jpg" }])).toBe(
+      "https://cdn.shopify.com/mug.jpg"
+    )
 
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://sb.example.com///")
     expect(
-      selectPrimaryImageUrl([{ storage_bucket: "museum-media", storage_path: "//items/mug.webp" }]),
+      selectPrimaryImageUrl([{ storage_bucket: "museum-media", storage_path: "//items/mug.webp" }])
     ).toBe("https://sb.example.com/storage/v1/object/public/museum-media/items/mug.webp")
 
     expect(
-      selectPrimaryImageUrl([{ storage_path: "items/mug.webp" }], "https://sb.example.com"),
+      selectPrimaryImageUrl([{ storage_path: "items/mug.webp" }], "https://sb.example.com")
     ).toBe("https://sb.example.com/storage/v1/object/public/museum-media/items/mug.webp")
 
     expect(selectPrimaryImageUrl([{ media_type: "image" }])).toBeNull()
@@ -82,7 +82,7 @@ describe("shop-media helper", () => {
             active -= 1
             resolve({ data: [{ media_type: "image", storage_path: `https://cdn.test/${id}.jpg` }] })
           })
-        }),
+        })
     )
 
     const ids = Array.from({ length: 10 }, (_, idx) => `p-${idx}`)
@@ -135,11 +135,13 @@ describe("shop-media helper", () => {
     const fetcher = vi.fn((id: string) =>
       id === "p-a"
         ? firstPromise
-        : Promise.resolve({ data: [{ storage_path: `https://cdn.test/${id}.jpg` }] }),
+        : Promise.resolve({ data: [{ storage_path: `https://cdn.test/${id}.jpg` }] })
     )
 
     const firstSubscriber = vi.fn()
-    const unsubscribe = prefetchProductImages(["p-a", "p-a"], fetcher, firstSubscriber, { retryDelayMs: 0 })
+    const unsubscribe = prefetchProductImages(["p-a", "p-a"], fetcher, firstSubscriber, {
+      retryDelayMs: 0,
+    })
     unsubscribe()
 
     releaseFirst()
@@ -156,4 +158,3 @@ describe("shop-media helper", () => {
     expect(fetcher).toHaveBeenCalledTimes(2)
   })
 })
-

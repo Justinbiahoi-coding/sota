@@ -7,9 +7,7 @@ export function isProtectedRoute(pathname: string): boolean {
 export function hasSupabaseAuthCookie(
   cookies: ReadonlyArray<{ name: string; value?: string }>
 ): boolean {
-  return cookies.some(
-    (cookie) => /^sb-.*-auth-token/i.test(cookie.name) && Boolean(cookie.value)
-  )
+  return cookies.some((cookie) => /^sb-.*-auth-token/i.test(cookie.name) && Boolean(cookie.value))
 }
 
 export function shouldCheckSupabaseSession(
@@ -18,4 +16,3 @@ export function shouldCheckSupabaseSession(
 ): boolean {
   return isProtectedRoute(pathname) || hasSupabaseAuthCookie(cookies)
 }
-

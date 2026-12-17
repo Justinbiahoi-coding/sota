@@ -54,4 +54,3 @@ export function ticketStatusBadgeClass(status?: string): string {
   }
   return "border-emerald-700/30 bg-emerald-50 text-emerald-800"
 }
-

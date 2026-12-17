@@ -23,5 +23,11 @@ const artifacts = specimens.map((specimen) => ({
 }))
 
 export default function NaturalHistoryPage() {
-  return <ArtifactBrowser museum="Lịch sử Tự nhiên" museumHref="/bao-tang/lich-su-tu-nhien" items={artifacts} />
+  return (
+    <ArtifactBrowser
+      museum="Lịch sử Tự nhiên"
+      museumHref="/bao-tang/lich-su-tu-nhien"
+      items={artifacts}
+    />
+  )
 }

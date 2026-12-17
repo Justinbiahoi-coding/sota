@@ -1,14 +1,14 @@
+import HirshhornMuseum from "@/app/bao-tang/hirshhorn/page"
+import AmericanHistoryMuseum from "@/app/bao-tang/lich-su-hoa-ky/page"
+import AsianArtMuseum from "@/app/bao-tang/nghe-thuat-chau-a/page"
+import PortraitGalleryMuseum from "@/app/bao-tang/phong-tranh-chan-dung/page"
+import { MuseumSouvenirStrip } from "@/components/museum/museum-souvenir-strip"
+import { products as mockProducts } from "@/lib/mock-data"
+import { resetShopMediaCache, setCachedShopCatalog } from "@/lib/shop-media"
+import { cleanup, render, screen, waitFor } from "@testing-library/react"
 // @vitest-environment jsdom
 import type { ReactNode } from "react"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import AmericanHistoryMuseum from "@/app/bao-tang/lich-su-hoa-ky/page"
-import PortraitGalleryMuseum from "@/app/bao-tang/phong-tranh-chan-dung/page"
-import HirshhornMuseum from "@/app/bao-tang/hirshhorn/page"
-import AsianArtMuseum from "@/app/bao-tang/nghe-thuat-chau-a/page"
-import { MuseumSouvenirStrip } from "@/components/museum/museum-souvenir-strip"
-import { resetShopMediaCache, setCachedShopCatalog } from "@/lib/shop-media"
-import { products as mockProducts } from "@/lib/mock-data"
 
 const mocks = vi.hoisted(() => ({
   museums: vi.fn(),
@@ -23,7 +23,11 @@ vi.mock("next/image", () => ({
 }))
 
 vi.mock("next/link", () => ({
-  default: ({ href, children, ...rest }: { href: string; children: ReactNode; className?: string }) => (
+  default: ({
+    href,
+    children,
+    ...rest
+  }: { href: string; children: ReactNode; className?: string }) => (
     <a href={href} {...rest}>
       {children}
     </a>
@@ -48,8 +52,16 @@ describe("Four new museum visitor pages and souvenir strips", () => {
     mocks.museums.mockResolvedValue({ data: [] })
 
     const cases = [
-      { Component: AmericanHistoryMuseum, title: "Bảo tàng Lịch sử Hoa Kỳ", slug: "lich-su-hoa-ky" },
-      { Component: PortraitGalleryMuseum, title: "Phòng tranh Chân dung Quốc gia", slug: "phong-tranh-chan-dung" },
+      {
+        Component: AmericanHistoryMuseum,
+        title: "Bảo tàng Lịch sử Hoa Kỳ",
+        slug: "lich-su-hoa-ky",
+      },
+      {
+        Component: PortraitGalleryMuseum,
+        title: "Phòng tranh Chân dung Quốc gia",
+        slug: "phong-tranh-chan-dung",
+      },
       { Component: HirshhornMuseum, title: "Bảo tàng Hirshhorn", slug: "hirshhorn" },
       { Component: AsianArtMuseum, title: "Nghệ thuật châu Á", slug: "nghe-thuat-chau-a" },
     ] as const
@@ -59,15 +71,15 @@ describe("Four new museum visitor pages and souvenir strips", () => {
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(item.title)
       expect(screen.getByRole("link", { name: /Lên lịch tham quan/i })).toHaveAttribute(
         "href",
-        `/dat-ve?museum=${item.slug}`,
+        `/dat-ve?museum=${item.slug}`
       )
       expect(screen.getByRole("link", { name: /Quà lưu niệm bảo tàng/i })).toHaveAttribute(
         "href",
-        `/cua-hang?museum=${item.slug}`,
+        `/cua-hang?museum=${item.slug}`
       )
       expect(screen.getByRole("link", { name: /Xem cửa hàng bảo tàng/i })).toHaveAttribute(
         "href",
-        `/cua-hang?museum=${item.slug}`,
+        `/cua-hang?museum=${item.slug}`
       )
       unmount()
     }
@@ -82,7 +94,9 @@ describe("Four new museum visitor pages and souvenir strips", () => {
       data: [{ id: vaseId, name: "Mondri Vase - Neon", price: "3188000", stock_quantity: 5 }],
     })
     mocks.media.mockResolvedValue({
-      data: [{ media_type: "image", is_primary: true, storage_path: "https://cdn.shopify.com/vase.jpg" }],
+      data: [
+        { media_type: "image", is_primary: true, storage_path: "https://cdn.shopify.com/vase.jpg" },
+      ],
     })
 
     render(<MuseumSouvenirStrip museumSlug="hirshhorn" museumName="Bảo tàng Hirshhorn" />)
@@ -97,4 +111,3 @@ describe("Four new museum visitor pages and souvenir strips", () => {
     expect(mocks.museums).not.toHaveBeenCalled()
   })
 })
-

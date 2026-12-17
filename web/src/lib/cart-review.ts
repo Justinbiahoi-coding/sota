@@ -8,16 +8,18 @@ export type CartChange =
 
 export async function reviewCart(
   items: CartItem[],
-  fetchProduct: (id: string) => Promise<SouvenirProduct>,
+  fetchProduct: (id: string) => Promise<SouvenirProduct>
 ) {
-  const results = await Promise.all(items.map(async (item) => {
-    try {
-      return await fetchProduct(item.productId)
-    } catch (error) {
-      if (error instanceof ApiClientError && error.status === 404) return null
-      throw error
-    }
-  }))
+  const results = await Promise.all(
+    items.map(async (item) => {
+      try {
+        return await fetchProduct(item.productId)
+      } catch (error) {
+        if (error instanceof ApiClientError && error.status === 404) return null
+        throw error
+      }
+    })
+  )
   const products = results.filter((product) => product !== null)
   const museumId = products[0]?.museum_id
   if (products.some((product) => product.museum_id !== museumId)) {

@@ -1,22 +1,22 @@
 "use client"
 
-import Image from "next/image"
-import Link from "next/link"
-import { useEffect, useMemo, useState } from "react"
-import { ArrowRight, ShoppingBag } from "lucide-react"
 import { api } from "@/lib/api/client"
-import { products as initialMockProducts, type Product } from "@/lib/mock-data"
-import { inferShopCategory, SHOP_CATEGORY_LABELS, shopMuseumSlug } from "@/lib/shop-discovery"
+import { type Product, products as initialMockProducts } from "@/lib/mock-data"
+import { SHOP_CATEGORY_LABELS, inferShopCategory, shopMuseumSlug } from "@/lib/shop-discovery"
 import {
   getCachedProductImage,
   getCachedShopCatalog,
   prefetchProductImages,
 } from "@/lib/shop-media"
 import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
+import { ArrowRight, ShoppingBag } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
+import { useEffect, useMemo, useState } from "react"
 
 function pickFallbackSouvenirs(museumSlug: string): Product[] {
   const sameMuseum = initialMockProducts.filter(
-    (item) => shopMuseumSlug(item.museumSlug) === museumSlug,
+    (item) => shopMuseumSlug(item.museumSlug) === museumSlug
   )
   return (sameMuseum.length > 0 ? sameMuseum : initialMockProducts).slice(0, 4)
 }
@@ -48,7 +48,7 @@ export function MuseumSouvenirStrip({
       try {
         const museumsRes = await api.museums.list({ limit: 20 })
         const matchedMuseum = (museumsRes?.data ?? []).find(
-          (m) => shopMuseumSlug(m.slug) === museumSlug,
+          (m) => shopMuseumSlug(m.slug) === museumSlug
         )
         if (!matchedMuseum || !active) return
 
@@ -85,7 +85,7 @@ export function MuseumSouvenirStrip({
 
   const liveIds = useMemo(
     () => items.filter((item) => isLiveProduct(item.id)).map((item) => item.id),
-    [items],
+    [items]
   )
   const liveKey = liveIds.join(",")
 
@@ -96,10 +96,8 @@ export function MuseumSouvenirStrip({
       (id) => api.media("souvenir", id),
       (id, url) => {
         if (!url) return
-        setItems((prev) =>
-          prev.map((item) => (item.id === id ? { ...item, image: url } : item)),
-        )
-      },
+        setItems((prev) => prev.map((item) => (item.id === id ? { ...item, image: url } : item)))
+      }
     )
   }, [liveKey])
 
@@ -160,4 +158,3 @@ export function MuseumSouvenirStrip({
     </section>
   )
 }
-

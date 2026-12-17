@@ -1,8 +1,8 @@
+import AdminPortalPage from "@/app/admin/page"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 // @vitest-environment jsdom
 import type { ReactNode } from "react"
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import AdminPortalPage from "@/app/admin/page"
 
 const getSessionMock = vi.fn()
 const refreshSessionMock = vi.fn()
@@ -95,13 +95,22 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
         if (url.endsWith("/api/v1/me")) {
           return Promise.resolve(
             jsonResponse({
-              data: { id: "u-1", display_name: "Super", phone: null, roles: ["super_admin"], managed_museums: [] },
-            }),
+              data: {
+                id: "u-1",
+                display_name: "Super",
+                phone: null,
+                roles: ["super_admin"],
+                managed_museums: [],
+              },
+            })
           )
         }
         if (url.includes("/api/v1/admin/museums?")) {
           return Promise.resolve(
-            jsonResponse({ data: [museum1, museum2], pagination: { limit: 100, offset: 0, total: 2 } }),
+            jsonResponse({
+              data: [museum1, museum2],
+              pagination: { limit: 100, offset: 0, total: 2 },
+            })
           )
         }
         if (url.includes("/api/v1/admin/museums/m-1/stats")) {
@@ -111,16 +120,18 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
                 summary: { tickets_sold: 12, ticket_revenue: "720000.00", pending_shop_orders: 3 },
                 daily: [{ date: "2026-12-16", tickets_sold: 12, ticket_revenue: "720000.00" }],
               },
-            }),
+            })
           )
         }
         throw new Error(`Unexpected URL ${url}`)
-      }),
+      })
     )
 
     render(<AdminPortalPage />)
 
-    expect(await screen.findByRole("heading", { name: "Chọn bảo tàng quản lý" })).toBeInTheDocument()
+    expect(
+      await screen.findByRole("heading", { name: "Chọn bảo tàng quản lý" })
+    ).toBeInTheDocument()
     expect(urls.every((u) => u.endsWith("/me") || u.includes("/admin/museums"))).toBe(true)
 
     const chooseButtons = screen.getAllByRole("button", { name: /Chọn bảo tàng/ })
@@ -136,9 +147,15 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
       "fetch",
       vi.fn().mockResolvedValue(
         jsonResponse({
-          data: { id: "u-norm", display_name: "Khách", phone: null, roles: ["normal_user"], managed_museums: [] },
-        }),
-      ),
+          data: {
+            id: "u-norm",
+            display_name: "Khách",
+            phone: null,
+            roles: ["normal_user"],
+            managed_museums: [],
+          },
+        })
+      )
     )
     const { unmount } = render(<AdminPortalPage />)
     expect(await screen.findByText("Tài khoản thiếu quyền quản trị")).toBeInTheDocument()
@@ -151,12 +168,20 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
         if (url.endsWith("/api/v1/me")) {
           return Promise.resolve(
             jsonResponse({
-              data: { id: "u-adm", display_name: "Admin", phone: null, roles: ["admin_user"], managed_museums: [] },
-            }),
+              data: {
+                id: "u-adm",
+                display_name: "Admin",
+                phone: null,
+                roles: ["admin_user"],
+                managed_museums: [],
+              },
+            })
           )
         }
-        return Promise.resolve(jsonResponse({ data: [], pagination: { limit: 100, offset: 0, total: 0 } }))
-      }),
+        return Promise.resolve(
+          jsonResponse({ data: [], pagination: { limit: 100, offset: 0, total: 0 } })
+        )
+      })
     )
     const view2 = render(<AdminPortalPage />)
     expect(await screen.findByText("Admin chưa được phân công bảo tàng")).toBeInTheDocument()
@@ -176,11 +201,11 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
                 roles: ["admin_user"],
                 managed_museums: [{ museum_id: "m-1", status: "active" }],
               },
-            }),
+            })
           )
         }
         return Promise.reject(new Error("Network down"))
-      }),
+      })
     )
     render(<AdminPortalPage />)
     expect(await screen.findByRole("button", { name: "Thử lại" })).toBeInTheDocument()
@@ -203,18 +228,23 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
                 roles: ["admin_user"],
                 managed_museums: [{ museum_id: "m-1", status: "active" }],
               },
-            }),
+            })
           )
         }
         if (url.includes("/api/v1/admin/museums?")) {
           return Promise.resolve(
-            jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } }),
+            jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } })
           )
         }
         if (url.includes("/api/v1/admin/museums/m-1/stats")) {
           statsCalls.push(url)
           if (failNextStats) {
-            return Promise.resolve(jsonResponse({ error: { code: "server_error", message: "Lỗi máy chủ thống kê" } }, 500))
+            return Promise.resolve(
+              jsonResponse(
+                { error: { code: "server_error", message: "Lỗi máy chủ thống kê" } },
+                500
+              )
+            )
           }
           return Promise.resolve(
             jsonResponse({
@@ -223,16 +253,16 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
                 daily: [{ date: "2026-12-16", tickets_sold: 25, ticket_revenue: "1500000.00" }],
                 hourly: [{ hour: 9, tickets_sold: 25, ticket_revenue: "1500000.00" }],
               },
-            }),
+            })
           )
         }
         if (url.includes("/api/v1/admin/museums/m-1/shop-orders")) {
           return Promise.resolve(
-            jsonResponse({ data: [], pagination: { limit: 20, offset: 0, total: 0 } }),
+            jsonResponse({ data: [], pagination: { limit: 20, offset: 0, total: 0 } })
           )
         }
         throw new Error(`Unexpected URL ${url}`)
-      }),
+      })
     )
 
     render(<AdminPortalPage />)
@@ -243,7 +273,9 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
     expect(screen.getByText(/Cập nhật lúc \d{2}:\d{2}/)).toBeInTheDocument()
     const chartSection = screen.getByRole("region", { name: "Biểu đồ vé đã bán" })
     expect(within(chartSection).getAllByRole("button")).toHaveLength(24)
-    expect(within(chartSection).getByRole("button", { name: "09:00 – 09:59: 25 vé" })).toBeInTheDocument()
+    expect(
+      within(chartSection).getByRole("button", { name: "09:00 – 09:59: 25 vé" })
+    ).toBeInTheDocument()
     const dayQuery = new URL(statsCalls[0]).searchParams
     expect(dayQuery.get("from")).toBe(dayQuery.get("to"))
 
@@ -272,46 +304,75 @@ describe("AdminPortalPage Page 0 & Page 1 (Access, Picker, Overview)", () => {
 describe("AdminPortalPage reports", () => {
   it("switches report types, displays shipping separately, and reapplies the selected period", async () => {
     const reports: URL[] = []
-    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
-      const url = new URL(input)
-      if (url.pathname === "/api/v1/me") {
-        return jsonResponse({
-          data: { id: "u-1", display_name: "Admin", roles: ["super_admin"], managed_museums: [] },
-        })
-      }
-      if (url.pathname === "/api/v1/admin/museums") {
-        return jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } })
-      }
-      if (url.pathname.endsWith("/stats")) {
-        return jsonResponse({
-          data: { summary: { tickets_sold: 2, ticket_revenue: "100000", pending_shop_orders: 1 }, daily: [] },
-        })
-      }
-      if (url.pathname.endsWith("/stats/report")) {
-        reports.push(url)
-        const kind = url.searchParams.get("kind")
-        const period = {
-          kind, from: url.searchParams.get("from"), to: url.searchParams.get("to"),
-          limit: 20, offset: 0, total: 1, daily: [],
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string) => {
+        const url = new URL(input)
+        if (url.pathname === "/api/v1/me") {
+          return jsonResponse({
+            data: { id: "u-1", display_name: "Admin", roles: ["super_admin"], managed_museums: [] },
+          })
         }
-        return jsonResponse({
-          data: kind === "ticket"
-            ? {
-              ...period, tickets_sold: 2, revenue: "100000",
-              by_type: [{ id: "t-1", name: "Vé thường", quantity: 2 }],
-              rows: [{
-                id: "line-1", order_id: "ticket-order-1", created_at: "2026-12-02T01:15:00Z",
-                ticket_type_name: "Vé thường", quantity: 2, line_total: "100000",
-              }],
-            }
-            : {
-              ...period, revenue: "200000", missing_delivery_date: 1,
-              rows: [{ id: "shop-1", completed_at: "2026-12-02T01:15:00Z", subtotal: "200000", shipping_fee: "30000" }],
+        if (url.pathname === "/api/v1/admin/museums") {
+          return jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } })
+        }
+        if (url.pathname.endsWith("/stats")) {
+          return jsonResponse({
+            data: {
+              summary: { tickets_sold: 2, ticket_revenue: "100000", pending_shop_orders: 1 },
+              daily: [],
             },
-        })
-      }
-      throw new Error(`Unexpected URL ${input}`)
-    }))
+          })
+        }
+        if (url.pathname.endsWith("/stats/report")) {
+          reports.push(url)
+          const kind = url.searchParams.get("kind")
+          const period = {
+            kind,
+            from: url.searchParams.get("from"),
+            to: url.searchParams.get("to"),
+            limit: 20,
+            offset: 0,
+            total: 1,
+            daily: [],
+          }
+          return jsonResponse({
+            data:
+              kind === "ticket"
+                ? {
+                    ...period,
+                    tickets_sold: 2,
+                    revenue: "100000",
+                    by_type: [{ id: "t-1", name: "Vé thường", quantity: 2 }],
+                    rows: [
+                      {
+                        id: "line-1",
+                        order_id: "ticket-order-1",
+                        created_at: "2026-12-02T01:15:00Z",
+                        ticket_type_name: "Vé thường",
+                        quantity: 2,
+                        line_total: "100000",
+                      },
+                    ],
+                  }
+                : {
+                    ...period,
+                    revenue: "200000",
+                    missing_delivery_date: 1,
+                    rows: [
+                      {
+                        id: "shop-1",
+                        completed_at: "2026-12-02T01:15:00Z",
+                        subtotal: "200000",
+                        shipping_fee: "30000",
+                      },
+                    ],
+                  },
+          })
+        }
+        throw new Error(`Unexpected URL ${input}`)
+      })
+    )
 
     render(<AdminPortalPage />)
     fireEvent.click(await screen.findByRole("button", { name: "Thống kê" }))
@@ -333,70 +394,78 @@ describe("AdminPortalPage reports", () => {
   })
 
   it("renders ticket daily column bar chart and both pie charts comparing ticket types by count and revenue", async () => {
-    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
-      const url = new URL(input)
-      if (url.pathname === "/api/v1/me") {
-        return jsonResponse({
-          data: { id: "u-1", display_name: "Admin", roles: ["super_admin"], managed_museums: [] },
-        })
-      }
-      if (url.pathname === "/api/v1/admin/museums") {
-        return jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } })
-      }
-      if (url.pathname.endsWith("/stats")) {
-        return jsonResponse({
-          data: { summary: { tickets_sold: 0, ticket_revenue: "0", pending_shop_orders: 0 }, daily: [] },
-        })
-      }
-      if (url.pathname.endsWith("/stats/report")) {
-        return jsonResponse({
-          data: {
-            kind: "ticket",
-            from: "2026-12-01",
-            to: "2026-12-03",
-            limit: 20,
-            offset: 0,
-            total: 2,
-            tickets_sold: 5,
-            revenue: "240000",
-            daily: [
-              { date: "2026-12-01", revenue: "180000" },
-              { date: "2026-12-03", revenue: "60000" },
-            ],
-            by_type: [
-              { id: "t-1", name: "Vé thường", quantity: 3 },
-              { id: "t-2", name: "Vé sinh viên", quantity: 2 },
-            ],
-            rows: [
-              {
-                id: "line-1",
-                order_id: "o-1",
-                created_at: "2026-12-01T02:00:00Z",
-                ticket_type_name: "Vé thường",
-                quantity: 3,
-                line_total: "180000",
-              },
-              {
-                id: "line-2",
-                order_id: "o-2",
-                created_at: "2026-12-03T02:00:00Z",
-                ticket_type_name: "Vé sinh viên",
-                quantity: 2,
-                line_total: "60000",
-              },
-            ],
-          },
-        })
-      }
-      throw new Error(`Unexpected URL ${input}`)
-    }))
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string) => {
+        const url = new URL(input)
+        if (url.pathname === "/api/v1/me") {
+          return jsonResponse({
+            data: { id: "u-1", display_name: "Admin", roles: ["super_admin"], managed_museums: [] },
+          })
+        }
+        if (url.pathname === "/api/v1/admin/museums") {
+          return jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } })
+        }
+        if (url.pathname.endsWith("/stats")) {
+          return jsonResponse({
+            data: {
+              summary: { tickets_sold: 0, ticket_revenue: "0", pending_shop_orders: 0 },
+              daily: [],
+            },
+          })
+        }
+        if (url.pathname.endsWith("/stats/report")) {
+          return jsonResponse({
+            data: {
+              kind: "ticket",
+              from: "2026-12-01",
+              to: "2026-12-03",
+              limit: 20,
+              offset: 0,
+              total: 2,
+              tickets_sold: 5,
+              revenue: "240000",
+              daily: [
+                { date: "2026-12-01", revenue: "180000" },
+                { date: "2026-12-03", revenue: "60000" },
+              ],
+              by_type: [
+                { id: "t-1", name: "Vé thường", quantity: 3 },
+                { id: "t-2", name: "Vé sinh viên", quantity: 2 },
+              ],
+              rows: [
+                {
+                  id: "line-1",
+                  order_id: "o-1",
+                  created_at: "2026-12-01T02:00:00Z",
+                  ticket_type_name: "Vé thường",
+                  quantity: 3,
+                  line_total: "180000",
+                },
+                {
+                  id: "line-2",
+                  order_id: "o-2",
+                  created_at: "2026-12-03T02:00:00Z",
+                  ticket_type_name: "Vé sinh viên",
+                  quantity: 2,
+                  line_total: "60000",
+                },
+              ],
+            },
+          })
+        }
+        throw new Error(`Unexpected URL ${input}`)
+      })
+    )
 
     render(<AdminPortalPage />)
     fireEvent.click(await screen.findByRole("button", { name: "Thống kê" }))
 
     const barChart = await screen.findByRole("region", { name: "Biểu đồ doanh thu vé theo ngày" })
     expect(within(barChart).getAllByRole("button")).toHaveLength(3)
-    expect(within(barChart).getByRole("button", { name: /01\/12\/2026: 180\.000/ })).toBeInTheDocument()
+    expect(
+      within(barChart).getByRole("button", { name: /01\/12\/2026: 180\.000/ })
+    ).toBeInTheDocument()
 
     const qtyPie = screen.getByRole("region", { name: "Biểu đồ tròn so sánh số lượng loại vé" })
     expect(within(qtyPie).getByRole("heading", { name: "Số vé bán theo loại" })).toBeInTheDocument()
@@ -405,8 +474,12 @@ describe("AdminPortalPage reports", () => {
     expect(within(qtyPie).getByText(/2 vé/)).toBeInTheDocument()
     expect(within(qtyPie).getByText(/40%/)).toBeInTheDocument()
 
-    const revPie = screen.getByRole("region", { name: "Biểu đồ tròn so sánh doanh thu giữa các loại vé" })
-    expect(within(revPie).getByRole("heading", { name: "Doanh thu theo loại vé" })).toBeInTheDocument()
+    const revPie = screen.getByRole("region", {
+      name: "Biểu đồ tròn so sánh doanh thu giữa các loại vé",
+    })
+    expect(
+      within(revPie).getByRole("heading", { name: "Doanh thu theo loại vé" })
+    ).toBeInTheDocument()
     expect(within(revPie).getByText(/180\.000 ₫/)).toBeInTheDocument()
     expect(within(revPie).getByText(/75%/)).toBeInTheDocument()
     expect(within(revPie).getByText(/60\.000 ₫/)).toBeInTheDocument()
@@ -475,29 +548,32 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
                 roles: ["admin_user"],
                 managed_museums: [{ museum_id: "m-1", status: "active" }],
               },
-            }),
+            })
           )
         }
         if (url.includes("/api/v1/admin/museums?")) {
           return Promise.resolve(
-            jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } }),
+            jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } })
           )
         }
         if (url.includes("/stats")) {
           return Promise.resolve(
             jsonResponse({
-              data: { summary: { tickets_sold: 0, ticket_revenue: "0", pending_shop_orders: 0 }, daily: [] },
-            }),
+              data: {
+                summary: { tickets_sold: 0, ticket_revenue: "0", pending_shop_orders: 0 },
+                daily: [],
+              },
+            })
           )
         }
         if (url.includes("/artifacts")) {
           return Promise.resolve(
-            jsonResponse({ data: [], pagination: { limit: 100, offset: 0, total: 0 } }),
+            jsonResponse({ data: [], pagination: { limit: 100, offset: 0, total: 0 } })
           )
         }
         if (url.includes("/ticket-types") && (!init?.method || init.method === "GET")) {
           return Promise.resolve(
-            jsonResponse({ data: [ticket], pagination: { limit: 100, offset: 0, total: 1 } }),
+            jsonResponse({ data: [ticket], pagination: { limit: 100, offset: 0, total: 1 } })
           )
         }
         if (url.endsWith("/api/v1/admin/ticket-types/tt-1") && init?.method === "PATCH") {
@@ -506,16 +582,27 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
           ticket = { ...ticket, ...body }
           return Promise.resolve(jsonResponse({ data: ticket }))
         }
-        if (url.includes("/admin/museums/m-1/products") && (!init?.method || init.method === "GET")) {
+        if (
+          url.includes("/admin/museums/m-1/products") &&
+          (!init?.method || init.method === "GET")
+        ) {
           return Promise.resolve(
-            jsonResponse({ data: products, pagination: { limit: 100, offset: 0, total: products.length } }),
+            jsonResponse({
+              data: products,
+              pagination: { limit: 100, offset: 0, total: products.length },
+            })
           )
         }
         if (url.endsWith("/admin/museums/m-1/products") && init?.method === "POST") {
-          const body = JSON.parse(String(init.body)) as { sku?: string; name: string; price: string; stock_quantity: number }
+          const body = JSON.parse(String(init.body)) as {
+            sku?: string
+            name: string
+            price: string
+            stock_quantity: number
+          }
           if (body.sku === "SKU-001") {
             return Promise.resolve(
-              jsonResponse({ error: { code: "duplicate_sku", message: "Duplicate SKU" } }, 409),
+              jsonResponse({ error: { code: "duplicate_sku", message: "Duplicate SKU" } }, 409)
             )
           }
           const created = {
@@ -535,12 +622,18 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
           return Promise.resolve(jsonResponse({ data: created }, 201))
         }
         if (url.endsWith("/admin/products/prod-legacy") && init?.method === "PATCH") {
-          const body = JSON.parse(String(init.body)) as { name: string; stock_quantity: number; sku: string | null }
+          const body = JSON.parse(String(init.body)) as {
+            name: string
+            stock_quantity: number
+            sku: string | null
+          }
           products = products.map((p) => (p.id === "prod-legacy" ? { ...p, ...body } : p))
-          return Promise.resolve(jsonResponse({ data: products.find((p) => p.id === "prod-legacy") }))
+          return Promise.resolve(
+            jsonResponse({ data: products.find((p) => p.id === "prod-legacy") })
+          )
         }
         throw new Error(`Unexpected URL ${url}`)
-      }),
+      })
     )
 
     render(<AdminPortalPage />)
@@ -573,7 +666,11 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
     fireEvent.change(within(editDialog).getByLabelText("Giá (VND)"), { target: { value: "70000" } })
     fireEvent.click(within(editDialog).getByRole("button", { name: "Lưu" }))
     await waitFor(() => {
-      expect(patchCalls[1].body).toEqual({ name: "Vé tiêu chuẩn", description: "Vé vào cửa", price: "70000" })
+      expect(patchCalls[1].body).toEqual({
+        name: "Vé tiêu chuẩn",
+        description: "Vé vào cửa",
+        price: "70000",
+      })
     })
 
     // Page 6: Lưu niệm — table columns, out-of-stock filter, duplicate_sku error, legacy edit
@@ -603,8 +700,12 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
     // Create product with duplicate SKU -> shows error under SKU input & preserves entered values
     fireEvent.click(screen.getByRole("button", { name: "Thêm sản phẩm" }))
     const createDialog = screen.getByRole("dialog")
-    fireEvent.change(within(createDialog).getByLabelText("Tên"), { target: { value: "Móc khóa mới" } })
-    fireEvent.change(within(createDialog).getByLabelText(/Mã danh mục \(SKU\)/), { target: { value: "SKU-001" } })
+    fireEvent.change(within(createDialog).getByLabelText("Tên"), {
+      target: { value: "Móc khóa mới" },
+    })
+    fireEvent.change(within(createDialog).getByLabelText(/Mã danh mục \(SKU\)/), {
+      target: { value: "SKU-001" },
+    })
     fireEvent.click(within(createDialog).getByRole("button", { name: "Lưu" }))
 
     const skuInput = await within(createDialog).findByLabelText(/Mã danh mục \(SKU\)/)
@@ -653,30 +754,35 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
                 roles: ["admin_user"],
                 managed_museums: [{ museum_id: "m-1", status: "active" }],
               },
-            }),
+            })
           )
         }
         if (url.includes("/api/v1/admin/museums?")) {
           return Promise.resolve(
-            jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } }),
+            jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } })
           )
         }
         if (url.includes("/stats")) {
           return Promise.resolve(
             jsonResponse({
-              data: { summary: { tickets_sold: 0, ticket_revenue: "0", pending_shop_orders: 1 }, daily: [] },
-            }),
+              data: {
+                summary: { tickets_sold: 0, ticket_revenue: "0", pending_shop_orders: 1 },
+                daily: [],
+              },
+            })
           )
         }
         if (url.includes("/admin/museums/m-1/shop-orders")) {
           if (failShopOrders) {
-            return Promise.resolve(jsonResponse({ error: { code: "err", message: "Lỗi tải đơn lưu niệm" } }, 500))
+            return Promise.resolve(
+              jsonResponse({ error: { code: "err", message: "Lỗi tải đơn lưu niệm" } }, 500)
+            )
           }
           const parsed = new URL(url)
           const status = parsed.searchParams.get("status")
           const data = status ? shopOrders.filter((o) => o.status === status) : shopOrders
           return Promise.resolve(
-            jsonResponse({ data, pagination: { limit: 20, offset: 0, total: data.length } }),
+            jsonResponse({ data, pagination: { limit: 20, offset: 0, total: data.length } })
           )
         }
         if (url.endsWith("/api/v1/shop-orders/shp-1")) {
@@ -699,10 +805,13 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
                 ],
                 invoice: { invoice_number: "SHP-1001" },
               },
-            }),
+            })
           )
         }
-        if (url.endsWith("/api/v1/admin/shop-orders/shp-1/fulfillment") && init?.method === "PATCH") {
+        if (
+          url.endsWith("/api/v1/admin/shop-orders/shp-1/fulfillment") &&
+          init?.method === "PATCH"
+        ) {
           shopOrders = [{ ...shopOrders[0], status: "shipped" }]
           return Promise.resolve(jsonResponse({ data: shopOrders[0] }))
         }
@@ -727,18 +836,25 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
                 },
               ],
               pagination: { limit: 20, offset: 0, total: 1 },
-            }),
+            })
           )
         }
         if (url.endsWith("/api/v1/admin/ticket-orders/redeem")) {
           const body = JSON.parse(String(init?.body ?? "{}")) as { entry_code: string }
           if (body.entry_code === "USED-1") {
-            return Promise.resolve(jsonResponse({ error: { code: "already_used", message: "Already used" } }, 400))
+            return Promise.resolve(
+              jsonResponse({ error: { code: "already_used", message: "Already used" } }, 400)
+            )
           }
           return Promise.resolve(
             jsonResponse({
-              data: { id: "tkt-1", entry_code: "SOTA-777", status: "used", used_at: "2026-12-16T04:00:00.000Z" },
-            }),
+              data: {
+                id: "tkt-1",
+                entry_code: "SOTA-777",
+                status: "used",
+                used_at: "2026-12-16T04:00:00.000Z",
+              },
+            })
           )
         }
         if (url.includes("/admin/museums/m-1/artifacts")) {
@@ -758,7 +874,7 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
                 },
               ],
               pagination: { limit: 100, offset: 0, total: 1 },
-            }),
+            })
           )
         }
         if (url.includes("/api/v1/admin/media")) {
@@ -782,11 +898,11 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
                 },
               ],
               pagination: { limit: 24, offset: 0, total: 1 },
-            }),
+            })
           )
         }
         throw new Error(`Unexpected URL ${url}`)
-      }),
+      })
     )
 
     render(<AdminPortalPage />)
@@ -803,11 +919,15 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
     // Redeem modal: wrong code error then success
     fireEvent.click(screen.getByRole("button", { name: "Nhập mã vé" }))
     const redeemDialog = screen.getByRole("dialog")
-    fireEvent.change(within(redeemDialog).getByLabelText("Mã vào cửa"), { target: { value: "USED-1" } })
+    fireEvent.change(within(redeemDialog).getByLabelText("Mã vào cửa"), {
+      target: { value: "USED-1" },
+    })
     fireEvent.click(within(redeemDialog).getByRole("button", { name: "Xác nhận vào cửa" }))
     expect(await within(redeemDialog).findByRole("alert")).toHaveTextContent("đã được sử dụng")
 
-    fireEvent.change(within(redeemDialog).getByLabelText("Mã vào cửa"), { target: { value: "SOTA-777" } })
+    fireEvent.change(within(redeemDialog).getByLabelText("Mã vào cửa"), {
+      target: { value: "SOTA-777" },
+    })
     fireEvent.click(within(redeemDialog).getByRole("button", { name: "Xác nhận vào cửa" }))
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
@@ -860,8 +980,11 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
     await waitFor(() => {
       expect(
         fetchedUrls.some(
-          (u) => u.includes("/api/v1/admin/media?") && u.includes("entity_type=souvenir") && !u.includes("entity_id="),
-        ),
+          (u) =>
+            u.includes("/api/v1/admin/media?") &&
+            u.includes("entity_type=souvenir") &&
+            !u.includes("entity_id=")
+        )
       ).toBe(true)
     })
   })
@@ -901,25 +1024,30 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
                 roles: ["admin_user"],
                 managed_museums: [{ museum_id: "m-1", status: "active" }],
               },
-            }),
+            })
           )
         }
         if (url.includes("/api/v1/admin/museums?")) {
           return Promise.resolve(
-            jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } }),
+            jsonResponse({ data: [museum1], pagination: { limit: 100, offset: 0, total: 1 } })
           )
         }
         if (url.includes("/stats")) {
           return Promise.resolve(
             jsonResponse({
-              data: { summary: { tickets_sold: 0, ticket_revenue: "0", pending_shop_orders: 1 }, daily: [] },
-            }),
+              data: {
+                summary: { tickets_sold: 0, ticket_revenue: "0", pending_shop_orders: 1 },
+                daily: [],
+              },
+            })
           )
         }
         if (url.includes("/admin/museums/m-1/shop-orders")) {
           const status = new URL(url).searchParams.get("status")
           const data = status ? shopOrders.filter((o) => o.status === status) : shopOrders
-          return Promise.resolve(jsonResponse({ data, pagination: { limit: 20, offset: 0, total: data.length } }))
+          return Promise.resolve(
+            jsonResponse({ data, pagination: { limit: 20, offset: 0, total: data.length } })
+          )
         }
         if (url.endsWith("/api/v1/shop-orders/shp-2")) {
           return Promise.resolve(
@@ -941,7 +1069,7 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
                 ],
                 invoice: { invoice_number: "SHP-2002" },
               },
-            }),
+            })
           )
         }
         if (url.endsWith("/api/v1/shop-orders/shp-2/cancel") && init?.method === "POST") {
@@ -950,7 +1078,7 @@ describe("AdminPortalPage Pages 3, 4, 5, 6, 7, 8 workflows", () => {
           return Promise.resolve(jsonResponse(undefined, 204))
         }
         throw new Error(`Unexpected URL ${url}`)
-      }),
+      })
     )
 
     render(<AdminPortalPage />)

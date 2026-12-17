@@ -1,6 +1,4 @@
 "use client"
-
-import React from "react"
 import type { AdminReportKind } from "@/lib/api/types"
 import { formatVND } from "@/lib/mock-data"
 import type { ReportScreenState } from "../admin-api"
@@ -85,9 +83,7 @@ export function ReportPageView({
   const reportLabel = reports.find((report) => report.kind === kind)?.label
 
   const ticketDailyBars =
-    data?.kind === "ticket"
-      ? buildReportDailyChartSeries(data.from, data.to, data.daily)
-      : []
+    data?.kind === "ticket" ? buildReportDailyChartSeries(data.from, data.to, data.daily) : []
 
   const ticketTypeBreakdown =
     data?.kind === "ticket"

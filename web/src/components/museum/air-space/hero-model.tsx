@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import type { AirStage } from "./stage"
 import { airExhibits } from "./exhibits"
+import type { AirStage } from "./stage"
 
 export function AirHeroModel({ playing }: { playing: boolean }) {
   const host = useRef<HTMLDivElement>(null)
@@ -14,16 +14,20 @@ export function AirHeroModel({ playing }: { playing: boolean }) {
     if (!element) return
     const abort = new AbortController()
     let viewer: AirStage | undefined
-    import("./stage").then(async ({ createAirStage }) => {
-      if (abort.signal.aborted) return
-      viewer = createAirStage(element, () => setReady(false), "hero")
-      const model = airExhibits.find(({ id }) => id === "eagle")!
-      await viewer.load(model, abort.signal)
-      if (!abort.signal.aborted) {
-        setStage(viewer)
-        setReady(true)
-      }
-    }).catch(() => { if (!abort.signal.aborted) setReady(false) })
+    import("./stage")
+      .then(async ({ createAirStage }) => {
+        if (abort.signal.aborted) return
+        viewer = createAirStage(element, () => setReady(false), "hero")
+        const model = airExhibits.find(({ id }) => id === "eagle")!
+        await viewer.load(model, abort.signal)
+        if (!abort.signal.aborted) {
+          setStage(viewer)
+          setReady(true)
+        }
+      })
+      .catch(() => {
+        if (!abort.signal.aborted) setReady(false)
+      })
     return () => {
       abort.abort()
       viewer?.dispose()

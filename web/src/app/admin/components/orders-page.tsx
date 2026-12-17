@@ -1,6 +1,4 @@
 "use client"
-
-import React from "react"
 import { formatVND } from "@/lib/mock-data"
 import type { ConnectedOrder, ShopOrdersState } from "../admin-api"
 import { formatVietnamDateTime } from "../admin-utils"
@@ -53,9 +51,7 @@ export function OrdersPageView({
         </p>
       </div>
 
-      {loadError && (
-        <ErrorRetryBanner message={loadError} onRetry={onRetry} retrying={isLoading} />
-      )}
+      {loadError && <ErrorRetryBanner message={loadError} onRetry={onRetry} retrying={isLoading} />}
 
       {isLoading && !rows.length && (
         <div
@@ -75,11 +71,7 @@ export function OrdersPageView({
             <div className="min-w-[180px] flex-1 space-y-1">
               <h3 className="font-mono text-sm font-bold text-[#202d2a] break-all">{o.id}</h3>
               <p className="text-xs text-[#53685f]">
-                {[
-                  o.shipping,
-                  formatVietnamDateTime(o.createdAt),
-                  formatVND(Number(o.total)),
-                ]
+                {[o.shipping, formatVietnamDateTime(o.createdAt), formatVND(Number(o.total))]
                   .filter(Boolean)
                   .join(" · ")}
               </p>
@@ -118,4 +110,3 @@ export function OrdersPageView({
     </div>
   )
 }
-

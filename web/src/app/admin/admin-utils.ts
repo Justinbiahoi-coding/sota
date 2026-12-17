@@ -98,7 +98,7 @@ export function formatShortDateVi(ymd: string): string {
 
 export function getOverviewDateRange(
   mode: OverviewPeriodMode,
-  now = new Date(),
+  now = new Date()
 ): { from: string; to: string } {
   const to = getVietnamDateKey(0, now)
   if (mode === "day") {
@@ -117,7 +117,7 @@ export function getOverviewDateRange(
 export function buildOverviewChartSeries(
   mode: OverviewPeriodMode,
   { daily, hourly }: Pick<NormalizedAdminStats, "daily" | "hourly">,
-  periodEnd = getVietnamDateKey(),
+  periodEnd = getVietnamDateKey()
 ): OverviewChartBar[] {
   if (mode === "day") {
     const byHour = new Map(hourly.map((row) => [row.hour, row]))
@@ -167,7 +167,7 @@ export function buildOverviewChartSeries(
 export function buildReportDailyChartSeries(
   from: string,
   to: string,
-  daily: { date: string; revenue: string | number }[],
+  daily: { date: string; revenue: string | number }[]
 ): ReportDailyChartBar[] {
   const byDay = new Map<string, number>()
   for (const row of daily) {
@@ -213,7 +213,7 @@ export function buildReportDailyChartSeries(
 
 export function buildTicketTypeBreakdown(
   byType: { id: string; name: string; quantity: number; revenue?: string | number }[],
-  rows: { ticket_type_name: string; quantity: number; line_total: string | number }[],
+  rows: { ticket_type_name: string; quantity: number; line_total: string | number }[]
 ): TicketTypeBreakdownSlice[] {
   const hasServerRevenue =
     byType.length > 0 && byType.every((item) => item.revenue !== undefined && item.revenue !== null)
@@ -281,7 +281,9 @@ export function normalizeAdminStats(raw: unknown): NormalizedAdminStats {
       pending_shop_orders: toFiniteNumber(summaryRaw.pending_shop_orders),
     },
     daily: dailyRaw
-      .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === "object"))
+      .filter((entry): entry is Record<string, unknown> =>
+        Boolean(entry && typeof entry === "object")
+      )
       .map((entry) => ({
         date: String(entry.date ?? entry.day ?? "").slice(0, 10),
         tickets_sold: toFiniteNumber(entry.tickets_sold ?? entry.tickets ?? entry.count),
@@ -289,9 +291,11 @@ export function normalizeAdminStats(raw: unknown): NormalizedAdminStats {
       }))
       .filter((entry) => /^\d{4}-\d{2}-\d{2}$/.test(entry.date)),
     hourly: hourlyRaw
-      .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === "object"))
+      .filter((entry): entry is Record<string, unknown> =>
+        Boolean(entry && typeof entry === "object")
+      )
       .map((entry) => ({
-        hour: Number(entry.hour ?? NaN),
+        hour: Number(entry.hour ?? Number.NaN),
         tickets_sold: toFiniteNumber(entry.tickets_sold),
         ticket_revenue: toFiniteNumber(entry.ticket_revenue),
       }))
@@ -318,13 +322,14 @@ export function isStaleOrderError(err: unknown): boolean {
 
 export function translateAdminError(
   err: unknown,
-  context: "redeem" | "product" | "order" | "cancel" | "media" | "general" = "general",
+  context: "redeem" | "product" | "order" | "cancel" | "media" | "general" = "general"
 ): string {
   const code =
     err && typeof err === "object" && "code" in err
       ? String((err as { code?: unknown }).code ?? "")
       : ""
-  const fallback = err instanceof Error && err.message ? err.message : "Không thực hiện được yêu cầu."
+  const fallback =
+    err instanceof Error && err.message ? err.message : "Không thực hiện được yêu cầu."
 
   if (context === "redeem") {
     switch (code) {
@@ -372,7 +377,7 @@ export function filterAndPaginateProducts(
   query: string,
   outOfStockOnly: boolean,
   page: number,
-  pageSize = 20,
+  pageSize = 20
 ): {
   items: AdminItem[]
   total: number
@@ -386,7 +391,7 @@ export function filterAndPaginateProducts(
     }
     if (!term) return true
     return [item.name, item.fields.code].some((value) =>
-      value?.toLocaleLowerCase("vi").includes(term),
+      value?.toLocaleLowerCase("vi").includes(term)
     )
   })
   const total = filtered.length
@@ -403,7 +408,7 @@ export function filterAndPaginateProducts(
 
 export function getAdminOrderStatusLabel(
   status: string,
-  kind: "ticket" | "shop" | "catalog" = "catalog",
+  kind: "ticket" | "shop" | "catalog" = "catalog"
 ): string {
   if (kind === "shop" && status === "confirmed") return "Chờ giao"
   const labels: Record<string, string> = {
@@ -421,4 +426,3 @@ export function getAdminOrderStatusLabel(
   }
   return labels[status] ?? status
 }
-

@@ -1,8 +1,8 @@
 "use client"
 
-import React, { useEffect, useState } from "react"
 import type { MediaEntityType } from "@/lib/api/types"
 import { cn } from "@/lib/utils"
+import { useEffect, useState } from "react"
 import type { AdminBackendStore, ConnectedMediaAsset, MediaLibraryState } from "../admin-api"
 import { ErrorRetryBanner, PaginationBar } from "./admin-badges"
 
@@ -42,7 +42,11 @@ export function MediaPageView({
   ]
 
   const entityLabel = entityId
-    ? store.resolveTargetName(museumId, entityId, assets.find((asset) => asset.target === entityId)?.entityName)
+    ? store.resolveTargetName(
+        museumId,
+        entityId,
+        assets.find((asset) => asset.target === entityId)?.entityName
+      )
     : ""
 
   return (
@@ -64,9 +68,7 @@ export function MediaPageView({
                   onClick={() => onEntityTypeChange(tab.value)}
                   className={cn(
                     "cursor-pointer rounded-[3px] px-3 py-1.5 transition-colors",
-                    active
-                      ? "bg-[#184c40] text-white"
-                      : "text-[#53685f] hover:text-[#202d2a]",
+                    active ? "bg-[#184c40] text-white" : "text-[#53685f] hover:text-[#202d2a]"
                   )}
                 >
                   {tab.label}
@@ -90,12 +92,12 @@ export function MediaPageView({
           )}
         </div>
 
-        <p className="text-xs text-[#53685f]">Ảnh và video gắn với hiện vật hoặc sản phẩm của bảo tàng.</p>
+        <p className="text-xs text-[#53685f]">
+          Ảnh và video gắn với hiện vật hoặc sản phẩm của bảo tàng.
+        </p>
       </div>
 
-      {loadError && (
-        <ErrorRetryBanner message={loadError} onRetry={onRetry} retrying={isLoading} />
-      )}
+      {loadError && <ErrorRetryBanner message={loadError} onRetry={onRetry} retrying={isLoading} />}
 
       {isLoading && !assets.length && (
         <div
@@ -226,7 +228,10 @@ export function UploadMediaModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#162b25]/50 p-4"
     >
       <div className="max-h-full w-full max-w-[520px] overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
-        <h2 id="upload-media-title" className="mb-2 font-heading text-[1.85rem] font-normal leading-tight">
+        <h2
+          id="upload-media-title"
+          className="mb-2 font-heading text-[1.85rem] font-normal leading-tight"
+        >
           Thêm tệp
         </h2>
 
@@ -344,7 +349,10 @@ export function AssetDetailModal({
     >
       <div className="max-h-full w-full max-w-[520px] space-y-3 overflow-y-auto overscroll-contain rounded-[8px] border border-[#d6ddd3] bg-white p-4 sm:p-7">
         <div>
-          <h2 id="asset-detail-title" className="font-heading text-[1.6rem] font-normal leading-tight break-all">
+          <h2
+            id="asset-detail-title"
+            className="font-heading text-[1.6rem] font-normal leading-tight break-all"
+          >
             {asset.name}
           </h2>
           <p className="mt-1 text-xs text-[#53685f]">
@@ -356,8 +364,13 @@ export function AssetDetailModal({
         <div className="flex max-h-[45vh] items-center justify-center overflow-hidden rounded border border-[#d6ddd3] bg-[#edf2eb]">
           {asset.mime.startsWith("image/") ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={asset.url} alt={asset.name} className="max-h-[45vh] max-w-full object-contain" />
+            <img
+              src={asset.url}
+              alt={asset.name}
+              className="max-h-[45vh] max-w-full object-contain"
+            />
           ) : (
+            // biome-ignore lint/a11y/useMediaCaption: The media API does not store caption tracks for uploaded assets.
             <video src={asset.url} controls className="max-h-[45vh] max-w-full" />
           )}
         </div>

@@ -1,7 +1,8 @@
 "use client"
 
-import React, { useRef, useState, useCallback } from "react"
 import { cn } from "@/lib/utils"
+import type React from "react"
+import { useCallback, useRef, useState } from "react"
 
 interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode

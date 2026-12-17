@@ -8,11 +8,7 @@ async function getToken(): Promise<string | null> {
   return data.session?.access_token ?? null
 }
 
-async function request<T>(
-  path: string,
-  init: RequestInit = {},
-  auth = false
-): Promise<T> {
+async function request<T>(path: string, init: RequestInit = {}, auth = false): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(init.headers as Record<string, string>),
@@ -62,80 +58,115 @@ export const api = {
   museums: {
     list: (params?: PaginationParams) =>
       request<PaginatedResponse<import("./types").Museum>>(`/museums${paginationQuery(params)}`),
-    get: (slug: string) =>
-      request<ApiResponse<import("./types").MuseumDetail>>(`/museums/${slug}`),
+    get: (slug: string) => request<ApiResponse<import("./types").MuseumDetail>>(`/museums/${slug}`),
     artifacts: (museumId: string, params?: PaginationParams) =>
       request<PaginatedResponse<import("./types").Artifact>>(
-        `/museums/${museumId}/artifacts${paginationQuery(params)}`,
+        `/museums/${museumId}/artifacts${paginationQuery(params)}`
       ),
     products: (museumId: string, params?: PaginationParams) =>
       request<PaginatedResponse<import("./types").SouvenirProduct>>(
-        `/museums/${museumId}/products${paginationQuery(params)}`,
+        `/museums/${museumId}/products${paginationQuery(params)}`
       ),
     ticketTypes: (museumId: string) =>
       request<PaginatedResponse<import("./types").TicketType>>(`/museums/${museumId}/ticket-types`),
   },
 
   artifacts: {
-    get: (id: string) =>
-      request<ApiResponse<import("./types").Artifact>>(`/artifacts/${id}`),
+    get: (id: string) => request<ApiResponse<import("./types").Artifact>>(`/artifacts/${id}`),
   },
 
   products: {
-    get: (id: string) =>
-      request<ApiResponse<import("./types").SouvenirProduct>>(`/products/${id}`),
+    get: (id: string) => request<ApiResponse<import("./types").SouvenirProduct>>(`/products/${id}`),
   },
 
   media: (entityType: "artifact" | "souvenir", entityId: string) =>
     request<PaginatedResponse<import("./types").MediaAsset>>(
-      `/media?entity_type=${entityType}&entity_id=${entityId}`,
+      `/media?entity_type=${entityType}&entity_id=${entityId}`
     ),
 
   // ── Authenticated ──────────────────────────────────────────────────────────
 
   me: {
-    get: () =>
-      request<ApiResponse<import("./types").UserProfile>>("/me", {}, true),
+    get: () => request<ApiResponse<import("./types").UserProfile>>("/me", {}, true),
     update: (body: { display_name?: string; phone?: string }) =>
-      request<ApiResponse<import("./types").UserProfile>>("/me", {
-        method: "PATCH", body: JSON.stringify(body),
-      }, true),
+      request<ApiResponse<import("./types").UserProfile>>(
+        "/me",
+        {
+          method: "PATCH",
+          body: JSON.stringify(body),
+        },
+        true
+      ),
   },
 
   carts: {
-    list: () =>
-      request<ApiResponse<import("./types").Cart[]>>("/carts", {}, true),
+    list: () => request<ApiResponse<import("./types").Cart[]>>("/carts", {}, true),
     create: (museumId: string) =>
-      request<ApiResponse<import("./types").Cart>>("/carts", {
-        method: "POST", body: JSON.stringify({ museum_id: museumId }),
-      }, true),
+      request<ApiResponse<import("./types").Cart>>(
+        "/carts",
+        {
+          method: "POST",
+          body: JSON.stringify({ museum_id: museumId }),
+        },
+        true
+      ),
     abandon: (cartId: string) =>
-      request<ApiResponse<import("./types").Cart>>(`/carts/${cartId}`, {
-        method: "PATCH", body: JSON.stringify({ status: "abandoned" }),
-      }, true),
-    delete: (cartId: string) =>
-      request<void>(`/carts/${cartId}`, { method: "DELETE" }, true),
+      request<ApiResponse<import("./types").Cart>>(
+        `/carts/${cartId}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ status: "abandoned" }),
+        },
+        true
+      ),
+    delete: (cartId: string) => request<void>(`/carts/${cartId}`, { method: "DELETE" }, true),
     addItem: (cartId: string, productId: string, quantity: number) =>
-      request<ApiResponse<import("./types").CartItem>>(`/carts/${cartId}/items`, {
-        method: "POST", body: JSON.stringify({ product_id: productId, quantity }),
-      }, true),
+      request<ApiResponse<import("./types").CartItem>>(
+        `/carts/${cartId}/items`,
+        {
+          method: "POST",
+          body: JSON.stringify({ product_id: productId, quantity }),
+        },
+        true
+      ),
     updateItem: (cartId: string, itemId: string, quantity: number) =>
-      request<ApiResponse<import("./types").CartItem>>(`/carts/${cartId}/items/${itemId}`, {
-        method: "PATCH", body: JSON.stringify({ quantity }),
-      }, true),
+      request<ApiResponse<import("./types").CartItem>>(
+        `/carts/${cartId}/items/${itemId}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ quantity }),
+        },
+        true
+      ),
     removeItem: (cartId: string, itemId: string) =>
       request<void>(`/carts/${cartId}/items/${itemId}`, { method: "DELETE" }, true),
     checkout: (cartId: string, shipping: import("./types").CheckoutRequest) =>
-      request<ApiResponse<{
-        order: import("./types").ShopOrder
-        invoice: { invoice_number: string }
-      }>>(`/carts/${cartId}/checkout`, {
-        method: "POST", body: JSON.stringify(shipping),
-      }, true),
-    startVnpay: (cartId: string, shipping: import("./types").CheckoutRequest, expectedTotal: string) =>
-      request<ApiResponse<{ order_id: string; payment_url: string }>>(`/carts/${cartId}/vnpay-checkout`, {
-        method: "POST", body: JSON.stringify({ ...shipping, expected_total: expectedTotal }),
-      }, true),
+      request<
+        ApiResponse<{
+          order: import("./types").ShopOrder
+          invoice: { invoice_number: string }
+        }>
+      >(
+        `/carts/${cartId}/checkout`,
+        {
+          method: "POST",
+          body: JSON.stringify(shipping),
+        },
+        true
+      ),
+    startVnpay: (
+      cartId: string,
+      shipping: import("./types").CheckoutRequest,
+      expectedTotal: string
+    ) =>
+      request<ApiResponse<{ order_id: string; payment_url: string }>>(
+        `/carts/${cartId}/vnpay-checkout`,
+        {
+          method: "POST",
+          body: JSON.stringify({ ...shipping, expected_total: expectedTotal }),
+        },
+        true
+      ),
   },
 
   ticketOrders: {
@@ -143,19 +174,25 @@ export const api = {
       request<PaginatedResponse<import("./types").TicketOrder>>(
         `/ticket-orders${paginationQuery(params)}`,
         {},
-        true,
+        true
       ),
     get: (id: string) =>
       request<ApiResponse<import("./types").TicketOrder>>(`/ticket-orders/${id}`, {}, true),
     create: (body: import("./types").TicketOrderRequest) =>
-      request<ApiResponse<{
-        order: import("./types").TicketOrder & { entry_code: string }
-        invoice: { invoice_number: string }
-      }>>("/ticket-orders", {
-        method: "POST", body: JSON.stringify(body),
-      }, true),
-    cancel: (id: string) =>
-      request<void>(`/ticket-orders/${id}/cancel`, { method: "POST" }, true),
+      request<
+        ApiResponse<{
+          order: import("./types").TicketOrder & { entry_code: string }
+          invoice: { invoice_number: string }
+        }>
+      >(
+        "/ticket-orders",
+        {
+          method: "POST",
+          body: JSON.stringify(body),
+        },
+        true
+      ),
+    cancel: (id: string) => request<void>(`/ticket-orders/${id}/cancel`, { method: "POST" }, true),
   },
 
   shopOrders: {
@@ -165,15 +202,16 @@ export const api = {
       request<PaginatedResponse<import("./types").ShopOrder>>(
         `/shop-orders${paginationQuery(params)}`,
         {},
-        true,
+        true
       ),
     get: (id: string) =>
-      request<ApiResponse<{
-        order: import("./types").ShopOrder
-        items: import("./types").ShopOrderItem[]
-        invoice: import("./types").ShopInvoice | null
-      }>>(`/shop-orders/${id}`, {}, true),
-    cancel: (id: string) =>
-      request<void>(`/shop-orders/${id}/cancel`, { method: "POST" }, true),
+      request<
+        ApiResponse<{
+          order: import("./types").ShopOrder
+          items: import("./types").ShopOrderItem[]
+          invoice: import("./types").ShopInvoice | null
+        }>
+      >(`/shop-orders/${id}`, {}, true),
+    cancel: (id: string) => request<void>(`/shop-orders/${id}/cancel`, { method: "POST" }, true),
   },
 }

@@ -102,7 +102,9 @@ export function PfReviewsSection() {
         <section className="pf-rv-section">
           <div className="pf-rv-section__head">
             <h2 className="pf-rv-section__title">Hiện vật nổi bật</h2>
-            <Link className="pf-rv-section__more" href="/kham-pha">Xem cẩm nang bảo tàng →</Link>
+            <Link className="pf-rv-section__more" href="/kham-pha">
+              Xem cẩm nang bảo tàng →
+            </Link>
           </div>
 
           <div className="pf-rv-grid">
@@ -113,8 +115,15 @@ export function PfReviewsSection() {
                 <img src="/nhm/03.webp" alt="Bộ sưu tập Tiêu bản Lịch sử Tự nhiên" loading="lazy" />
               </Link>
               <div className="pf-rv-feature__meta">
-                <h3 className="pf-rv-feature__hed"><Link href="/tham-quan/lich-su-tu-nhien"><em>Bộ sưu tập Fossil &amp; Kim cương Hope</em></Link></h3>
-                <p className="pf-rv-feature__dek">Từ viên kim cương 45,52 carat màu xanh huyền thoại đến tiêu bản hóa thạch Đại Trung sinh — khám phá không gian 3D ngay hôm nay.</p>
+                <h3 className="pf-rv-feature__hed">
+                  <Link href="/tham-quan/lich-su-tu-nhien">
+                    <em>Bộ sưu tập Fossil &amp; Kim cương Hope</em>
+                  </Link>
+                </h3>
+                <p className="pf-rv-feature__dek">
+                  Từ viên kim cương 45,52 carat màu xanh huyền thoại đến tiêu bản hóa thạch Đại
+                  Trung sinh — khám phá không gian 3D ngay hôm nay.
+                </p>
                 <p className="pf-rv-meta">Lịch sử Tự nhiên · Bộ sưu tập 3D</p>
               </div>
             </article>
@@ -158,7 +167,11 @@ export function PfReviewsSection() {
                 <article key={item.title} className="pf-rv-row">
                   <div>
                     <p className="pf-rv-rubric">{item.rubric}</p>
-                    <h3 className="pf-rv-row__hed"><Link href={item.href}><em>{item.title}</em></Link></h3>
+                    <h3 className="pf-rv-row__hed">
+                      <Link href={item.href}>
+                        <em>{item.title}</em>
+                      </Link>
+                    </h3>
                     <p className="pf-rv-row__artist">{item.artist}</p>
                     <p className="pf-rv-row__dek">{item.dek}</p>
                   </div>
@@ -172,7 +185,9 @@ export function PfReviewsSection() {
           </div>
 
           <div className="pf-rv-see-more">
-            <Link className="pf-rv-btn-dark" href="/kham-pha">Khám phá cụm bảo tàng</Link>
+            <Link className="pf-rv-btn-dark" href="/kham-pha">
+              Khám phá cụm bảo tàng
+            </Link>
           </div>
         </section>
       </div>

@@ -1,10 +1,5 @@
 "use client"
 
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { ArrowRight, AtSign, Eye, EyeOff, Lock, UserRound } from "lucide-react"
 import { AuthShowcase } from "@/components/auth/auth-showcase"
 import {
   buildAuthHref,
@@ -13,6 +8,11 @@ import {
   translateAuthError,
 } from "@/lib/auth-errors"
 import { createClient } from "@/lib/supabase/client"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { ArrowRight, AtSign, Eye, EyeOff, Lock, UserRound } from "lucide-react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { type FormEvent, type KeyboardEvent, useEffect, useState } from "react"
 import "./auth-editorial.css"
 
 type Mode = "login" | "register"
@@ -182,7 +182,6 @@ export function AuthScene({ mode }: { mode: Mode }) {
 
   return (
     <section className="sota-auth-shell gallery-page" aria-label={copy.title}>
-
       <div className="sota-auth-panel">
         <div className="sota-auth-inner">
           <div className="sota-auth-header">
@@ -316,9 +315,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
                         className="h-1 transition-colors"
                         style={{
                           backgroundColor:
-                            idx < strength.score
-                              ? STRENGTH_COLORS[strength.score]
-                              : "#e5e5e5",
+                            idx < strength.score ? STRENGTH_COLORS[strength.score] : "#e5e5e5",
                         }}
                       />
                     ))}
@@ -377,7 +374,11 @@ export function AuthScene({ mode }: { mode: Mode }) {
               )}
             </AnimatePresence>
 
-            <button type="submit" disabled={loading} className="gallery-action sota-auth-btn-primary mt-1">
+            <button
+              type="submit"
+              disabled={loading}
+              className="gallery-action sota-auth-btn-primary mt-1"
+            >
               <span>{loading ? "Đang xử lý…" : copy.cta}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </button>

@@ -1,14 +1,12 @@
 "use client"
-
-import React from "react"
 import { formatVND } from "@/lib/mock-data"
 import { cn } from "@/lib/utils"
 import type { OverviewScreenState } from "../admin-api"
 import {
+  type OverviewPeriodMode,
   buildOverviewChartSeries,
   formatShortDateVi,
   formatVietnamTimeHHmm,
-  type OverviewPeriodMode,
 } from "../admin-utils"
 import { ErrorRetryBanner } from "./admin-badges"
 import { VerticalBarChart } from "./admin-charts"
@@ -54,9 +52,7 @@ export function OverviewPage({
               onClick={() => onModeChange("day")}
               className={cn(
                 "cursor-pointer rounded-[3px] px-3 py-1.5 transition-colors",
-                mode === "day"
-                  ? "bg-[#184c40] text-white"
-                  : "text-[#53685f] hover:text-[#202d2a]",
+                mode === "day" ? "bg-[#184c40] text-white" : "text-[#53685f] hover:text-[#202d2a]"
               )}
             >
               Theo ngày
@@ -67,9 +63,7 @@ export function OverviewPage({
               onClick={() => onModeChange("month")}
               className={cn(
                 "cursor-pointer rounded-[3px] px-3 py-1.5 transition-colors",
-                mode === "month"
-                  ? "bg-[#184c40] text-white"
-                  : "text-[#53685f] hover:text-[#202d2a]",
+                mode === "month" ? "bg-[#184c40] text-white" : "text-[#53685f] hover:text-[#202d2a]"
               )}
             >
               Theo tháng
@@ -143,9 +137,7 @@ export function OverviewPage({
               className="group cursor-pointer rounded-[6px] border border-[#d6ddd3] bg-white p-4 text-left transition-colors hover:border-[#184c40] hover:bg-[#f9fbf8] sm:p-5"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#53685f]">
-                  Đơn lưu niệm chờ giao
-                </span>
+                <span className="text-xs font-semibold text-[#53685f]">Đơn lưu niệm chờ giao</span>
                 <span className="rounded-full bg-[#dbeafe] px-2 py-0.5 text-[11px] font-semibold text-[#1e40af]">
                   Hiện tại
                 </span>

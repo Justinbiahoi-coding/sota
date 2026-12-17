@@ -1,9 +1,18 @@
 "use client"
 
-import Image from "next/image"
-import { ArrowRight, CalendarDays, CalendarPlus, Check, Copy, MapPin, Printer, Ticket } from "lucide-react"
 import { EntryQr } from "@/components/site/entry-qr"
 import type { PassMuseum } from "@/lib/booking-utils"
+import {
+  ArrowRight,
+  CalendarDays,
+  CalendarPlus,
+  Check,
+  Copy,
+  MapPin,
+  Printer,
+  Ticket,
+} from "lucide-react"
+import Image from "next/image"
 
 export type { PassMuseum }
 
@@ -156,9 +165,7 @@ export function TicketPassPreview({
           {confirmed && receipt ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="sota-pass-stamp">
-                  BẢN THỬ NGHIỆM
-                </span>
+                <span className="sota-pass-stamp">BẢN THỬ NGHIỆM</span>
                 {receipt.invoice && (
                   <span className="font-mono text-[11px] font-semibold text-stone-600">
                     {receipt.invoice}
@@ -196,7 +203,11 @@ export function TicketPassPreview({
               </div>
 
               <div className="sota-bk-no-print grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <button type="button" onClick={onPrint} className="gallery-action gallery-action-muted sota-bk-btn-secondary w-full">
+                <button
+                  type="button"
+                  onClick={onPrint}
+                  className="gallery-action gallery-action-muted sota-bk-btn-secondary w-full"
+                >
                   <Printer className="size-4" aria-hidden="true" />
                   In vé / PDF
                 </button>

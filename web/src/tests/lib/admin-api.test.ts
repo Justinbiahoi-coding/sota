@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { AdminApiError, AdminBackendStore } from "@/app/admin/admin-api"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const getSessionMock = vi.fn()
 const refreshSessionMock = vi.fn()
@@ -77,7 +77,7 @@ describe("AdminBackendStore Page 0 initialization and access separation", () => 
               roles: ["super_admin"],
               managed_museums: [],
             },
-          }),
+          })
         )
       }
       if (url.includes("/api/v1/admin/museums?")) {
@@ -85,7 +85,7 @@ describe("AdminBackendStore Page 0 initialization and access separation", () => 
           jsonResponse({
             data: [museumA, museumB],
             pagination: { limit: 100, offset: 0, total: 2 },
-          }),
+          })
         )
       }
       throw new Error(`Unexpected fetch: ${url}`)
@@ -117,7 +117,7 @@ describe("AdminBackendStore Page 0 initialization and access separation", () => 
               roles: ["admin_user"],
               managed_museums: [{ museum_id: "m-1", status: "active" }],
             },
-          }),
+          })
         )
       }
       if (url.includes("/api/v1/admin/museums?")) {
@@ -125,7 +125,7 @@ describe("AdminBackendStore Page 0 initialization and access separation", () => 
           jsonResponse({
             data: [museumA, museumB],
             pagination: { limit: 100, offset: 0, total: 2 },
-          }),
+          })
         )
       }
       throw new Error(`Unexpected fetch: ${url}`)
@@ -152,7 +152,7 @@ describe("AdminBackendStore Page 0 initialization and access separation", () => 
               roles: ["admin_user"],
               managed_museums: [{ museum_id: "m-1", status: "active" }],
             },
-          }),
+          })
         )
       }
       return Promise.reject(new Error("Network error"))
@@ -178,7 +178,7 @@ describe("AdminBackendStore Page 0 initialization and access separation", () => 
           roles: ["normal_user"],
           managed_museums: [],
         },
-      }),
+      })
     )
     vi.stubGlobal("fetch", fetchMock)
 
@@ -210,13 +210,22 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
       if (url.endsWith("/api/v1/me")) {
         return Promise.resolve(
           jsonResponse({
-            data: { id: "u-1", display_name: "Super", phone: null, roles: ["super_admin"], managed_museums: [] },
-          }),
+            data: {
+              id: "u-1",
+              display_name: "Super",
+              phone: null,
+              roles: ["super_admin"],
+              managed_museums: [],
+            },
+          })
         )
       }
       if (url.includes("/api/v1/admin/museums?")) {
         return Promise.resolve(
-          jsonResponse({ data: [museumA, museumB], pagination: { limit: 100, offset: 0, total: 2 } }),
+          jsonResponse({
+            data: [museumA, museumB],
+            pagination: { limit: 100, offset: 0, total: 2 },
+          })
         )
       }
       if (url.includes("/museums/m-1/stats")) {
@@ -229,7 +238,7 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
               summary: { tickets_sold: 42, ticket_revenue: "2520000.00", pending_shop_orders: 5 },
               daily: [{ date: "2026-12-16", tickets_sold: 42, ticket_revenue: "2520000.00" }],
             },
-          }),
+          })
         )
       }
       throw new Error(`Unexpected URL ${url}`)
@@ -249,7 +258,7 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
           summary: { tickets_sold: 999, ticket_revenue: "9990000.00", pending_shop_orders: 99 },
           daily: [],
         },
-      }),
+      })
     )
 
     await Promise.all([reqA, reqB])
@@ -285,17 +294,17 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
               roles: ["admin_user"],
               managed_museums: [{ museum_id: "m-1", status: "active" }],
             },
-          }),
+          })
         )
       }
       if (url.includes("/api/v1/admin/museums?")) {
         return Promise.resolve(
-          jsonResponse({ data: [museumA], pagination: { limit: 100, offset: 0, total: 1 } }),
+          jsonResponse({ data: [museumA], pagination: { limit: 100, offset: 0, total: 1 } })
         )
       }
       if (url.includes("/admin/museums/m-1/ticket-types")) {
         return Promise.resolve(
-          jsonResponse({ data: [ticketRow], pagination: { limit: 100, offset: 0, total: 1 } }),
+          jsonResponse({ data: [ticketRow], pagination: { limit: 100, offset: 0, total: 1 } })
         )
       }
       if (url.endsWith("/api/v1/admin/ticket-types/tt-1")) {
@@ -307,7 +316,7 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
               ...ticketRow,
               ...body,
             },
-          }),
+          })
         )
       }
       throw new Error(`Unexpected URL ${url}`)
@@ -342,12 +351,12 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
               roles: ["admin_user"],
               managed_museums: [{ museum_id: "m-1", status: "active" }],
             },
-          }),
+          })
         )
       }
       if (url.includes("/api/v1/admin/museums?")) {
         return Promise.resolve(
-          jsonResponse({ data: [museumA], pagination: { limit: 100, offset: 0, total: 1 } }),
+          jsonResponse({ data: [museumA], pagination: { limit: 100, offset: 0, total: 1 } })
         )
       }
       if (url.includes("/admin/museums/m-1/ticket-orders?")) {
@@ -371,7 +380,7 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
               },
             ],
             pagination: { limit: 20, offset: 0, total: 1 },
-          }),
+          })
         )
       }
       if (url.endsWith("/api/v1/admin/ticket-orders/redeem")) {
@@ -380,8 +389,8 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
           return Promise.resolve(
             jsonResponse(
               { error: { code: "not_museum_admin", message: "Not admin of ticket's museum" } },
-              403,
-            ),
+              403
+            )
           )
         }
         return Promise.resolve(
@@ -392,13 +401,18 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
               status: "used",
               used_at: "2026-12-16T03:30:00.000Z",
             },
-          }),
+          })
         )
       }
       throw new Error(`Unexpected URL ${url}`)
     })
 
-    await store.loadTicketOrders("m-1", { visitDate: "2026-12-16", status: "", limit: 20, offset: 0 })
+    await store.loadTicketOrders("m-1", {
+      visitDate: "2026-12-16",
+      status: "",
+      limit: 20,
+      offset: 0,
+    })
 
     // Entering a ticket code from another museum throws 403 but preserves current museum session!
     await expect(store.redeem("m-1", "OTHER-MUSEUM")).rejects.toBeInstanceOf(AdminApiError)
@@ -420,13 +434,19 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
       if (url.endsWith("/api/v1/me")) {
         return Promise.resolve(
           jsonResponse({
-            data: { id: "u-1", display_name: "Admin", phone: null, roles: ["super_admin"], managed_museums: [] },
-          }),
+            data: {
+              id: "u-1",
+              display_name: "Admin",
+              phone: null,
+              roles: ["super_admin"],
+              managed_museums: [],
+            },
+          })
         )
       }
       if (url.includes("/api/v1/admin/museums?")) {
         return Promise.resolve(
-          jsonResponse({ data: [museumA], pagination: { limit: 100, offset: 0, total: 1 } }),
+          jsonResponse({ data: [museumA], pagination: { limit: 100, offset: 0, total: 1 } })
         )
       }
       if (url.includes("/api/v1/admin/media?")) {
@@ -450,13 +470,18 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
               },
             ],
             pagination: { limit: 24, offset: 0, total: 1 },
-          }),
+          })
         )
       }
       throw new Error(`Unexpected URL ${url}`)
     })
 
-    await store.loadMedia("m-1", { entityType: "artifact", entityId: "art-9", limit: 24, offset: 0 })
+    await store.loadMedia("m-1", {
+      entityType: "artifact",
+      entityId: "art-9",
+      limit: 24,
+      offset: 0,
+    })
 
     const mediaCall = requestedUrls.find((u) => u.includes("/api/v1/admin/media?"))
     expect(mediaCall).toContain("museum_id=m-1")
@@ -473,13 +498,19 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
       if (url.endsWith("/api/v1/me")) {
         return Promise.resolve(
           jsonResponse({
-            data: { id: "u-1", display_name: "Admin", phone: null, roles: ["super_admin"], managed_museums: [] },
-          }),
+            data: {
+              id: "u-1",
+              display_name: "Admin",
+              phone: null,
+              roles: ["super_admin"],
+              managed_museums: [],
+            },
+          })
         )
       }
       if (url.includes("/api/v1/admin/museums?")) {
         return Promise.resolve(
-          jsonResponse({ data: [museumA], pagination: { limit: 100, offset: 0, total: 1 } }),
+          jsonResponse({ data: [museumA], pagination: { limit: 100, offset: 0, total: 1 } })
         )
       }
       if (url.includes("/stats/report?")) {
@@ -511,7 +542,7 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
                   line_total: "60000",
                 })),
               },
-            }),
+            })
           )
         }
         return Promise.resolve(
@@ -549,7 +580,7 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
                 })),
               ],
             },
-          }),
+          })
         )
       }
       throw new Error(`Unexpected URL ${url}`)
@@ -562,4 +593,3 @@ describe("AdminBackendStore museum switch races, auth denial, and domain mutatio
     ])
   })
 })
-

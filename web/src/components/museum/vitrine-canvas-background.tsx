@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useRef } from "react"
+import { useEffect, useRef } from "react"
 
 interface DustMote {
   x: number
@@ -46,9 +46,9 @@ export function VitrineCanvasBackground() {
 
     // Bảng màu vàng hoàng kim & hổ phách cung đình
     const goldPalette = [
-      "255, 215, 0",   // Imperial gold (#ffd700)
-      "245, 158, 11",  // Warm amber (#f59e0b)
-      "212, 175, 55",  // Classical gold (#d4af37)
+      "255, 215, 0", // Imperial gold (#ffd700)
+      "245, 158, 11", // Warm amber (#f59e0b)
+      "212, 175, 55", // Classical gold (#d4af37)
       "251, 227, 150", // Champagne luster (#fbe396)
     ]
 

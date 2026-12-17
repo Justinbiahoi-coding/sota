@@ -1,8 +1,8 @@
 import * as THREE from "three"
 import { OrbitControls } from "three/addons/controls/OrbitControls.js"
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js"
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js"
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js"
 import type { AirExhibit } from "./exhibits"
 
 function disposeModel(object: THREE.Object3D) {
@@ -14,7 +14,8 @@ function disposeModel(object: THREE.Object3D) {
     geometries.add(part.geometry)
     for (const material of Array.isArray(part.material) ? part.material : [part.material]) {
       materials.add(material)
-      for (const value of Object.values(material)) if (value instanceof THREE.Texture) textures.add(value)
+      for (const value of Object.values(material))
+        if (value instanceof THREE.Texture) textures.add(value)
     }
   })
   geometries.forEach((item) => item.dispose())
@@ -25,29 +26,37 @@ function disposeModel(object: THREE.Object3D) {
   })
 }
 
-export function createAirStage(host: HTMLDivElement, onContextLost: () => void, mode: "gallery" | "hero" = "gallery") {
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" })
+export function createAirStage(
+  host: HTMLDivElement,
+  onContextLost: () => void,
+  mode: "gallery" | "hero" = "gallery"
+) {
+  const renderer = new THREE.WebGLRenderer({
+    alpha: true,
+    antialias: true,
+    powerPreference: "low-power",
+  })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = mode === "hero" ? .9 : 1
+  renderer.toneMappingExposure = mode === "hero" ? 0.9 : 1
   host.appendChild(renderer.domElement)
 
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 100)
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.enablePan = false
-  controls.rotateSpeed = .64
-  controls.autoRotateSpeed = mode === "hero" ? 1.15 : .8
+  controls.rotateSpeed = 0.64
+  controls.autoRotateSpeed = mode === "hero" ? 1.15 : 0.8
   controls.enabled = mode === "gallery"
   controls.autoRotate = false
 
   const pmrem = new THREE.PMREMGenerator(renderer)
   const room = new RoomEnvironment()
-  const environment = pmrem.fromScene(room, .08)
+  const environment = pmrem.fromScene(room, 0.08)
   room.dispose()
   pmrem.dispose()
   scene.environment = environment.texture
-  scene.environmentIntensity = mode === "hero" ? .63 : .87
+  scene.environmentIntensity = mode === "hero" ? 0.63 : 0.87
   const keyLight = new THREE.DirectionalLight(0xffe0b9, 1.9)
   keyLight.position.set(3, 7, 5)
   const fillLight = new THREE.DirectionalLight(0xa1c7ff, 1.5)
@@ -58,7 +67,7 @@ export function createAirStage(host: HTMLDivElement, onContextLost: () => void, 
   const loader = new GLTFLoader().setDRACOLoader(draco)
   let model: THREE.Group | undefined
   let radius = 1
-  let direction = new THREE.Vector3(1, .6, 1.4).normalize()
+  let direction = new THREE.Vector3(1, 0.6, 1.4).normalize()
   let disposed = false
   let visible = false
   let frame = 0
@@ -72,7 +81,7 @@ export function createAirStage(host: HTMLDivElement, onContextLost: () => void, 
   function framedDistance() {
     const halfAngle = THREE.MathUtils.degToRad(camera.fov / 2)
     const halfWidth = Math.atan(Math.tan(halfAngle) * camera.aspect)
-    return radius / Math.sin(Math.min(halfAngle, halfWidth)) * (mode === "hero" ? .81 : 1.02)
+    return (radius / Math.sin(Math.min(halfAngle, halfWidth))) * (mode === "hero" ? 0.81 : 1.02)
   }
 
   function fitView() {
@@ -100,12 +109,12 @@ export function createAirStage(host: HTMLDivElement, onContextLost: () => void, 
   }
 
   function animate(time: number) {
-    const delta = lastTime ? Math.min((time - lastTime) / 1000, .05) : 0
+    const delta = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0
     lastTime = time
     if (mode === "hero" && model) {
       elapsed += delta
-      model.position.y = Math.sin(elapsed * .68) * .08
-      model.rotation.z = Math.sin(elapsed * .39) * .06
+      model.position.y = Math.sin(elapsed * 0.68) * 0.08
+      model.rotation.z = Math.sin(elapsed * 0.39) * 0.06
       render()
     }
     controls.update(delta)
@@ -145,13 +154,15 @@ export function createAirStage(host: HTMLDivElement, onContextLost: () => void, 
 
   return {
     async load(exhibit: AirExhibit, signal: AbortSignal) {
-      const pending = await Promise.allSettled(exhibit.files.map(async (file) => {
-        const res = await fetch("/air-space/" + file, { signal })
-        if (!res.ok) throw new Error("Model download failed")
-        const buffer = await res.arrayBuffer()
-        if (signal.aborted || disposed) throw new DOMException("Aborted", "AbortError")
-        return (await loader.parseAsync(buffer, "/air-space/")).scene
-      }))
+      const pending = await Promise.allSettled(
+        exhibit.files.map(async (file) => {
+          const res = await fetch("/air-space/" + file, { signal })
+          if (!res.ok) throw new Error("Model download failed")
+          const buffer = await res.arrayBuffer()
+          if (signal.aborted || disposed) throw new DOMException("Aborted", "AbortError")
+          return (await loader.parseAsync(buffer, "/air-space/")).scene
+        })
+      )
       const next = new THREE.Group()
       for (const item of pending) if (item.status === "fulfilled") next.add(item.value)
       if (signal.aborted || disposed || pending.some((item) => item.status === "rejected")) {
@@ -171,10 +182,14 @@ export function createAirStage(host: HTMLDivElement, onContextLost: () => void, 
         else if (size.z > size.y) centered.rotation.x = Math.PI / 2
       }
       const sphere = bounds.getBoundingSphere(new THREE.Sphere())
-      radius = Math.max(sphere.radius, .001)
+      radius = Math.max(sphere.radius, 0.001)
       centered.scale.setScalar(1 / radius)
       radius = 1
-      direction = (mode === "hero" ? new THREE.Vector3(1.45, .33, 1.05) : new THREE.Vector3(...exhibit.viewingAngle)).normalize()
+      direction = (
+        mode === "hero"
+          ? new THREE.Vector3(1.45, 0.33, 1.05)
+          : new THREE.Vector3(...exhibit.viewingAngle)
+      ).normalize()
       model = centered
       scene.add(model)
       fitView()
@@ -183,12 +198,16 @@ export function createAirStage(host: HTMLDivElement, onContextLost: () => void, 
     orbit(turn: number, tilt = 0) {
       const spherical = new THREE.Spherical().setFromVector3(camera.position)
       spherical.theta += turn
-      spherical.phi = THREE.MathUtils.clamp(spherical.phi + tilt, .08, Math.PI - .08)
+      spherical.phi = THREE.MathUtils.clamp(spherical.phi + tilt, 0.08, Math.PI - 0.08)
       camera.position.setFromSpherical(spherical)
       controls.update()
     },
     zoom(factor: number) {
-      const distance = THREE.MathUtils.clamp(camera.position.length() * factor, controls.minDistance, controls.maxDistance)
+      const distance = THREE.MathUtils.clamp(
+        camera.position.length() * factor,
+        controls.minDistance,
+        controls.maxDistance
+      )
       camera.position.setLength(distance)
       controls.update()
     },

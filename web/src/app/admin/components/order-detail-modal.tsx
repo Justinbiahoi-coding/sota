@@ -1,7 +1,7 @@
 "use client"
 
-import React, { useState } from "react"
 import { formatVND } from "@/lib/mock-data"
+import { useState } from "react"
 import type { AdminBackendStore, ConnectedOrder } from "../admin-api"
 import {
   formatShortDateVi,
@@ -32,13 +32,12 @@ export function OrderDetailModal({
   const [modalError, setModalError] = useState("")
 
   const todayVn = getVietnamDateKey(0)
-  const canCancel =
-    order.status === "confirmed" && (order.kind === "shop" || order.visit > todayVn)
+  const canCancel = order.status === "confirmed" && (order.kind === "shop" || order.visit > todayVn)
   const nextShopStatus =
     order.kind === "shop" && order.paid
-      ? (({ confirmed: "shipped", shipped: "completed" } as Record<string, "shipped" | "completed">)[
-          order.status
-        ] ?? "")
+      ? ((
+          { confirmed: "shipped", shipped: "completed" } as Record<string, "shipped" | "completed">
+        )[order.status] ?? "")
       : ""
 
   const orderCodeDisplay = order.invoiceNumber ? `${order.id} (${order.invoiceNumber})` : order.id
@@ -49,7 +48,9 @@ export function OrderDetailModal({
     setModalError("")
     try {
       const confirmedStatus = await store.advance(museumId, order.id, order.kind, targetStatus)
-      onUpdated(`Đã cập nhật trạng thái đơn sang ${getAdminOrderStatusLabel(confirmedStatus, order.kind)}.`)
+      onUpdated(
+        `Đã cập nhật trạng thái đơn sang ${getAdminOrderStatusLabel(confirmedStatus, order.kind)}.`
+      )
     } catch (err) {
       setModalError(translateAdminError(err, "order"))
       setConfirmCancel(false)
@@ -77,7 +78,10 @@ export function OrderDetailModal({
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[#53685f]">
               {order.kind === "ticket" ? "Chi tiết đơn vé" : "Chi tiết đơn lưu niệm"}
             </p>
-            <h2 id="order-detail-title" className="font-mono text-base font-bold text-[#202d2a] break-all">
+            <h2
+              id="order-detail-title"
+              className="font-mono text-base font-bold text-[#202d2a] break-all"
+            >
               {order.id}
             </h2>
           </div>
@@ -87,8 +91,8 @@ export function OrderDetailModal({
         <div className="space-y-2 rounded border border-[#e5ebe3] bg-[#fcfbf9] p-3.5 text-sm text-[#202d2a]">
           {order.lines.length > 0 ? (
             <div className="space-y-1 border-b border-[#e5ebe3] pb-2">
-              {order.lines.map((line, index) => (
-                <div key={index} className="flex items-baseline justify-between gap-2 text-xs">
+              {order.lines.map((line) => (
+                <div key={line.id} className="flex items-baseline justify-between gap-2 text-xs">
                   <span>
                     {line.name} × {line.quantity} ({formatVND(Number(line.price))})
                   </span>
@@ -108,12 +112,16 @@ export function OrderDetailModal({
                 </p>
               )}
               <p>
-                Ngày tham quan: <strong className="text-[#202d2a]">{formatShortDateVi(order.visit)}</strong> · Khung giờ:{" "}
-                <strong className="text-[#202d2a]">{order.slot}</strong>
+                Ngày tham quan:{" "}
+                <strong className="text-[#202d2a]">{formatShortDateVi(order.visit)}</strong> · Khung
+                giờ: <strong className="text-[#202d2a]">{order.slot}</strong>
               </p>
               {order.createdAt && (
                 <p>
-                  Thời điểm đặt vé: <strong className="text-[#202d2a]">{formatVietnamDateTime(order.createdAt)}</strong>
+                  Thời điểm đặt vé:{" "}
+                  <strong className="text-[#202d2a]">
+                    {formatVietnamDateTime(order.createdAt)}
+                  </strong>
                 </p>
               )}
               {order.usedAt && (
@@ -131,9 +139,7 @@ export function OrderDetailModal({
                   {order.shipping}
                 </p>
               )}
-              {order.createdAt && (
-                <p>Thời điểm đặt: {formatVietnamDateTime(order.createdAt)}</p>
-              )}
+              {order.createdAt && <p>Thời điểm đặt: {formatVietnamDateTime(order.createdAt)}</p>}
             </div>
           )}
 
@@ -148,7 +154,10 @@ export function OrderDetailModal({
         </div>
 
         {modalError && (
-          <div role="alert" className="rounded border border-[#fecaca] bg-[#fef2f2] p-3 text-xs font-semibold text-[#991b1b]">
+          <div
+            role="alert"
+            className="rounded border border-[#fecaca] bg-[#fef2f2] p-3 text-xs font-semibold text-[#991b1b]"
+          >
             {modalError}
           </div>
         )}
@@ -225,4 +234,3 @@ export function OrderDetailModal({
     </div>
   )
 }
-

@@ -1,6 +1,12 @@
-import { expect, it } from "vitest"
 import { products } from "@/lib/mock-data"
-import { inferShopCategory, normalizeShopText, shopMuseumName, shopMuseumSlug, shopSearchText } from "@/lib/shop-discovery"
+import {
+  inferShopCategory,
+  normalizeShopText,
+  shopMuseumName,
+  shopMuseumSlug,
+  shopSearchText,
+} from "@/lib/shop-discovery"
+import { expect, it } from "vitest"
 
 it("folds Vietnamese accents and common punctuation", () => {
   expect(normalizeShopText("  ĐIÊU khắc & Mỹ-thuật  ")).toBe("dieu khac va my thuat")
@@ -19,11 +25,18 @@ it("indexes both catalogue and API museum names, descriptions and category label
   expect(shopMuseumSlug("national-museum-of-asian-art")).toBe("nghe-thuat-chau-a")
   expect(shopMuseumSlug("future-museum")).toBe("future-museum")
   expect(shopMuseumName("national-museum-of-asian-art")).toBe("Bảo tàng Nghệ thuật châu Á")
-  const item = { ...products[0], category: "Postcard" as const, description: "Phiên bản đặc biệt", museumSlug: "national-museum-of-asian-art" }
+  const item = {
+    ...products[0],
+    category: "Postcard" as const,
+    description: "Phiên bản đặc biệt",
+    museumSlug: "national-museum-of-asian-art",
+  }
   const known = shopSearchText(item)
   expect(known).toContain("ban dac biet")
   expect(known).toContain("buu thiep")
   expect(known).toContain("bao tang nghe thuat chau a")
   expect(known).toContain("national museum of asian art")
-  expect(shopSearchText({ ...item, museumSlug: "future-museum" }, "Bảo tàng Mới")).toContain("bao tang moi")
+  expect(shopSearchText({ ...item, museumSlug: "future-museum" }, "Bảo tàng Mới")).toContain(
+    "bao tang moi"
+  )
 })

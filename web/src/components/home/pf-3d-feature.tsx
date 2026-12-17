@@ -240,12 +240,13 @@ export function Pf3dFeature() {
         <div>
           <p className="pf-3d-label">Tính năng mới · Virtual Tour</p>
           <h2 className="pf-3d-title">
-            Tham quan bảo tàng<br />
+            Tham quan bảo tàng
+            <br />
             <em>ngay trên trình duyệt</em>
           </h2>
           <p className="pf-3d-desc">
-            Sota Virtual Tour đưa bạn vào không gian triển lãm thực thụ — xoay 360°,
-            phóng to hiện vật, nghe thuyết minh — không cần bay đến Washington D.C.
+            Sota Virtual Tour đưa bạn vào không gian triển lãm thực thụ — xoay 360°, phóng to hiện
+            vật, nghe thuyết minh — không cần bay đến Washington D.C.
           </p>
 
           <ul className="pf-3d-features">
@@ -278,12 +279,20 @@ export function Pf3dFeature() {
 
           <div className="pf-3d-actions">
             <Link href="/tham-quan/lich-su-tu-nhien" className="pf-3d-btn">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
                 <path d="M8 5.14v14l11-7-11-7z" />
               </svg>
               Bắt đầu tham quan 3D
             </Link>
-            <Link href="/kham-pha" className="pf-3d-link">Xem tất cả bảo tàng →</Link>
+            <Link href="/kham-pha" className="pf-3d-link">
+              Xem tất cả bảo tàng →
+            </Link>
           </div>
         </div>
       </div>

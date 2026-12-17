@@ -1,6 +1,6 @@
 import type { Museum as ApiMuseum } from "@/lib/api/types"
 import { formatPrice, museums } from "@/lib/mock-data"
-import { museumPhotographs, WASHINGTON_TIME_ZONE, type MuseumVisit } from "@/lib/museum-visit"
+import { type MuseumVisit, WASHINGTON_TIME_ZONE, museumPhotographs } from "@/lib/museum-visit"
 
 export type PassMuseum = {
   id?: string
@@ -157,6 +157,9 @@ export function buildVisitIcsContent({
 }
 
 function escapeCalendarText(value: string) {
-  return value.replaceAll("\\", "\\\\").replace(/\r?\n|\r/g, "\\n").replaceAll(";", "\\;").replaceAll(",", "\\,")
+  return value
+    .replaceAll("\\", "\\\\")
+    .replace(/\r?\n|\r/g, "\\n")
+    .replaceAll(";", "\\;")
+    .replaceAll(",", "\\,")
 }
-
