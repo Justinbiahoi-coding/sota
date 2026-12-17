@@ -7,10 +7,21 @@
       "recommended": true,
       "correctness": {
         "noUnusedVariables": "warn",
-        "noUnusedImports": "warn"
+        "noUnusedImports": "warn",
+        "useExhaustiveDependencies": "warn"
       },
       "security": {
         "noDangerouslySetInnerHtml": "error"
+      },
+      "style": {
+        "noNonNullAssertion": "warn",
+        "useTemplate": "warn"
+      },
+      "a11y": {
+        "useButtonType": "warn",
+        "useKeyWithClickEvents": "warn",
+        "noInteractiveElementToNoninteractiveRole": "warn",
+        "useSemanticElements": "warn"
       }
     }
   },
@@ -28,13 +39,6 @@
     }
   },
   "files": {
-    "ignore": [
-      "node_modules",
-      ".next",
-      "out",
-      "public",
-      "*.config.ts",
-      "*.config.mjs"
-    ]
+    "ignore": ["node_modules", ".next", "out", "public", "coverage", "*.config.ts", "*.config.mjs"]
   }
 }
