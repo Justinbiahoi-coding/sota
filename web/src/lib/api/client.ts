@@ -8,7 +8,7 @@ async function getToken(): Promise<string | null> {
   return data.session?.access_token ?? null
 }
 
-async function request<T>(path: string, init: RequestInit = {}, auth = false): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}, auth = false): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(init.headers as Record<string, string>),

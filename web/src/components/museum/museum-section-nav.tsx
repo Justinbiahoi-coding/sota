@@ -11,6 +11,7 @@ const sections = [
   { id: "cam-nang", label: "Cẩm nang" },
   { id: "truoc-gio-di", label: "Chọn giờ đi" },
   { id: "qua-luu-niem", label: "Quà lưu niệm" },
+  { id: "so-luu-but", label: "Sổ lưu bút" },
 ]
 
 /** A bar that follows you down a museum page: where you are, how far you have read, and the ticket link. */

@@ -7,6 +7,7 @@ import { ACCOUNT_LINK, CART_LINK, NAV, VISIT_LINK } from "./nav"
 const VISIT = [
   NAV[0],
   { href: "/tham-quan", label: "Sảnh 3D" },
+  NAV[2],
   VISIT_LINK,
   { href: "/bao-tang/lich-su-tu-nhien", label: "Lịch sử Tự nhiên" },
   { href: "/bao-tang/hang-khong-vu-tru", label: "Hàng không và Vũ trụ" },

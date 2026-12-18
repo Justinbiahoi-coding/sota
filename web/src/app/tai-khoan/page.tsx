@@ -5,13 +5,22 @@ import { api } from "@/lib/api/client"
 import { translateAuthError } from "@/lib/auth-errors"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
-import { ArrowRight, KeyRound, LogOut, ReceiptText, TicketCheck, UserRound } from "lucide-react"
+import {
+  ArrowRight,
+  KeyRound,
+  LogOut,
+  MessageSquareText,
+  ReceiptText,
+  TicketCheck,
+  UserRound,
+} from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useEffect, useRef, useState } from "react"
 
 const VIETNAMESE_TEXT = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i
+import { AccountCommunity } from "@/components/account/account-community"
 import { type AccountOrder, AccountOrders, orderCode } from "@/components/account/account-orders"
 import { type AccountTicket, AccountTickets } from "@/components/account/account-tickets"
 import { ContentState } from "@/components/site/content-state"
@@ -57,7 +66,10 @@ function AccountContent() {
   const router = useRouter()
   const params = useSearchParams()
   const selectedTab = params.get("tab")
-  const tab = selectedTab === "orders" || selectedTab === "profile" ? selectedTab : "tickets"
+  const tab =
+    selectedTab === "orders" || selectedTab === "profile" || selectedTab === "community"
+      ? selectedTab
+      : "tickets"
   const passwordReset = params.get("reset") === "1"
   const ticketDialog = useRef<HTMLDialogElement>(null)
   const [orderDetails, setOrderDetails] = useState<Record<string, "loading" | "loaded" | "error">>(
@@ -490,6 +502,7 @@ function AccountContent() {
             [
               { key: "tickets", label: "Vé tham quan", count: tickets.length, icon: TicketCheck },
               { key: "orders", label: "Đơn hàng", count: orders.length, icon: ReceiptText },
+              { key: "community", label: "Bài viết của tôi", icon: MessageSquareText },
               { key: "profile", label: "Hồ sơ & bảo mật", icon: UserRound },
             ] as const
           ).map(({ key, label, icon: Icon, ...meta }) => (
@@ -516,7 +529,9 @@ function AccountContent() {
               ? "Vé tham quan"
               : tab === "orders"
                 ? "Đơn lưu niệm thử nghiệm"
-                : "Hồ sơ & bảo mật"}
+                : tab === "community"
+                  ? "Bài viết của tôi"
+                  : "Hồ sơ & bảo mật"}
           </h2>
 
           {/* Tickets tab */}
@@ -635,6 +650,8 @@ function AccountContent() {
               )}
             </div>
           )}
+
+          {tab === "community" && <AccountCommunity />}
 
           {tab === "profile" && (
             <div className="divide-y divide-[#e2e2df] border-y border-[#e2e2df]">
