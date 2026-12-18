@@ -55,17 +55,15 @@ describe("Next.js auth proxy fast-path", () => {
     expect(getUserMock).not.toHaveBeenCalled()
   })
 
-  it("redirects unauthenticated visitors away from protected routes", async () => {
+  it("lets guests open account pages, which show device-only tickets without a session", async () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://demo.supabase.co"
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon"
-    getUserMock.mockResolvedValueOnce({ data: { user: null } })
 
-    const req = new NextRequest("http://localhost:3001/don-hang")
-    const res = await proxy(req)
+    const res = await proxy(new NextRequest("http://localhost:3001/tai-khoan"))
 
-    expect(createServerClientMock).toHaveBeenCalledTimes(1)
-    expect(res.status).toBe(307)
-    expect(res.headers.get("location")).toContain("/dang-nhap?next=%2Fdon-hang")
+    expect(res.status).toBe(200)
+    expect(res.headers.get("location")).toBeNull()
+    expect(createServerClientMock).not.toHaveBeenCalled()
   })
 
   it("refreshes session when an active Supabase cookie is present", async () => {

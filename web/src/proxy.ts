@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
-import { isProtectedRoute, shouldCheckSupabaseSession } from "@/lib/middleware-utils"
+import { shouldCheckSupabaseSession } from "@/lib/middleware-utils"
 
 export async function proxy(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -10,8 +10,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next({ request })
   }
 
-  const path = request.nextUrl.pathname
-  if (!shouldCheckSupabaseSession(path, request.cookies.getAll())) {
+  if (!shouldCheckSupabaseSession(request.cookies.getAll())) {
     return NextResponse.next({ request })
   }
 
@@ -35,17 +34,8 @@ export async function proxy(request: NextRequest) {
       },
     })
 
-    // Refresh session — only executed when protected route or active auth cookie exists
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-
-    if (isProtectedRoute(path) && !user) {
-      const url = request.nextUrl.clone()
-      url.pathname = "/dang-nhap"
-      url.searchParams.set("next", path)
-      return NextResponse.redirect(url)
-    }
+    // Refresh the session; only reached when the visitor already carries a Supabase auth cookie
+    await supabase.auth.getUser()
   } catch {
     // Phòng hộ SSR: không bao giờ để lỗi cấu hình Supabase làm sập trang 500
     return NextResponse.next({ request })
