@@ -1,6 +1,6 @@
 import { museumAccents } from "@/lib/discovery"
 import { museumGuides } from "@/lib/museum-guides"
-import { museumVisits, type MuseumVisit } from "@/lib/museum-visit"
+import { type MuseumVisit, museumVisits } from "@/lib/museum-visit"
 
 /** Floor plan of the hall, in metres. The visitor enters at `front` and looks toward `back`. */
 export const HALL = {
@@ -61,7 +61,7 @@ export type Stop = {
 
 export const SHOP_STOP = "cua-hang"
 /** Body radius kept clear of every wall. */
-const BODY = .45
+const BODY = 0.45
 /** How far back a visitor stands: further from the large work on the main wall. */
 const VIEWING_DISTANCE = { main: 3.9, side: 3.4 }
 
@@ -90,20 +90,30 @@ export const bays: Bay[] = museumVisits.map((museum, index) => {
 /** Benches in the middle of the nave, level with the piers between bays. */
 export const benches: Rect[] = [0, 1].map((row) => {
   const z = HALL.firstBay - HALL.bayWidth - HALL.pier / 2 - row * (HALL.bayWidth + HALL.pier)
-  return { x0: -.32, x1: .32, z0: z - 1, z1: z + 1 }
+  return { x0: -0.32, x1: 0.32, z0: z - 1, z1: z + 1 }
 })
 
 const nave: Rect = { x0: -HALL.half, x1: HALL.half, z0: HALL.back, z1: HALL.front }
 // Each bay reaches one metre into the nave, so a body can pass through the opening.
-const rooms: Rect[] = [nave, ...bays.map(({ floor, side }) => (side < 0 ? { ...floor, x1: floor.x1 + 1 } : { ...floor, x0: floor.x0 - 1 }))]
+const rooms: Rect[] = [
+  nave,
+  ...bays.map(({ floor, side }) =>
+    side < 0 ? { ...floor, x1: floor.x1 + 1 } : { ...floor, x0: floor.x0 - 1 }
+  ),
+]
 
 function inside({ x, z }: Point, rect: Rect, margin: number) {
-  return x >= rect.x0 + margin && x <= rect.x1 - margin && z >= rect.z0 + margin && z <= rect.z1 - margin
+  return (
+    x >= rect.x0 + margin && x <= rect.x1 - margin && z >= rect.z0 + margin && z <= rect.z1 - margin
+  )
 }
 
 /** Whether a visitor fits at this spot without touching a wall or a bench. */
 export function canStand(point: Point) {
-  return rooms.some((rect) => inside(point, rect, BODY)) && !benches.some((rect) => inside(point, rect, -BODY))
+  return (
+    rooms.some((rect) => inside(point, rect, BODY)) &&
+    !benches.some((rect) => inside(point, rect, -BODY))
+  )
 }
 
 /** One step of walking. A blocked step slides along the wall instead of stopping dead. */
@@ -130,7 +140,8 @@ export function route(from: Point, to: Point): Point[] {
   const here = regionOf(from)
   const there = regionOf(to)
   if (here === there) return [to]
-  const lane = (point: Point, region: number): Point[] => (region < 0 ? [] : [{ x: bays[region].side * 2.4, z: point.z }])
+  const lane = (point: Point, region: number): Point[] =>
+    region < 0 ? [] : [{ x: bays[region].side * 2.4, z: point.z }]
   return [...lane(from, here), ...lane(to, there), to]
 }
 
@@ -140,18 +151,30 @@ function facing(normal: Point) {
 
 function hang(bay: Bay, slot: number): Pick<Stop, "at" | "normal" | "max" | "stand" | "yaw"> {
   const { side, z0, z1 } = bay
-  const middle = side * (HALL.half + HALL.bayDepth / 2 + .15)
+  const middle = side * (HALL.half + HALL.bayDepth / 2 + 0.15)
   if (slot === 0) {
     const normal = { x: -side, z: 0 }
     const wall = side * (HALL.half + HALL.bayDepth)
     const z = (z0 + z1) / 2
-    return { at: [wall, 1.85, z], normal, max: { w: 3.1, h: 2.05 }, stand: { x: wall - side * VIEWING_DISTANCE.main, z }, yaw: facing(normal) }
+    return {
+      at: [wall, 1.85, z],
+      normal,
+      max: { w: 3.1, h: 2.05 },
+      stand: { x: wall - side * VIEWING_DISTANCE.main, z },
+      yaw: facing(normal),
+    }
   }
   // Slot 1 hangs on the wall nearer the entrance, slot 2 on the far one.
   const near = slot === 1
   const normal = { x: 0, z: near ? -1 : 1 }
   const wall = near ? z1 : z0
-  return { at: [middle, 1.75, wall], normal, max: { w: 2.4, h: 1.7 }, stand: { x: middle, z: wall + normal.z * VIEWING_DISTANCE.side }, yaw: facing(normal) }
+  return {
+    at: [middle, 1.75, wall],
+    normal,
+    max: { w: 2.4, h: 1.7 },
+    stand: { x: middle, z: wall + normal.z * VIEWING_DISTANCE.side },
+    yaw: facing(normal),
+  }
 }
 
 // A visitor walking in meets the near wall first, then the main wall, then the far one.
@@ -162,7 +185,18 @@ export const stops: Stop[] = [
     const works = museumGuides[bay.slug].highlights
     return HANGING_ORDER.filter((slot) => works[slot]).map((slot): Stop => {
       const { name, year, place, text, image, alt, model } = works[slot]
-      return { id: `${bay.slug}-${slot}`, bay: bay.index, name, year, place, text, image, alt, model, ...hang(bay, slot) }
+      return {
+        id: `${bay.slug}-${slot}`,
+        bay: bay.index,
+        name,
+        year,
+        place,
+        text,
+        image,
+        alt,
+        model,
+        ...hang(bay, slot),
+      }
     })
   }),
   {
@@ -188,7 +222,10 @@ export function stopById(id: string | null | undefined) {
 
 /** The main work of a bay, used when a visitor asks to go to that museum. */
 export function mainStop(bay: number) {
-  return stops.find((stop) => stop.bay === bay && stop.id.endsWith("-0")) ?? stops.find((stop) => stop.bay === bay)
+  return (
+    stops.find((stop) => stop.bay === bay && stop.id.endsWith("-0")) ??
+    stops.find((stop) => stop.bay === bay)
+  )
 }
 
 /**
@@ -205,10 +242,10 @@ export function stopInView(position: Point, yaw: number): string | null {
     const dz = stop.at[2] - position.z
     const distance = Math.hypot(dx, dz)
     // The shop door is tall and is read from further back than a picture.
-    if (distance > (stop.bay < 0 ? 6.6 : 4.6) || distance < .01) continue
+    if (distance > (stop.bay < 0 ? 6.6 : 4.6) || distance < 0.01) continue
     const aim = (dx * look.x + dz * look.z) / distance
-    if (aim < .6) continue
-    const score = aim - distance * .04
+    if (aim < 0.6) continue
+    const score = aim - distance * 0.04
     if (!best || score > best.score) best = { id: stop.id, score }
   }
   return best?.id ?? null

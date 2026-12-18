@@ -94,7 +94,8 @@ export const museums: Museum[] = [
     closes: "17:30",
     image: "/fossil-hall.webp",
     address: "10th St. & Constitution Ave. NW, Washington, D.C. 20560",
-    description: "Một trong những bảo tàng lịch sử tự nhiên được ghé thăm nhiều nhất thế giới, lưu giữ hơn 145 triệu mẫu vật từ thiên thạch, hóa thạch khủng long đến kim cương Hope.",
+    description:
+      "Một trong những bảo tàng lịch sử tự nhiên được ghé thăm nhiều nhất thế giới, lưu giữ hơn 145 triệu mẫu vật từ thiên thạch, hóa thạch khủng long đến kim cương Hope.",
   },
   {
     slug: "hang-khong-vu-tru",
@@ -105,7 +106,8 @@ export const museums: Museum[] = [
     closes: "17:30",
     image: "/air-space/launch-poster.webp",
     address: "Independence Ave SW & 6th St SW, Washington, D.C. 20560",
-    description: "Trưng bày Flyer của anh em Wright, Apollo 11 Command Module và những hiện vật hàng đầu về lịch sử hàng không vũ trụ nhân loại.",
+    description:
+      "Trưng bày Flyer của anh em Wright, Apollo 11 Command Module và những hiện vật hàng đầu về lịch sử hàng không vũ trụ nhân loại.",
   },
   {
     slug: "lich-su-hoa-ky",
@@ -116,7 +118,8 @@ export const museums: Museum[] = [
     closes: "17:30",
     image: "/museum-elephant.webp",
     address: "1300 Constitution Ave NW, Washington, D.C. 20560",
-    description: "Từ lá cờ Star-Spangled Banner đến máy trò chơi điện tử Atari — kho tàng hiện vật định hình bản sắc văn hóa Mỹ qua các thế kỷ.",
+    description:
+      "Từ lá cờ Star-Spangled Banner đến máy trò chơi điện tử Atari — kho tàng hiện vật định hình bản sắc văn hóa Mỹ qua các thế kỷ.",
   },
   {
     slug: "phong-tranh-chan-dung",
@@ -127,7 +130,8 @@ export const museums: Museum[] = [
     closes: "19:00",
     image: "/gallery/EndOfGallery.webp",
     address: "8th & F Streets NW, Washington, D.C. 20001",
-    description: "Hành trình qua lịch sử Hoa Kỳ qua chân dung tranh vẽ, nhiếp ảnh và điêu khắc của những nhân vật đã định hình đất nước.",
+    description:
+      "Hành trình qua lịch sử Hoa Kỳ qua chân dung tranh vẽ, nhiếp ảnh và điêu khắc của những nhân vật đã định hình đất nước.",
   },
   {
     slug: "hirshhorn",
@@ -138,7 +142,8 @@ export const museums: Museum[] = [
     closes: "17:30",
     image: "/gallery/229+by+Guido+Mauas.webp",
     address: "Independence Ave SW & 7th St SW, Washington, D.C. 20560",
-    description: "Bảo tàng nghệ thuật hiện đại và đương đại quốc gia của Mỹ, nơi lưu giữ hơn 12.000 tác phẩm từ Picasso đến Jeff Koons.",
+    description:
+      "Bảo tàng nghệ thuật hiện đại và đương đại quốc gia của Mỹ, nơi lưu giữ hơn 12.000 tác phẩm từ Picasso đến Jeff Koons.",
   },
   {
     slug: "nghe-thuat-chau-a",
@@ -149,7 +154,8 @@ export const museums: Museum[] = [
     closes: "17:30",
     image: "/gallery/74+by+Guido+Mauas.webp",
     address: "1050 Independence Ave SW, Washington, D.C. 20560",
-    description: "Bộ sưu tập nghệ thuật châu Á lớn nhất tại Hoa Kỳ: gốm sứ Trung Hoa, tranh lụa Nhật Bản, cổ vật Ấn Độ và nghệ thuật Hồi giáo qua nhiều thế kỷ.",
+    description:
+      "Bộ sưu tập nghệ thuật châu Á lớn nhất tại Hoa Kỳ: gốm sứ Trung Hoa, tranh lụa Nhật Bản, cổ vật Ấn Độ và nghệ thuật Hồi giáo qua nhiều thế kỷ.",
   },
 ]
 
@@ -165,7 +171,8 @@ export const exhibitions: Exhibition[] = [
     starts: "2026-09-01",
     ends: "2027-03-31",
     image: "https://images.unsplash.com/photo-1519791883288-dc8bd696e667?w=1200&q=80",
-    description: "Hành trình 500 triệu năm qua các kỷ địa chất, khám phá hóa thạch Triceratops, cá cổ đại và các sinh vật đã tuyệt chủng được phục dựng bằng công nghệ 3D.",
+    description:
+      "Hành trình 500 triệu năm qua các kỷ địa chất, khám phá hóa thạch Triceratops, cá cổ đại và các sinh vật đã tuyệt chủng được phục dựng bằng công nghệ 3D.",
     curator: "Dr. Kirk Johnson",
     status: "ongoing",
   },
@@ -176,7 +183,8 @@ export const exhibitions: Exhibition[] = [
     starts: "2026-10-15",
     ends: "2027-01-10",
     image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&q=80",
-    description: "Từ Sputnik 1 đến Artemis — triển lãm tái hiện cuộc đua vũ trụ qua những hiện vật gốc: bộ đồ phi hành gia, tên lửa thu nhỏ và hình ảnh viễn thám Trái Đất.",
+    description:
+      "Từ Sputnik 1 đến Artemis — triển lãm tái hiện cuộc đua vũ trụ qua những hiện vật gốc: bộ đồ phi hành gia, tên lửa thu nhỏ và hình ảnh viễn thám Trái Đất.",
     curator: "Margaret Weitekamp",
     status: "ongoing",
   },
@@ -187,7 +195,8 @@ export const exhibitions: Exhibition[] = [
     starts: "2026-11-01",
     ends: "2027-05-02",
     image: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?w=1200&q=80",
-    description: "100 bức chân dung vẽ tay và nhiếp ảnh ghi lại khuôn mặt của thế kỷ 20: nghệ sĩ, chính khách, nhà khoa học và những người bình thường tạo nên lịch sử.",
+    description:
+      "100 bức chân dung vẽ tay và nhiếp ảnh ghi lại khuôn mặt của thế kỷ 20: nghệ sĩ, chính khách, nhà khoa học và những người bình thường tạo nên lịch sử.",
     curator: "Dorothy Moss",
     status: "ongoing",
   },
@@ -198,7 +207,8 @@ export const exhibitions: Exhibition[] = [
     starts: "2026-08-20",
     ends: "2027-02-14",
     image: "https://images.unsplash.com/photo-1578925518470-4def7a0f08bb?w=1200&q=80",
-    description: "Hành trình qua nghệ thuật cung đình Trung Hoa, tranh thủy mặc Nhật Bản và điêu khắc Khmer — mỗi tác phẩm là lời thì thầm của một nền văn minh.",
+    description:
+      "Hành trình qua nghệ thuật cung đình Trung Hoa, tranh thủy mặc Nhật Bản và điêu khắc Khmer — mỗi tác phẩm là lời thì thầm của một nền văn minh.",
     curator: "Jan Stuart",
     status: "ongoing",
   },
@@ -209,7 +219,8 @@ export const exhibitions: Exhibition[] = [
     starts: "2027-01-20",
     ends: "2027-07-31",
     image: "https://images.unsplash.com/photo-1545987796-200677ee1011?w=1200&q=80",
-    description: "Nghệ thuật điêu khắc kim loại từ Alexander Calder đến Richard Serra: sức nặng của vật liệu gặp khoảnh khắc ánh sáng. Sắp diễn ra.",
+    description:
+      "Nghệ thuật điêu khắc kim loại từ Alexander Calder đến Richard Serra: sức nặng của vật liệu gặp khoảnh khắc ánh sáng. Sắp diễn ra.",
     curator: "Anne Ellegood",
     status: "upcoming",
   },
@@ -220,7 +231,8 @@ export const exhibitions: Exhibition[] = [
     starts: "2025-05-01",
     ends: "2026-09-30",
     image: "https://images.unsplash.com/photo-1508997449629-303059a039c0?w=1200&q=80",
-    description: "Lịch sử hàng hải Hoa Kỳ từ thế kỷ 18 đến Thế chiến II — bộ sưu tập gồm hải đồ, nhật ký thuyền trưởng và các vật phẩm Hải quân gốc.",
+    description:
+      "Lịch sử hàng hải Hoa Kỳ từ thế kỷ 18 đến Thế chiến II — bộ sưu tập gồm hải đồ, nhật ký thuyền trưởng và các vật phẩm Hải quân gốc.",
     curator: "David Allison",
     status: "ended",
   },
@@ -258,7 +270,8 @@ export const featuredArtifacts: (ApiArtifact & { museumSlug: string; accent: str
     museum_id: "00000000-0000-0000-0000-000000000003",
     museumSlug: "lich-su-hoa-ky",
     name: "Lá cờ Fort McHenry",
-    description: "Lá cờ treo trên Fort McHenry sau trận chiến năm 1814, cảm hứng để viết The Star-Spangled Banner.",
+    description:
+      "Lá cờ treo trên Fort McHenry sau trận chiến năm 1814, cảm hứng để viết The Star-Spangled Banner.",
     period: "1814",
     inventory_code: "NMAH-F-003",
     status: "published",
@@ -284,7 +297,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "phong-tranh-chan-dung",
     exhibitionSlugs: ["chan-dung-the-ky"],
     image: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=1200&q=80",
-    description: "Một trong những tác phẩm nổi bật nhất trong loạt tranh Hoa Súng của Monet, thể hiện ánh sáng buổi chiều phản chiếu trên mặt hồ tại Giverny.",
+    description:
+      "Một trong những tác phẩm nổi bật nhất trong loạt tranh Hoa Súng của Monet, thể hiện ánh sáng buổi chiều phản chiếu trên mặt hồ tại Giverny.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
   },
@@ -299,7 +313,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "hirshhorn",
     exhibitionSlugs: ["sat-thuep-va-anh-sang"],
     image: "https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=1200&q=80",
-    description: "Bầu trời đêm cuộn xoáy trên ngôi làng Saint-Rémy-de-Provence, vẽ từ cửa sổ phòng bệnh viện tâm thần — một trong những bức tranh được nhận ra nhiều nhất thế giới.",
+    description:
+      "Bầu trời đêm cuộn xoáy trên ngôi làng Saint-Rémy-de-Provence, vẽ từ cửa sổ phòng bệnh viện tâm thần — một trong những bức tranh được nhận ra nhiều nhất thế giới.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
   },
@@ -314,7 +329,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "hang-khong-vu-tru",
     exhibitionSlugs: ["buoc-ra-quy-dao"],
     image: "https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?w=1200&q=80",
-    description: "Module chỉ huy đưa Armstrong, Aldrin và Collins đến Mặt Trăng và trở về an toàn tháng 7/1969 — hiện vật biểu tượng của thời đại chinh phục vũ trụ.",
+    description:
+      "Module chỉ huy đưa Armstrong, Aldrin và Collins đến Mặt Trăng và trở về an toàn tháng 7/1969 — hiện vật biểu tượng của thời đại chinh phục vũ trụ.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "372bb6781922471cada4e0a9bd5c61fb",
@@ -330,7 +346,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=1200&q=80",
-    description: "Viên kim cương Hope 45,52 carat màu xanh thẫm huyền thoại — được cho là thuộc về vua Louis XIV trước khi lưu lạc qua nhiều thập kỷ trước khi về với Smithsonian.",
+    description:
+      "Viên kim cương Hope 45,52 carat màu xanh thẫm huyền thoại — được cho là thuộc về vua Louis XIV trước khi lưu lạc qua nhiều thập kỷ trước khi về với Smithsonian.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
   },
@@ -345,7 +362,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: ["hoa-thach-thoi-gian"],
     image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1200&q=80",
-    description: "Hộp sọ Triceratops horridus hoàn chỉnh từ thời kỳ Cretaceous muộn — một trong những mẫu vật khủng long được bảo tồn tốt nhất trong bộ sưu tập Smithsonian.",
+    description:
+      "Hộp sọ Triceratops horridus hoàn chỉnh từ thời kỳ Cretaceous muộn — một trong những mẫu vật khủng long được bảo tồn tốt nhất trong bộ sưu tập Smithsonian.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "e9c507f179ed4455aac3b208c9e6c973",
@@ -361,7 +379,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "hang-khong-vu-tru",
     exhibitionSlugs: ["buoc-ra-quy-dao"],
     image: "https://images.unsplash.com/photo-1508614589041-895b88991e3e?w=1200&q=80",
-    description: "Chiếc máy bay thực hiện chuyến bay có động cơ đầu tiên của con người tại Kitty Hawk, Bắc Carolina, ngày 17/12/1903 — 12 giây thay đổi lịch sử.",
+    description:
+      "Chiếc máy bay thực hiện chuyến bay có động cơ đầu tiên của con người tại Kitty Hawk, Bắc Carolina, ngày 17/12/1903 — 12 giây thay đổi lịch sử.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "c91467735c6743af872e65107a79beda",
@@ -377,7 +396,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "nghe-thuat-chau-a",
     exhibitionSlugs: ["uyen-chuyen-vien-dong"],
     image: "https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=1200&q=80",
-    description: "Bình sứ lam trắng từ lò gốm Cảnh Đức Trấn thời Vĩnh Lạc — đỉnh cao của nghệ thuật đồ sứ cung đình triều Minh với hoa văn rồng mây tinh xảo.",
+    description:
+      "Bình sứ lam trắng từ lò gốm Cảnh Đức Trấn thời Vĩnh Lạc — đỉnh cao của nghệ thuật đồ sứ cung đình triều Minh với hoa văn rồng mây tinh xảo.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
   },
@@ -392,7 +412,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "nghe-thuat-chau-a",
     exhibitionSlugs: ["uyen-chuyen-vien-dong"],
     image: "https://images.unsplash.com/photo-1578925518470-4def7a0f08bb?w=1200&q=80",
-    description: "Bức bình phong sáu tấm mô tả cảnh trong Truyện Genji — kiệt tác văn học Nhật Bản — theo phong cách Tosa với nền vàng lá rực rỡ của thời Edo.",
+    description:
+      "Bức bình phong sáu tấm mô tả cảnh trong Truyện Genji — kiệt tác văn học Nhật Bản — theo phong cách Tosa với nền vàng lá rực rỡ của thời Edo.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
   },
@@ -407,7 +428,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "hirshhorn",
     exhibitionSlugs: ["sat-thuep-va-anh-sang"],
     image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1200&q=80",
-    description: "Mobile treo biểu tượng của Calder — thép uốn thành hình tôm hùm bẫy và đuôi cá chuyển động theo không khí, tiên phong cho nghệ thuật động học.",
+    description:
+      "Mobile treo biểu tượng của Calder — thép uốn thành hình tôm hùm bẫy và đuôi cá chuyển động theo không khí, tiên phong cho nghệ thuật động học.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
   },
@@ -422,7 +444,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-hoa-ky",
     exhibitionSlugs: ["ngon-co-va-bien"],
     image: "https://images.unsplash.com/photo-1508997449629-303059a039c0?w=1200&q=80",
-    description: "Lá cờ bay trên Pháo đài McHenry trong trận chiến 1814 — nguồn cảm hứng cho bài quốc ca Hoa Kỳ \"The Star-Spangled Banner\". Báu vật quốc gia.",
+    description:
+      'Lá cờ bay trên Pháo đài McHenry trong trận chiến 1814 — nguồn cảm hứng cho bài quốc ca Hoa Kỳ "The Star-Spangled Banner". Báu vật quốc gia.',
     rights: "CC0 – Public Domain",
     isHighlight: true,
   },
@@ -437,7 +460,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "phong-tranh-chan-dung",
     exhibitionSlugs: ["chan-dung-the-ky"],
     image: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=1200&q=80",
-    description: "Từ loạt tranh đống cỏ khô nổi tiếng, Monet nắm bắt ánh sáng buổi chiều muộn mùa hè tại Giverny — một trong những thí nghiệm Ấn tượng sâu sắc nhất về sự thay đổi của ánh sáng.",
+    description:
+      "Từ loạt tranh đống cỏ khô nổi tiếng, Monet nắm bắt ánh sáng buổi chiều muộn mùa hè tại Giverny — một trong những thí nghiệm Ấn tượng sâu sắc nhất về sự thay đổi của ánh sáng.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
   },
@@ -452,7 +476,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "hirshhorn",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=1200&q=80",
-    description: "Căn phòng ngủ giản dị tại nhà Vàng ở Arles — Van Gogh vẽ ba phiên bản bức này, gửi gắm trong đó giấc mơ về một ngôi nhà nghệ sĩ yên bình.",
+    description:
+      "Căn phòng ngủ giản dị tại nhà Vàng ở Arles — Van Gogh vẽ ba phiên bản bức này, gửi gắm trong đó giấc mơ về một ngôi nhà nghệ sĩ yên bình.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
   },
@@ -467,7 +492,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "nghe-thuat-chau-a",
     exhibitionSlugs: ["uyen-chuyen-vien-dong"],
     image: "https://images.unsplash.com/photo-1599707367072-cd6ada2bc375?w=1200&q=80",
-    description: "Tượng thần Vishnu đứng bằng đá sa thạch của nghệ nhân Khmer thế kỷ X — điêu khắc tôn giáo thể hiện sức mạnh và sự an nhiên của văn minh Angkor.",
+    description:
+      "Tượng thần Vishnu đứng bằng đá sa thạch của nghệ nhân Khmer thế kỷ X — điêu khắc tôn giáo thể hiện sức mạnh và sự an nhiên của văn minh Angkor.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
   },
@@ -482,7 +508,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "hang-khong-vu-tru",
     exhibitionSlugs: ["buoc-ra-quy-dao"],
     image: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1200&q=80",
-    description: "Hơn 10.000 thiên hà trong một vùng trời nhỏ bằng hạt cát cầm ở xa. Ảnh phơi sáng 23 ngày của Hubble — cái nhìn xa nhất vào vũ trụ của con người.",
+    description:
+      "Hơn 10.000 thiên hà trong một vùng trời nhỏ bằng hạt cát cầm ở xa. Ảnh phơi sáng 23 ngày của Hubble — cái nhìn xa nhất vào vũ trụ của con người.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
   },
@@ -497,7 +524,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "nghe-thuat-chau-a",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1584441405886-bc91be61e56a?w=1200&q=80",
-    description: "Bộ giáp Yoroi thời Edo hoàn chỉnh — sắt sơn mài đen kết hợp dây lụa đỏ, thể hiện đỉnh cao nghề thủ công vũ khí và quan niệm thẩm mỹ của võ sĩ đạo.",
+    description:
+      "Bộ giáp Yoroi thời Edo hoàn chỉnh — sắt sơn mài đen kết hợp dây lụa đỏ, thể hiện đỉnh cao nghề thủ công vũ khí và quan niệm thẩm mỹ của võ sĩ đạo.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
   },
@@ -512,7 +540,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "phong-tranh-chan-dung",
     exhibitionSlugs: ["chan-dung-the-ky"],
     image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1200&q=80",
-    description: "Chân dung nhà thiên văn học John Herschel do Julia Margaret Cameron chụp — tác phẩm nhiếp ảnh nghệ thuật đầu tiên đặt khuôn mặt con người lên ngang tầm hội họa.",
+    description:
+      "Chân dung nhà thiên văn học John Herschel do Julia Margaret Cameron chụp — tác phẩm nhiếp ảnh nghệ thuật đầu tiên đặt khuôn mặt con người lên ngang tầm hội họa.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
   },
@@ -529,7 +558,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: ["hoa-thach-thoi-gian"],
     image: "https://images.unsplash.com/photo-1565008576549-57569a49371d?w=1200&q=80",
-    description: "Bộ xương T. rex Wankel hoàn chỉnh nhất thế giới — phát hiện tại Montana năm 1988, trưng bày tại NMNH từ 2019 sau 7 năm phục chế. Mô hình 3D scan toàn bộ từ bản gốc.",
+    description:
+      "Bộ xương T. rex Wankel hoàn chỉnh nhất thế giới — phát hiện tại Montana năm 1988, trưng bày tại NMNH từ 2019 sau 7 năm phục chế. Mô hình 3D scan toàn bộ từ bản gốc.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "62c596640dad4f15b36e751225bf6fca",
@@ -545,7 +575,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: ["hoa-thach-thoi-gian"],
     image: "https://images.unsplash.com/photo-1584208632869-05fa2b2a5934?w=1200&q=80",
-    description: "Bộ xương voi ma mút lông mịn từ kỷ Pleistocene — loài tuyệt chủng cách đây khoảng 4.000 năm. Scan 3D độ phân giải cao từ Smithsonian Digitization Program Office.",
+    description:
+      "Bộ xương voi ma mút lông mịn từ kỷ Pleistocene — loài tuyệt chủng cách đây khoảng 4.000 năm. Scan 3D độ phân giải cao từ Smithsonian Digitization Program Office.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "229976b3db4646b39c44e57a7e3d8744",
@@ -561,7 +592,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=1200&q=80",
-    description: "Lười đất khổng lồ Eremotherium — động vật có vú lớn nhất từng sống tại châu Mỹ, nặng tới 5 tấn. Mẫu vật từ Brazil trong Pleistocene muộn.",
+    description:
+      "Lười đất khổng lồ Eremotherium — động vật có vú lớn nhất từng sống tại châu Mỹ, nặng tới 5 tấn. Mẫu vật từ Brazil trong Pleistocene muộn.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "216182910e0345d2a021d56787a63b96",
@@ -577,7 +609,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=1200&q=80",
-    description: "Con voi châu Phi nổi tiếng đứng giữa sảnh tròn của NMNH từ năm 1959 — biểu tượng lâu đời nhất của bảo tàng. Mô hình 3D bao gồm toàn bộ cơ thể và vòm sảnh.",
+    description:
+      "Con voi châu Phi nổi tiếng đứng giữa sảnh tròn của NMNH từ năm 1959 — biểu tượng lâu đời nhất của bảo tàng. Mô hình 3D bao gồm toàn bộ cơ thể và vòm sảnh.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "369fbb83c21f4aeb8358b8738cae460f",
@@ -593,7 +626,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1584208632869-05fa2b2a5934?w=1200&q=80",
-    description: "\"Rufus\" — bộ xương voi ma mút Columbian từ bộ sưu tập NMNH, loài voi khổng lồ sống ở Bắc Mỹ trong Thế Pleistocene. Phong phú hơn voi ma mút lông mịn ở kích thước.",
+    description:
+      '"Rufus" — bộ xương voi ma mút Columbian từ bộ sưu tập NMNH, loài voi khổng lồ sống ở Bắc Mỹ trong Thế Pleistocene. Phong phú hơn voi ma mút lông mịn ở kích thước.',
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "a36c8c4c7c764d858d558c8b5fc66eeb",
@@ -611,7 +645,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "hang-khong-vu-tru",
     exhibitionSlugs: ["buoc-ra-quy-dao"],
     image: "https://images.unsplash.com/photo-1517976487492-5750f3195933?w=1200&q=80",
-    description: "Tàu con thoi Discovery — tàu vũ trụ bay nhiều lần nhất trong lịch sử (39 nhiệm vụ), đưa kính viễn vọng Hubble lên quỹ đạo năm 1990. Mô hình 3D scan toàn bộ bề ngoài.",
+    description:
+      "Tàu con thoi Discovery — tàu vũ trụ bay nhiều lần nhất trong lịch sử (39 nhiệm vụ), đưa kính viễn vọng Hubble lên quỹ đạo năm 1990. Mô hình 3D scan toàn bộ bề ngoài.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "5f7176a2ae284d6b99fc970c9d265c04",
@@ -627,7 +662,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "hang-khong-vu-tru",
     exhibitionSlugs: ["buoc-ra-quy-dao"],
     image: "https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?w=1200&q=80",
-    description: "Mô hình 3D ngoại thất module Columbia với tấm chắn nhiệt bị đốt cháy sau khi tái nhập khí quyển — dấu tích vật chất của hành trình Mặt Trăng lịch sử 1969.",
+    description:
+      "Mô hình 3D ngoại thất module Columbia với tấm chắn nhiệt bị đốt cháy sau khi tái nhập khí quyển — dấu tích vật chất của hành trình Mặt Trăng lịch sử 1969.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "bf46ddbfb76b42d2af57d20625b1b603",
@@ -645,7 +681,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-hoa-ky",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1569396116180-210c182bedb8?w=1200&q=80",
-    description: "Tượng đá cẩm thạch Washington ngồi theo phong cách thần Zeus của Phidias — tác phẩm điêu khắc gây tranh cãi nhất trong lịch sử Mỹ, từng đặt tại Điện Capitol.",
+    description:
+      "Tượng đá cẩm thạch Washington ngồi theo phong cách thần Zeus của Phidias — tác phẩm điêu khắc gây tranh cãi nhất trong lịch sử Mỹ, từng đặt tại Điện Capitol.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "6f90971e3eb24c0b8091086242f2c3b3",
@@ -661,7 +698,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-hoa-ky",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1602934585418-f588bea4215c?w=1200&q=80",
-    description: "Khuôn mặt thạch cao của Lincoln được đúc 2 tháng trước khi ông bị ám sát — khuôn mặt cuối cùng được ghi lại khi còn sống, mang nét khắc khổ của những năm Nội chiến.",
+    description:
+      "Khuôn mặt thạch cao của Lincoln được đúc 2 tháng trước khi ông bị ám sát — khuôn mặt cuối cùng được ghi lại khi còn sống, mang nét khắc khổ của những năm Nội chiến.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "a888a9926abb4691a0b91d4eee24b61e",
@@ -677,7 +715,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-hoa-ky",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1200&q=80",
-    description: "Khóa điện báo Morse-Vail được dùng để gõ tin nhắn \"What hath God wrought\" — bức điện đầu tiên qua đường dây Baltimore-Washington ngày 24/5/1844, khai sinh thông tin hiện đại.",
+    description:
+      'Khóa điện báo Morse-Vail được dùng để gõ tin nhắn "What hath God wrought" — bức điện đầu tiên qua đường dây Baltimore-Washington ngày 24/5/1844, khai sinh thông tin hiện đại.',
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "a5b108e3132d46b696c36310c2314ed8",
@@ -693,7 +732,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "hang-khong-vu-tru",
     exhibitionSlugs: ["buoc-ra-quy-dao"],
     image: "https://images.unsplash.com/photo-1457364847539-ac1cd4f7c54e?w=1200&q=80",
-    description: "Bộ đồ vũ trụ của Neil Armstrong được đội khi đặt bước chân đầu tiên lên Mặt Trăng. Tour 3D chú thích chi tiết từng lớp bảo vệ của bộ đồ được phục chế năm 2019.",
+    description:
+      "Bộ đồ vũ trụ của Neil Armstrong được đội khi đặt bước chân đầu tiên lên Mặt Trăng. Tour 3D chú thích chi tiết từng lớp bảo vệ của bộ đồ được phục chế năm 2019.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "9d27a260d6714807abb49d852c20d39f",
@@ -711,7 +751,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: ["hoa-thach-thoi-gian"],
     image: "https://images.unsplash.com/photo-1565008576549-57569a49371d?w=1200&q=80",
-    description: "Cảnh tái hiện cuộc chạm trán kinh điển cuối kỷ Creta — T. rex săn mồi đối mặt Triceratops phòng thủ, hai biểu tượng khủng long nổi tiếng nhất lịch sử cổ sinh vật học.",
+    description:
+      "Cảnh tái hiện cuộc chạm trán kinh điển cuối kỷ Creta — T. rex săn mồi đối mặt Triceratops phòng thủ, hai biểu tượng khủng long nổi tiếng nhất lịch sử cổ sinh vật học.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "e9fa58a7f25645db99b9519073c88b40",
@@ -727,7 +768,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: ["hoa-thach-thoi-gian"],
     image: "https://images.unsplash.com/photo-1565008576549-57569a49371d?w=1200&q=80",
-    description: "Phiên bản thu nhỏ chính xác của hộp sọ Tyrannosaurus rex, scan 3D độ phân giải cao phục vụ nghiên cứu và giáo dục mà không cần tiếp cận mẫu vật gốc dễ vỡ.",
+    description:
+      "Phiên bản thu nhỏ chính xác của hộp sọ Tyrannosaurus rex, scan 3D độ phân giải cao phục vụ nghiên cứu và giáo dục mà không cần tiếp cận mẫu vật gốc dễ vỡ.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "250dc8f51ee444679ad7ba6c3010c7a7",
@@ -743,7 +785,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: ["hoa-thach-thoi-gian"],
     image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=1200&q=80",
-    description: "Tái hiện hệ sinh thái biển nông kỷ Silur với san hô cổ, bọ ba thùy và các loài không xương sống biển — thời kỳ sự sống trên cạn vừa mới bắt đầu.",
+    description:
+      "Tái hiện hệ sinh thái biển nông kỷ Silur với san hô cổ, bọ ba thùy và các loài không xương sống biển — thời kỳ sự sống trên cạn vừa mới bắt đầu.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "8909d3307e9544e1ad0d0d9d1b97e1f7",
@@ -759,7 +802,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: ["hoa-thach-thoi-gian"],
     image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1200&q=80",
-    description: "Eurypterid — \"bọ cạp biển\" cổ đại, một trong những động vật chân khớp lớn nhất từng tồn tại, có loài dài tới 2,5 mét, thống trị các vùng biển cổ sinh.",
+    description:
+      'Eurypterid — "bọ cạp biển" cổ đại, một trong những động vật chân khớp lớn nhất từng tồn tại, có loài dài tới 2,5 mét, thống trị các vùng biển cổ sinh.',
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "f24d3cc749674cffaaa25b79ffd87fb8",
@@ -775,7 +819,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1546587348-d12660c30c50?w=1200&q=80",
-    description: "Cấu trúc cột đá lục giác hình thành khi dung nham bazan nguội và co lại đồng đều — hiện tượng địa chất nổi tiếng tạo nên các kỳ quan như Giant's Causeway.",
+    description:
+      "Cấu trúc cột đá lục giác hình thành khi dung nham bazan nguội và co lại đồng đều — hiện tượng địa chất nổi tiếng tạo nên các kỳ quan như Giant's Causeway.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "63608f7c74bc4083a44ceba6a0489871",
@@ -791,7 +836,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1584208632869-05fa2b2a5934?w=1200&q=80",
-    description: "Geochelone carbonaria — loài rùa cạn vùng Nam Mỹ với mai hoa văn đặc trưng và vảy chân màu đỏ cam, một trong những mẫu vật động vật học tiêu biểu của NMNH.",
+    description:
+      "Geochelone carbonaria — loài rùa cạn vùng Nam Mỹ với mai hoa văn đặc trưng và vảy chân màu đỏ cam, một trong những mẫu vật động vật học tiêu biểu của NMNH.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "0bc47e68d77243efa50a22b881970626",
@@ -807,7 +853,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?w=1200&q=80",
-    description: "Panulirus longipes — loài tôm hùm gai Ấn Độ Dương–Thái Bình Dương, không có càng lớn như tôm hùm Đại Tây Dương nhưng bù lại bằng cặp râu dài và gai giáp cứng cáp.",
+    description:
+      "Panulirus longipes — loài tôm hùm gai Ấn Độ Dương–Thái Bình Dương, không có càng lớn như tôm hùm Đại Tây Dương nhưng bù lại bằng cặp râu dài và gai giáp cứng cáp.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "d7cc2b585ad943ef81274e014e6f745b",
@@ -823,7 +870,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1560275619-4662e36fa65c?w=1200&q=80",
-    description: "Carcharhinus altimus sống ở vùng nước sâu ven thềm lục địa nhiệt đới, được nhận diện qua chiếc mũi to bản đặc trưng — một trong các mẫu cá mập nghiên cứu của NMNH.",
+    description:
+      "Carcharhinus altimus sống ở vùng nước sâu ven thềm lục địa nhiệt đới, được nhận diện qua chiếc mũi to bản đặc trưng — một trong các mẫu cá mập nghiên cứu của NMNH.",
     rights: "CC0 – Public Domain",
     isHighlight: true,
     sketchfabUid: "2a21cb5975984e8c86e2d7fa0e7cc773",
@@ -839,7 +887,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=1200&q=80",
-    description: "Một loài lan quý hiếm vùng Nam Mỹ trong bộ sưu tập thực vật học Smithsonian, được số hóa 3D để lưu giữ cấu trúc hoa mỏng manh vốn khó bảo quản lâu dài.",
+    description:
+      "Một loài lan quý hiếm vùng Nam Mỹ trong bộ sưu tập thực vật học Smithsonian, được số hóa 3D để lưu giữ cấu trúc hoa mỏng manh vốn khó bảo quản lâu dài.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "05dbf734fe4043d98e8a0a97861924dc",
@@ -855,7 +904,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1599707367072-cd6ada2bc375?w=1200&q=80",
-    description: "Tượng gỗ hình người-báo của người Calusa khai quật tại Key Marco, Florida năm 1896 — một trong những tác phẩm điêu khắc bản địa Bắc Mỹ tinh xảo nhất còn sót lại.",
+    description:
+      "Tượng gỗ hình người-báo của người Calusa khai quật tại Key Marco, Florida năm 1896 — một trong những tác phẩm điêu khắc bản địa Bắc Mỹ tinh xảo nhất còn sót lại.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "6f08e792df9a4d3e9d0acd65456bdeee",
@@ -871,7 +921,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=1200&q=80",
-    description: "Tridacna squamosa — một trong các loài sò tai tượng Ấn Độ Dương–Thái Bình Dương, có các vảy xoắn đặc trưng dọc theo mép vỏ, sống cộng sinh với tảo trong mô.",
+    description:
+      "Tridacna squamosa — một trong các loài sò tai tượng Ấn Độ Dương–Thái Bình Dương, có các vảy xoắn đặc trưng dọc theo mép vỏ, sống cộng sinh với tảo trong mô.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "4f08856d40e14a9780a7f7714a4ff5a7",
@@ -887,7 +938,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=1200&q=80",
-    description: "San hô cành mảnh với các nhánh gai nhọn đặc trưng, thường gặp ở vùng nước nông Ấn Độ Dương–Thái Bình Dương — một mẫu trong bộ sưu tập Động vật không xương sống NMNH.",
+    description:
+      "San hô cành mảnh với các nhánh gai nhọn đặc trưng, thường gặp ở vùng nước nông Ấn Độ Dương–Thái Bình Dương — một mẫu trong bộ sưu tập Động vật không xương sống NMNH.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "b6be88ce19e14e5bb038918d111430d5",
@@ -903,7 +955,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=1200&q=80",
-    description: "Một loài san hô thủy tức (hydrocoral) với sắc đỏ rực đặc trưng, thuộc chi Stylaster — nhóm san hô thường mọc ở các rạn sâu hơn so với san hô đá thông thường.",
+    description:
+      "Một loài san hô thủy tức (hydrocoral) với sắc đỏ rực đặc trưng, thuộc chi Stylaster — nhóm san hô thường mọc ở các rạn sâu hơn so với san hô đá thông thường.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "4f1ddd8352944d16bf3b821b3e71b473",
@@ -919,7 +972,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=1200&q=80",
-    description: "San hô dạng khối với các múi hình mê cung gợi nhớ cấu trúc não bộ — kiểu hình thái phổ biến giúp san hô não phân tán sóng và chống chịu dòng chảy mạnh.",
+    description:
+      "San hô dạng khối với các múi hình mê cung gợi nhớ cấu trúc não bộ — kiểu hình thái phổ biến giúp san hô não phân tán sóng và chống chịu dòng chảy mạnh.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "526ede8a83f943ee868d6991a6d5a533",
@@ -935,7 +989,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=1200&q=80",
-    description: "Một loài san hô thủy tức khác thuộc chi Stylaster, được thu thập và số hóa phục vụ nghiên cứu phân loại các quần thể san hô vùng biển sâu.",
+    description:
+      "Một loài san hô thủy tức khác thuộc chi Stylaster, được thu thập và số hóa phục vụ nghiên cứu phân loại các quần thể san hô vùng biển sâu.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "de7581ed8f664d35a1ee5bd94f518fe4",
@@ -951,7 +1006,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=1200&q=80",
-    description: "Acropora cervicornis — san hô gạc nai, từng là loài xây rạn chủ lực vùng Caribê, nay thuộc nhóm nguy cấp do tẩy trắng và biến đổi khí hậu đe dọa các rạn san hô.",
+    description:
+      "Acropora cervicornis — san hô gạc nai, từng là loài xây rạn chủ lực vùng Caribê, nay thuộc nhóm nguy cấp do tẩy trắng và biến đổi khí hậu đe dọa các rạn san hô.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "addc8ad93ace4e999085d6f8151cd694",
@@ -967,7 +1023,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=1200&q=80",
-    description: "Pseudodiploria strigosa — san hô não vùng Caribê với các rãnh gần như song song thẳng tắp, khác biệt với kiểu rãnh ngoằn ngoèo của các chi san hô não khác.",
+    description:
+      "Pseudodiploria strigosa — san hô não vùng Caribê với các rãnh gần như song song thẳng tắp, khác biệt với kiểu rãnh ngoằn ngoèo của các chi san hô não khác.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "8db353e299634cf1bfeca6f6d112582d",
@@ -983,7 +1040,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=1200&q=80",
-    description: "Diploria labyrinthiformis có các rãnh uốn lượn sâu đặc trưng tạo hình mê cung trên bề mặt — một trong những loài san hô não dễ nhận diện nhất vùng Đại Tây Dương.",
+    description:
+      "Diploria labyrinthiformis có các rãnh uốn lượn sâu đặc trưng tạo hình mê cung trên bề mặt — một trong những loài san hô não dễ nhận diện nhất vùng Đại Tây Dương.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "cbbf64f211f84a7cb62887fec11f54fe",
@@ -999,7 +1057,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=1200&q=80",
-    description: "Một loài san hô dạng khối với các polyp xếp thành cụm đa giác đều đặn, góp phần vào bộ sưu tập phân loại san hô đá phong phú của NMNH.",
+    description:
+      "Một loài san hô dạng khối với các polyp xếp thành cụm đa giác đều đặn, góp phần vào bộ sưu tập phân loại san hô đá phong phú của NMNH.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "8a93b3e5d6014ee69da1970e296e847c",
@@ -1015,7 +1074,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=1200&q=80",
-    description: "Loài san hô thủy tức sống ở vùng biển lạnh Bắc Thái Bình Dương gần Alaska — minh chứng cho việc san hô không chỉ giới hạn ở vùng nhiệt đới ấm áp.",
+    description:
+      "Loài san hô thủy tức sống ở vùng biển lạnh Bắc Thái Bình Dương gần Alaska — minh chứng cho việc san hô không chỉ giới hạn ở vùng nhiệt đới ấm áp.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "036e7dd516e348cc8ac5aa3f3933f11c",
@@ -1031,7 +1091,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=1200&q=80",
-    description: "San hô dạng phiến gợn sóng, mọc lan rộng theo kiểu tấm xếp lớp — hình thái thích nghi để tối đa diện tích hấp thụ ánh sáng ở vùng rạn nông.",
+    description:
+      "San hô dạng phiến gợn sóng, mọc lan rộng theo kiểu tấm xếp lớp — hình thái thích nghi để tối đa diện tích hấp thụ ánh sáng ở vùng rạn nông.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "a220ed5340024b14bb6b494cc49da2ee",
@@ -1047,7 +1108,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=1200&q=80",
-    description: "San hô lửa với tế bào châm mạnh có thể gây rát da khi chạm phải — thực chất thuộc nhóm thủy tức (hydrozoa) chứ không phải san hô đá thật sự.",
+    description:
+      "San hô lửa với tế bào châm mạnh có thể gây rát da khi chạm phải — thực chất thuộc nhóm thủy tức (hydrozoa) chứ không phải san hô đá thật sự.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "c423e8f191954fb08fd0ace0bf6ba5ef",
@@ -1063,7 +1125,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=1200&q=80",
-    description: "Loài san hô cành mảnh phân nhánh phức tạp, một trong những mẫu vật minh họa sự đa dạng hình thái đáng kinh ngạc của bộ San hô cứng (Scleractinia).",
+    description:
+      "Loài san hô cành mảnh phân nhánh phức tạp, một trong những mẫu vật minh họa sự đa dạng hình thái đáng kinh ngạc của bộ San hô cứng (Scleractinia).",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "9ff5270cafce4ceab61ce84c41c26faa",
@@ -1079,7 +1142,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=1200&q=80",
-    description: "San hô dạng cột với bề mặt lấm tấm các polyp nhỏ li ti — một trong những chi san hô chịu đựng tốt điều kiện nước đục và trầm tích cao.",
+    description:
+      "San hô dạng cột với bề mặt lấm tấm các polyp nhỏ li ti — một trong những chi san hô chịu đựng tốt điều kiện nước đục và trầm tích cao.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "a10e8a28063f4c2685a340a60f40e792",
@@ -1095,7 +1159,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=1200&q=80",
-    description: "San hô phiến mỏng thích nghi để sống ở độ sâu lớn hơn, nơi ánh sáng yếu — hình thái dẹt giúp tối ưu hóa diện tích quang hợp của tảo cộng sinh.",
+    description:
+      "San hô phiến mỏng thích nghi để sống ở độ sâu lớn hơn, nơi ánh sáng yếu — hình thái dẹt giúp tối ưu hóa diện tích quang hợp của tảo cộng sinh.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "fcb2217919ab47f7a57741e3ad2d60ba",
@@ -1111,7 +1176,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=1200&q=80",
-    description: "Một loài san hô thủy tức với sắc tím đặc trưng hiếm gặp, được các nhà sưu tầm san hô đặc biệt chú ý vì màu sắc nổi bật giữa các rạn đá.",
+    description:
+      "Một loài san hô thủy tức với sắc tím đặc trưng hiếm gặp, được các nhà sưu tầm san hô đặc biệt chú ý vì màu sắc nổi bật giữa các rạn đá.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "01b8332d06eb4306b78bc85e66c108b2",
@@ -1127,7 +1193,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=1200&q=80",
-    description: "Tên loài bắt nguồn từ các rãnh uốn khúc như dòng sông Meander cổ đại — một dạng san hô não đặc trưng của vùng biển Caribê và Đại Tây Dương.",
+    description:
+      "Tên loài bắt nguồn từ các rãnh uốn khúc như dòng sông Meander cổ đại — một dạng san hô não đặc trưng của vùng biển Caribê và Đại Tây Dương.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "95884d3e683a4c51adddea41348f1f34",
@@ -1143,7 +1210,8 @@ export const artifacts: Artifact[] = [
     museumSlug: "lich-su-tu-nhien",
     exhibitionSlugs: [],
     image: "https://images.unsplash.com/photo-1546026423-cc4642628d2b?w=1200&q=80",
-    description: "Một loài san hô thuộc chi Acropora — nhóm san hô xây rạn lớn nhất và đa dạng nhất thế giới, đóng vai trò nền tảng cho hệ sinh thái rạn san hô nhiệt đới.",
+    description:
+      "Một loài san hô thuộc chi Acropora — nhóm san hô xây rạn lớn nhất và đa dạng nhất thế giới, đóng vai trò nền tảng cho hệ sinh thái rạn san hô nhiệt đới.",
     rights: "CC0 – Public Domain",
     isHighlight: false,
     sketchfabUid: "ad2212f48b0047809101354d096a8302",
@@ -1165,7 +1233,8 @@ export const products: Product[] = [
     museumSlug: "phong-tranh-chan-dung",
     inspiredByArtifactId: "art-001",
     category: "Postcard",
-    description: "Bưu thiếp in chất lượng cao khổ A6 từ tác phẩm Water Lilies của Claude Monet. Mực bền màu, giấy 350gsm.",
+    description:
+      "Bưu thiếp in chất lượng cao khổ A6 từ tác phẩm Water Lilies của Claude Monet. Mực bền màu, giấy 350gsm.",
   },
   {
     id: "prod-002",
@@ -1177,7 +1246,8 @@ export const products: Product[] = [
     museumSlug: "hirshhorn",
     inspiredByArtifactId: "art-002",
     category: "Postcard",
-    description: "Bưu thiếp The Starry Night — tái hiện những nét cọ xoáy cuộn của Van Gogh qua công nghệ in CMYK 4 màu.",
+    description:
+      "Bưu thiếp The Starry Night — tái hiện những nét cọ xoáy cuộn của Van Gogh qua công nghệ in CMYK 4 màu.",
   },
   {
     id: "prod-003",
@@ -1189,7 +1259,8 @@ export const products: Product[] = [
     museumSlug: "lich-su-tu-nhien",
     inspiredByArtifactId: null,
     category: "Sách nghệ thuật",
-    description: "100 hiện vật biểu tượng nhất trong lịch sử 150 năm của Smithsonian. Bìa cứng, 320 trang, in màu toàn bộ.",
+    description:
+      "100 hiện vật biểu tượng nhất trong lịch sử 150 năm của Smithsonian. Bìa cứng, 320 trang, in màu toàn bộ.",
   },
   {
     id: "prod-004",
@@ -1201,7 +1272,8 @@ export const products: Product[] = [
     museumSlug: "phong-tranh-chan-dung",
     inspiredByArtifactId: "art-011",
     category: "Sách nghệ thuật",
-    description: "Chuyên khảo toàn diện về cuộc đời và sự nghiệp Claude Monet. 256 trang với hình ảnh chất lượng bảo tàng.",
+    description:
+      "Chuyên khảo toàn diện về cuộc đời và sự nghiệp Claude Monet. 256 trang với hình ảnh chất lượng bảo tàng.",
   },
   {
     id: "prod-005",
@@ -1213,7 +1285,8 @@ export const products: Product[] = [
     museumSlug: "lich-su-tu-nhien",
     inspiredByArtifactId: "art-004",
     category: "Lưu niệm",
-    description: "Mô hình kim cương Hope làm từ pha lê cắt thủ công, màu xanh huyền bí, đặt trên đế gỗ sồi. Kích thước thật.",
+    description:
+      "Mô hình kim cương Hope làm từ pha lê cắt thủ công, màu xanh huyền bí, đặt trên đế gỗ sồi. Kích thước thật.",
   },
   {
     id: "prod-006",
@@ -1225,7 +1298,8 @@ export const products: Product[] = [
     museumSlug: "hang-khong-vu-tru",
     inspiredByArtifactId: "art-003",
     category: "Lưu niệm",
-    description: "Cốc sứ 350ml in hình Apollo 11 phóng lên bầu trời — chịu nhiệt, an toàn với lò vi sóng và máy rửa chén.",
+    description:
+      "Cốc sứ 350ml in hình Apollo 11 phóng lên bầu trời — chịu nhiệt, an toàn với lò vi sóng và máy rửa chén.",
   },
   {
     id: "prod-007",
@@ -1237,7 +1311,8 @@ export const products: Product[] = [
     museumSlug: "lich-su-tu-nhien",
     inspiredByArtifactId: null,
     category: "Thời trang",
-    description: "Áo thun unisex 100% cotton in logo Sota và phác thảo kiến trúc bảo tàng. Các size XS–2XL, màu trắng ngà.",
+    description:
+      "Áo thun unisex 100% cotton in logo Sota và phác thảo kiến trúc bảo tàng. Các size XS–2XL, màu trắng ngà.",
   },
   {
     id: "prod-008",
@@ -1249,7 +1324,8 @@ export const products: Product[] = [
     museumSlug: "nghe-thuat-chau-a",
     inspiredByArtifactId: "art-008",
     category: "Lưu niệm",
-    description: "Quạt lụa thêu tay tái hiện cảnh Truyện Genji — sản xuất thủ công tại Kyoto. Hộp quà tặng bao gồm.",
+    description:
+      "Quạt lụa thêu tay tái hiện cảnh Truyện Genji — sản xuất thủ công tại Kyoto. Hộp quà tặng bao gồm.",
   },
   {
     id: "prod-009",
@@ -1261,7 +1337,8 @@ export const products: Product[] = [
     museumSlug: "hang-khong-vu-tru",
     inspiredByArtifactId: "art-014",
     category: "Postcard",
-    description: "Bưu thiếp in ảnh Hubble Ultra Deep Field — 10.000 thiên hà trong lòng bàn tay bạn.",
+    description:
+      "Bưu thiếp in ảnh Hubble Ultra Deep Field — 10.000 thiên hà trong lòng bàn tay bạn.",
   },
   {
     id: "prod-010",
@@ -1273,7 +1350,8 @@ export const products: Product[] = [
     museumSlug: "hirshhorn",
     inspiredByArtifactId: null,
     category: "Thời trang",
-    description: "Túi canvas dày 400gsm in họa tiết viền hình học lấy cảm hứng từ kiến trúc Hirshhorn. Quai dài 70cm.",
+    description:
+      "Túi canvas dày 400gsm in họa tiết viền hình học lấy cảm hứng từ kiến trúc Hirshhorn. Quai dài 70cm.",
   },
 ]
 
@@ -1336,7 +1414,10 @@ export const formatPrice = (cents: number, free = "Miễn phí") =>
 export const formatPriceVnd = (cents: number, free = "Miễn phí") =>
   cents === 0 ? free : `${(cents * 250).toLocaleString("vi-VN")}₫`
 
-export const exhibitionStatus = (starts: string, ends: string): "ongoing" | "upcoming" | "ended" => {
+export const exhibitionStatus = (
+  starts: string,
+  ends: string
+): "ongoing" | "upcoming" | "ended" => {
   const refDate = "2026-11-19"
   if (ends < refDate) return "ended"
   if (starts > refDate) return "upcoming"
@@ -1393,7 +1474,8 @@ export interface AdminAsset {
 }
 
 export function getAdminDay(offset = 0, now?: Date): string {
-  const d = now ?? (typeof window === "undefined" ? new Date("2026-11-24T00:00:00.000Z") : new Date())
+  const d =
+    now ?? (typeof window === "undefined" ? new Date("2026-11-24T00:00:00.000Z") : new Date())
   return new Date(d.getTime() + (7 * 60 + offset * 1440) * 60000).toISOString().slice(0, 10)
 }
 
@@ -1469,8 +1551,22 @@ export function createInitialAdminItems(): AdminItem[] {
       "draft"
     ),
     exhibit,
-    item("ticket", "t1", "m1", "Vé tiêu chuẩn", { price: "60000", description: "Tham quan toàn bộ sảnh trưng bày cố định" }, "available"),
-    item("ticket", "t2", "m1", "Vé sinh viên", { price: "30000", description: "Áp dụng khi xuất trình thẻ học sinh, sinh viên" }, "available"),
+    item(
+      "ticket",
+      "t1",
+      "m1",
+      "Vé tiêu chuẩn",
+      { price: "60000", description: "Tham quan toàn bộ sảnh trưng bày cố định" },
+      "available"
+    ),
+    item(
+      "ticket",
+      "t2",
+      "m1",
+      "Vé sinh viên",
+      { price: "30000", description: "Áp dụng khi xuất trình thẻ học sinh, sinh viên" },
+      "available"
+    ),
     item("product", "p1", "m1", "Bộ bưu thiếp", {
       code: "BC-01",
       price: "45000",
@@ -1606,18 +1702,13 @@ export class AdminMockStore {
     if (!name.trim()) throw new Error("Nhập tên trước khi lưu.")
 
     const validStatuses =
-      kind === "ticket"
-        ? ["available", "unavailable"]
-        : ["draft", "published", "archived"]
+      kind === "ticket" ? ["available", "unavailable"] : ["draft", "published", "archived"]
     if (!validStatuses.includes(status)) {
       throw new Error("Trạng thái không hợp lệ.")
     }
 
     const uniqueKey = kind === "museum" ? "slug" : "code"
-    if (
-      kind === "museum" &&
-      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fields.slug || "")
-    ) {
+    if (kind === "museum" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fields.slug || "")) {
       throw new Error("Slug chỉ gồm chữ thường, số và dấu gạch nối.")
     }
 
@@ -1634,12 +1725,7 @@ export class AdminMockStore {
       throw new Error("Mã hoặc slug đã tồn tại.")
     }
 
-    const numericKeys =
-      kind === "product"
-        ? ["price", "stock"]
-        : kind === "ticket"
-        ? ["price"]
-        : []
+    const numericKeys = kind === "product" ? ["price", "stock"] : kind === "ticket" ? ["price"] : []
     for (const key of numericKeys) {
       const v = Number(fields[key])
       if (
@@ -1740,7 +1826,11 @@ export class AdminMockStore {
     const o = this.queue(museumId).find((x) => x.id === id)
     if (!o) throw new Error("Không tìm thấy đơn.")
 
-    if (status === "cancelled" && o.status === "confirmed" && (o.kind === "shop" || o.visit > getAdminDay())) {
+    if (
+      status === "cancelled" &&
+      o.status === "confirmed" &&
+      (o.kind === "shop" || o.visit > getAdminDay())
+    ) {
       if (o.kind === "shop") {
         const p = this.list(museumId, "product").find((x) => x.id === o.product)
         if (!p) throw new Error("Không tìm thấy sản phẩm để hoàn kho.")
@@ -1779,19 +1869,14 @@ export class AdminMockStore {
 
   media(museumId: string): AdminAsset[] {
     this.guard(museumId)
-    return this.assets
-      .filter((a) => a.museum === museumId)
-      .sort((a, b) => a.sequence - b.sequence)
+    return this.assets.filter((a) => a.museum === museumId).sort((a, b) => a.sequence - b.sequence)
   }
 
   upload(museumId: string, target: string, file: File): void {
     this.guard(museumId)
     if (
       !this.items.some(
-        (x) =>
-          x.id === target &&
-          x.museum === museumId &&
-          ["artifact", "product"].includes(x.kind)
+        (x) => x.id === target && x.museum === museumId && ["artifact", "product"].includes(x.kind)
       )
     ) {
       throw new Error("Chọn hiện vật hoặc sản phẩm trong bảo tàng.")

@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest"
 import { hasSupabaseAuthCookie, shouldCheckSupabaseSession } from "@/lib/middleware-utils"
+import { describe, expect, it } from "vitest"
 
 describe("middleware-utils", () => {
   it("detects active Supabase auth cookies", () => {

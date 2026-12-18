@@ -1,6 +1,6 @@
-import Link from "next/link"
 import { canCancelOrder } from "@/lib/account-utils"
 import { formatPrice } from "@/lib/mock-data"
+import Link from "next/link"
 import "./account.css"
 
 export type AccountOrder = {
@@ -28,7 +28,11 @@ const STEPS = [
 ]
 
 const vnd = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" })
-const longDate = new Intl.DateTimeFormat("vi-VN", { day: "numeric", month: "long", year: "numeric" })
+const longDate = new Intl.DateTimeFormat("vi-VN", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+})
 
 /** The invoice number once it is known; until then a short form of the order id that a person can read out. */
 export function orderCode(order: Pick<AccountOrder, "id" | "invoice">) {
@@ -37,7 +41,8 @@ export function orderCode(order: Pick<AccountOrder, "id" | "invoice">) {
 }
 
 function orderTitle({ items, museum }: AccountOrder) {
-  if (items.length > 0) return items.length > 1 ? `${items[0].name} và ${items.length - 1} món khác` : items[0].name
+  if (items.length > 0)
+    return items.length > 1 ? `${items[0].name} và ${items.length - 1} món khác` : items[0].name
   return museum ? `Quà từ ${museum}` : "Đơn quà lưu niệm"
 }
 
@@ -46,7 +51,12 @@ function orderedOn(value: string) {
   return Number.isNaN(date.getTime()) ? value : longDate.format(date)
 }
 
-export function AccountOrders({ orders, cancellingId, onOpen, onCancel }: {
+export function AccountOrders({
+  orders,
+  cancellingId,
+  onOpen,
+  onCancel,
+}: {
   orders: AccountOrder[]
   cancellingId: string | null
   onOpen: (order: AccountOrder) => void
@@ -63,7 +73,10 @@ export function AccountOrders({ orders, cancellingId, onOpen, onCancel }: {
             <div className="sota-order__what">
               <p className="sota-order__code">Đơn {code}</p>
               <h3>{orderTitle(order)}</h3>
-              <p className="sota-order__facts">Đặt ngày {orderedOn(order.createdAt)}{order.name ? `, giao tới ${order.name}` : ""}.</p>
+              <p className="sota-order__facts">
+                Đặt ngày {orderedOn(order.createdAt)}
+                {order.name ? `, giao tới ${order.name}` : ""}.
+              </p>
             </div>
             <div className="sota-order__state">
               {order.demo ? (
@@ -75,18 +88,48 @@ export function AccountOrders({ orders, cancellingId, onOpen, onCancel }: {
               ) : (
                 <>
                   <ol className="sota-order__track" aria-hidden="true">
-                    {STEPS.map(({ status }, index) => <li key={status} data-done={index <= step} />)}
+                    {STEPS.map(({ status }, index) => (
+                      <li key={status} data-done={index <= step} />
+                    ))}
                   </ol>
-                  <p className="sota-order__status">{STEPS[step].label}<span className="sr-only">, bước {step + 1} trên {STEPS.length}</span></p>
+                  <p className="sota-order__status">
+                    {STEPS[step].label}
+                    <span className="sr-only">
+                      , bước {step + 1} trên {STEPS.length}
+                    </span>
+                  </p>
                 </>
               )}
-              {order.sandbox && <Link href={`/gio-hang/ket-qua-vnpay?order=${encodeURIComponent(order.id)}`} className="sota-link text-sm">Xem trạng thái VNPay Sandbox</Link>}
+              {order.sandbox && (
+                <Link
+                  href={`/gio-hang/ket-qua-vnpay?order=${encodeURIComponent(order.id)}`}
+                  className="sota-link text-sm"
+                >
+                  Xem trạng thái VNPay Sandbox
+                </Link>
+              )}
             </div>
-            <p className="sota-order__total">{order.demo ? formatPrice(order.total) : vnd.format(order.total)}</p>
+            <p className="sota-order__total">
+              {order.demo ? formatPrice(order.total) : vnd.format(order.total)}
+            </p>
             <div className="sota-order__actions">
-              <button type="button" className="sota-link" aria-haspopup="dialog" onClick={() => onOpen(order)}>Xem chi tiết</button>
+              <button
+                type="button"
+                className="sota-link"
+                aria-haspopup="dialog"
+                onClick={() => onOpen(order)}
+              >
+                Xem chi tiết
+              </button>
               {canCancelOrder(order) && (
-                <button type="button" className="sota-account-cancel" disabled={cancellingId === order.id} aria-label={`Hủy đơn ${code}`} aria-haspopup="dialog" onClick={() => onCancel(order)}>
+                <button
+                  type="button"
+                  className="sota-account-cancel"
+                  disabled={cancellingId === order.id}
+                  aria-label={`Hủy đơn ${code}`}
+                  aria-haspopup="dialog"
+                  onClick={() => onCancel(order)}
+                >
                   {cancellingId === order.id ? "Đang hủy…" : "Hủy đơn"}
                 </button>
               )}

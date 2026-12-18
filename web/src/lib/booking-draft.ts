@@ -26,12 +26,23 @@ export function readBookingDraft(): BookingDraft | undefined {
     const raw = sessionStorage.getItem(STORAGE_KEY)
     if (!raw) return
     const draft = JSON.parse(raw)
-    if (!draft || typeof draft.savedAt !== "number" || Date.now() - draft.savedAt > DRAFT_LIFETIME_MS
-      || typeof draft.museum !== "string" || typeof draft.date !== "string" || !isVisitDate(draft.date)
-      || !TIME_SLOTS.includes(draft.slot) || !draft.quantities || typeof draft.quantities !== "object"
-      || Array.isArray(draft.quantities)) return
+    if (
+      !draft ||
+      typeof draft.savedAt !== "number" ||
+      Date.now() - draft.savedAt > DRAFT_LIFETIME_MS ||
+      typeof draft.museum !== "string" ||
+      typeof draft.date !== "string" ||
+      !isVisitDate(draft.date) ||
+      !TIME_SLOTS.includes(draft.slot) ||
+      !draft.quantities ||
+      typeof draft.quantities !== "object" ||
+      Array.isArray(draft.quantities)
+    )
+      return
     const quantities = Object.fromEntries(
-      Object.entries(draft.quantities).filter(([, qty]) => typeof qty === "number" && Number.isSafeInteger(qty) && qty > 0)
+      Object.entries(draft.quantities).filter(
+        ([, qty]) => typeof qty === "number" && Number.isSafeInteger(qty) && qty > 0
+      )
     ) as Record<string, number>
     return { museum: draft.museum, date: draft.date, slot: draft.slot, quantities }
   } catch {

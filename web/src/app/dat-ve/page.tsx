@@ -1,42 +1,39 @@
 "use client"
 
-import { Suspense, useEffect, useRef, useState } from "react"
-import { useSearchParams } from "next/navigation"
-import Image from "next/image"
-import Link from "next/link"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { Check } from "lucide-react"
-import { api, ApiClientError } from "@/lib/api/client"
-import type { TimeSlot } from "@/lib/api/types"
 import {
-  buildVisitIcsContent,
-  DEFAULT_MUSEUMS,
-  formatTicketPrice,
-  formatVisitDate,
-  isSelectionValid,
-  MAX_TICKETS_PER_ORDER,
-  museumFromApi,
-  resolveInitialMuseumSlug,
-  type PassMuseum,
-} from "@/lib/booking-utils"
-import { ticketSlotsByMuseum } from "@/lib/mock-data"
-import { getWashingtonDate, museumVisits } from "@/lib/museum-visit"
-import { clearBookingDraft, readBookingDraft, saveBookingDraft } from "@/lib/booking-draft"
-import { getVisitSchedule } from "@/lib/visit-schedule"
-import { randomCode } from "@/lib/utils"
-import { useVisitClock } from "@/components/site/use-visit-clock"
-import { VisitPlanner } from "@/components/booking/visit-planner"
-import {
+  type BookingTier,
   ConfirmStep,
   MuseumStep,
   ScheduleStep,
   TierStep,
-  type BookingTier,
 } from "@/components/booking/booking-steps"
+import { type PassReceipt, TicketPassPreview } from "@/components/booking/ticket-pass-preview"
+import { VisitPlanner } from "@/components/booking/visit-planner"
+import { useVisitClock } from "@/components/site/use-visit-clock"
+import { ApiClientError, api } from "@/lib/api/client"
+import type { TimeSlot } from "@/lib/api/types"
+import { clearBookingDraft, readBookingDraft, saveBookingDraft } from "@/lib/booking-draft"
 import {
-  TicketPassPreview,
-  type PassReceipt,
-} from "@/components/booking/ticket-pass-preview"
+  DEFAULT_MUSEUMS,
+  MAX_TICKETS_PER_ORDER,
+  type PassMuseum,
+  buildVisitIcsContent,
+  formatTicketPrice,
+  formatVisitDate,
+  isSelectionValid,
+  museumFromApi,
+  resolveInitialMuseumSlug,
+} from "@/lib/booking-utils"
+import { ticketSlotsByMuseum } from "@/lib/mock-data"
+import { getWashingtonDate, museumVisits } from "@/lib/museum-visit"
+import { randomCode } from "@/lib/utils"
+import { getVisitSchedule } from "@/lib/visit-schedule"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { Check } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
+import { useSearchParams } from "next/navigation"
+import { Suspense, useEffect, useRef, useState } from "react"
 import "@/components/booking/booking-editorial.css"
 
 const STEPS = ["Bảo tàng", "Ngày & giờ", "Loại vé", "Vé điện tử"]
@@ -54,7 +51,15 @@ function BookingRoute() {
 
 export default function DatVePage() {
   return (
-    <Suspense fallback={<div className="sota-bk-root"><p className="sota-bk-wrap py-12" role="status">Đang mở lịch tham quan…</p></div>}>
+    <Suspense
+      fallback={
+        <div className="sota-bk-root">
+          <p className="sota-bk-wrap py-12" role="status">
+            Đang mở lịch tham quan…
+          </p>
+        </div>
+      }
+    >
       <BookingRoute />
     </Suspense>
   )
@@ -104,7 +109,9 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
       window.history.replaceState(window.history.state, "", url)
       const draft = readBookingDraft()
       if (!draft) {
-        setResumeNotice("Phiên đặt vé thử đã hết hạn hoặc không thể khôi phục. Bạn có thể bắt đầu lại.")
+        setResumeNotice(
+          "Phiên đặt vé thử đã hết hạn hoặc không thể khôi phục. Bạn có thể bắt đầu lại."
+        )
         return
       }
       setSelection(draft.museum)
@@ -121,9 +128,13 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
       .list({ limit: 20 })
       .then(({ data }) => {
         if (!active || data.length === 0) return
-        const museums = data.map(museumFromApi).sort((left, right) =>
-          (museumOrder.get(left.slug) ?? museumOrder.size) - (museumOrder.get(right.slug) ?? museumOrder.size)
-        )
+        const museums = data
+          .map(museumFromApi)
+          .sort(
+            (left, right) =>
+              (museumOrder.get(left.slug) ?? museumOrder.size) -
+              (museumOrder.get(right.slug) ?? museumOrder.size)
+          )
         setOptions(museums)
       })
       .catch(() => {
@@ -161,7 +172,9 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
   }, [museumId, priceRequest])
 
   const currentPriceList = priceList?.museumId === museumId ? priceList : undefined
-  const canUseLocalTiers = !museumId || Boolean(currentPriceList && !currentPriceList.failed && !currentPriceList.tiers.length)
+  const canUseLocalTiers =
+    !museumId ||
+    Boolean(currentPriceList && !currentPriceList.failed && !currentPriceList.tiers.length)
   const usesApi = Boolean(museumId && !canUseLocalTiers)
   const demoPrice = visit ? (ticketSlotsByMuseum(visit.slug)[0]?.price ?? 0) : 0
   const tiers: BookingTier[] = canUseLocalTiers
@@ -169,7 +182,7 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
         { id: "adult", name: "Vé người lớn", price: demoPrice },
         { id: "child", name: "Vé trẻ em", price: Math.round(demoPrice / 2) },
       ]
-    : currentPriceList?.tiers ?? []
+    : (currentPriceList?.tiers ?? [])
 
   const selectedTiers = tiers.filter(({ id }) => (quantities[id] ?? 0) > 0)
   const total = selectedTiers.reduce(
@@ -179,13 +192,16 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
   const totalTickets = selectedTiers.reduce((sum, tier) => sum + (quantities[tier.id] ?? 0), 0)
 
   useEffect(() => {
-    if (!restoring || !now || loadingMuseums || (museumId && priceList?.museumId !== museumId)) return
+    if (!restoring || !now || loadingMuseums || (museumId && priceList?.museumId !== museumId))
+      return
     queueMicrotask(() => {
       if (!visit) {
         setResumeNotice("Không tìm thấy bảo tàng của bản nháp. Vui lòng chọn lại nơi đến.")
       } else if (validSlot && totalTickets) {
         setStep(2)
-        setResumeNotice("Đã khôi phục lựa chọn trước khi đăng nhập. Kiểm tra lại và xác nhận khi sẵn sàng.")
+        setResumeNotice(
+          "Đã khôi phục lựa chọn trước khi đăng nhập. Kiểm tra lại và xác nhận khi sẵn sàng."
+        )
         requestAnimationFrame(() => heading.current?.focus())
       } else {
         setStep(1)
@@ -232,7 +248,12 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
   }
 
   function continueFromSchedule() {
-    if (!validSlot || !getVisitSchedule(museumPolicy, date, new Date()).slots.includes(validSlot) || tiers.length === 0) return
+    if (
+      !validSlot ||
+      !getVisitSchedule(museumPolicy, date, new Date()).slots.includes(validSlot) ||
+      tiers.length === 0
+    )
+      return
     if (!totalTickets) setQuantities({ [tiers[0].id]: 1 })
     go(2)
   }
@@ -297,7 +318,9 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
     } catch (cause) {
       if (cause instanceof ApiClientError && cause.status === 401) {
         saveBookingDraft({
-          museum: visit.slug, date, slot,
+          museum: visit.slug,
+          date,
+          slot,
           quantities: Object.fromEntries(selectedTiers.map(({ id }) => [id, quantities[id]])),
         })
         setError("Hãy đăng nhập để xác nhận vé.")
@@ -395,16 +418,27 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
         <div className="sota-bk-wrap">
           <div className="sota-bk-hero-grid gallery-enter" data-enter>
             <div>
-              <h1 className="sota-bk-title">Đặt vé <em>thử nghiệm</em></h1>
-              <p className="sota-bk-lead">Khám phá quy trình đặt vé của SOTA. Mã QR chỉ dùng để minh họa.</p>
-              <Link href={`/dat-ve${visit ? `?museum=${encodeURIComponent(visit.slug)}` : ""}`}
-                className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#fff4e7] underline underline-offset-4 hover:text-white">
+              <h1 className="sota-bk-title">
+                Đặt vé <em>thử nghiệm</em>
+              </h1>
+              <p className="sota-bk-lead">
+                Khám phá quy trình đặt vé của SOTA. Mã QR chỉ dùng để minh họa.
+              </p>
+              <Link
+                href={`/dat-ve${visit ? `?museum=${encodeURIComponent(visit.slug)}` : ""}`}
+                className="mt-2 inline-flex min-h-11 items-center font-semibold text-[#fff4e7] underline underline-offset-4 hover:text-white"
+              >
                 Xem giờ mở cửa và lối vào
               </Link>
             </div>
             <div className="sota-bk-hero-window" aria-hidden="true">
-              <Image key={visit?.image} src={visit?.image ?? "/museum-elephant.webp"} alt="" fill
-                sizes="(min-width: 768px) 34vw, 90vw" />
+              <Image
+                key={visit?.image}
+                src={visit?.image ?? "/museum-elephant.webp"}
+                alt=""
+                fill
+                sizes="(min-width: 768px) 34vw, 90vw"
+              />
             </div>
           </div>
         </div>
@@ -451,7 +485,14 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
                 {stepTitles[step]}
               </h2>
             </div>
-            {resumeNotice && <p role="status" className="mb-4 border-l-2 border-black bg-[#fafafa] px-4 py-3 text-sm text-stone-700">{resumeNotice}</p>}
+            {resumeNotice && (
+              <p
+                role="status"
+                className="mb-4 border-l-2 border-black bg-[#fafafa] px-4 py-3 text-sm text-stone-700"
+              >
+                {resumeNotice}
+              </p>
+            )}
 
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -486,7 +527,10 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
                     priceListLoadedForMuseum={priceList?.museumId === museumId}
                     priceListFailed={Boolean(priceList?.museumId === museumId && priceList?.failed)}
                     localTiers={canUseLocalTiers}
-                    onRetry={() => { setPriceList(undefined); setPriceRequest((value) => value + 1) }}
+                    onRetry={() => {
+                      setPriceList(undefined)
+                      setPriceRequest((value) => value + 1)
+                    }}
                     onBack={() => go(0)}
                     onNext={continueFromSchedule}
                   />
@@ -504,7 +548,10 @@ function BookingDemo({ initialMuseum, resume }: { initialMuseum: string; resume:
                     formatTicketPrice={formatTicketPrice}
                     onChangeQuantity={(id, nextQty) => {
                       const others = totalTickets - (quantities[id] ?? 0)
-                      setQuantities({ ...quantities, [id]: Math.max(0, Math.min(nextQty, MAX_TICKETS_PER_ORDER - others)) })
+                      setQuantities({
+                        ...quantities,
+                        [id]: Math.max(0, Math.min(nextQty, MAX_TICKETS_PER_ORDER - others)),
+                      })
                     }}
                     onBack={() => go(1)}
                     onConfirm={confirm}

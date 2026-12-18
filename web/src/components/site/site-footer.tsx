@@ -26,15 +26,22 @@ export function SiteFooter() {
     <footer className="sota-footer">
       <div className="gallery-wrap sota-footer-grid">
         <div>
-          <Link href="/" className="sota-wordmark" aria-label="Sota — Trang chủ">Sota<span aria-hidden="true">.</span></Link>
-          <p className="mt-4 max-w-72 leading-relaxed">Cẩm nang tiếng Việt về sáu bảo tàng Smithsonian tại Washington, D.C.</p>
+          <Link href="/" className="sota-wordmark" aria-label="Sota — Trang chủ">
+            Sota<span aria-hidden="true">.</span>
+          </Link>
+          <p className="mt-4 max-w-72 leading-relaxed">
+            Cẩm nang tiếng Việt về sáu bảo tàng Smithsonian tại Washington, D.C.
+          </p>
         </div>
         <FooterCol title="Tham quan" links={VISIT} />
         <FooterCol title="Cửa hàng và tài khoản" links={SHOP} />
       </div>
       <div className="gallery-wrap">
         <div className="sota-footer-note">
-          <p>Dữ liệu hiện vật từ <a href="https://www.si.edu/openaccess">Smithsonian Open Access</a>. <a href="/museum-photos/credits.txt">Nguồn ảnh bảo tàng</a>.</p>
+          <p>
+            Dữ liệu hiện vật từ <a href="https://www.si.edu/openaccess">Smithsonian Open Access</a>.{" "}
+            <a href="/museum-photos/credits.txt">Nguồn ảnh bảo tàng</a>.
+          </p>
           <p>Đồ án Nhập môn Công nghệ phần mềm · HCMUS 2026</p>
         </div>
       </div>
@@ -42,12 +49,19 @@ export function SiteFooter() {
   )
 }
 
-function FooterCol({ title, links }: { title: string; links: readonly { href: string; label: string }[] }) {
+function FooterCol({
+  title,
+  links,
+}: { title: string; links: readonly { href: string; label: string }[] }) {
   return (
     <nav aria-label={title}>
       <p className="font-semibold text-white">{title}</p>
       <ul className="mt-3">
-        {links.map(({ label, href }) => <li key={href}><Link href={href}>{label}</Link></li>)}
+        {links.map(({ label, href }) => (
+          <li key={href}>
+            <Link href={href}>{label}</Link>
+          </li>
+        ))}
       </ul>
     </nav>
   )

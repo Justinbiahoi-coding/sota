@@ -1,6 +1,5 @@
 import { existsSync, statSync } from "node:fs"
 import { join } from "node:path"
-import { describe, expect, it } from "vitest"
 import { airDetails } from "@/components/museum/air-space/details"
 import { airExhibits } from "@/components/museum/air-space/exhibits"
 import { americanHistory } from "@/components/museum/tour/rooms/american-history"
@@ -10,6 +9,7 @@ import { portrait } from "@/components/museum/tour/rooms/portrait"
 import { museumGuides } from "@/lib/museum-guides"
 import { museumVisits } from "@/lib/museum-visit"
 import { specimens } from "@/lib/natural-history-specimens"
+import { describe, expect, it } from "vitest"
 
 const onDisk = (path: string) => existsSync(join(process.cwd(), "public", path))
 
@@ -26,7 +26,11 @@ function expectLink(href: string) {
   const [path, object] = href.split("#")
   const slug = path.replace("/tham-quan/", "")
   if (path.startsWith("/tham-quan/")) expect(roomObjects[slug], href).toContain(object)
-  else expect(museumVisits.map(({ detail }) => String(detail)), href).toContain(path)
+  else
+    expect(
+      museumVisits.map(({ detail }) => String(detail)),
+      href
+    ).toContain(path)
 }
 
 describe("museum guides", () => {
@@ -45,29 +49,45 @@ describe("museum guides", () => {
   })
 
   it("keeps highlight photographs light", () => {
-    const photos = Object.values(museumGuides).flatMap(({ highlights }) => highlights.map(({ image }) => image))
+    const photos = Object.values(museumGuides)
+      .flatMap(({ highlights }) => highlights.map(({ image }) => image))
       .filter((image) => image.includes("/highlights/"))
-    for (const photo of photos) expect(statSync(join(process.cwd(), "public", photo)).size, photo).toBeLessThan(200 * 1024)
+    for (const photo of photos)
+      expect(statSync(join(process.cwd(), "public", photo)).size, photo).toBeLessThan(200 * 1024)
   })
 })
 
 describe("3D rooms", () => {
-  it.each(Object.entries({ americanHistory, portrait, hirshhorn, asianArt }))("%s has every file, link and partner it names", (_, room) => {
-    expect(room.artifacts.length).toBeGreaterThanOrEqual(5)
-    for (const artifact of room.artifacts) {
-      const exhibit = room.exhibits[artifact.id]
-      for (const file of [artifact.image, ...exhibit.files, ...(artifact.scale ? [artifact.scale.image] : [])]) expect(onDisk(file), file).toBe(true)
-      expect(Boolean(exhibit.study)).toBe(exhibit.files.length === 0)
-      if (exhibit.study) expect(artifact.imageCaption).toContain("không phải bản quét")
-      else expect(artifact.source?.href).toMatch(/^https:\/\/3d\.si\.edu\/object\/3d\/[\w-]+:[\da-f-]{36}$/)
-      if (artifact.thread) expectLink(artifact.thread.href)
-      for (const { part } of exhibit.hotspots ?? []) if (part !== undefined) expect(exhibit.files[part]).toBeDefined()
-      for (const control of exhibit.controls ?? []) {
-        if (control.kind === "range" && control.move) expect(exhibit.files[control.move.file]).toBeDefined()
+  it.each(Object.entries({ americanHistory, portrait, hirshhorn, asianArt }))(
+    "%s has every file, link and partner it names",
+    (_, room) => {
+      expect(room.artifacts.length).toBeGreaterThanOrEqual(5)
+      for (const artifact of room.artifacts) {
+        const exhibit = room.exhibits[artifact.id]
+        for (const file of [
+          artifact.image,
+          ...exhibit.files,
+          ...(artifact.scale ? [artifact.scale.image] : []),
+        ])
+          expect(onDisk(file), file).toBe(true)
+        expect(Boolean(exhibit.study)).toBe(exhibit.files.length === 0)
+        if (exhibit.study) expect(artifact.imageCaption).toContain("không phải bản quét")
+        else
+          expect(artifact.source?.href).toMatch(
+            /^https:\/\/3d\.si\.edu\/object\/3d\/[\w-]+:[\da-f-]{36}$/
+          )
+        if (artifact.thread) expectLink(artifact.thread.href)
+        for (const { part } of exhibit.hotspots ?? [])
+          if (part !== undefined) expect(exhibit.files[part]).toBeDefined()
+        for (const control of exhibit.controls ?? []) {
+          if (control.kind === "range" && control.move)
+            expect(exhibit.files[control.move.file]).toBeDefined()
+        }
       }
+      for (const partner of Object.values(room.partners))
+        expect(room.exhibits[partner]).toBeDefined()
     }
-    for (const partner of Object.values(room.partners)) expect(room.exhibits[partner]).toBeDefined()
-  })
+  )
 
   it("annotates every aviation model", () => {
     for (const { id } of airExhibits) {

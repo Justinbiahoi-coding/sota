@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
 import { groupBy, randomCode } from "@/lib/utils"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 describe("groupBy", () => {
   it("groups items by key while keeping their original order", () => {

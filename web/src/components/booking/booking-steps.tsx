@@ -1,8 +1,15 @@
 "use client"
 
-import Image from "next/image"
-import Link from "next/link"
-import { useMemo } from "react"
+import type { TimeSlot } from "@/lib/api/types"
+import { BOOKING_SIGN_IN_PATH } from "@/lib/booking-draft"
+import {
+  MAX_TICKETS_PER_ORDER,
+  type PassMuseum,
+  buildUpcomingDays,
+  isSelectionValid,
+} from "@/lib/booking-utils"
+import { isChristmasDate } from "@/lib/museum-visit"
+import { BOOKING_WINDOW_DAYS, type VisitDateIssue, getLatestVisitDate } from "@/lib/visit-schedule"
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,16 +20,9 @@ import {
   Plus,
   RotateCcw,
 } from "lucide-react"
-import type { TimeSlot } from "@/lib/api/types"
-import { BOOKING_SIGN_IN_PATH } from "@/lib/booking-draft"
-import { isChristmasDate } from "@/lib/museum-visit"
-import {
-  buildUpcomingDays,
-  isSelectionValid,
-  MAX_TICKETS_PER_ORDER,
-  type PassMuseum,
-} from "@/lib/booking-utils"
-import { BOOKING_WINDOW_DAYS, getLatestVisitDate, type VisitDateIssue } from "@/lib/visit-schedule"
+import Image from "next/image"
+import Link from "next/link"
+import { useMemo } from "react"
 import type { PassReceipt } from "./ticket-pass-preview"
 
 export type BookingTier = {
@@ -107,8 +107,10 @@ export function MuseumStep({
         })}
       </div>
 
-      <div className="sota-bk-museum-actions mt-7 flex items-center justify-end border-t border-[#e5e5e5] pt-5"
-        data-ready={hasValidSelection && !loading}>
+      <div
+        className="sota-bk-museum-actions mt-7 flex items-center justify-end border-t border-[#e5e5e5] pt-5"
+        data-ready={hasValidSelection && !loading}
+      >
         <button
           type="button"
           disabled={!hasValidSelection || loading}
@@ -165,12 +167,8 @@ export function ScheduleStep({
     <div className="space-y-8">
       <div>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-[13px] font-bold text-black">
-            Chọn nhanh trong 7 ngày tới
-          </p>
-          <span className="text-xs text-stone-500">
-            Giờ Washington, D.C.
-          </span>
+          <p className="text-[13px] font-bold text-black">Chọn nhanh trong 7 ngày tới</p>
+          <span className="text-xs text-stone-500">Giờ Washington, D.C.</span>
         </div>
 
         <div className="sota-bk-day-strip mt-3">
@@ -185,15 +183,11 @@ export function ScheduleStep({
                 onClick={() => onDateChange(item.iso)}
                 className="sota-bk-day-btn disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <span className="text-xs opacity-70">
-                  {item.weekday}
-                </span>
+                <span className="text-xs opacity-70">{item.weekday}</span>
                 <span className="font-heading text-2xl font-semibold leading-none">
                   {item.dayNum}
                 </span>
-                <span className="text-xs opacity-70">
-                  {closed ? "Đóng cửa" : item.monthLabel}
-                </span>
+                <span className="text-xs opacity-70">{closed ? "Đóng cửa" : item.monthLabel}</span>
               </button>
             )
           })}
@@ -217,9 +211,7 @@ export function ScheduleStep({
       </div>
 
       <fieldset className="border-t border-[#e5e5e5] pt-6">
-        <legend className="mb-3 text-[13px] font-bold text-black">
-          Chọn khung giờ thử nghiệm
-        </legend>
+        <legend className="mb-3 text-[13px] font-bold text-black">Chọn khung giờ thử nghiệm</legend>
 
         <div className="sota-bk-slot-grid">
           {availableSlots.map((time) => {
@@ -238,17 +230,22 @@ export function ScheduleStep({
                     {time}
                   </span>
                 </div>
-
               </button>
             )
           })}
         </div>
         {availableSlots.length === 0 && (
-          <p role="status" className="border-l-2 border-[#c81e1e] bg-[#fafafa] px-4 py-3 text-sm text-stone-700">
-            {dateIssue === "closed" ? "Bảo tàng đóng cửa ngày 25/12. Chọn ngày khác để tiếp tục."
-              : dateIssue === "invalid" ? "Chọn ngày hôm nay hoặc một ngày trong tương lai."
-              : dateIssue === "too_far" ? `Vé được mở trước tối đa ${BOOKING_WINDOW_DAYS} ngày. Hãy chọn ngày gần hơn.`
-                : "Ngày này không còn khung giờ thử nghiệm. Hãy chọn ngày khác."}
+          <p
+            role="status"
+            className="border-l-2 border-[#c81e1e] bg-[#fafafa] px-4 py-3 text-sm text-stone-700"
+          >
+            {dateIssue === "closed"
+              ? "Bảo tàng đóng cửa ngày 25/12. Chọn ngày khác để tiếp tục."
+              : dateIssue === "invalid"
+                ? "Chọn ngày hôm nay hoặc một ngày trong tương lai."
+                : dateIssue === "too_far"
+                  ? `Vé được mở trước tối đa ${BOOKING_WINDOW_DAYS} ngày. Hãy chọn ngày gần hơn.`
+                  : "Ngày này không còn khung giờ thử nghiệm. Hãy chọn ngày khác."}
           </p>
         )}
       </fieldset>
@@ -262,18 +259,32 @@ export function ScheduleStep({
             ? "Đang tải biểu giá loại vé từ hệ thống…"
             : "Chưa tải được bảng vé thử nghiệm."}
           {priceListFailed && (
-            <button type="button" onClick={onRetry} className="ml-2 min-h-11 font-semibold underline">Thử lại</button>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="ml-2 min-h-11 font-semibold underline"
+            >
+              Thử lại
+            </button>
           )}
         </p>
       )}
       {hasMuseumId && localTiers && (
-        <p role="status" className="border-l-2 border-black bg-[#fafafa] px-4 py-3 text-sm text-stone-700">
-          Bảo tàng này chưa có vé thử nghiệm trên máy chủ. SOTA sẽ dùng vé mẫu và lưu trên trình duyệt này.
+        <p
+          role="status"
+          className="border-l-2 border-black bg-[#fafafa] px-4 py-3 text-sm text-stone-700"
+        >
+          Bảo tàng này chưa có vé thử nghiệm trên máy chủ. SOTA sẽ dùng vé mẫu và lưu trên trình
+          duyệt này.
         </p>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5e5] pt-5">
-        <button type="button" onClick={onBack} className="gallery-action gallery-action-muted sota-bk-btn-secondary">
+        <button
+          type="button"
+          onClick={onBack}
+          className="gallery-action gallery-action-muted sota-bk-btn-secondary"
+        >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           Quay lại
         </button>
@@ -322,10 +333,7 @@ export function TierStep({
         {tiers.map((tier) => {
           const qty = quantities[tier.id] ?? 0
           return (
-            <li
-              key={tier.id}
-              className="flex flex-wrap items-center justify-between gap-4 py-4"
-            >
+            <li key={tier.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
               <div>
                 <p className="font-heading text-2xl font-semibold text-black">{tier.name}</p>
                 <p className="mt-0.5 text-xs font-semibold text-stone-600">
@@ -389,7 +397,9 @@ export function TierStep({
         </p>
       )}
       {!scheduleValid && !error && (
-        <p role="status" className="mt-4 text-sm text-stone-700">Khung giờ không còn khả dụng. Quay lại để chọn lịch khác.</p>
+        <p role="status" className="mt-4 text-sm text-stone-700">
+          Khung giờ không còn khả dụng. Quay lại để chọn lịch khác.
+        </p>
       )}
 
       <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e5e5] pt-5">
@@ -438,16 +448,25 @@ export function ConfirmStep({
       </div>
 
       <p className="border-t border-[#e5e5e5] pt-5 text-sm text-stone-600">
-        {receipt.demo ? "Vé thử nghiệm chỉ lưu cục bộ trên trình duyệt này." : "Có thể mở lại mã QR tại trang Hồ sơ cá nhân."}
-        {" "}Để tham quan thực tế, hãy xem điều kiện vào cửa trên trang Smithsonian.
+        {receipt.demo
+          ? "Vé thử nghiệm chỉ lưu cục bộ trên trình duyệt này."
+          : "Có thể mở lại mã QR tại trang Hồ sơ cá nhân."}{" "}
+        Để tham quan thực tế, hãy xem điều kiện vào cửa trên trang Smithsonian.
       </p>
 
       <div className="sota-bk-no-print flex flex-wrap items-center gap-3 border-t border-[#e5e5e5] pt-5">
-        <Link href={receipt.demo ? "/tai-khoan?tab=tickets#thu-nghiem-tren-thiet-bi" : "/tai-khoan"} className="gallery-action sota-bk-btn-primary">
+        <Link
+          href={receipt.demo ? "/tai-khoan?tab=tickets#thu-nghiem-tren-thiet-bi" : "/tai-khoan"}
+          className="gallery-action sota-bk-btn-primary"
+        >
           <span>Xem vé của tôi</span>
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
-        <button type="button" onClick={onReset} className="gallery-action gallery-action-muted sota-bk-btn-secondary">
+        <button
+          type="button"
+          onClick={onReset}
+          className="gallery-action gallery-action-muted sota-bk-btn-secondary"
+        >
           <RotateCcw className="size-3.5" aria-hidden="true" />
           Đặt thêm vé khác
         </button>

@@ -1,14 +1,14 @@
-import { describe, expect, it } from "vitest"
 import {
+  DEFAULT_MUSEUMS,
   buildUpcomingDays,
   buildVisitIcsContent,
-  DEFAULT_MUSEUMS,
   formatTicketPrice,
   formatVisitDate,
   isSelectionValid,
   museumFromApi,
   resolveInitialMuseumSlug,
 } from "@/lib/booking-utils"
+import { describe, expect, it } from "vitest"
 
 describe("museumFromApi & resolveInitialMuseumSlug", () => {
   it("maps known API museum slugs to localized Vietnamese records", () => {
@@ -101,4 +101,3 @@ describe("date, pricing, and calendar export helpers", () => {
     expect(ics).toContain("END:VCALENDAR")
   })
 })
-

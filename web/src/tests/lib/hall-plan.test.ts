@@ -1,6 +1,20 @@
-import { describe, expect, it } from "vitest"
-import { HALL, SHOP_STOP, areaName, bays, benches, canStand, mainStop, regionOf, route, slide, stopById, stopInView, stops } from "@/components/museum/hall/hall-plan"
+import {
+  HALL,
+  SHOP_STOP,
+  areaName,
+  bays,
+  benches,
+  canStand,
+  mainStop,
+  regionOf,
+  route,
+  slide,
+  stopById,
+  stopInView,
+  stops,
+} from "@/components/museum/hall/hall-plan"
 import { museumVisits } from "@/lib/museum-visit"
+import { describe, expect, it } from "vitest"
 
 describe("hall plan", () => {
   it("gives each museum one bay, three on each side of the nave", () => {
@@ -40,7 +54,7 @@ describe("hall plan", () => {
 
   it("keeps visitors out of walls, piers and benches", () => {
     expect(canStand({ x: 0, z: HALL.front + 1 })).toBe(false)
-    expect(canStand({ x: HALL.half - .1, z: 2 })).toBe(false)
+    expect(canStand({ x: HALL.half - 0.1, z: 2 })).toBe(false)
     // The pier between the first and second bay on the right.
     expect(canStand({ x: 7, z: bays[1].z0 - 1 })).toBe(false)
     // The opening of a bay.
@@ -54,9 +68,12 @@ describe("hall plan", () => {
     const from = { x: 4.4, z: 2 }
     expect(slide(from, { x: 3.9, z: 1.5 })).toEqual({ x: 3.9, z: 1.5 })
     expect(slide(from, { x: 4.9, z: 1.5 })).toEqual({ x: 4.4, z: 1.5 })
-    const corner = { x: 0, z: HALL.front - .5 }
-    expect(slide(corner, { x: .3, z: HALL.front })).toEqual({ x: .3, z: corner.z })
-    expect(slide({ x: 4.5, z: HALL.front - .5 }, { x: 5, z: HALL.front })).toEqual({ x: 4.5, z: HALL.front - .5 })
+    const corner = { x: 0, z: HALL.front - 0.5 }
+    expect(slide(corner, { x: 0.3, z: HALL.front })).toEqual({ x: 0.3, z: corner.z })
+    expect(slide({ x: 4.5, z: HALL.front - 0.5 }, { x: 5, z: HALL.front })).toEqual({
+      x: 4.5,
+      z: HALL.front - 0.5,
+    })
   })
 
   it("names where the visitor is", () => {
@@ -75,7 +92,11 @@ describe("hall plan", () => {
     if (!first || !second) throw new Error("missing stop")
     expect(route(HALL.start, { x: 2, z: -5 })).toEqual([{ x: 2, z: -5 }])
     expect(route(HALL.start, first.stand)).toEqual([{ x: -2.4, z: first.stand.z }, first.stand])
-    expect(route(first.stand, second.stand)).toEqual([{ x: -2.4, z: first.stand.z }, { x: 2.4, z: second.stand.z }, second.stand])
+    expect(route(first.stand, second.stand)).toEqual([
+      { x: -2.4, z: first.stand.z },
+      { x: 2.4, z: second.stand.z },
+      second.stand,
+    ])
     expect(route(first.stand, { ...first.stand, z: first.stand.z + 1 })).toHaveLength(1)
     for (const point of route(first.stand, second.stand)) expect(canStand(point)).toBe(true)
   })

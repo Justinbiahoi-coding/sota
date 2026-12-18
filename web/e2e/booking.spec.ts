@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test"
+import { expect, test } from "@playwright/test"
 
 test("shows the correct admission policy and Washington schedule", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-21T15:00:00Z"))
@@ -7,8 +7,9 @@ test("shows the correct admission policy and Washington schedule", async ({ page
   const museum = page.getByRole("combobox")
   await expect(museum.locator("option")).toHaveCount(6)
   await expect(museum).toHaveValue("hang-khong-vu-tru")
-  await expect(page.getByRole("link", { name: "Lấy vé miễn phí trên Smithsonian" }))
-    .toHaveAttribute("href", "https://airandspace.si.edu/visit/museum-dc")
+  await expect(
+    page.getByRole("link", { name: "Lấy vé miễn phí trên Smithsonian" })
+  ).toHaveAttribute("href", "https://airandspace.si.edu/visit/museum-dc")
 
   await museum.selectOption("lich-su-tu-nhien")
   await expect(page.getByText("Miễn phí · Không cần vé")).toBeVisible()
@@ -25,28 +26,56 @@ test("restores an API-backed demo booking after returning from sign-in", async (
   await page.route("**/api/v1/**", async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
-    const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type,authorization" }
+    const headers = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "content-type,authorization",
+    }
     if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers })
     if (path === "/api/v1/museums") {
-      return route.fulfill({ headers, json: { data: [{ id: "museum-1", slug: "national-museum-of-natural-history", name: "National Museum of Natural History" }] } })
+      return route.fulfill({
+        headers,
+        json: {
+          data: [
+            {
+              id: "museum-1",
+              slug: "national-museum-of-natural-history",
+              name: "National Museum of Natural History",
+            },
+          ],
+        },
+      })
     }
     if (path.endsWith("/ticket-types")) {
-      return route.fulfill({ headers, json: { data: [{ id: "tier-1", name: "Vé mẫu", price: "0", is_available: true }] } })
+      return route.fulfill({
+        headers,
+        json: { data: [{ id: "tier-1", name: "Vé mẫu", price: "0", is_available: true }] },
+      })
     }
     if (path === "/api/v1/ticket-orders" && request.method() === "POST") {
-      return route.fulfill({ status: 401, headers, json: { error: { code: "unauthorized", message: "Login required" } } })
+      return route.fulfill({
+        status: 401,
+        headers,
+        json: { error: { code: "unauthorized", message: "Login required" } },
+      })
     }
     return route.fallback()
   })
 
   await page.goto("/dat-ve?mode=demo&museum=lich-su-tu-nhien")
-  await page.getByRole("button", { name: "Chọn ngày và giờ" }).filter({ visible: true }).first().click()
+  await page
+    .getByRole("button", { name: "Chọn ngày và giờ" })
+    .filter({ visible: true })
+    .first()
+    .click()
   const schedule = page.getByRole("region", { name: "Chọn ngày và khung giờ" })
   await expect(schedule.getByRole("button", { name: "09:00-11:00" })).toHaveCount(0)
   await schedule.getByRole("button", { name: "11:00-13:00" }).click()
   await page.getByRole("button", { name: "Chọn loại vé" }).filter({ visible: true }).first().click()
   await page.getByRole("button", { name: "Tăng Vé mẫu" }).click()
-  const confirm = page.getByRole("button", { name: /Xác nhận đặt vé|Hoàn tất đặt vé/ }).filter({ visible: true }).first()
+  const confirm = page
+    .getByRole("button", { name: /Xác nhận đặt vé|Hoàn tất đặt vé/ })
+    .filter({ visible: true })
+    .first()
   await confirm.click()
   const signIn = page.getByRole("link", { name: /Đăng nhập ngay/ })
   await expect(signIn).toBeVisible()

@@ -13,7 +13,13 @@ export function EntryQr({ value }: { value: string }) {
   }
 
   return (
-    <svg viewBox={`-4 -4 ${size + 8} ${size + 8}`} role="img" aria-label="Mã QR vé tham quan" className="size-36 bg-white" shapeRendering="crispEdges">
+    <svg
+      viewBox={`-4 -4 ${size + 8} ${size + 8}`}
+      role="img"
+      aria-label="Mã QR vé tham quan"
+      className="size-36 bg-white"
+      shapeRendering="crispEdges"
+    >
       <path d={modules.join("")} fill="#08162b" />
     </svg>
   )

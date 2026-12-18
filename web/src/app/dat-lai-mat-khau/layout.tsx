@@ -9,4 +9,3 @@ export const metadata: Metadata = {
 export default function ResetPasswordLayout({ children }: { children: ReactNode }) {
   return children
 }
-

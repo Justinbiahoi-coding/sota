@@ -10,7 +10,12 @@ export const CART_LINK = { href: "/gio-hang", label: "Giỏ hàng" } as const
 export function isNavCurrent(pathname: string, href: string) {
   if (href === "/kham-pha") {
     // The 3D hall and the six object rooms are part of exploring the museums.
-    return pathname === href || pathname.startsWith("/bao-tang/") || pathname === "/tham-quan" || pathname.startsWith("/tham-quan/")
+    return (
+      pathname === href ||
+      pathname.startsWith("/bao-tang/") ||
+      pathname === "/tham-quan" ||
+      pathname.startsWith("/tham-quan/")
+    )
   }
   return pathname === href || pathname.startsWith(href + "/")
 }

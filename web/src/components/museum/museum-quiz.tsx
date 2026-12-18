@@ -1,12 +1,12 @@
 "use client"
 
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react"
-import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from "react"
 import { museumAccents, museumBySlug, quiz, quizReasons, scoreQuiz } from "@/lib/discovery"
 import { museumGuides } from "@/lib/museum-guides"
 import { museumPhotographs, museumVisits } from "@/lib/museum-visit"
+import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
+import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from "react"
 import "./museum-quiz.css"
 
 /** Four quick questions that end in a museum, a one-hour route and a booking link. */
@@ -56,12 +56,16 @@ export function MuseumQuiz() {
       id="trac-nghiem"
       className="sota-quiz"
       aria-labelledby="quiz-title"
-      style={winner ? ({ "--accent": museumAccents[winner.slug].accent } as CSSProperties) : undefined}
+      style={
+        winner ? ({ "--accent": museumAccents[winner.slug].accent } as CSSProperties) : undefined
+      }
     >
       <div className="gallery-wrap sota-quiz__inner">
         <div className="sota-quiz__intro">
           <h2 id="quiz-title">Bạn hợp với bảo tàng nào?</h2>
-          <p>Bốn câu hỏi, chưa tới một phút. Sota gợi ý nơi nên ghé trước và một lộ trình một giờ.</p>
+          <p>
+            Bốn câu hỏi, chưa tới một phút. Sota gợi ý nơi nên ghé trước và một lộ trình một giờ.
+          </p>
           <ul className="sota-quiz__meter" aria-hidden="true">
             {museumVisits.map(({ slug, name }) => {
               const score = leaning.find((entry) => entry.slug === slug)?.score ?? 0
@@ -69,7 +73,12 @@ export function MuseumQuiz() {
                 <li
                   key={slug}
                   data-lead={(top > 0 && score === top) || undefined}
-                  style={{ "--accent": museumAccents[slug].accent, "--fill": top > 0 ? score / top : 0 } as CSSProperties}
+                  style={
+                    {
+                      "--accent": museumAccents[slug].accent,
+                      "--fill": top > 0 ? score / top : 0,
+                    } as CSSProperties
+                  }
                 >
                   <span />
                   {name}
@@ -103,14 +112,18 @@ export function MuseumQuiz() {
               </div>
               <div className="sota-quiz__actions">
                 <Link href={`/dat-ve?museum=${winner.slug}`} className="gallery-action">
-                  {"timedEntry" in winner && winner.timedEntry ? "Đặt vé theo giờ" : "Lên lịch tham quan"}
+                  {"timedEntry" in winner && winner.timedEntry
+                    ? "Đặt vé theo giờ"
+                    : "Lên lịch tham quan"}
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>
                 <Link href={winner.detail} className="sota-quiz__link">
                   Xem bảo tàng <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
-              {runnerUp && <p className="sota-quiz__runner">Còn thời gian? Ghé tiếp {runnerUp.name}.</p>}
+              {runnerUp && (
+                <p className="sota-quiz__runner">Còn thời gian? Ghé tiếp {runnerUp.name}.</p>
+              )}
               <button type="button" className="sota-quiz__link" onClick={restart}>
                 <RotateCcw size={16} aria-hidden="true" /> Làm lại
               </button>
@@ -118,7 +131,13 @@ export function MuseumQuiz() {
           </div>
         ) : (
           // number keys are only a shortcut: every answer is also a button
-          <div ref={card} tabIndex={-1} className="sota-quiz__card" key={question.id} onKeyDown={pick}>
+          <div
+            ref={card}
+            tabIndex={-1}
+            className="sota-quiz__card"
+            key={question.id}
+            onKeyDown={pick}
+          >
             <p className="sota-quiz__count">
               Câu {answers.length + 1} / {quiz.length}
             </p>

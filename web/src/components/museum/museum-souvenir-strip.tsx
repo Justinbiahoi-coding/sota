@@ -1,15 +1,20 @@
 "use client"
 
+import { api } from "@/lib/api/client"
+import { type ShopProduct, mergeShopCatalog, sampleShopCatalog } from "@/lib/shop-catalog"
+import { SHOP_CATEGORY_LABELS, shopMuseumSlug } from "@/lib/shop-discovery"
+import {
+  getCachedShopCatalog,
+  prefetchProductImages,
+  restoreShopCache,
+  setCachedShopCatalog,
+} from "@/lib/shop-media"
+import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
+import { requestShopCatalog } from "@/lib/shop-warmup"
+import { ArrowRight } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
-import { ArrowRight } from "lucide-react"
-import { api } from "@/lib/api/client"
-import { mergeShopCatalog, sampleShopCatalog, type ShopProduct } from "@/lib/shop-catalog"
-import { SHOP_CATEGORY_LABELS, shopMuseumSlug } from "@/lib/shop-discovery"
-import { getCachedShopCatalog, prefetchProductImages, restoreShopCache, setCachedShopCatalog } from "@/lib/shop-media"
-import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
-import { requestShopCatalog } from "@/lib/shop-warmup"
 import "./museum-souvenir-strip.css"
 
 const PLACEHOLDER_PHOTO = "/souvenirs-editorial.webp"
@@ -17,7 +22,9 @@ const SHOWN = 4
 const PLACES = ["first", "second", "third", "fourth"]
 
 function ofMuseum(catalog: ShopProduct[] | null | undefined, museumSlug: string) {
-  return (catalog ?? []).filter((item) => shopMuseumSlug(item.museumSlug) === museumSlug).slice(0, SHOWN)
+  return (catalog ?? [])
+    .filter((item) => shopMuseumSlug(item.museumSlug) === museumSlug)
+    .slice(0, SHOWN)
 }
 
 /** Sample souvenirs for when the shop cannot be reached. */
@@ -28,13 +35,18 @@ function samplesFor(museumSlug: string) {
 }
 
 /** Four things from the museum's shop, at the foot of its page. */
-export function MuseumSouvenirStrip({ museumSlug, museumName }: { museumSlug: string; museumName: string }) {
+export function MuseumSouvenirStrip({
+  museumSlug,
+  museumName,
+}: { museumSlug: string; museumName: string }) {
   const waitsForShop = Boolean(process.env.NEXT_PUBLIC_API_URL)
   const [shelf, setShelf] = useState<{ items: ShopProduct[]; loading: boolean }>(() => {
     const known = ofMuseum(getCachedShopCatalog<ShopProduct[]>(), museumSlug)
     if (known.length > 0) return { items: known, loading: false }
     // With a shop to ask, empty places hold the row until its answer; samples would only flash and vanish.
-    return waitsForShop ? { items: [], loading: true } : { items: samplesFor(museumSlug), loading: false }
+    return waitsForShop
+      ? { items: [], loading: true }
+      : { items: samplesFor(museumSlug), loading: false }
   })
   const { items, loading } = shelf
 
@@ -64,7 +76,10 @@ export function MuseumSouvenirStrip({ museumSlug, museumName }: { museumSlug: st
     }
   }, [museumSlug])
 
-  const liveIds = useMemo(() => items.filter((item) => isLiveProduct(item.id) && !item.image).map((item) => item.id), [items])
+  const liveIds = useMemo(
+    () => items.filter((item) => isLiveProduct(item.id) && !item.image).map((item) => item.id),
+    [items]
+  )
   const liveKey = liveIds.join(",")
 
   useEffect(() => {
@@ -76,7 +91,9 @@ export function MuseumSouvenirStrip({ museumSlug, museumName }: { museumSlug: st
         setShelf((previous) => ({
           ...previous,
           items: previous.items.map((item) =>
-            item.id === id ? { ...item, image: url ?? item.image, mediaStatus: url ? "ready" : "empty" } : item
+            item.id === id
+              ? { ...item, image: url ?? item.image, mediaStatus: url ? "ready" : "empty" }
+              : item
           ),
         }))
       }
@@ -86,7 +103,11 @@ export function MuseumSouvenirStrip({ museumSlug, museumName }: { museumSlug: st
   if (!loading && items.length === 0) return null
 
   return (
-    <section className="sota-editorial-section sota-section-surface sota-souvenirs" id="qua-luu-niem" aria-labelledby="museum-souvenirs-title">
+    <section
+      className="sota-editorial-section sota-section-surface sota-souvenirs"
+      id="qua-luu-niem"
+      aria-labelledby="museum-souvenirs-title"
+    >
       <div className="gallery-wrap">
         <div className="sota-section-heading">
           <h2 id="museum-souvenirs-title">Quà lưu niệm</h2>
@@ -116,9 +137,19 @@ export function MuseumSouvenirStrip({ museumSlug, museumName }: { museumSlug: st
                 <li key={item.id}>
                   <Link href={`/cua-hang/${item.slug}`} className="sota-souvenir">
                     <span className="sota-souvenir__photo" data-cutout={live}>
-                      {waiting
-                        ? <span className="sota-loading-surface absolute inset-0" aria-hidden="true" />
-                        : <Image src={item.image || PLACEHOLDER_PHOTO} alt="" fill sizes="(min-width: 1024px) 22vw, 46vw" />}
+                      {waiting ? (
+                        <span
+                          className="sota-loading-surface absolute inset-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Image
+                          src={item.image || PLACEHOLDER_PHOTO}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1024px) 22vw, 46vw"
+                        />
+                      )}
                     </span>
                     <span className="sota-souvenir__ledge" aria-hidden="true" />
                     <h3>{item.name}</h3>

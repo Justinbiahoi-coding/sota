@@ -1,68 +1,303 @@
-.sota-planner .sota-section-heading { margin-bottom:.6rem; }
-.sota-planner__lead { max-width:44rem; color:var(--sota-muted); font-size:1.08rem; }
-.sota-planner__layout { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); grid-template-areas:"map side" "map plan"; grid-template-rows:auto 1fr; gap:1.6rem clamp(1.4rem,3vw,3rem); margin-top:1.8rem; }
-.sota-planner__map { grid-area:map; align-self:start; }
-.sota-planner__frame { overflow:hidden; background:#f3efe6; border:1px solid var(--sota-line); }
-.sota-planner__map svg { display:block; width:100%; height:auto; }
-.sota-planner__map figcaption { margin-top:.6rem; color:var(--sota-muted); font-size:.92rem; }
-.sota-map__streets { fill:none; stroke:#fff; stroke-width:9; stroke-linecap:round; }
-.sota-map__lawn { fill:#d9e0c8; }
-.sota-map__lawn-name { font:italic 500 19px var(--font-display),Georgia,serif; fill:#56643c; }
-.sota-map__street-name { font-size:12px; fill:#6d665b; }
-.sota-map__landmark path { fill:#f3efe6; stroke:#6d665b; stroke-width:1.5; stroke-linejoin:round; }
-.sota-map__landmark text { font-size:12px; fill:#6d665b; }
-.sota-map__metro circle { fill:#1c1917; }
-.sota-map__metro text { fill:#fff; font-size:12px; font-weight:700; }
-.sota-map__metro .sota-map__metro-name { fill:#4b463f; font-weight:500; }
-.sota-map__route { fill:none; stroke:#c81e1e; stroke-width:3.5; stroke-linejoin:round; stroke-dasharray:1; }
-.sota-map__target { fill:transparent; }
-.sota-map__museum path { fill:#cdbfa6; stroke:#1c1917; stroke-width:1.5; transition:fill .18s; }
-.sota-map__museum text { font:600 15px var(--font-display),Georgia,serif; fill:#1c1917; paint-order:stroke; stroke:#f3efe6; stroke-width:4px; stroke-linejoin:round; }
-.sota-map__museum:hover path { fill:#1c1917; }
-.sota-map__museum:hover text { text-decoration:underline; }
-.sota-map__museum[data-chosen] path { fill:#1c1917; }
-.sota-map__museum:focus { outline:0; }
-.sota-map__museum:focus-visible .sota-map__target { stroke:#c81e1e; stroke-width:3; }
-.sota-map__number circle { fill:#c81e1e; stroke:#f3efe6; stroke-width:2; }
-.sota-map__museum .sota-map__number text { fill:#fff; stroke:none; font:700 14px var(--font-label),monospace; text-decoration:none; }
+.sota-planner .sota-section-heading {
+  margin-bottom: .6rem;
+}
+.sota-planner__lead {
+  max-width: 44rem;
+  color: var(--sota-muted);
+  font-size: 1.08rem;
+}
+.sota-planner__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-areas: "map side" "map plan";
+  grid-template-rows: auto 1fr;
+  gap: 1.6rem clamp(1.4rem, 3vw, 3rem);
+  margin-top: 1.8rem;
+}
+.sota-planner__map {
+  grid-area: map;
+  align-self: start;
+}
+.sota-planner__frame {
+  overflow: hidden;
+  background: #f3efe6;
+  border: 1px solid var(--sota-line);
+}
+.sota-planner__map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sota-planner__map figcaption {
+  margin-top: .6rem;
+  color: var(--sota-muted);
+  font-size: .92rem;
+}
+.sota-map__streets {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.sota-map__lawn {
+  fill: #d9e0c8;
+}
+.sota-map__lawn-name {
+  font: italic 500 19px var(--font-display), Georgia, serif;
+  fill: #56643c;
+}
+.sota-map__street-name {
+  font-size: 12px;
+  fill: #6d665b;
+}
+.sota-map__landmark path {
+  fill: #f3efe6;
+  stroke: #6d665b;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.sota-map__landmark text {
+  font-size: 12px;
+  fill: #6d665b;
+}
+.sota-map__metro circle {
+  fill: #1c1917;
+}
+.sota-map__metro text {
+  fill: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.sota-map__metro .sota-map__metro-name {
+  fill: #4b463f;
+  font-weight: 500;
+}
+.sota-map__route {
+  fill: none;
+  stroke: #c81e1e;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.sota-map__target {
+  fill: transparent;
+}
+.sota-map__museum path {
+  fill: #cdbfa6;
+  stroke: #1c1917;
+  stroke-width: 1.5;
+  transition: fill .18s;
+}
+.sota-map__museum text {
+  font: 600 15px var(--font-display), Georgia, serif;
+  fill: #1c1917;
+  paint-order: stroke;
+  stroke: #f3efe6;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.sota-map__museum:hover path {
+  fill: #1c1917;
+}
+.sota-map__museum:hover text {
+  text-decoration: underline;
+}
+.sota-map__museum[data-chosen] path {
+  fill: #1c1917;
+}
+.sota-map__museum:focus {
+  outline: 0;
+}
+.sota-map__museum:focus-visible .sota-map__target {
+  stroke: #c81e1e;
+  stroke-width: 3;
+}
+.sota-map__number circle {
+  fill: #c81e1e;
+  stroke: #f3efe6;
+  stroke-width: 2;
+}
+.sota-map__museum .sota-map__number text {
+  fill: #fff;
+  stroke: none;
+  font: 700 14px var(--font-label), monospace;
+  text-decoration: none;
+}
 
-.sota-planner__side { grid-area:side; display:grid; gap:1.1rem; align-content:start; }
-.sota-planner__museums { min-width:0; border:0; border-top:1px solid var(--sota-ink); padding-top:.9rem; }
-.sota-planner__museums legend { float:left; width:100%; }
-.sota-planner__museums legend + label { clear:both; }
-.sota-planner__museums legend,.sota-planner__plan h3 { font:600 1.35rem/1.2 var(--font-display),Georgia,serif; padding-bottom:.6rem; }
-.sota-planner__museums label { display:flex; align-items:center; gap:.75rem; min-height:2.75rem; border-bottom:1px solid var(--sota-line); cursor:pointer; }
-.sota-planner__museums label:hover span { text-decoration:underline; text-underline-offset:.2em; }
-.sota-planner__museums input { width:1.15rem; height:1.15rem; accent-color:#c81e1e; cursor:inherit; }
-.sota-planner__museums label:has(:disabled) { color:var(--sota-muted); cursor:default; }
-.sota-planner__options { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:.7rem; }
-.sota-planner__options label { display:grid; gap:.3rem; font-size:.88rem; font-weight:650; min-width:0; }
-.sota-planner__options :is(input,select) { width:100%; min-width:0; height:2.75rem; padding-inline:.55rem; border:1px solid #8b8b86; background:#fff; font-weight:500; }
+.sota-planner__side {
+  grid-area: side;
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+}
+.sota-planner__museums {
+  min-width: 0;
+  border: 0;
+  border-top: 1px solid var(--sota-ink);
+  padding-top: .9rem;
+}
+.sota-planner__museums legend {
+  float: left;
+  width: 100%;
+}
+.sota-planner__museums legend + label {
+  clear: both;
+}
+.sota-planner__museums legend,
+.sota-planner__plan h3 {
+  font: 600 1.35rem / 1.2 var(--font-display), Georgia, serif;
+  padding-bottom: .6rem;
+}
+.sota-planner__museums label {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--sota-line);
+  cursor: pointer;
+}
+.sota-planner__museums label:hover span {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.sota-planner__museums input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: #c81e1e;
+  cursor: inherit;
+}
+.sota-planner__museums label:has(:disabled) {
+  color: var(--sota-muted);
+  cursor: default;
+}
+.sota-planner__options {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: .7rem;
+}
+.sota-planner__options label {
+  display: grid;
+  gap: .3rem;
+  font-size: .88rem;
+  font-weight: 650;
+  min-width: 0;
+}
+.sota-planner__options :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  height: 2.75rem;
+  padding-inline: .55rem;
+  border: 1px solid #8b8b86;
+  background: #fff;
+  font-weight: 500;
+}
 
-.sota-planner__plan { grid-area:plan; border-top:1px solid var(--sota-ink); padding-top:.9rem; }
-.sota-planner__plan li { display:grid; grid-template-columns:3.6rem minmax(0,1fr); gap:.9rem; }
-.sota-planner__plan li > span { font-weight:680; font-variant-numeric:tabular-nums; }
-.sota-planner__plan li > div { position:relative; padding:0 0 1.1rem 1.2rem; border-inline-start:1px solid var(--sota-ink); }
-.sota-planner__plan li:last-child > div { border-color:transparent; }
-.sota-planner__plan li > div::before { content:""; position:absolute; left:-.33rem; top:.45rem; width:.62rem; height:.62rem; border-radius:50%; background:#c81e1e; }
-.sota-planner__plan li[data-kind=lunch] > div::before { background:#fff; border:1px solid var(--sota-ink); }
-.sota-planner__plan a:not(.gallery-action) { font-weight:680; text-decoration:underline; text-underline-offset:.2em; text-decoration-thickness:1px; }
-.sota-planner__plan p { color:var(--sota-muted); font-size:.95rem; line-height:1.5; }
-.sota-planner__plan .sota-planner__warning { color:#b01a1a; font-weight:620; }
-.sota-planner__actions { display:flex; flex-wrap:wrap; gap:.7rem; margin-top:.4rem; }
-@media (max-width:1023px) { .sota-planner__layout { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"map map" "side plan"; } }
-@media (max-width:767px) {
-  .sota-planner__layout { grid-template-columns:minmax(0,1fr); grid-template-areas:"map" "side" "plan"; }
-  .sota-map__street-name,.sota-map__metro-name,.sota-map__landmark text { display:none; }
+.sota-planner__plan {
+  grid-area: plan;
+  border-top: 1px solid var(--sota-ink);
+  padding-top: .9rem;
+}
+.sota-planner__plan li {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr);
+  gap: .9rem;
+}
+.sota-planner__plan li > span {
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+.sota-planner__plan li > div {
+  position: relative;
+  padding: 0 0 1.1rem 1.2rem;
+  border-inline-start: 1px solid var(--sota-ink);
+}
+.sota-planner__plan li:last-child > div {
+  border-color: transparent;
+}
+.sota-planner__plan li > div::before {
+  content: "";
+  position: absolute;
+  left: -.33rem;
+  top: .45rem;
+  width: .62rem;
+  height: .62rem;
+  border-radius: 50%;
+  background: #c81e1e;
+}
+.sota-planner__plan li[data-kind="lunch"] > div::before {
+  background: #fff;
+  border: 1px solid var(--sota-ink);
+}
+.sota-planner__plan a:not(.gallery-action) {
+  font-weight: 680;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-thickness: 1px;
+}
+.sota-planner__plan p {
+  color: var(--sota-muted);
+  font-size: .95rem;
+  line-height: 1.5;
+}
+.sota-planner__plan .sota-planner__warning {
+  color: #b01a1a;
+  font-weight: 620;
+}
+.sota-planner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .7rem;
+  margin-top: .4rem;
+}
+@media (max-width: 1023px) {
+  .sota-planner__layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "map map" "side plan";
+  }
+}
+@media (max-width: 767px) {
+  .sota-planner__layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "map" "side" "plan";
+  }
+  .sota-map__street-name,
+  .sota-map__metro-name,
+  .sota-map__landmark text {
+    display: none;
+  }
   /* Closer in, so that the names stay readable on a phone. */
-  .sota-planner__map svg { width:142%; margin-left:-14%; }
-  .sota-map__museum text { font-size:20px; stroke-width:5px; }
-  .sota-map__museum text + text { transform:translateY(3px); }
-  .sota-map__museum .sota-map__number text { font-size:17px; transform:none; }
-  .sota-planner__options { grid-template-columns:1fr 1fr; }
-  .sota-planner__options label:first-child { grid-column:1/-1; }
+  .sota-planner__map svg {
+    width: 142%;
+    margin-left: -14%;
+  }
+  .sota-map__museum text {
+    font-size: 20px;
+    stroke-width: 5px;
+  }
+  .sota-map__museum text + text {
+    transform: translateY(3px);
+  }
+  .sota-map__museum .sota-map__number text {
+    font-size: 17px;
+    transform: none;
+  }
+  .sota-planner__options {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sota-planner__options label:first-child {
+    grid-column: 1 / -1;
+  }
 }
-@media (prefers-reduced-motion:no-preference) {
-  .sota-map__route { animation:sota-route .7s ease-out; }
+@media (prefers-reduced-motion: no-preference) {
+  .sota-map__route {
+    animation: sota-route .7s ease-out;
+  }
 }
-@keyframes sota-route { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes sota-route {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

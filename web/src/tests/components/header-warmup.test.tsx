@@ -1,9 +1,9 @@
-// @vitest-environment jsdom
-import type { ReactNode } from "react"
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+// @vitest-environment jsdom
+import type { ReactNode } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 const warmShopCatalog = vi.hoisted(() => vi.fn())
 
@@ -16,7 +16,9 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }))
-vi.mock("@/lib/cart-context", () => ({ useCart: () => ({ items: [], totalQty: 0, hydrated: true }) }))
+vi.mock("@/lib/cart-context", () => ({
+  useCart: () => ({ items: [], totalQty: 0, hydrated: true }),
+}))
 
 afterEach(() => {
   cleanup()

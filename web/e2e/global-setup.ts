@@ -1,6 +1,6 @@
+import fs from "node:fs"
+import path from "node:path"
 import { request } from "@playwright/test"
-import path from "path"
-import fs from "fs"
 
 export const AUTH_STATE_PATH = path.join(__dirname, ".auth-state.json")
 
@@ -19,16 +19,13 @@ export default async function globalSetup() {
   }
 
   const ctx = await request.newContext()
-  const res = await ctx.post(
-    `${supabaseUrl}/auth/v1/token?grant_type=password`,
-    {
-      headers: {
-        apikey: supabaseKey,
-        "Content-Type": "application/json",
-      },
-      data: { email, password },
+  const res = await ctx.post(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
+    headers: {
+      apikey: supabaseKey,
+      "Content-Type": "application/json",
     },
-  )
+    data: { email, password },
+  })
 
   if (!res.ok()) {
     console.warn("E2E global setup: auth failed, auth tests will be skipped")
@@ -57,6 +54,6 @@ export default async function globalSetup() {
           ],
         },
       ],
-    }),
+    })
   )
 }

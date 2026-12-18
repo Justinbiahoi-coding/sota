@@ -47,7 +47,8 @@ function disposeObject(object: THREE.Object3D) {
     const original = mesh.userData.original as THREE.Material | undefined
     for (const material of original ? [original, ...materialsOf(mesh)] : materialsOf(mesh)) {
       materials.add(material)
-      for (const value of Object.values(material)) if (value instanceof THREE.Texture) textures.add(value)
+      for (const value of Object.values(material))
+        if (value instanceof THREE.Texture) textures.add(value)
     }
   })
   for (const item of geometries) item.dispose()
@@ -66,45 +67,56 @@ function contactShadow() {
   if (paint) {
     const fade = paint.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
     fade.addColorStop(0, "rgba(0,0,0,.62)")
-    fade.addColorStop(.45, "rgba(0,0,0,.28)")
+    fade.addColorStop(0.45, "rgba(0,0,0,.28)")
     fade.addColorStop(1, "rgba(0,0,0,0)")
     paint.fillStyle = fade
     paint.fillRect(0, 0, size, size)
   }
   const shadow = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false }),
+    new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(canvas),
+      transparent: true,
+      depthWrite: false,
+    })
   )
   shadow.rotation.x = -Math.PI / 2
   shadow.renderOrder = -1
   return shadow
 }
 
-export function createModelStage(host: HTMLDivElement, events: {
-  onContextLost: () => void
-  onHotspots?: (positions: HotspotPosition[]) => void
-}) {
+export function createModelStage(
+  host: HTMLDivElement,
+  events: {
+    onContextLost: () => void
+    onHotspots?: (positions: HotspotPosition[]) => void
+  }
+) {
   const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" })
+  const renderer = new THREE.WebGLRenderer({
+    alpha: true,
+    antialias: true,
+    powerPreference: "low-power",
+  })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6))
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   host.appendChild(renderer.domElement)
 
   const scene = new THREE.Scene()
-  const camera = new THREE.PerspectiveCamera(32, 1, .01, 100)
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 100)
   scene.add(camera)
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.enablePan = false
-  controls.rotateSpeed = .64
-  controls.autoRotateSpeed = .8
+  controls.rotateSpeed = 0.64
+  controls.autoRotateSpeed = 0.8
   controls.enableDamping = !calm
-  controls.dampingFactor = .09
+  controls.dampingFactor = 0.09
   // A finger moving up or down still scrolls the page; sideways turns the object.
   renderer.domElement.style.touchAction = "pan-y"
 
   const pmrem = new THREE.PMREMGenerator(renderer)
   const room = new RoomEnvironment()
-  const environment = pmrem.fromScene(room, .08)
+  const environment = pmrem.fromScene(room, 0.08)
   room.dispose()
   pmrem.dispose()
   scene.environment = environment.texture
@@ -122,14 +134,16 @@ export function createModelStage(host: HTMLDivElement, events: {
   let main: View | undefined
   let other: View | undefined
   let raking = false
-  let rakeAngle = Math.PI * .85
+  let rakeAngle = Math.PI * 0.85
   let clay = false
   let disposed = false
   let visible = false
   let frame = 0
   let lastTime = 0
   let awakeUntil = 0
-  let flight: { from: [THREE.Vector3, THREE.Vector3]; to: [THREE.Vector3, THREE.Vector3]; time: number } | undefined
+  let flight:
+    | { from: [THREE.Vector3, THREE.Vector3]; to: [THREE.Vector3, THREE.Vector3]; time: number }
+    | undefined
 
   const right = new THREE.Vector3()
   const up = new THREE.Vector3()
@@ -139,7 +153,8 @@ export function createModelStage(host: HTMLDivElement, events: {
 
   function aimRakeLight() {
     camera.matrixWorld.extractBasis(right, up, toward)
-    rakeLight.position.copy(controls.target)
+    rakeLight.position
+      .copy(controls.target)
       .addScaledVector(right, Math.cos(rakeAngle) * 6)
       .addScaledVector(up, Math.sin(rakeAngle) * 6)
       .addScaledVector(toward, 1.7)
@@ -150,15 +165,17 @@ export function createModelStage(host: HTMLDivElement, events: {
     if (!events.onHotspots || !main?.exhibit.hotspots?.length) return
     const { clientWidth: width, clientHeight: height } = host
     const { pivot, center, parts } = main
-    events.onHotspots(main.exhibit.hotspots.map(({ at, from, part }) => {
-      spot.set(...at).sub(center)
-      if (part !== undefined && parts[part]) spot.add(parts[part].position)
-      pivot.localToWorld(spot)
-      facing.set(...from).transformDirection(pivot.matrixWorld)
-      const seen = !other && facing.dot(toward.copy(camera.position).sub(spot).normalize()) > .12
-      spot.project(camera)
-      return { x: (spot.x + 1) / 2 * width, y: (1 - spot.y) / 2 * height, visible: seen }
-    }))
+    events.onHotspots(
+      main.exhibit.hotspots.map(({ at, from, part }) => {
+        spot.set(...at).sub(center)
+        if (part !== undefined && parts[part]) spot.add(parts[part].position)
+        pivot.localToWorld(spot)
+        facing.set(...from).transformDirection(pivot.matrixWorld)
+        const seen = !other && facing.dot(toward.copy(camera.position).sub(spot).normalize()) > 0.12
+        spot.project(camera)
+        return { x: ((spot.x + 1) / 2) * width, y: ((1 - spot.y) / 2) * height, visible: seen }
+      })
+    )
   }
 
   function render() {
@@ -168,7 +185,10 @@ export function createModelStage(host: HTMLDivElement, events: {
     if (raking) aimRakeLight()
     if (main && other) {
       renderer.setScissorTest(true)
-      for (const [view, hidden, left] of [[main, other, 0], [other, main, width / 2]] as const) {
+      for (const [view, hidden, left] of [
+        [main, other, 0],
+        [other, main, width / 2],
+      ] as const) {
         view.pivot.visible = true
         hidden.pivot.visible = false
         renderer.setViewport(left, 0, width / 2, height)
@@ -191,12 +211,14 @@ export function createModelStage(host: HTMLDivElement, events: {
   }
 
   function home() {
-    const angle = main?.exhibit.viewingAngle ?? [1, .6, 1.4]
-    return new THREE.Vector3(...angle).setLength(framedDistance() * (other ? 1 : main?.exhibit.closeness ?? 1))
+    const angle = main?.exhibit.viewingAngle ?? [1, 0.6, 1.4]
+    return new THREE.Vector3(...angle).setLength(
+      framedDistance() * (other ? 1 : (main?.exhibit.closeness ?? 1))
+    )
   }
 
   function limitZoom() {
-    controls.minDistance = .5
+    controls.minDistance = 0.5
     controls.maxDistance = framedDistance() * 2.25
   }
 
@@ -208,16 +230,20 @@ export function createModelStage(host: HTMLDivElement, events: {
       render()
       return
     }
-    flight = { from: [camera.position.clone(), controls.target.clone()], to: [position, target], time: 0 }
+    flight = {
+      from: [camera.position.clone(), controls.target.clone()],
+      to: [position, target],
+      time: 0,
+    }
     wake()
   }
 
   function animate(time: number) {
-    const delta = lastTime ? Math.min((time - lastTime) / 1000, .05) : 1 / 60
+    const delta = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 1 / 60
     lastTime = time
     let busy = controls.autoRotate || time < awakeUntil
     if (flight) {
-      flight.time = Math.min(flight.time + delta / .85, 1)
+      flight.time = Math.min(flight.time + delta / 0.85, 1)
       const ease = 1 - (1 - flight.time) ** 3
       // Travelling on a sphere keeps the camera outside the object on long flights.
       const distance = THREE.MathUtils.lerp(flight.from[0].length(), flight.to[0].length(), ease)
@@ -247,10 +273,13 @@ export function createModelStage(host: HTMLDivElement, events: {
     if (!host.clientWidth || !host.clientHeight) return
     const before = framedDistance()
     renderer.setSize(host.clientWidth, host.clientHeight, false)
-    camera.aspect = (other ? .5 : 1) * host.clientWidth / host.clientHeight
+    camera.aspect = ((other ? 0.5 : 1) * host.clientWidth) / host.clientHeight
     camera.updateProjectionMatrix()
     limitZoom()
-    camera.position.sub(controls.target).multiplyScalar(framedDistance() / before).add(controls.target)
+    camera.position
+      .sub(controls.target)
+      .multiplyScalar(framedDistance() / before)
+      .add(controls.target)
     controls.update()
     render()
   }
@@ -260,7 +289,12 @@ export function createModelStage(host: HTMLDivElement, events: {
       if (mesh.userData.fixed || Array.isArray(mesh.material)) return
       const original = (mesh.userData.original ?? mesh.material) as THREE.Material
       if (clay && !mesh.userData.original) {
-        const plain = new THREE.MeshStandardMaterial({ color: CLAY, roughness: .88, metalness: 0, side: original.side })
+        const plain = new THREE.MeshStandardMaterial({
+          color: CLAY,
+          roughness: 0.88,
+          metalness: 0,
+          side: original.side,
+        })
         if (original instanceof THREE.MeshStandardMaterial) {
           plain.normalMap = original.normalMap
           plain.normalScale.copy(original.normalScale)
@@ -269,19 +303,19 @@ export function createModelStage(host: HTMLDivElement, events: {
         mesh.userData.original = original
         mesh.material = plain
       } else if (!clay && mesh.userData.original) {
-        (mesh.material as THREE.Material).dispose()
+        ;(mesh.material as THREE.Material).dispose()
         mesh.material = original
-        delete mesh.userData.original
+        mesh.userData.original = undefined
       }
     })
   }
 
   function light() {
     const sunlit = Boolean(main?.study?.sunlit)
-    scene.environmentIntensity = raking ? .14 : sunlit ? .34 : .87
+    scene.environmentIntensity = raking ? 0.14 : sunlit ? 0.34 : 0.87
     keyLight.intensity = raking || sunlit ? 0 : 1.9
-    fillLight.intensity = raking ? 0 : sunlit ? .25 : 1.5
-    skyLight.intensity = raking ? .2 : sunlit ? .55 : 1.15
+    fillLight.intensity = raking ? 0 : sunlit ? 0.25 : 1.5
+    skyLight.intensity = raking ? 0.2 : sunlit ? 0.55 : 1.15
     rakeLight.intensity = raking ? 6.2 : 0
   }
 
@@ -302,13 +336,15 @@ export function createModelStage(host: HTMLDivElement, events: {
       for (const control of exhibit.controls ?? []) study.set(control.id, control.value)
       content.add(study.object)
     } else {
-      const pending = await Promise.allSettled(exhibit.files.map(async (file) => {
-        const response = await fetch(file, { signal })
-        if (!response.ok) throw new Error("Model download failed")
-        const buffer = await response.arrayBuffer()
-        if (signal.aborted || disposed) throw new DOMException("Aborted", "AbortError")
-        return (await loader.parseAsync(buffer, "")).scene
-      }))
+      const pending = await Promise.allSettled(
+        exhibit.files.map(async (file) => {
+          const response = await fetch(file, { signal })
+          if (!response.ok) throw new Error("Model download failed")
+          const buffer = await response.arrayBuffer()
+          if (signal.aborted || disposed) throw new DOMException("Aborted", "AbortError")
+          return (await loader.parseAsync(buffer, "")).scene
+        })
+      )
       for (const item of pending) {
         if (item.status !== "fulfilled") continue
         const part = new THREE.Group()
@@ -327,7 +363,7 @@ export function createModelStage(host: HTMLDivElement, events: {
     const bounds = new THREE.Box3().setFromObject(content, true)
     const center = bounds.getCenter(new THREE.Vector3())
     const size = bounds.getSize(new THREE.Vector3())
-    const radius = Math.max(size.length() / 2, .001)
+    const radius = Math.max(size.length() / 2, 0.001)
     content.position.copy(center).negate()
     pivot.add(content)
     if (exhibit.standUpright) {
@@ -338,7 +374,7 @@ export function createModelStage(host: HTMLDivElement, events: {
       const shadow = contactShadow()
       shadow.userData.fixed = true
       shadow.scale.set(size.x * 1.55, size.z * 1.7, 1)
-      shadow.position.y = -size.y / 2 - radius * .004
+      shadow.position.y = -size.y / 2 - radius * 0.004
       pivot.add(shadow)
     }
     pivot.scale.setScalar(1 / radius)
@@ -360,21 +396,34 @@ export function createModelStage(host: HTMLDivElement, events: {
 
   // The page keeps scrolling until the visitor has chosen the model.
   function wheel(event: WheelEvent) {
-    const chosen = event.ctrlKey || host.contains(document.activeElement) || document.fullscreenElement?.contains(host)
+    const chosen =
+      event.ctrlKey ||
+      host.contains(document.activeElement) ||
+      document.fullscreenElement?.contains(host)
     if (!chosen) event.stopPropagation()
   }
 
   const ray = new THREE.Raycaster()
   let pressed: { x: number; y: number } | undefined
-  function pointerDown(event: PointerEvent) { pressed = { x: event.clientX, y: event.clientY } }
+  function pointerDown(event: PointerEvent) {
+    pressed = { x: event.clientX, y: event.clientY }
+  }
   function pointerUp(event: PointerEvent) {
     const study = main?.study
-    if (!pressed || !study?.poke || Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 6) return
+    if (
+      !pressed ||
+      !study?.poke ||
+      Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 6
+    )
+      return
     const box = host.getBoundingClientRect()
-    ray.setFromCamera(new THREE.Vector2(
-      (event.clientX - box.left) / box.width * 2 - 1,
-      1 - (event.clientY - box.top) / box.height * 2,
-    ), camera)
+    ray.setFromCamera(
+      new THREE.Vector2(
+        ((event.clientX - box.left) / box.width) * 2 - 1,
+        1 - ((event.clientY - box.top) / box.height) * 2
+      ),
+      camera
+    )
     const [hit] = ray.intersectObject(study.object, true)
     if (hit) study.poke(hit.object, hit.point)
     wake()
@@ -398,7 +447,10 @@ export function createModelStage(host: HTMLDivElement, events: {
   renderer.domElement.addEventListener("webglcontextlost", contextLost)
   renderer.domElement.addEventListener("pointerdown", pointerDown)
   renderer.domElement.addEventListener("pointerup", pointerUp)
-  controls.addEventListener("start", () => { flight = undefined; wake() })
+  controls.addEventListener("start", () => {
+    flight = undefined
+    wake()
+  })
   controls.addEventListener("change", wake)
   light()
   camera.position.copy(home())
@@ -420,7 +472,7 @@ export function createModelStage(host: HTMLDivElement, events: {
       scene.add(next.pivot)
       renderer.shadowMap.enabled = Boolean(next.study)
       renderer.toneMappingExposure = exhibit.exposure ?? 1
-      controls.maxAzimuthAngle = exhibit.relief ? 1.15 : Infinity
+      controls.maxAzimuthAngle = exhibit.relief ? 1.15 : Number.POSITIVE_INFINITY
       controls.minAzimuthAngle = -controls.maxAzimuthAngle
       light()
       paint(next)
@@ -458,19 +510,20 @@ export function createModelStage(host: HTMLDivElement, events: {
       const hotspot = main?.exhibit.hotspots?.[index]
       if (!main || !hotspot) return
       const point = new THREE.Vector3(...hotspot.at).sub(main.center)
-      if (hotspot.part !== undefined && main.parts[hotspot.part]) point.add(main.parts[hotspot.part].position)
+      if (hotspot.part !== undefined && main.parts[hotspot.part])
+        point.add(main.parts[hotspot.part].position)
       main.pivot.localToWorld(point)
       const normal = new THREE.Vector3(...hotspot.from).transformDirection(main.pivot.matrixWorld)
       // Never look from straight above or below, where the horizon flips.
-      normal.y = THREE.MathUtils.clamp(normal.y, -.5, .72)
-      const position = point.clone().addScaledVector(normal.normalize(), framedDistance() * .48)
-      flyTo(position, point.multiplyScalar(.72))
+      normal.y = THREE.MathUtils.clamp(normal.y, -0.5, 0.72)
+      const position = point.clone().addScaledVector(normal.normalize(), framedDistance() * 0.48)
+      flyTo(position, point.multiplyScalar(0.72))
     },
     orbit(turn: number, tilt = 0) {
       flight = undefined
       const spherical = new THREE.Spherical().setFromVector3(camera.position.sub(controls.target))
       spherical.theta += turn
-      spherical.phi = THREE.MathUtils.clamp(spherical.phi + tilt, .08, Math.PI - .08)
+      spherical.phi = THREE.MathUtils.clamp(spherical.phi + tilt, 0.08, Math.PI - 0.08)
       camera.position.setFromSpherical(spherical).add(controls.target)
       controls.update()
       render()
@@ -478,7 +531,9 @@ export function createModelStage(host: HTMLDivElement, events: {
     zoom(factor: number) {
       flight = undefined
       const offset = camera.position.clone().sub(controls.target)
-      offset.setLength(THREE.MathUtils.clamp(offset.length() * factor, controls.minDistance, controls.maxDistance))
+      offset.setLength(
+        THREE.MathUtils.clamp(offset.length() * factor, controls.minDistance, controls.maxDistance)
+      )
       camera.position.copy(controls.target).add(offset)
       controls.update()
       render()

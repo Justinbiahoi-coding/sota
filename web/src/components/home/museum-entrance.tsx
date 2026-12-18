@@ -1,13 +1,21 @@
 "use client"
 
-import dynamic from "next/dynamic"
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowDown, ArrowRight, ArrowUpRight, MoveDown, Pause, Play } from "lucide-react"
-import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react"
 import { useVisitClock } from "@/components/site/use-visit-clock"
 import { getOpenState, getWashingtonTime, museumAccents } from "@/lib/discovery"
 import { museumPhotographs, museumVisits } from "@/lib/museum-visit"
+import { ArrowDown, ArrowRight, ArrowUpRight, MoveDown, Pause, Play } from "lucide-react"
+import dynamic from "next/dynamic"
+import Image from "next/image"
+import Link from "next/link"
+import {
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import "./home-hero.css"
 
 const SLIDE_MS = 7000
@@ -27,17 +35,32 @@ function subscribeReducedMotion(onChange: () => void) {
   query?.addEventListener?.("change", onChange)
   return () => query?.removeEventListener?.("change", onChange)
 }
-const prefersReducedMotion = () => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+const prefersReducedMotion = () =>
+  Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
 
 const slides = museumVisits.map((museum) =>
   museum.slug === "lich-su-tu-nhien"
-    ? { museum, src: "/fossil-hall.webp", alt: "Khách tham quan bên dưới bộ xương khủng long tại Smithsonian" }
+    ? {
+        museum,
+        src: "/fossil-hall.webp",
+        alt: "Khách tham quan bên dưới bộ xương khủng long tại Smithsonian",
+      }
     : { museum, ...museumPhotographs[museum.slug] }
 )
 
 const Walkthrough = dynamic(
-  () => import("@/components/home/intro/gallery-walkthrough-hero").then(({ GalleryWalkthroughHero }) => GalleryWalkthroughHero),
-  { ssr: false, loading: () => <div className="sota-entrance-loading" role="status">Đang mở cửa phòng tranh…</div> }
+  () =>
+    import("@/components/home/intro/gallery-walkthrough-hero").then(
+      ({ GalleryWalkthroughHero }) => GalleryWalkthroughHero
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="sota-entrance-loading" role="status">
+        Đang mở cửa phòng tranh…
+      </div>
+    ),
+  }
 )
 
 export function MuseumEntrance() {
@@ -73,7 +96,9 @@ export function MuseumEntrance() {
 
   const current = slides[active]
   const clock = now ? getWashingtonTime(now) : null
-  const openCount = now ? museumVisits.filter((museum) => getOpenState(museum, now).state === "open").length : null
+  const openCount = now
+    ? museumVisits.filter((museum) => getOpenState(museum, now).state === "open").length
+    : null
 
   // a torch for the museum at night: the light follows the pointer on devices that have one
   function aim(event: ReactPointerEvent<HTMLElement>) {
@@ -113,7 +138,12 @@ export function MuseumEntrance() {
         aria-labelledby="home-title"
         aria-roledescription="carousel"
         data-running={running || undefined}
-        style={{ "--slide-accent": museumAccents[current.museum.slug].accent, "--slide-ms": `${SLIDE_MS}ms` } as CSSProperties}
+        style={
+          {
+            "--slide-accent": museumAccents[current.museum.slug].accent,
+            "--slide-ms": `${SLIDE_MS}ms`,
+          } as CSSProperties
+        }
         onPointerEnter={() => setHolding(true)}
         onPointerMove={aim}
         onPointerLeave={(event) => {
@@ -135,7 +165,13 @@ export function MuseumEntrance() {
                 data-previous={index === previous || undefined}
                 aria-hidden={index !== active}
               >
-                <Image src={slide.src} alt={index === active ? slide.alt : ""} fill sizes="100vw" preload={index === 0} />
+                <Image
+                  src={slide.src}
+                  alt={index === active ? slide.alt : ""}
+                  fill
+                  sizes="100vw"
+                  preload={index === 0}
+                />
               </div>
             ) : null
           )}
@@ -143,18 +179,33 @@ export function MuseumEntrance() {
         </div>
         <div className="gallery-wrap sota-entrance-inner">
           <div className="sota-entrance-content">
-            <h1 id="home-title" data-enter><span>Khám phá</span> <em>Smithsonian</em></h1>
+            <h1 id="home-title" data-enter>
+              <span>Khám phá</span> <em>Smithsonian</em>
+            </h1>
             <p>Sáu bảo tàng, từ những hóa thạch đầu tiên đến hành trình lên Mặt Trăng.</p>
             <div className="sota-entrance-actions">
-              <button type="button" ref={trigger} className="sota-entrance-action" onClick={enter} aria-expanded={mode !== "closed"} aria-controls="phong-tranh">
+              <button
+                type="button"
+                ref={trigger}
+                className="sota-entrance-action"
+                onClick={enter}
+                aria-expanded={mode !== "closed"}
+                aria-controls="phong-tranh"
+              >
                 Bước vào phòng tranh <MoveDown size={18} aria-hidden="true" />
               </button>
-              <Link href="/dat-ve" className="sota-entrance-link">Đặt vé tham quan <ArrowRight size={17} aria-hidden="true" /></Link>
+              <Link href="/dat-ve" className="sota-entrance-link">
+                Đặt vé tham quan <ArrowRight size={17} aria-hidden="true" />
+              </Link>
             </div>
           </div>
           <div className="sota-hero-board">
             <div className="sota-hero-board__top">
-              <Link href={current.museum.detail} className="sota-hero-now" aria-live={running ? "off" : "polite"}>
+              <Link
+                href={current.museum.detail}
+                className="sota-hero-now"
+                aria-live={running ? "off" : "polite"}
+              >
                 <span className="sota-hero-now__count">
                   {String(active + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}
                 </span>
@@ -164,15 +215,18 @@ export function MuseumEntrance() {
                 </span>
                 <ArrowUpRight size={18} aria-hidden="true" />
               </Link>
-            <p className="sota-hero-board__now">
-              {openCount === null || clock === null ? (
-                "Giờ mở cửa theo giờ Washington, D.C."
-              ) : (
-                <>
-                  <strong>{openCount} / {museumVisits.length}</strong> bảo tàng đang mở · {clock} ở Washington
-                </>
-              )}
-            </p>
+              <p className="sota-hero-board__now">
+                {openCount === null || clock === null ? (
+                  "Giờ mở cửa theo giờ Washington, D.C."
+                ) : (
+                  <>
+                    <strong>
+                      {openCount} / {museumVisits.length}
+                    </strong>{" "}
+                    bảo tàng đang mở · {clock} ở Washington
+                  </>
+                )}
+              </p>
             </div>
             <div className="sota-hero-tabs">
               {slides.map(({ museum }, index) => {
@@ -211,20 +265,42 @@ export function MuseumEntrance() {
                 aria-label={paused ? "Tiếp tục tự chuyển ảnh" : "Tạm dừng tự chuyển ảnh"}
                 hidden={still}
               >
-                {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+                {paused ? (
+                  <Play size={16} aria-hidden="true" />
+                ) : (
+                  <Pause size={16} aria-hidden="true" />
+                )}
               </button>
             </div>
-            <Link href="#danh-ba" className="sota-entrance-link">Danh sách bảo tàng <ArrowDown size={17} aria-hidden="true" /></Link>
+            <Link href="#danh-ba" className="sota-entrance-link">
+              Danh sách bảo tàng <ArrowDown size={17} aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
-      <section ref={stage} tabIndex={-1} id="phong-tranh" className="sota-entrance-stage" aria-label="Phòng tranh trực tuyến" hidden={mode === "closed"}>
+      <section
+        ref={stage}
+        tabIndex={-1}
+        id="phong-tranh"
+        className="sota-entrance-stage"
+        aria-label="Phòng tranh trực tuyến"
+        hidden={mode === "closed"}
+      >
         {mode === "motion" && <Walkthrough onExit={exit} />}
-        {mode === "still" && <div className="sota-entrance-still">
-          <Image src="/gallery/EndOfGallery.webp" alt="" fill sizes="100vw" />
-          <div><h2>Phòng tranh Smithsonian</h2><Link href="#danh-ba" className="sota-entrance-link">Xem danh sách bảo tàng</Link>
-            <button type="button" className="sota-entrance-link" onClick={exit}>Rời phòng triển lãm</button></div>
-        </div>}
+        {mode === "still" && (
+          <div className="sota-entrance-still">
+            <Image src="/gallery/EndOfGallery.webp" alt="" fill sizes="100vw" />
+            <div>
+              <h2>Phòng tranh Smithsonian</h2>
+              <Link href="#danh-ba" className="sota-entrance-link">
+                Xem danh sách bảo tàng
+              </Link>
+              <button type="button" className="sota-entrance-link" onClick={exit}>
+                Rời phòng triển lãm
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     </>
   )

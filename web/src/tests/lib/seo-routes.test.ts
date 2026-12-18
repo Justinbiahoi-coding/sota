@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { generateMetadata, generateStaticParams } from "@/app/cua-hang/[slug]/page"
 import robots from "@/app/robots"
 import sitemap from "@/app/sitemap"
-import { generateMetadata, generateStaticParams } from "@/app/cua-hang/[slug]/page"
 import { products } from "@/lib/mock-data"
 import { museumVisits } from "@/lib/museum-visit"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -18,7 +18,16 @@ describe("SEO routes: robots, sitemap, and product metadata", () => {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/auth/", "/tai-khoan", "/gio-hang", "/dang-nhap", "/dang-ky", "/quen-mat-khau", "/dat-lai-mat-khau"],
+        disallow: [
+          "/admin",
+          "/auth/",
+          "/tai-khoan",
+          "/gio-hang",
+          "/dang-nhap",
+          "/dang-ky",
+          "/quen-mat-khau",
+          "/dat-lai-mat-khau",
+        ],
       },
     ])
   })

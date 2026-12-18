@@ -1,8 +1,8 @@
+import { ScrollReveal } from "@/components/site/scroll-reveal"
 // @vitest-environment jsdom
 import { act, cleanup, render } from "@testing-library/react"
 import { StrictMode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { ScrollReveal } from "@/components/site/scroll-reveal"
 
 type Callback = (entries: Array<{ isIntersecting: boolean; target: Element }>) => void
 type Call = {

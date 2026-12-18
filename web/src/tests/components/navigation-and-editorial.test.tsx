@@ -1,25 +1,34 @@
-// @vitest-environment jsdom
-import type { ReactNode } from "react"
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { SiteHeader } from "@/components/site/site-header"
-import { SiteFooter } from "@/components/site/site-footer"
+import AirAndSpaceMuseum from "@/app/bao-tang/hang-khong-vu-tru/page"
+import NaturalHistoryMuseum from "@/app/bao-tang/lich-su-tu-nhien/page"
+import KhamPhaPage from "@/app/kham-pha/page"
+import Home from "@/app/page"
+import { AirModelGallery } from "@/components/museum/air-space/model-gallery"
+import NaturalHistoryTour from "@/components/museum/natural-history-page"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
 import { NAV } from "@/components/site/nav"
-import Home from "@/app/page"
-import NaturalHistoryMuseum from "@/app/bao-tang/lich-su-tu-nhien/page"
-import AirAndSpaceMuseum from "@/app/bao-tang/hang-khong-vu-tru/page"
+import { SiteFooter } from "@/components/site/site-footer"
+import { SiteHeader } from "@/components/site/site-header"
 import { VisitHours } from "@/components/site/visit-facts"
 import { isChristmasInWashington, museumVisits } from "@/lib/museum-visit"
-import KhamPhaPage from "@/app/kham-pha/page"
-import NaturalHistoryTour from "@/components/museum/natural-history-page"
-import { AirModelGallery } from "@/components/museum/air-space/model-gallery"
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+// @vitest-environment jsdom
+import type { ReactNode } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 let mockPathname = "/"
 const { mockStage } = vi.hoisted(() => ({
   mockStage: {
-    load: vi.fn(), reset: vi.fn(), spin: vi.fn(), orbit: vi.fn(), zoom: vi.fn(), dispose: vi.fn(),
-    rake: vi.fn(), clay: vi.fn(), control: vi.fn(), focus: vi.fn(), compare: vi.fn(),
+    load: vi.fn(),
+    reset: vi.fn(),
+    spin: vi.fn(),
+    orbit: vi.fn(),
+    zoom: vi.fn(),
+    dispose: vi.fn(),
+    rake: vi.fn(),
+    clay: vi.fn(),
+    control: vi.fn(),
+    focus: vi.fn(),
+    compare: vi.fn(),
   },
 }))
 
@@ -80,7 +89,9 @@ describe("Navigation links and SiteHeader visibility", () => {
     expect(header).not.toBeNull()
     expect(header?.getAttribute("data-hidden")).toBeNull()
 
-    const hrefs = Array.from(container.querySelectorAll("a[href]")).map((a) => a.getAttribute("href"))
+    const hrefs = Array.from(container.querySelectorAll("a[href]")).map((a) =>
+      a.getAttribute("href")
+    )
     expect(hrefs).not.toContain("/bao-tang")
     expect(hrefs).not.toContain("/bao-tang/lich-su-hoa-ky")
     expect(hrefs).toContain("/kham-pha")
@@ -125,11 +136,17 @@ describe("Editorial home sections and GalleryMasthead", () => {
 
   it("lists all six museums with practical visits and only valid internal destinations", () => {
     render(<KhamPhaPage />)
-    expect(screen.getByRole("heading", { level: 1, name: /Danh sách bảo tàng/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { level: 1, name: /Danh sách bảo tàng/i })
+    ).toBeInTheDocument()
     expect(screen.queryAllByRole("link", { name: /Trang chính thức/ })).toHaveLength(0)
     const directory = screen.getByRole("region", { name: "Danh sách bảo tàng" })
     expect(within(directory).getAllByRole("article")).toHaveLength(6)
-    expect(within(directory).getAllByRole("link", { name: /Xem bảo tàng/ }).map((link) => link.getAttribute("href"))).toEqual([
+    expect(
+      within(directory)
+        .getAllByRole("link", { name: /Xem bảo tàng/ })
+        .map((link) => link.getAttribute("href"))
+    ).toEqual([
       "/bao-tang/lich-su-tu-nhien",
       "/bao-tang/hang-khong-vu-tru",
       "/bao-tang/lich-su-hoa-ky",
@@ -141,15 +158,23 @@ describe("Editorial home sections and GalleryMasthead", () => {
     expect(screen.getByText("National Museum of American History")).toBeInTheDocument()
     window.history.replaceState({}, "", "/kham-pha#hirshhorn")
     fireEvent(window, new HashChangeEvent("hashchange"))
-    return screen.findByText("Hirshhorn Museum and Sculpture Garden").then(() => window.history.replaceState({}, "", "/"))
+    return screen
+      .findByText("Hirshhorn Museum and Sculpture Garden")
+      .then(() => window.history.replaceState({}, "", "/"))
   })
 
   it("shows an immediate visit plan and keeps 3D opt-in with a reduced-motion visit", async () => {
-    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true })))
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: true }))
+    )
     vi.spyOn(HTMLElement.prototype, "focus")
     const { container } = render(<Home />)
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1)
-    expect(screen.getAllByRole("link", { name: /Đặt vé tham quan/i })[0]).toHaveAttribute("href", "/dat-ve")
+    expect(screen.getAllByRole("link", { name: /Đặt vé tham quan/i })[0]).toHaveAttribute(
+      "href",
+      "/dat-ve"
+    )
     expect(screen.getAllByText(/Miễn phí · Cần vé theo giờ/).length).toBeGreaterThan(0)
     expect(container.querySelector("canvas, iframe")).toBeNull()
     const entrance = screen.getByRole("button", { name: /Bước vào phòng tranh/i })
@@ -163,17 +188,24 @@ describe("Editorial home sections and GalleryMasthead", () => {
   it("provides the correct actions, on-demand films and exhibition targets on both museum pages", async () => {
     let offscreen: IntersectionObserverCallback | undefined
     const observer = { observe: vi.fn(), disconnect: vi.fn() }
-    vi.stubGlobal("IntersectionObserver", class {
-      constructor(callback: IntersectionObserverCallback) {
-        offscreen = callback
-        return observer
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe = observer.observe
+        disconnect = observer.disconnect
+        constructor(callback: IntersectionObserverCallback) {
+          offscreen = callback
+        }
       }
-    })
+    )
     const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined)
     const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {})
     const { container, rerender } = render(<NaturalHistoryMuseum />)
     expect(screen.getByText("Miễn phí · Không cần vé")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: /Mở phòng 3D/ })).toHaveAttribute("href", "/tham-quan/lich-su-tu-nhien")
+    expect(screen.getByRole("link", { name: /Mở phòng 3D/ })).toHaveAttribute(
+      "href",
+      "/tham-quan/lich-su-tu-nhien"
+    )
     const film = container.querySelector("video")!
     expect(film).toHaveAttribute("preload", "none")
     fireEvent.click(screen.getByRole("button", { name: "Phát đoạn phim" }))
@@ -182,7 +214,10 @@ describe("Editorial home sections and GalleryMasthead", () => {
     vi.spyOn(film, "paused", "get").mockReturnValue(false)
     fireEvent.click(screen.getByRole("button", { name: "Tạm dừng" }))
     expect(pause).toHaveBeenCalled()
-    offscreen?.([{ isIntersecting: false } as IntersectionObserverEntry], observer as unknown as IntersectionObserver)
+    offscreen?.(
+      [{ isIntersecting: false } as IntersectionObserverEntry],
+      observer as unknown as IntersectionObserver
+    )
     expect(pause).toHaveBeenCalledTimes(2)
     fireEvent.pause(film)
     play.mockRejectedValueOnce(new Error("Unavailable"))
@@ -190,7 +225,10 @@ describe("Editorial home sections and GalleryMasthead", () => {
     fireEvent.click(screen.getByRole("button", { name: "Phát đoạn phim" }))
     expect(await screen.findByText(/Chưa phát được/)).toBeInTheDocument()
     rerender(<AirAndSpaceMuseum />)
-    expect(screen.getByRole("link", { name: /Đặt vé theo giờ/ })).toHaveAttribute("href", "/dat-ve?museum=hang-khong-vu-tru")
+    expect(screen.getByRole("link", { name: /Đặt vé theo giờ/ })).toHaveAttribute(
+      "href",
+      "/dat-ve?museum=hang-khong-vu-tru"
+    )
     expect(document.getElementById("apollo-11")).not.toBeNull()
   })
 
@@ -208,10 +246,24 @@ describe("Editorial home sections and GalleryMasthead", () => {
 
   it("matches the active visitor section and keeps admin chrome outside the public shell", () => {
     mockPathname = "/bao-tang/lich-su-tu-nhien"
-    const view = render(<><SiteHeader /><SiteFooter /></>)
-    expect(within(screen.getByRole("navigation", { name: "Điều hướng chính" })).getByRole("link", { name: "Khám phá" })).toHaveAttribute("aria-current", "page")
+    const view = render(
+      <>
+        <SiteHeader />
+        <SiteFooter />
+      </>
+    )
+    expect(
+      within(screen.getByRole("navigation", { name: "Điều hướng chính" })).getByRole("link", {
+        name: "Khám phá",
+      })
+    ).toHaveAttribute("aria-current", "page")
     mockPathname = "/admin"
-    view.rerender(<><SiteHeader /><SiteFooter /></>)
+    view.rerender(
+      <>
+        <SiteHeader />
+        <SiteFooter />
+      </>
+    )
     expect(screen.queryByRole("banner")).not.toBeInTheDocument()
     expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument()
   })
@@ -220,7 +272,9 @@ describe("Editorial home sections and GalleryMasthead", () => {
     window.history.replaceState({}, "", "/tham-quan/lich-su-tu-nhien#mammoth")
     const { container } = render(<NaturalHistoryTour />)
     try {
-      expect(await screen.findByRole("heading", { name: /Voi ma mút lông mịn/i })).toBeInTheDocument()
+      expect(
+        await screen.findByRole("heading", { name: /Voi ma mút lông mịn/i })
+      ).toBeInTheDocument()
       expect(container.querySelector("iframe")).toBeNull()
       const open = screen.getByRole("button", { name: "Mở mô hình 3D" })
       fireEvent.click(open)
@@ -247,7 +301,10 @@ describe("Editorial home sections and GalleryMasthead", () => {
     const { container } = render(<AirModelGallery />)
     expect(container.querySelector("canvas, iframe")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Bản lưu trữ" }))
-    expect(screen.getByRole("link", { name: "Mở trên Sketchfab" })).toHaveAttribute("target", "_blank")
+    expect(screen.getByRole("link", { name: "Mở trên Sketchfab" })).toHaveAttribute(
+      "target",
+      "_blank"
+    )
     fireEvent.change(screen.getByLabelText("Giai đoạn"), { target: { value: "Thế kỷ XXI" } })
     expect(screen.getByRole("status")).toHaveTextContent(/1 \/ \d+ hiện vật/)
     expect(container.querySelector("iframe")).toBeNull()
@@ -265,9 +322,9 @@ describe("Editorial home sections and GalleryMasthead", () => {
     fireEvent.keyDown(viewer, { key: "Home" })
     fireEvent.click(screen.getByRole("button", { name: "Phóng to" }))
     fireEvent.click(screen.getByRole("button", { name: "Tự xoay", pressed: false }))
-    expect(mockStage.orbit).toHaveBeenCalledWith(-.23)
-    expect(mockStage.zoom).toHaveBeenCalledWith(.84)
-    expect(mockStage.zoom).toHaveBeenCalledWith(.83)
+    expect(mockStage.orbit).toHaveBeenCalledWith(-0.23)
+    expect(mockStage.zoom).toHaveBeenCalledWith(0.84)
+    expect(mockStage.zoom).toHaveBeenCalledWith(0.83)
     expect(mockStage.reset).toHaveBeenCalled()
     expect(mockStage.spin).toHaveBeenCalledWith(true)
     view.unmount()

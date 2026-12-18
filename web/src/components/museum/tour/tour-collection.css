@@ -1,19 +1,111 @@
-.sota-tours__progress { color:var(--sota-muted); font-variant-numeric:tabular-nums; }
-.sota-tours__progress strong { color:var(--sota-ink); font-size:1.2rem; }
-.sota-tours__lead { max-width:40rem; margin-top:-1rem; color:var(--sota-muted); font-size:1.08rem; }
-.sota-tours { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.8rem clamp(1rem,2vw,1.8rem); margin-top:1.8rem; }
-.sota-tours a { position:relative; display:flex; flex-direction:column; height:100%; background:#fff; border:1px solid var(--sota-line); transition:border-color .18s; }
-.sota-tours a:hover { border-color:var(--sota-ink); }
-.sota-tours__image { position:relative; aspect-ratio:1.3; overflow:hidden; background:#45413d; }
-.sota-tours__image img { object-fit:cover; transition:transform .3s ease-out; }
-.sota-tours a:hover .sota-tours__image img { transform:scale(1.03); }
-.sota-tours__copy { display:flex; flex-direction:column; gap:.3rem; flex:1; padding:1rem 6.6rem 1.1rem 1.1rem; min-height:8.6rem; color:var(--sota-muted); line-height:1.45; }
-.sota-tours__copy strong { font:560 1.5rem/1.12 var(--font-display),Georgia,serif; color:var(--sota-ink); letter-spacing:-.02em; }
-.sota-tours__count { margin-top:auto; font-size:.92rem; font-weight:650; color:var(--sota-ink); font-variant-numeric:tabular-nums; }
-.sota-tours .sota-stamp { position:absolute; right:.8rem; bottom:.9rem; width:5.2rem; color:#8b857c; }
-.sota-tours .sota-stamp[data-filled] { color:#a3262a; }
-.sota-tours__reset { margin-top:1.2rem; color:var(--sota-muted); font-size:.92rem; }
-.sota-tours__reset button { min-height:2.75rem; padding-inline:.3rem; text-decoration:underline; text-underline-offset:.2em; color:var(--sota-ink); cursor:pointer; }
-@media (max-width:959px) { .sota-tours { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (max-width:599px) { .sota-tours { grid-template-columns:minmax(0,1fr); } .sota-tours__image { aspect-ratio:1.7; } }
-@media (prefers-reduced-motion:reduce) { .sota-tours__image img { transition:none; } .sota-tours a:hover .sota-tours__image img { transform:none; } }
+.sota-tours__progress {
+  color: var(--sota-muted);
+  font-variant-numeric: tabular-nums;
+}
+.sota-tours__progress strong {
+  color: var(--sota-ink);
+  font-size: 1.2rem;
+}
+.sota-tours__lead {
+  max-width: 40rem;
+  margin-top: -1rem;
+  color: var(--sota-muted);
+  font-size: 1.08rem;
+}
+.sota-tours {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.8rem clamp(1rem, 2vw, 1.8rem);
+  margin-top: 1.8rem;
+}
+.sota-tours a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #fff;
+  border: 1px solid var(--sota-line);
+  transition: border-color .18s;
+}
+.sota-tours a:hover {
+  border-color: var(--sota-ink);
+}
+.sota-tours__image {
+  position: relative;
+  aspect-ratio: 1.3;
+  overflow: hidden;
+  background: #45413d;
+}
+.sota-tours__image img {
+  object-fit: cover;
+  transition: transform .3s ease-out;
+}
+.sota-tours a:hover .sota-tours__image img {
+  transform: scale(1.03);
+}
+.sota-tours__copy {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  flex: 1;
+  padding: 1rem 6.6rem 1.1rem 1.1rem;
+  min-height: 8.6rem;
+  color: var(--sota-muted);
+  line-height: 1.45;
+}
+.sota-tours__copy strong {
+  font: 560 1.5rem / 1.12 var(--font-display), Georgia, serif;
+  color: var(--sota-ink);
+  letter-spacing: -.02em;
+}
+.sota-tours__count {
+  margin-top: auto;
+  font-size: .92rem;
+  font-weight: 650;
+  color: var(--sota-ink);
+  font-variant-numeric: tabular-nums;
+}
+.sota-tours .sota-stamp {
+  position: absolute;
+  right: .8rem;
+  bottom: .9rem;
+  width: 5.2rem;
+  color: #8b857c;
+}
+.sota-tours .sota-stamp[data-filled] {
+  color: #a3262a;
+}
+.sota-tours__reset {
+  margin-top: 1.2rem;
+  color: var(--sota-muted);
+  font-size: .92rem;
+}
+.sota-tours__reset button {
+  min-height: 2.75rem;
+  padding-inline: .3rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  color: var(--sota-ink);
+  cursor: pointer;
+}
+@media (max-width: 959px) {
+  .sota-tours {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599px) {
+  .sota-tours {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sota-tours__image {
+    aspect-ratio: 1.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sota-tours__image img {
+    transition: none;
+  }
+  .sota-tours a:hover .sota-tours__image img {
+    transform: none;
+  }
+}

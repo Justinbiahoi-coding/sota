@@ -47,8 +47,7 @@
 .gallery-exposure {
   z-index: 6;
   pointer-events: none;
-  background:
-    linear-gradient(#0c0b0933, #0000 28% 70%, #0c0b0942),
+  background: linear-gradient(#0c0b0933, #0000 28% 70%, #0c0b0942),
     linear-gradient(90deg, #0c0b0933, #0000 30% 78%, #0c0b0914);
   position: absolute;
   inset: 0;
@@ -122,8 +121,13 @@
   left: 0;
 }
 @keyframes scroll-line {
-  0% { transform: translateY(0); }
-  70%, 100% { transform: translateY(200%); }
+  0% {
+    transform: translateY(0);
+  }
+  70%,
+  100% {
+    transform: translateY(200%);
+  }
 }
 
 .hero-projection {
@@ -157,14 +161,18 @@
   justify-content: center;
   text-align: center;
   padding: 0 1.5rem;
-  text-shadow: 0 2px 20px rgba(0,0,0,0.9);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.9);
 }
 /* vignette on ::before so it fades independently of children */
 .hero-handoff-metadata::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.68) 100%);
+  background: radial-gradient(
+    ellipse 80% 70% at 50% 50%,
+    rgba(0, 0, 0, 0.42) 0%,
+    rgba(0, 0, 0, 0.68) 100%
+  );
   opacity: var(--cwf-early, 0);
   pointer-events: none;
   z-index: -1;
@@ -213,8 +221,14 @@
 }
 
 @keyframes cwf-type-in {
-  from { opacity: 0; transform: translateY(0.04em); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(0.04em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* main title */
@@ -226,7 +240,7 @@
   text-transform: uppercase;
   margin: 0 0 1.25rem;
   line-height: 0.9;
-  text-shadow: 0 4px 40px rgba(0,0,0,0.6);
+  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.6);
   /* opacity controlled by --cwf-late via rule above */
 }
 
@@ -235,11 +249,11 @@
   font-family: var(--g-serif);
   font-size: clamp(0.9rem, 2vw, 1.2rem);
   font-weight: 400;
-  color: rgba(255,255,255,0.75);
+  color: rgba(255, 255, 255, 0.75);
   margin: 0 0 2rem;
   line-height: 1.6;
   max-width: 36rem;
-  text-shadow: 0 2px 16px rgba(0,0,0,0.5);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
 }
 
 /* CTA row */
@@ -269,9 +283,15 @@
   color: #fff;
 }
 
-.gallery-journey[data-failed="true"] { height: calc(100svh - var(--sota-header-height)); }
-.gallery-journey[data-failed="true"] .gallery-canvas-shell canvas { display: none; }
-.gallery-canvas-shell { background: #28221d url("/gallery/EndOfGallery.webp") center / cover no-repeat; }
+.gallery-journey[data-failed="true"] {
+  height: calc(100svh - var(--sota-header-height));
+}
+.gallery-journey[data-failed="true"] .gallery-canvas-shell canvas {
+  display: none;
+}
+.gallery-canvas-shell {
+  background: #28221d url("/gallery/EndOfGallery.webp") center / cover no-repeat;
+}
 .gallery-journey__leave {
   position: absolute;
   inset: 1rem 1rem auto auto;
@@ -285,7 +305,10 @@
   font-weight: 650;
 }
 .gallery-journey__leave:focus-visible,
-.gallery-journey .cwf-cta-btn:focus-visible { outline: 2px solid #fff7ed; outline-offset: 4px; }
+.gallery-journey .cwf-cta-btn:focus-visible {
+  outline: 2px solid #fff7ed;
+  outline-offset: 4px;
+}
 .gallery-journey__progress {
   color: #fff7ed;
   background: #211616;
@@ -298,21 +321,25 @@
   font-size: .8rem;
 }
 .gallery-journey__position {
-  position:absolute;
-  inset:auto 0 0;
-  z-index:55;
-  height:4px;
-  background:#2116168c;
-  pointer-events:none;
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 55;
+  height: 4px;
+  background: #2116168c;
+  pointer-events: none;
 }
 .gallery-journey__position i {
-  display:block;
-  height:100%;
-  background:#f2c7a8;
-  transform-origin:left;
-  transform:scaleX(var(--journey-progress,0));
+  display: block;
+  height: 100%;
+  background: #f2c7a8;
+  transform-origin: left;
+  transform: scaleX(var(--journey-progress, 0));
 }
-@media (max-width: 520px) { .gallery-journey__progress { inset: 4.4rem 1rem auto auto; } }
+@media (max-width: 520px) {
+  .gallery-journey__progress {
+    inset: 4.4rem 1rem auto auto;
+  }
+}
 @media (max-width: 760px) {
   .gallery-intro {
     max-width: calc(100vw - 2.4rem);
@@ -330,7 +357,7 @@
     display: none;
   }
 
-.cwf-main-title {
+  .cwf-main-title {
     font-size: clamp(2.8rem, 14vw, 5rem);
     margin-bottom: 0.75rem;
   }
@@ -338,5 +365,4 @@
     font-size: 0.85rem;
     margin-bottom: 1.5rem;
   }
-  
 }

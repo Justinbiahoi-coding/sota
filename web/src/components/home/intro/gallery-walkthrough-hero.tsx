@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { useEffect, useRef, useState } from "react"
 import type * as T from "three"
 import "./gallery-walkthrough.css"
 
@@ -19,27 +19,176 @@ type ArtworkDef = {
   hero?: boolean
 }
 
-type FinaleInfo = { artist: string; title: string; year: string; medium: string; dimensions: string; image: string }
-type CamKey = { progress: number; position: [number, number, number]; lookAt: [number, number, number]; fov: number }
+type FinaleInfo = {
+  artist: string
+  title: string
+  year: string
+  medium: string
+  dimensions: string
+  image: string
+}
+type CamKey = {
+  progress: number
+  position: [number, number, number]
+  lookAt: [number, number, number]
+  fov: number
+}
 
-const FRAME_COLORS: Record<string, number> = { black: 0x171614, walnut: 0x31251d, metal: 0x77736c, canvas: 0xd8d3c7 }
+const FRAME_COLORS: Record<string, number> = {
+  black: 0x171614,
+  walnut: 0x31251d,
+  metal: 0x77736c,
+  canvas: 0xd8d3c7,
+}
 
 const ARTWORKS: ArtworkDef[] = [
-  { id: "guido-229", image: "/gallery/229+by+Guido+Mauas.webp", position: [-3.06, 1.82, 7.15], rotation: [0, Math.PI / 2, 0], width: 1.92, height: 1.264, frame: "walnut", frameThickness: 0.055, lightPosition: [-1.25, 4.28, 7.15], castsShadow: true },
-  { id: "guido-74", image: "/gallery/74+by+Guido+Mauas.webp", position: [-4.86, 1.9, 1.65], rotation: [0, Math.PI / 2, 0], width: 2.439, height: 2, frame: "black", frameThickness: 0.045, lightPosition: [-2.35, 4.35, 1.65], castsShadow: true },
-  { id: "guido-dibujo-6", image: "/gallery/Dibujo+6+by+Guido+Mauas.webp", position: [4.86, 1.9, 5.05], rotation: [0, -Math.PI / 2, 0], width: 2.04, height: 1.53, frame: "metal", frameThickness: 0.038, lightPosition: [2.35, 4.35, 5.05] },
-  { id: "guido-dibujo-25", image: "/gallery/Dibujo+25+by+Guido+Mauas.webp", position: [-2.05, 2.02, -1.87], rotation: [0, 0, 0], width: 1.294, height: 2.2, frame: "walnut", frameThickness: 0.05, lightPosition: [-2.05, 4.35, 0.15], castsShadow: true },
-  { id: "guido-76", image: "/gallery/76+by+Guido+Mauas.webp", position: [4.86, 1.88, 8.55], rotation: [0, -Math.PI / 2, 0], width: 2, height: 1.445, frame: "black", frameThickness: 0.045, lightPosition: [2.4, 4.28, 8.55] },
-  { id: "guido-dibujo-7", image: "/gallery/Dibujo+7+by+Guido+Mauas.webp", position: [-4.86, 1.92, 4.65], rotation: [0, Math.PI / 2, 0], width: 1.32, height: 1.76, frame: "walnut", frameThickness: 0.045, lightPosition: [-2.4, 4.3, 4.65] },
-  { id: "guido-125", image: "/gallery/125+by+Guido+Mauas.webp", position: [4.55, 1.88, -2.87], rotation: [0, 0, 0], width: 1.78, height: 1.342, frame: "canvas", frameThickness: 0.025, lightPosition: [4.55, 4.28, -1.15] },
-  { id: "guido-dibujo-30", image: "/gallery/Dibujo+30+by+Guido+Mauas.webp", position: [4.1, 1.92, 1.37], rotation: [0, Math.PI, 0], width: 1.3, height: 1.79, frame: "black", frameThickness: 0.042, lightPosition: [4.1, 4.3, -0.2] },
-  { id: "guido-dibujo-8", image: "/gallery/Dibujo+8+by+Guido+Mauas.webp", position: [7.2, 1.92, -2.87], rotation: [0, 0, 0], width: 1.32, height: 1.76, frame: "metal", frameThickness: 0.038, lightPosition: [7.2, 4.3, -1.25] },
-  { id: "guido-dsc03185", image: "/gallery/DSC03185_edited+by+Guido+Mauas.webp", position: [8.15, 1.88, 1.37], rotation: [0, Math.PI, 0], width: 1.72, height: 1.313, frame: "metal", frameThickness: 0.038, lightPosition: [8.15, 4.28, -0.35] },
-  { id: "guido-dibujo-31", image: "/gallery/Dibujo+31+by+Guido+Mauas.webp", position: [10.1, 1.92, -2.87], rotation: [0, 0, 0], width: 1.337, height: 1.75, frame: "walnut", frameThickness: 0.045, lightPosition: [10.1, 4.3, -1.25] },
-  { id: "end-of-gallery", image: "/gallery/EndOfGallery.webp", position: [13.88, 2.02, -0.75], rotation: [0, -Math.PI / 2, 0], width: 3.46, height: 2.836, frame: "black", frameThickness: 0.065, lightPosition: [11.25, 4.32, -0.75], castsShadow: true, hero: true },
+  {
+    id: "guido-229",
+    image: "/gallery/229+by+Guido+Mauas.webp",
+    position: [-3.06, 1.82, 7.15],
+    rotation: [0, Math.PI / 2, 0],
+    width: 1.92,
+    height: 1.264,
+    frame: "walnut",
+    frameThickness: 0.055,
+    lightPosition: [-1.25, 4.28, 7.15],
+    castsShadow: true,
+  },
+  {
+    id: "guido-74",
+    image: "/gallery/74+by+Guido+Mauas.webp",
+    position: [-4.86, 1.9, 1.65],
+    rotation: [0, Math.PI / 2, 0],
+    width: 2.439,
+    height: 2,
+    frame: "black",
+    frameThickness: 0.045,
+    lightPosition: [-2.35, 4.35, 1.65],
+    castsShadow: true,
+  },
+  {
+    id: "guido-dibujo-6",
+    image: "/gallery/Dibujo+6+by+Guido+Mauas.webp",
+    position: [4.86, 1.9, 5.05],
+    rotation: [0, -Math.PI / 2, 0],
+    width: 2.04,
+    height: 1.53,
+    frame: "metal",
+    frameThickness: 0.038,
+    lightPosition: [2.35, 4.35, 5.05],
+  },
+  {
+    id: "guido-dibujo-25",
+    image: "/gallery/Dibujo+25+by+Guido+Mauas.webp",
+    position: [-2.05, 2.02, -1.87],
+    rotation: [0, 0, 0],
+    width: 1.294,
+    height: 2.2,
+    frame: "walnut",
+    frameThickness: 0.05,
+    lightPosition: [-2.05, 4.35, 0.15],
+    castsShadow: true,
+  },
+  {
+    id: "guido-76",
+    image: "/gallery/76+by+Guido+Mauas.webp",
+    position: [4.86, 1.88, 8.55],
+    rotation: [0, -Math.PI / 2, 0],
+    width: 2,
+    height: 1.445,
+    frame: "black",
+    frameThickness: 0.045,
+    lightPosition: [2.4, 4.28, 8.55],
+  },
+  {
+    id: "guido-dibujo-7",
+    image: "/gallery/Dibujo+7+by+Guido+Mauas.webp",
+    position: [-4.86, 1.92, 4.65],
+    rotation: [0, Math.PI / 2, 0],
+    width: 1.32,
+    height: 1.76,
+    frame: "walnut",
+    frameThickness: 0.045,
+    lightPosition: [-2.4, 4.3, 4.65],
+  },
+  {
+    id: "guido-125",
+    image: "/gallery/125+by+Guido+Mauas.webp",
+    position: [4.55, 1.88, -2.87],
+    rotation: [0, 0, 0],
+    width: 1.78,
+    height: 1.342,
+    frame: "canvas",
+    frameThickness: 0.025,
+    lightPosition: [4.55, 4.28, -1.15],
+  },
+  {
+    id: "guido-dibujo-30",
+    image: "/gallery/Dibujo+30+by+Guido+Mauas.webp",
+    position: [4.1, 1.92, 1.37],
+    rotation: [0, Math.PI, 0],
+    width: 1.3,
+    height: 1.79,
+    frame: "black",
+    frameThickness: 0.042,
+    lightPosition: [4.1, 4.3, -0.2],
+  },
+  {
+    id: "guido-dibujo-8",
+    image: "/gallery/Dibujo+8+by+Guido+Mauas.webp",
+    position: [7.2, 1.92, -2.87],
+    rotation: [0, 0, 0],
+    width: 1.32,
+    height: 1.76,
+    frame: "metal",
+    frameThickness: 0.038,
+    lightPosition: [7.2, 4.3, -1.25],
+  },
+  {
+    id: "guido-dsc03185",
+    image: "/gallery/DSC03185_edited+by+Guido+Mauas.webp",
+    position: [8.15, 1.88, 1.37],
+    rotation: [0, Math.PI, 0],
+    width: 1.72,
+    height: 1.313,
+    frame: "metal",
+    frameThickness: 0.038,
+    lightPosition: [8.15, 4.28, -0.35],
+  },
+  {
+    id: "guido-dibujo-31",
+    image: "/gallery/Dibujo+31+by+Guido+Mauas.webp",
+    position: [10.1, 1.92, -2.87],
+    rotation: [0, 0, 0],
+    width: 1.337,
+    height: 1.75,
+    frame: "walnut",
+    frameThickness: 0.045,
+    lightPosition: [10.1, 4.3, -1.25],
+  },
+  {
+    id: "end-of-gallery",
+    image: "/gallery/EndOfGallery.webp",
+    position: [13.88, 2.02, -0.75],
+    rotation: [0, -Math.PI / 2, 0],
+    width: 3.46,
+    height: 2.836,
+    frame: "black",
+    frameThickness: 0.065,
+    lightPosition: [11.25, 4.32, -0.75],
+    castsShadow: true,
+    hero: true,
+  },
 ]
 
-const FINALE: FinaleInfo = { artist: "Dawson Wells", title: "Smithsonian Castle in Bloom", year: "2026", medium: "Oil on canvas", dimensions: "250 × 205 cm", image: "/gallery/EndOfGallery.webp" }
+const FINALE: FinaleInfo = {
+  artist: "Dawson Wells",
+  title: "Smithsonian Castle in Bloom",
+  year: "2026",
+  medium: "Oil on canvas",
+  dimensions: "250 × 205 cm",
+  image: "/gallery/EndOfGallery.webp",
+}
 
 const DESKTOP_KEYS: CamKey[] = [
   { progress: 0, position: [0.3, 1.65, 10.35], lookAt: [-1.7, 1.72, 4.2], fov: 44 },
@@ -72,23 +221,51 @@ const MOBILE_KEYS: CamKey[] = [
   { progress: 1, position: [7.65, 1.78, -0.75], lookAt: [13.88, 2.02, -0.75], fov: 45 },
 ]
 
-function lerpScalar(a: number, b: number, t: number) { return a + (b - a) * t }
-function smoothDamp(current: number, target: number, factor: number) { return current + (target - current) * factor }
+function lerpScalar(a: number, b: number, t: number) {
+  return a + (b - a) * t
+}
+function smoothDamp(current: number, target: number, factor: number) {
+  return current + (target - current) * factor
+}
 function remap01(value: number, lo: number, hi: number) {
   if (hi <= lo) return value >= hi ? 1 : 0
   return Math.min(1, Math.max(0, (value - lo) / (hi - lo)))
 }
 
-function interpKeyframes(keys: CamKey[], p: number, out: { position: [number, number, number]; lookAt: [number, number, number]; fov: number }) {
-  if (p <= keys[0].progress) { Object.assign(out, { position: [...keys[0].position], lookAt: [...keys[0].lookAt], fov: keys[0].fov }); return out }
-  if (p >= keys[keys.length - 1].progress) { const k = keys[keys.length - 1]; Object.assign(out, { position: [...k.position], lookAt: [...k.lookAt], fov: k.fov }); return out }
+function interpKeyframes(
+  keys: CamKey[],
+  p: number,
+  out: { position: [number, number, number]; lookAt: [number, number, number]; fov: number }
+) {
+  if (p <= keys[0].progress) {
+    Object.assign(out, {
+      position: [...keys[0].position],
+      lookAt: [...keys[0].lookAt],
+      fov: keys[0].fov,
+    })
+    return out
+  }
+  if (p >= keys[keys.length - 1].progress) {
+    const k = keys[keys.length - 1]
+    Object.assign(out, { position: [...k.position], lookAt: [...k.lookAt], fov: k.fov })
+    return out
+  }
   for (let i = 0; i < keys.length - 1; i++) {
-    const a = keys[i], b = keys[i + 1]
+    const a = keys[i],
+      b = keys[i + 1]
     if (p >= a.progress && p <= b.progress) {
       const t = (p - a.progress) / (b.progress - a.progress)
       const st = t * t * (3 - 2 * t)
-      out.position = [lerpScalar(a.position[0], b.position[0], st), lerpScalar(a.position[1], b.position[1], st), lerpScalar(a.position[2], b.position[2], st)]
-      out.lookAt = [lerpScalar(a.lookAt[0], b.lookAt[0], st), lerpScalar(a.lookAt[1], b.lookAt[1], st), lerpScalar(a.lookAt[2], b.lookAt[2], st)]
+      out.position = [
+        lerpScalar(a.position[0], b.position[0], st),
+        lerpScalar(a.position[1], b.position[1], st),
+        lerpScalar(a.position[2], b.position[2], st),
+      ]
+      out.lookAt = [
+        lerpScalar(a.lookAt[0], b.lookAt[0], st),
+        lerpScalar(a.lookAt[1], b.lookAt[1], st),
+        lerpScalar(a.lookAt[2], b.lookAt[2], st),
+      ]
       out.fov = lerpScalar(a.fov, b.fov, st)
       return out
     }
@@ -128,8 +305,10 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
       const ctx = fc.getContext("2d")!
       if (!ctx) return
       const dpr = Math.min(devicePixelRatio, 2)
-      const W = fc.clientWidth, H = fc.clientHeight
-      fc.width = W * dpr; fc.height = H * dpr
+      const W = fc.clientWidth,
+        H = fc.clientHeight
+      fc.width = W * dpr
+      fc.height = H * dpr
       ctx.scale(dpr, dpr)
       const cr = fc.getBoundingClientRect()
       const spans = Array.from(title.querySelectorAll(".cwf-letter"))
@@ -137,7 +316,13 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
 
       // Seeded PRNG (mulberry32) — consistent garden every time
       let _s = 42
-      const rnd = () => { _s = Math.trunc(_s); _s = Math.trunc(_s + 0x6D2B79F5); let t = Math.imul(_s ^ _s >>> 15, 1 | _s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+      const rnd = () => {
+        _s = Math.trunc(_s)
+        _s = Math.trunc(_s + 0x6d2b79f5)
+        let t = Math.imul(_s ^ (_s >>> 15), 1 | _s)
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+      }
       const rng = (a: number, b: number) => a + rnd() * (b - a)
       const TAU = Math.PI * 2
 
@@ -151,35 +336,73 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
 
       // === Geometry ===
       type V = [number, number]
-      interface StemG { pts: V[]; delay: number; w: number }
-      interface LeafG { p: V; a: number; len: number; delay: number }
-      interface PoppyG { p: V; R: number; rot: number; delay: number; ph1: number; ph2: number; col: string }
-      interface PodG { p: V; a: number; len: number; delay: number }
+      interface StemG {
+        pts: V[]
+        delay: number
+        w: number
+      }
+      interface LeafG {
+        p: V
+        a: number
+        len: number
+        delay: number
+      }
+      interface PoppyG {
+        p: V
+        R: number
+        rot: number
+        delay: number
+        ph1: number
+        ph2: number
+        col: string
+      }
+      interface PodG {
+        p: V
+        a: number
+        len: number
+        delay: number
+      }
 
-      const gStems: StemG[] = [], gLeaves: LeafG[] = [], gPoppies: PoppyG[] = [], gPods: PodG[] = []
+      const gStems: StemG[] = [],
+        gLeaves: LeafG[] = [],
+        gPoppies: PoppyG[] = [],
+        gPods: PodG[] = []
 
       // Vine: sinusoidal heading variation → organic curves
       function mkVine(bx: number, by: number, dir: number, len: number): V[] {
-        const N = 40, step = len / N
-        const amp = rng(0.35, 0.8) * rng(0.8, 1.4), waves = rng(1, 2.6), bend = rng(-0.6, 0.6), phase = rnd() * TAU
+        const N = 40,
+          step = len / N
+        const amp = rng(0.35, 0.8) * rng(0.8, 1.4),
+          waves = rng(1, 2.6),
+          bend = rng(-0.6, 0.6),
+          phase = rnd() * TAU
         const pts: V[] = []
-        let x = bx, y = by
+        let x = bx,
+          y = by
         for (let i = 0; i <= N; i++) {
           pts.push([x, y])
           const u = i / N
-          const h = dir + bend * u + amp * Math.sin(u * Math.PI * waves + phase) * Math.min(1, 3 * u)
-          x += Math.cos(h) * step; y += Math.sin(h) * step
+          const h =
+            dir + bend * u + amp * Math.sin(u * Math.PI * waves + phase) * Math.min(1, 3 * u)
+          x += Math.cos(h) * step
+          y += Math.sin(h) * step
         }
         return pts
       }
 
       // Spiral curl tip
       function mkCurl(px: number, py: number, dir: number): V[] {
-        const pts: V[] = []; let x = px, y = py, a = dir
+        const pts: V[] = []
+        let x = px,
+          y = py,
+          a = dir
         const r0 = rng(0.05, 0.1) * S
         for (let i = 0; i < 14; i++) {
-          pts.push([x, y]); const r = r0 * (1 - i / 28); a += rng(0.3, 0.5)
-          x += Math.cos(a) * r * 0.4; y += Math.sin(a) * r * 0.4
+          pts.push([x, y])
+          const r = r0 * (1 - i / 28)
+          a += rng(0.3, 0.5)
+          x += Math.cos(a) * r * 0.4
+          y += Math.sin(a) * r * 0.4
         }
         return pts
       }
@@ -188,17 +411,32 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
       // Helper: add leaves along a stem path
       function addLeaves(pts: V[], delay: number, count: number) {
         for (let j = 0; j < count; j++) {
-          const u = rng(0.2, 0.85), idx = Math.min(Math.floor(u * (pts.length - 2)), pts.length - 2)
+          const u = rng(0.2, 0.85),
+            idx = Math.min(Math.floor(u * (pts.length - 2)), pts.length - 2)
           const stemA = Math.atan2(pts[idx + 1][1] - pts[idx][1], pts[idx + 1][0] - pts[idx][0])
-          gLeaves.push({ p: pts[idx], a: stemA + (j % 2 === 0 ? 1 : -1) * rng(0.55, 1.05), len: rng(0.12, 0.3) * S, delay: delay + u * 500 })
+          gLeaves.push({
+            p: pts[idx],
+            a: stemA + (j % 2 === 0 ? 1 : -1) * rng(0.55, 1.05),
+            len: rng(0.12, 0.3) * S,
+            delay: delay + u * 500,
+          })
         }
       }
       // Helper: add tip element (poppy, pod, or curl) — smaller poppies
       function addTip(pts: V[], delay: number, pChance: number, bloom: number) {
-        const tip = pts[pts.length - 1], prev = pts[pts.length - 2]
+        const tip = pts[pts.length - 1],
+          prev = pts[pts.length - 2]
         const tipA = Math.atan2(tip[1] - prev[1], tip[0] - prev[0])
         if (rnd() < pChance) {
-          gPoppies.push({ p: tip, R: rng(0.1, 0.2) * bloom * S, rot: rng(-0.5, 0.5), delay: delay + 420, ph1: rnd() * 7, ph2: rnd() * 7, col: FLORAL_COLORS[Math.floor(rnd() * FLORAL_COLORS.length)] })
+          gPoppies.push({
+            p: tip,
+            R: rng(0.1, 0.2) * bloom * S,
+            rot: rng(-0.5, 0.5),
+            delay: delay + 420,
+            ph1: rnd() * 7,
+            ph2: rnd() * 7,
+            col: FLORAL_COLORS[Math.floor(rnd() * FLORAL_COLORS.length)],
+          })
         } else if (rnd() < 0.45) {
           gPods.push({ p: tip, a: tipA, len: rng(0.08, 0.12) * S, delay: delay + 380 })
         } else {
@@ -208,9 +446,12 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
 
       spans.forEach((span, li) => {
         const r = span.getBoundingClientRect()
-        const cx = r.left - cr.left + r.width / 2, lw = r.width
+        const cx = r.left - cr.left + r.width / 2,
+          lw = r.width
         const midY = r.top - cr.top + r.height * 0.5
-        const pChance = rng(0.25, 0.4), lean = rng(-0.2, 0.2), bloom = rng(0.7, 1.0)
+        const pChance = rng(0.25, 0.4),
+          lean = rng(-0.2, 0.2),
+          bloom = rng(0.7, 1.0)
 
         // 1 upward stem per letter (occasionally 2)
         const nUp = rnd() < 0.3 ? 2 : 1
@@ -227,9 +468,16 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
 
           // 20% fork
           if (si === 0 && rnd() < 0.2) {
-            const fU = rng(0.3, 0.6), fIdx = Math.floor(fU * (pts.length - 1))
-            const fp = pts[fIdx], fn = pts[Math.min(fIdx + 1, pts.length - 1)]
-            const brPts = mkVine(fp[0], fp[1], Math.atan2(fn[1] - fp[1], fn[0] - fp[0]) + rng(-0.7, 0.7), len * rng(0.25, 0.4))
+            const fU = rng(0.3, 0.6),
+              fIdx = Math.floor(fU * (pts.length - 1))
+            const fp = pts[fIdx],
+              fn = pts[Math.min(fIdx + 1, pts.length - 1)]
+            const brPts = mkVine(
+              fp[0],
+              fp[1],
+              Math.atan2(fn[1] - fp[1], fn[0] - fp[0]) + rng(-0.7, 0.7),
+              len * rng(0.25, 0.4)
+            )
             gStems.push({ pts: brPts, delay: delay + fU * 400, w: S * 0.011 })
             addTip(brPts, delay + fU * 400, pChance * 0.6, bloom * 0.7)
           }
@@ -249,7 +497,12 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
 
         // Downward stem (30%)
         if (rnd() < 0.3) {
-          const pts = mkVine(cx + rng(-lw * 0.25, lw * 0.25), midY + rng(-0.03, 0.08) * S, Math.PI / 2 + rng(-0.4, 0.4), rng(0.2, 0.4) * S)
+          const pts = mkVine(
+            cx + rng(-lw * 0.25, lw * 0.25),
+            midY + rng(-0.03, 0.08) * S,
+            Math.PI / 2 + rng(-0.4, 0.4),
+            rng(0.2, 0.4) * S
+          )
           const delay = li * 90 + 150
           gStems.push({ pts, delay, w: S * 0.011 })
           addLeaves(pts, delay, 1)
@@ -257,7 +510,12 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
 
         // Side curl on first letter
         if (li === 0) {
-          const pts = mkVine(cx - lw * 0.3, midY + rng(-S * 0.1, S * 0.1), Math.PI + rng(-0.3, 0.3), rng(0.3, 0.5) * S)
+          const pts = mkVine(
+            cx - lw * 0.3,
+            midY + rng(-S * 0.1, S * 0.1),
+            Math.PI + rng(-0.3, 0.3),
+            rng(0.3, 0.5) * S
+          )
           gStems.push({ pts, delay: 100, w: S * 0.011 })
           addLeaves(pts, 100, 1)
         }
@@ -265,12 +523,27 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
         // Bridge to previous letter (higher chance for dense weave)
         if (li > 0 && rnd() < 0.7) {
           const pr = spans[li - 1].getBoundingClientRect()
-          const pcx = pr.left - cr.left + pr.width / 2, pMidY = pr.top - cr.top + pr.height * 0.5
-          const fx = cx - lw * 0.1, fy = midY + rng(-0.3, 0.3) * S
-          const tx = pcx + pr.width * 0.1, ty = pMidY + rng(-0.3, 0.3) * S
+          const pcx = pr.left - cr.left + pr.width / 2,
+            pMidY = pr.top - cr.top + pr.height * 0.5
+          const fx = cx - lw * 0.1,
+            fy = midY + rng(-0.3, 0.3) * S
+          const tx = pcx + pr.width * 0.1,
+            ty = pMidY + rng(-0.3, 0.3) * S
           const bulge = rng(-0.4, 0.4) * S
-          const cp1x = fx + (tx - fx) * 0.3 + rng(-8, 8), cp2x = tx + (fx - tx) * 0.3 + rng(-8, 8)
-          const pts: V[] = []; for (let i = 0; i <= 24; i++) { const t = i / 24, m = 1 - t; pts.push([m ** 3 * fx + 3 * m ** 2 * t * cp1x + 3 * m * t ** 2 * cp2x + t ** 3 * tx, m ** 3 * fy + 3 * m ** 2 * t * (fy + bulge) + 3 * m * t ** 2 * (ty + bulge) + t ** 3 * ty]) }
+          const cp1x = fx + (tx - fx) * 0.3 + rng(-8, 8),
+            cp2x = tx + (fx - tx) * 0.3 + rng(-8, 8)
+          const pts: V[] = []
+          for (let i = 0; i <= 24; i++) {
+            const t = i / 24,
+              m = 1 - t
+            pts.push([
+              m ** 3 * fx + 3 * m ** 2 * t * cp1x + 3 * m * t ** 2 * cp2x + t ** 3 * tx,
+              m ** 3 * fy +
+                3 * m ** 2 * t * (fy + bulge) +
+                3 * m * t ** 2 * (ty + bulge) +
+                t ** 3 * ty,
+            ])
+          }
           gStems.push({ pts, delay: li * 90 + 80, w: S * 0.013 })
           addLeaves(pts, li * 90 + 80, 1)
         }
@@ -280,22 +553,33 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
       const boilAmt = Math.max(0.8, S * 0.01)
       function boil(id: number, frame: number): V {
         let h = Math.trunc(id * 2654435761 + frame * 1597334677)
-        h = Math.trunc(((h >>> 16) ^ h) * 0x45d9f3b); h = Math.trunc(((h >>> 16) ^ h) * 0x45d9f3b)
+        h = Math.trunc(((h >>> 16) ^ h) * 0x45d9f3b)
+        h = Math.trunc(((h >>> 16) ^ h) * 0x45d9f3b)
         const x = (((h >>> 16) ^ h) >>> 0) / 2147483648 - 1
         h = Math.trunc(h * 0x85ebca6b)
-        return [x * boilAmt, (((h >>> 16) ^ h) >>> 0) / 2147483648 * boilAmt - boilAmt]
+        return [x * boilAmt, ((((h >>> 16) ^ h) >>> 0) / 2147483648) * boilAmt - boilAmt]
       }
 
       const t0 = performance.now()
 
       // --- Draw stem ---
       function drawStem(s: StemG, t: number, id: number, bf: number) {
-        const se = 1 - (1 - Math.min(1, Math.max(0, (t - s.delay) / Math.max(320, s.pts.length * 15)))) ** 3
+        const se =
+          1 - (1 - Math.min(1, Math.max(0, (t - s.delay) / Math.max(320, s.pts.length * 15)))) ** 3
         if (se <= 0) return
         const drawTo = Math.floor(se * (s.pts.length - 1))
         const [bx, by] = boil(id, bf)
-        ctx.beginPath(); ctx.strokeStyle = C_STEM; ctx.lineWidth = s.w; ctx.lineCap = "round"; ctx.lineJoin = "round"
-        for (let k = 0; k <= drawTo; k++) { const x = s.pts[k][0] + bx, y = s.pts[k][1] + by; if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y) }
+        ctx.beginPath()
+        ctx.strokeStyle = C_STEM
+        ctx.lineWidth = s.w
+        ctx.lineCap = "round"
+        ctx.lineJoin = "round"
+        for (let k = 0; k <= drawTo; k++) {
+          const x = s.pts[k][0] + bx,
+            y = s.pts[k][1] + by
+          if (k === 0) ctx.moveTo(x, y)
+          else ctx.lineTo(x, y)
+        }
         ctx.stroke()
       }
 
@@ -306,36 +590,81 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
         if (spring < 0.01) return
         const L = lf.len * spring
         const [bx, by] = boil(id, bf)
-        ctx.save(); ctx.translate(lf.p[0] + bx, lf.p[1] + by); ctx.rotate(lf.a)
+        ctx.save()
+        ctx.translate(lf.p[0] + bx, lf.p[1] + by)
+        ctx.rotate(lf.a)
         const N = 18
         ctx.beginPath()
         for (let i = 0; i <= N; i++) {
-          const u = i / N, x = u * L, baseW = 0.3 * L * Math.sin(Math.PI * u ** 0.8)
-          const tp = u * 5.5, tu = tp - Math.floor(tp)
+          const u = i / N,
+            x = u * L,
+            baseW = 0.3 * L * Math.sin(Math.PI * u ** 0.8)
+          const tp = u * 5.5,
+            tu = tp - Math.floor(tp)
           const w = baseW * (0.28 + 0.72 * (tu < 0.7 ? tu / 0.7 : 1 - (tu - 0.7) / 0.3))
-          if (i === 0) ctx.moveTo(x, 0); else ctx.lineTo(x, -w)
+          if (i === 0) ctx.moveTo(x, 0)
+          else ctx.lineTo(x, -w)
         }
         for (let i = N; i >= 0; i--) {
-          const u = i / N, x = u * L, baseW = 0.3 * L * Math.sin(Math.PI * u ** 0.8)
-          const tp = (u + 0.09) * 5.5, tu = tp - Math.floor(tp)
+          const u = i / N,
+            x = u * L,
+            baseW = 0.3 * L * Math.sin(Math.PI * u ** 0.8)
+          const tp = (u + 0.09) * 5.5,
+            tu = tp - Math.floor(tp)
           ctx.lineTo(x, baseW * (0.28 + 0.72 * (tu < 0.7 ? tu / 0.7 : 1 - (tu - 0.7) / 0.3)))
         }
-        ctx.closePath(); ctx.fillStyle = C_STEM; ctx.fill()
-        if (L > 5) { ctx.beginPath(); ctx.moveTo(L * 0.05, 0); ctx.lineTo(L * 0.85, 0); ctx.strokeStyle = C_VEIN; ctx.lineWidth = Math.max(0.7, L * 0.022); ctx.lineCap = "round"; ctx.stroke() }
+        ctx.closePath()
+        ctx.fillStyle = C_STEM
+        ctx.fill()
+        if (L > 5) {
+          ctx.beginPath()
+          ctx.moveTo(L * 0.05, 0)
+          ctx.lineTo(L * 0.85, 0)
+          ctx.strokeStyle = C_VEIN
+          ctx.lineWidth = Math.max(0.7, L * 0.022)
+          ctx.lineCap = "round"
+          ctx.stroke()
+        }
         ctx.restore()
       }
 
       // --- Draw seed pod ---
       function drawPod(pod: PodG, t: number, id: number, bf: number) {
-        const spring = 1 - Math.exp(-7 * Math.min(1, Math.max(0, (t - pod.delay) / 350))) * Math.cos(15 * Math.min(1, Math.max(0, (t - pod.delay) / 350)))
+        const spring =
+          1 -
+          Math.exp(-7 * Math.min(1, Math.max(0, (t - pod.delay) / 350))) *
+            Math.cos(15 * Math.min(1, Math.max(0, (t - pod.delay) / 350)))
         if (spring < 0.01) return
-        const L = pod.len * spring; const [bx, by] = boil(id, bf)
-        ctx.save(); ctx.translate(pod.p[0] + bx, pod.p[1] + by); ctx.rotate(pod.a)
-        ctx.beginPath(); ctx.ellipse(L * 0.55, 0, L * 0.55, L * 0.44, 0, 0, TAU); ctx.fillStyle = C_STEM; ctx.fill()
-        ctx.beginPath(); ctx.ellipse(L * 1.12, 0, L * 0.1, L * 0.36, 0, 0, TAU); ctx.fill()
-        for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU - Math.PI / 2; ctx.beginPath(); ctx.moveTo(L * 1.06, Math.sin(a) * L * 0.1); ctx.lineTo(L * 1.24, Math.sin(a) * L * 0.3); ctx.strokeStyle = C_STEM; ctx.lineWidth = Math.max(0.5, L * 0.04); ctx.lineCap = "round"; ctx.stroke() }
-        ctx.strokeStyle = "rgba(28,28,27,0.12)"; ctx.lineWidth = Math.max(0.7, L * 0.045)
-        for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(L * 0.15, i * L * 0.12); ctx.lineTo(L * 0.95, i * L * 0.1); ctx.stroke() }
+        const L = pod.len * spring
+        const [bx, by] = boil(id, bf)
+        ctx.save()
+        ctx.translate(pod.p[0] + bx, pod.p[1] + by)
+        ctx.rotate(pod.a)
+        ctx.beginPath()
+        ctx.ellipse(L * 0.55, 0, L * 0.55, L * 0.44, 0, 0, TAU)
+        ctx.fillStyle = C_STEM
+        ctx.fill()
+        ctx.beginPath()
+        ctx.ellipse(L * 1.12, 0, L * 0.1, L * 0.36, 0, 0, TAU)
+        ctx.fill()
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * TAU - Math.PI / 2
+          ctx.beginPath()
+          ctx.moveTo(L * 1.06, Math.sin(a) * L * 0.1)
+          ctx.lineTo(L * 1.24, Math.sin(a) * L * 0.3)
+          ctx.strokeStyle = C_STEM
+          ctx.lineWidth = Math.max(0.5, L * 0.04)
+          ctx.lineCap = "round"
+          ctx.stroke()
+        }
+        ctx.strokeStyle = "rgba(28,28,27,0.12)"
+        ctx.lineWidth = Math.max(0.7, L * 0.045)
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath()
+          ctx.moveTo(L * 0.15, i * L * 0.12)
+          ctx.lineTo(L * 0.95, i * L * 0.1)
+          ctx.stroke()
+        }
         ctx.restore()
       }
 
@@ -343,8 +672,11 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
       function drawPoppy(pop: PoppyG, t: number, id: number, bf: number) {
         const rawP = Math.min(1, Math.max(0, (t - pop.delay) / 800))
         if (rawP < 0.01) return
-        const R = pop.R; const [bx, by] = boil(id, bf)
-        ctx.save(); ctx.translate(pop.p[0] + bx, pop.p[1] + by); ctx.rotate(pop.rot)
+        const R = pop.R
+        const [bx, by] = boil(id, bf)
+        ctx.save()
+        ctx.translate(pop.p[0] + bx, pop.p[1] + by)
+        ctx.rotate(pop.rot)
 
         const petals = [
           { cx: -R * 0.42, cy: -R * 0.24, rx: R * 0.6, ry: R * 0.56, tilt: -0.4, d: 0 },
@@ -360,30 +692,48 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
           if (s < 0.01) continue
 
           ctx.save()
-          ctx.translate(0, R * 0.45); ctx.scale(s, s); ctx.translate(0, -R * 0.45)
+          ctx.translate(0, R * 0.45)
+          ctx.scale(s, s)
+          ctx.translate(0, -R * 0.45)
           ctx.rotate(pt.tilt * (1 - s) * 0.5)
 
           // Crinkled petal — 24-point ellipse with sine harmonics on radius
           ctx.beginPath()
           for (let j = 0; j <= 24; j++) {
             const theta = (j / 24) * TAU
-            const crinkle = 1 + 0.045 * Math.sin(5 * theta + pop.ph1 + pi) + 0.03 * Math.sin(9 * theta + pop.ph2) + 0.012 * Math.sin(15 * theta + 2 * pi)
-            const x = pt.cx + Math.cos(theta) * pt.rx * crinkle, y = pt.cy + Math.sin(theta) * pt.ry * crinkle
-            if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y)
+            const crinkle =
+              1 +
+              0.045 * Math.sin(5 * theta + pop.ph1 + pi) +
+              0.03 * Math.sin(9 * theta + pop.ph2) +
+              0.012 * Math.sin(15 * theta + 2 * pi)
+            const x = pt.cx + Math.cos(theta) * pt.rx * crinkle,
+              y = pt.cy + Math.sin(theta) * pt.ry * crinkle
+            if (j === 0) ctx.moveTo(x, y)
+            else ctx.lineTo(x, y)
           }
-          ctx.closePath(); ctx.fillStyle = pop.col; ctx.fill()
+          ctx.closePath()
+          ctx.fillStyle = pop.col
+          ctx.fill()
 
           // Fine petal lines radiating from centre (3 per petal)
           if (R >= 10 && petalT > 0.4) {
             const lineP = Math.min(1, (petalT - 0.4) / 0.5)
             ctx.lineCap = "round"
-            for (const [off, alpha, wMul] of [[-0.32, 0.75, 0.75], [0.05, 0.9, 0.9], [0.36, 0.75, 0.75]] as [number, number, number][]) {
+            for (const [off, alpha, wMul] of [
+              [-0.32, 0.75, 0.75],
+              [0.05, 0.9, 0.9],
+              [0.36, 0.75, 0.75],
+            ] as [number, number, number][]) {
               const lineA = Math.atan2(pt.cy, pt.cx) + off
               const dist = Math.sqrt(pt.cx ** 2 + pt.cy ** 2)
               const reach = dist + 0.6 * Math.max(pt.rx, pt.ry)
-              ctx.globalAlpha = lineP * alpha; ctx.strokeStyle = C_FLINE; ctx.lineWidth = R * 0.032 * wMul
-              ctx.beginPath(); ctx.moveTo(Math.cos(lineA) * dist * 0.32, Math.sin(lineA) * dist * 0.32)
-              ctx.lineTo(Math.cos(lineA) * reach * lineP, Math.sin(lineA) * reach * lineP); ctx.stroke()
+              ctx.globalAlpha = lineP * alpha
+              ctx.strokeStyle = C_FLINE
+              ctx.lineWidth = R * 0.032 * wMul
+              ctx.beginPath()
+              ctx.moveTo(Math.cos(lineA) * dist * 0.32, Math.sin(lineA) * dist * 0.32)
+              ctx.lineTo(Math.cos(lineA) * reach * lineP, Math.sin(lineA) * reach * lineP)
+              ctx.stroke()
             }
             ctx.globalAlpha = 1
           }
@@ -394,13 +744,30 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
         const coreP = Math.min(1, Math.max(0, (rawP * 800 - 340) / 520))
         const coreSc = 1 - (1 - coreP) ** 3
         if (coreSc > 0.01) {
-          ctx.beginPath(); ctx.ellipse(0, -R * 0.02, R * 0.24 * coreSc, R * 0.21 * coreSc, 0, 0, TAU); ctx.fillStyle = C_CORE; ctx.fill()
-          if (R >= 9) for (let d = 0; d < 11; d++) {
-            const dp = Math.min(1, Math.max(0, (coreP * 520 - d * 25) / 150))
-            if (dp <= 0) continue; const da = (d / 11) * TAU
-            ctx.beginPath(); ctx.arc(Math.cos(da) * R * 0.33 * coreSc, -R * 0.02 + Math.sin(da) * R * 0.33 * coreSc, R * 0.045 * dp, 0, TAU); ctx.fillStyle = C_CORE; ctx.fill()
-          }
-          ctx.beginPath(); ctx.ellipse(0, -R * 0.02, R * 0.085 * coreSc, R * 0.075 * coreSc, 0, 0, TAU); ctx.fillStyle = C_STEM; ctx.fill()
+          ctx.beginPath()
+          ctx.ellipse(0, -R * 0.02, R * 0.24 * coreSc, R * 0.21 * coreSc, 0, 0, TAU)
+          ctx.fillStyle = C_CORE
+          ctx.fill()
+          if (R >= 9)
+            for (let d = 0; d < 11; d++) {
+              const dp = Math.min(1, Math.max(0, (coreP * 520 - d * 25) / 150))
+              if (dp <= 0) continue
+              const da = (d / 11) * TAU
+              ctx.beginPath()
+              ctx.arc(
+                Math.cos(da) * R * 0.33 * coreSc,
+                -R * 0.02 + Math.sin(da) * R * 0.33 * coreSc,
+                R * 0.045 * dp,
+                0,
+                TAU
+              )
+              ctx.fillStyle = C_CORE
+              ctx.fill()
+            }
+          ctx.beginPath()
+          ctx.ellipse(0, -R * 0.02, R * 0.085 * coreSc, R * 0.075 * coreSc, 0, 0, TAU)
+          ctx.fillStyle = C_STEM
+          ctx.fill()
         }
         ctx.restore()
       }
@@ -429,7 +796,8 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
           florRaf = 0
           return
         }
-        const t = performance.now() - t0, bf = Math.floor(t / 120)
+        const t = performance.now() - t0,
+          bf = Math.floor(t / 120)
         ctx.clearRect(0, 0, W, H)
         gStems.forEach((s, i) => drawStem(s, t, i, bf))
         gLeaves.forEach((l, i) => drawLeaf(l, t, i + 1000, bf))
@@ -453,435 +821,526 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
       import("three"),
       import("three/examples/jsm/lights/RectAreaLightUniformsLib.js"),
       import("three/examples/jsm/loaders/GLTFLoader.js"),
-    ]).then(([THREE, { RectAreaLightUniformsLib }, { GLTFLoader }]) => {
-      RectAreaLightUniformsLib.init()
-      if (disposed) return
-
-      // ── renderer (matches DW: no alpha, no stencil, capped dpr) ──
-      const isMobileDevice = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches
-      const maxDpr = isMobileDevice ? 1 : 1.45
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobileDevice, alpha: false, stencil: false, powerPreference: "default" })
-      renderer.setPixelRatio(Math.min(devicePixelRatio, maxDpr))
-      renderer.outputColorSpace = THREE.SRGBColorSpace
-      renderer.toneMapping = THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = 1.05
-      renderer.shadowMap.enabled = !isMobileDevice
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap
-
-      const scene = new THREE.Scene()
-      scene.background = new THREE.Color(0xd8d3c9)
-      scene.fog = new THREE.Fog(0xd8d3c9, 17, 38)
-
-      const camera = new THREE.PerspectiveCamera(44, 1, 0.05, 70)
-      camera.position.set(0.3, 1.65, 10.35)
-
-      // ── loading manager ────────────────────────────────────
-      const finishLoading = () => {
-        clearTimeout(revealTimer)
-        if (!disposed) {
-          setLoadProgress(1)
-          setDismissed(true)
-        }
-      }
-      const manager = new THREE.LoadingManager()
-      manager.onProgress = (_url, loaded, total) => { if (!disposed) setLoadProgress(loaded / total) }
-      manager.onLoad = finishLoading
-      manager.onError = finishLoading
-
-      // ── marble floor (procedural, identical to DW) ────────
-      const TILE = 4.6
-      const textures: T.Texture[] = []
-      const marbleTex = new THREE.TextureLoader(manager).load("/gallery/marble-black-white.webp")
-      textures.push(marbleTex)
-      marbleTex.wrapS = THREE.RepeatWrapping
-      marbleTex.wrapT = THREE.RepeatWrapping
-      marbleTex.colorSpace = THREE.SRGBColorSpace
-      marbleTex.anisotropy = 8
-
-      const floorMat = new THREE.MeshPhysicalMaterial({
-        map: marbleTex, color: 0xffffff, roughness: 0.2, metalness: 0,
-        ior: 1.5, clearcoat: 0.26, clearcoatRoughness: 0.26, envMapIntensity: 0.82,
-      })
-
-      // DW builds floor as custom BufferGeometry with world-space UVs / TILE
-      const floorVerts: number[] = []
-      const floorUvs: number[] = []
-      const addFloorQuad = (x1: number, x2: number, z1: number, z2: number) => {
-        for (const [x, z] of [[x1,z1],[x1,z2],[x2,z2],[x1,z1],[x2,z2],[x2,z1]]) {
-          floorVerts.push(x, 0.014, z)
-          floorUvs.push(x / TILE, z / TILE)
-        }
-      }
-      addFloorQuad(-5.06, 5.06, -3.06, 12.06) // Room 1
-      addFloorQuad(5.06, 14.16, -3.06, 1.56)   // Corridor
-      const floorGeo = new THREE.BufferGeometry()
-      floorGeo.setAttribute("position", new THREE.Float32BufferAttribute(floorVerts, 3))
-      floorGeo.setAttribute("uv", new THREE.Float32BufferAttribute(floorUvs, 2))
-      floorGeo.computeVertexNormals()
-      const floorMesh = new THREE.Mesh(floorGeo, floorMat)
-      floorMesh.receiveShadow = true
-      scene.add(floorMesh)
-
-      // ── GLB architecture (DW approach: load GLB, hide 6 meshes, apply materials) ──
-      const HIDDEN_MESHES = new Set([
-        "Doorway Header", "Doorway West Return", "Doorway East Return",
-        "Wall Far Left", "Wall Far Return", "Foreground Partition",
-      ])
-      const ceilMat = new THREE.MeshStandardMaterial({ color: 0x090909, roughness: 0.9, metalness: 0.01 })
-      const normName = (n: string) => n.replaceAll("_", " ")
-
-      const glbLoader = new GLTFLoader(manager)
-      let wallMatFromGLB: T.Material | null = null
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const isMeshObj = (o: any): o is T.Mesh => !!(o?.isMesh)
-
-      glbLoader.load("/gallery/gallery-architecture.glb", (gltf) => {
+    ])
+      .then(([THREE, { RectAreaLightUniformsLib }, { GLTFLoader }]) => {
+        RectAreaLightUniformsLib.init()
         if (disposed) return
-        const glbScene = gltf.scene
 
-        // Extract wall material before hiding
-        glbScene.traverse((obj) => {
-          if (!isMeshObj(obj)) return
-          if (normName(obj.name) === "Wall Far Left") {
-            wallMatFromGLB = Array.isArray(obj.material) ? (obj.material[0] ?? null) : obj.material
-          }
+        // ── renderer (matches DW: no alpha, no stencil, capped dpr) ──
+        const isMobileDevice = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches
+        const maxDpr = isMobileDevice ? 1 : 1.45
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: !isMobileDevice,
+          alpha: false,
+          stencil: false,
+          powerPreference: "default",
         })
+        renderer.setPixelRatio(Math.min(devicePixelRatio, maxDpr))
+        renderer.outputColorSpace = THREE.SRGBColorSpace
+        renderer.toneMapping = THREE.ACESFilmicToneMapping
+        renderer.toneMappingExposure = 1.05
+        renderer.shadowMap.enabled = !isMobileDevice
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
-        // Hide specified meshes + marble joints; apply overrides to rest
-        glbScene.traverse((obj) => {
-          const name = normName(obj.name)
-          if (HIDDEN_MESHES.has(name) || name.startsWith("Marble Joint")) {
-            obj.visible = false
-            obj.scale.setScalar(0)
-            return
+        const scene = new THREE.Scene()
+        scene.background = new THREE.Color(0xd8d3c9)
+        scene.fog = new THREE.Fog(0xd8d3c9, 17, 38)
+
+        const camera = new THREE.PerspectiveCamera(44, 1, 0.05, 70)
+        camera.position.set(0.3, 1.65, 10.35)
+
+        // ── loading manager ────────────────────────────────────
+        const finishLoading = () => {
+          clearTimeout(revealTimer)
+          if (!disposed) {
+            setLoadProgress(1)
+            setDismissed(true)
           }
-          if (!isMeshObj(obj)) return
-          if (name.startsWith("Ceiling")) obj.material = ceilMat
-          obj.castShadow = !name.startsWith("Floor") && !name.startsWith("Ceiling")
-          obj.receiveShadow = true
-          ;(Array.isArray(obj.material) ? obj.material : [obj.material]).forEach((m: T.Material) => { m.needsUpdate = true })
-        })
-
-        scene.add(glbScene)
-
-        // Two thin wall replacements (DW exact positions/sizes)
-        if (wallMatFromGLB) {
-          const addThin = (w: number, h: number, pos: [number, number, number], rotY = 0) => {
-            const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMatFromGLB!)
-            m.position.set(...pos)
-            if (rotY) m.rotation.y = rotY
-            m.receiveShadow = true
-            scene.add(m)
-          }
-          addThin(6.2, 4.8, [-1.9, 2.4, -1.955])
-          addThin(5.5, 4.4, [-3.145, 2.2, 7.05], Math.PI / 2)
         }
-      })
+        const manager = new THREE.LoadingManager()
+        manager.onProgress = (_url, loaded, total) => {
+          if (!disposed) setLoadProgress(loaded / total)
+        }
+        manager.onLoad = finishLoading
+        manager.onError = finishLoading
 
-      // ── lighting (identical to DW) ─────────────────────────
-      scene.add(new THREE.HemisphereLight(0xfff8e8, 0x514d46, 0.62))
-      scene.add(new THREE.AmbientLight(0xefe7d9, 0.18))
+        // ── marble floor (procedural, identical to DW) ────────
+        const TILE = 4.6
+        const textures: T.Texture[] = []
+        const marbleTex = new THREE.TextureLoader(manager).load("/gallery/marble-black-white.webp")
+        textures.push(marbleTex)
+        marbleTex.wrapS = THREE.RepeatWrapping
+        marbleTex.wrapT = THREE.RepeatWrapping
+        marbleTex.colorSpace = THREE.SRGBColorSpace
+        marbleTex.anisotropy = 8
 
-      // DW uses 3 RectAreaLights (Lightformers baked into env map)
-      const addRect = (color: string, intensity: number, pos: [number,number,number], rotX: number, rotY: number, w: number, h: number) => {
-        const light = new THREE.RectAreaLight(new THREE.Color(color), intensity, w, h)
-        light.position.set(...pos)
-        light.rotation.set(rotX, rotY, 0)
-        scene.add(light)
-      }
-      addRect("#fff1d6", 2.8,  [0,    4.25,  5],     Math.PI / 2, 0,             7,  5) // Room 1 ceiling
-      addRect("#dce6f0", 1.35, [7.5,  3.9,   -0.75], Math.PI / 2, 0,             10, 2.6) // Corridor ceiling
-      addRect("#f4ead7", 1.1,  [-4.2, 2.2,   3],     0,           Math.PI / 2,   4,  3) // West wall
+        const floorMat = new THREE.MeshPhysicalMaterial({
+          map: marbleTex,
+          color: 0xffffff,
+          roughness: 0.2,
+          metalness: 0,
+          ior: 1.5,
+          clearcoat: 0.26,
+          clearcoatRoughness: 0.26,
+          envMapIntensity: 0.82,
+        })
 
-      // ── framed artwork + picture lights ─────────────────────
-      const artLoader = new THREE.TextureLoader(manager)
-      artLoader.crossOrigin = "anonymous"
+        // DW builds floor as custom BufferGeometry with world-space UVs / TILE
+        const floorVerts: number[] = []
+        const floorUvs: number[] = []
+        const addFloorQuad = (x1: number, x2: number, z1: number, z2: number) => {
+          for (const [x, z] of [
+            [x1, z1],
+            [x1, z2],
+            [x2, z2],
+            [x1, z1],
+            [x2, z2],
+            [x2, z1],
+          ]) {
+            floorVerts.push(x, 0.014, z)
+            floorUvs.push(x / TILE, z / TILE)
+          }
+        }
+        addFloorQuad(-5.06, 5.06, -3.06, 12.06) // Room 1
+        addFloorQuad(5.06, 14.16, -3.06, 1.56) // Corridor
+        const floorGeo = new THREE.BufferGeometry()
+        floorGeo.setAttribute("position", new THREE.Float32BufferAttribute(floorVerts, 3))
+        floorGeo.setAttribute("uv", new THREE.Float32BufferAttribute(floorUvs, 2))
+        floorGeo.computeVertexNormals()
+        const floorMesh = new THREE.Mesh(floorGeo, floorMat)
+        floorMesh.receiveShadow = true
+        scene.add(floorMesh)
 
-      ARTWORKS.forEach((art) => {
-        const tex = artLoader.load(art.image)
-        textures.push(tex)
-        tex.colorSpace = THREE.SRGBColorSpace
-        tex.anisotropy = 8
+        // ── GLB architecture (DW approach: load GLB, hide 6 meshes, apply materials) ──
+        const HIDDEN_MESHES = new Set([
+          "Doorway Header",
+          "Doorway West Return",
+          "Doorway East Return",
+          "Wall Far Left",
+          "Wall Far Return",
+          "Foreground Partition",
+        ])
+        const ceilMat = new THREE.MeshStandardMaterial({
+          color: 0x090909,
+          roughness: 0.9,
+          metalness: 0.01,
+        })
+        const normName = (n: string) => n.replaceAll("_", " ")
 
-        const fw = art.width, fh = art.height
-        const frameThick = art.frameThickness
-        const depth = art.frame === "canvas" ? 0.055 : 0.085
-        const outerW = fw + frameThick * 2, outerH = fh + frameThick * 2
-        const frameColor = FRAME_COLORS[art.frame]
+        const glbLoader = new GLTFLoader(manager)
+        let wallMatFromGLB: T.Material | null = null
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const isMeshObj = (o: any): o is T.Mesh => !!o?.isMesh
 
-        const group = new THREE.Group()
-        group.name = `artwork-${art.id}`
+        glbLoader.load("/gallery/gallery-architecture.glb", (gltf) => {
+          if (disposed) return
+          const glbScene = gltf.scene
 
-        // backing board
-        const backing = new THREE.Mesh(
-          new THREE.BoxGeometry(outerW, outerH, depth),
-          new THREE.MeshStandardMaterial({ color: art.frame === "canvas" ? 0xded8cc : 0x26231e, roughness: 0.78, metalness: 0.02 })
-        )
-        backing.position.z = -0.035
-        backing.castShadow = true; backing.receiveShadow = true
-        group.add(backing)
-
-        // frame rails
-        if (art.frame !== "canvas") {
-          const fMat = new THREE.MeshStandardMaterial({
-            color: frameColor,
-            roughness: art.frame === "metal" ? 0.38 : 0.64,
-            metalness: art.frame === "metal" ? 0.6 : 0.08,
+          // Extract wall material before hiding
+          glbScene.traverse((obj) => {
+            if (!isMeshObj(obj)) return
+            if (normName(obj.name) === "Wall Far Left") {
+              wallMatFromGLB = Array.isArray(obj.material)
+                ? (obj.material[0] ?? null)
+                : obj.material
+            }
           })
-          const railDepth = depth * 1.18
-          const rails: T.Mesh[] = [
-            new THREE.Mesh(new THREE.BoxGeometry(outerW, frameThick, railDepth), fMat),
-            new THREE.Mesh(new THREE.BoxGeometry(outerW, frameThick, railDepth), fMat),
-            new THREE.Mesh(new THREE.BoxGeometry(frameThick, outerH - frameThick * 2, railDepth), fMat),
-            new THREE.Mesh(new THREE.BoxGeometry(frameThick, outerH - frameThick * 2, railDepth), fMat),
-          ]
-          rails[0].position.set(0, outerH / 2 - frameThick / 2, depth * 0.22)
-          rails[1].position.set(0, -outerH / 2 + frameThick / 2, depth * 0.22)
-          rails[2].position.set(-outerW / 2 + frameThick / 2, 0, depth * 0.22)
-          rails[3].position.set(outerW / 2 - frameThick / 2, 0, depth * 0.22)
-          rails.forEach(r => { r.castShadow = true; group.add(r) })
-        }
 
-        // image plane
-        const imgMesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(fw, fh),
-          new THREE.MeshStandardMaterial({ map: tex, roughness: 0.82, metalness: 0, toneMapped: false })
-        )
-        imgMesh.position.z = depth * 0.62
-        imgMesh.castShadow = true
-        group.add(imgMesh)
+          // Hide specified meshes + marble joints; apply overrides to rest
+          glbScene.traverse((obj) => {
+            const name = normName(obj.name)
+            if (HIDDEN_MESHES.has(name) || name.startsWith("Marble Joint")) {
+              obj.visible = false
+              obj.scale.setScalar(0)
+              return
+            }
+            if (!isMeshObj(obj)) return
+            if (name.startsWith("Ceiling")) obj.material = ceilMat
+            obj.castShadow = !name.startsWith("Floor") && !name.startsWith("Ceiling")
+            obj.receiveShadow = true
+            ;(Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(
+              (m: T.Material) => {
+                m.needsUpdate = true
+              }
+            )
+          })
 
-        group.position.set(...art.position)
-        group.rotation.set(...art.rotation)
-        scene.add(group)
+          scene.add(glbScene)
 
-        // ── picture light fixture ────────────────────────────
-        const tubeW = Math.min(Math.max(fw * 0.52, 0.58), 1.18)
-        const fixtureY = fh / 2 + 0.29
-        const spread = tubeW * 0.34
-        const fixtureGroup = new THREE.Group()
-        const tubeMat = new THREE.MeshStandardMaterial({ color: 0x181715, roughness: 0.38, metalness: 0.72 })
-
-        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, tubeW, 12), tubeMat)
-        tube.rotation.z = Math.PI / 2
-        tube.position.set(0, fixtureY, 0.23)
-        tube.castShadow = true
-        fixtureGroup.add(tube)
-
-        ;[-spread, spread].forEach(xOff => {
-          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.22), tubeMat)
-          arm.position.set(xOff, fixtureY - 0.015, 0.12)
-          arm.castShadow = true
-          fixtureGroup.add(arm)
+          // Two thin wall replacements (DW exact positions/sizes)
+          if (wallMatFromGLB) {
+            const addThin = (w: number, h: number, pos: [number, number, number], rotY = 0) => {
+              const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMatFromGLB!)
+              m.position.set(...pos)
+              if (rotY) m.rotation.y = rotY
+              m.receiveShadow = true
+              scene.add(m)
+            }
+            addThin(6.2, 4.8, [-1.9, 2.4, -1.955])
+            addThin(5.5, 4.4, [-3.145, 2.2, 7.05], Math.PI / 2)
+          }
         })
 
-        const strip = new THREE.Mesh(
-          new THREE.BoxGeometry(tubeW * 0.88, 0.012, 0.035),
-          new THREE.MeshStandardMaterial({ color: 0xfff4d8, emissive: 0xffdca0, emissiveIntensity: 1.7, roughness: 0.5, toneMapped: false })
-        )
-        strip.position.set(0, fixtureY - 0.029, 0.247)
-        fixtureGroup.add(strip)
+        // ── lighting (identical to DW) ─────────────────────────
+        scene.add(new THREE.HemisphereLight(0xfff8e8, 0x514d46, 0.62))
+        scene.add(new THREE.AmbientLight(0xefe7d9, 0.18))
 
-        fixtureGroup.position.set(...art.position)
-        fixtureGroup.rotation.set(...art.rotation)
-        scene.add(fixtureGroup)
-
-        // spot light per artwork
-        const spotLight = new THREE.SpotLight(0xfff3d5, 82, 7.5, 0.42, 0.86, 2)
-        spotLight.position.set(...art.lightPosition)
-        const target = new THREE.Object3D()
-        target.position.set(...art.position)
-        scene.add(target)
-        spotLight.target = target
-        if (art.castsShadow) {
-          spotLight.castShadow = true
-          spotLight.shadow.bias = -0.0035
-          spotLight.shadow.mapSize.set(512, 512)
-          spotLight.shadow.autoUpdate = false
-          spotLight.shadow.needsUpdate = true
+        // DW uses 3 RectAreaLights (Lightformers baked into env map)
+        const addRect = (
+          color: string,
+          intensity: number,
+          pos: [number, number, number],
+          rotX: number,
+          rotY: number,
+          w: number,
+          h: number
+        ) => {
+          const light = new THREE.RectAreaLight(new THREE.Color(color), intensity, w, h)
+          light.position.set(...pos)
+          light.rotation.set(rotX, rotY, 0)
+          scene.add(light)
         }
-        scene.add(spotLight)
-      })
+        addRect("#fff1d6", 2.8, [0, 4.25, 5], Math.PI / 2, 0, 7, 5) // Room 1 ceiling
+        addRect("#dce6f0", 1.35, [7.5, 3.9, -0.75], Math.PI / 2, 0, 10, 2.6) // Corridor ceiling
+        addRect("#f4ead7", 1.1, [-4.2, 2.2, 3], 0, Math.PI / 2, 4, 3) // West wall
 
-      // ── resize ─────────────────────────────────────────────
-      const resize = () => {
-        const w = canvas.clientWidth, h = canvas.clientHeight
-        if (w === 0 || h === 0) return
-        renderer.setSize(w, h, false)
-        camera.aspect = w / h
-        camera.updateProjectionMatrix()
-      }
-      resize()
-      const obs = new ResizeObserver(resize)
-      obs.observe(canvas)
+        // ── framed artwork + picture lights ─────────────────────
+        const artLoader = new THREE.TextureLoader(manager)
+        artLoader.crossOrigin = "anonymous"
 
-      // ── scroll-driven camera ───────────────────────────────
-      let targetProgress = 0
-      let smoothProgress = 0
-      const camState = { position: [0.3, 1.65, 10.35] as [number, number, number], lookAt: [-1.7, 1.72, 4.2] as [number, number, number], fov: 44 }
-      const livePos = new THREE.Vector3(0.3, 1.65, 10.35)
-      const liveLook = new THREE.Vector3(-1.7, 1.72, 4.2)
-      const lookMatrix = new THREE.Matrix4()
-      const lookQuat = new THREE.Quaternion()
+        ARTWORKS.forEach((art) => {
+          const tex = artLoader.load(art.image)
+          textures.push(tex)
+          tex.colorSpace = THREE.SRGBColorSpace
+          tex.anisotropy = 8
 
-      const isMobile = () => window.innerWidth <= 760 || window.innerHeight > window.innerWidth
+          const fw = art.width,
+            fh = art.height
+          const frameThick = art.frameThickness
+          const depth = art.frame === "canvas" ? 0.055 : 0.085
+          const outerW = fw + frameThick * 2,
+            outerH = fh + frameThick * 2
+          const frameColor = FRAME_COLORS[art.frame]
 
-      const finaleCorners = [
-        new THREE.Vector3(-finaleArt.width / 2, finaleArt.height / 2, 0.08),
-        new THREE.Vector3(finaleArt.width / 2, finaleArt.height / 2, 0.08),
-        new THREE.Vector3(-finaleArt.width / 2, -finaleArt.height / 2, 0.08),
-        new THREE.Vector3(finaleArt.width / 2, -finaleArt.height / 2, 0.08),
-      ]
-      const tempVec = new THREE.Vector3()
-      const targetPosVec = new THREE.Vector3()
-      const targetLookVec = new THREE.Vector3()
+          const group = new THREE.Group()
+          group.name = `artwork-${art.id}`
 
-      let rafHandle = 0
-      let florStarted = false
-      let florTimer: ReturnType<typeof setTimeout> | undefined
-      const onScroll = () => {
-        const rect = section.getBoundingClientRect()
-        const stickyTop = parseFloat(getComputedStyle(stage).top) || 0
-        const scrollable = Math.max(section.offsetHeight - stage.offsetHeight, 1)
-        targetProgress = Math.min(1, Math.max(0, (stickyTop - rect.top) / scrollable))
-        stage.style.setProperty("--journey-progress", String(targetProgress))
-      }
-      window.addEventListener("scroll", onScroll, { passive: true })
-      onScroll()
+          // backing board
+          const backing = new THREE.Mesh(
+            new THREE.BoxGeometry(outerW, outerH, depth),
+            new THREE.MeshStandardMaterial({
+              color: art.frame === "canvas" ? 0xded8cc : 0x26231e,
+              roughness: 0.78,
+              metalness: 0.02,
+            })
+          )
+          backing.position.z = -0.035
+          backing.castShadow = true
+          backing.receiveShadow = true
+          group.add(backing)
 
-      let heroVisible = true
-      const heroVisObs = new IntersectionObserver(
-        (entries) => {
-          heroVisible = entries[0]?.isIntersecting ?? true
-          if (!heroVisible) {
-            clearTimeout(florTimer)
-            stopFlor?.()
-            stopFlor = undefined
-            florStarted = false
+          // frame rails
+          if (art.frame !== "canvas") {
+            const fMat = new THREE.MeshStandardMaterial({
+              color: frameColor,
+              roughness: art.frame === "metal" ? 0.38 : 0.64,
+              metalness: art.frame === "metal" ? 0.6 : 0.08,
+            })
+            const railDepth = depth * 1.18
+            const rails: T.Mesh[] = [
+              new THREE.Mesh(new THREE.BoxGeometry(outerW, frameThick, railDepth), fMat),
+              new THREE.Mesh(new THREE.BoxGeometry(outerW, frameThick, railDepth), fMat),
+              new THREE.Mesh(
+                new THREE.BoxGeometry(frameThick, outerH - frameThick * 2, railDepth),
+                fMat
+              ),
+              new THREE.Mesh(
+                new THREE.BoxGeometry(frameThick, outerH - frameThick * 2, railDepth),
+                fMat
+              ),
+            ]
+            rails[0].position.set(0, outerH / 2 - frameThick / 2, depth * 0.22)
+            rails[1].position.set(0, -outerH / 2 + frameThick / 2, depth * 0.22)
+            rails[2].position.set(-outerW / 2 + frameThick / 2, 0, depth * 0.22)
+            rails[3].position.set(outerW / 2 - frameThick / 2, 0, depth * 0.22)
+            rails.forEach((r) => {
+              r.castShadow = true
+              group.add(r)
+            })
           }
-          if (heroVisible && !disposed && !rafHandle) {
-            rafHandle = requestAnimationFrame(animate)
+
+          // image plane
+          const imgMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(fw, fh),
+            new THREE.MeshStandardMaterial({
+              map: tex,
+              roughness: 0.82,
+              metalness: 0,
+              toneMapped: false,
+            })
+          )
+          imgMesh.position.z = depth * 0.62
+          imgMesh.castShadow = true
+          group.add(imgMesh)
+
+          group.position.set(...art.position)
+          group.rotation.set(...art.rotation)
+          scene.add(group)
+
+          // ── picture light fixture ────────────────────────────
+          const tubeW = Math.min(Math.max(fw * 0.52, 0.58), 1.18)
+          const fixtureY = fh / 2 + 0.29
+          const spread = tubeW * 0.34
+          const fixtureGroup = new THREE.Group()
+          const tubeMat = new THREE.MeshStandardMaterial({
+            color: 0x181715,
+            roughness: 0.38,
+            metalness: 0.72,
+          })
+
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, tubeW, 12), tubeMat)
+          tube.rotation.z = Math.PI / 2
+          tube.position.set(0, fixtureY, 0.23)
+          tube.castShadow = true
+          fixtureGroup.add(tube)
+          ;[-spread, spread].forEach((xOff) => {
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.22), tubeMat)
+            arm.position.set(xOff, fixtureY - 0.015, 0.12)
+            arm.castShadow = true
+            fixtureGroup.add(arm)
+          })
+
+          const strip = new THREE.Mesh(
+            new THREE.BoxGeometry(tubeW * 0.88, 0.012, 0.035),
+            new THREE.MeshStandardMaterial({
+              color: 0xfff4d8,
+              emissive: 0xffdca0,
+              emissiveIntensity: 1.7,
+              roughness: 0.5,
+              toneMapped: false,
+            })
+          )
+          strip.position.set(0, fixtureY - 0.029, 0.247)
+          fixtureGroup.add(strip)
+
+          fixtureGroup.position.set(...art.position)
+          fixtureGroup.rotation.set(...art.rotation)
+          scene.add(fixtureGroup)
+
+          // spot light per artwork
+          const spotLight = new THREE.SpotLight(0xfff3d5, 82, 7.5, 0.42, 0.86, 2)
+          spotLight.position.set(...art.lightPosition)
+          const target = new THREE.Object3D()
+          target.position.set(...art.position)
+          scene.add(target)
+          spotLight.target = target
+          if (art.castsShadow) {
+            spotLight.castShadow = true
+            spotLight.shadow.bias = -0.0035
+            spotLight.shadow.mapSize.set(512, 512)
+            spotLight.shadow.autoUpdate = false
+            spotLight.shadow.needsUpdate = true
           }
-        },
-        { rootMargin: "200px 0px" }
-      )
-      heroVisObs.observe(section)
+          scene.add(spotLight)
+        })
 
-      const animate = () => {
-        if (disposed || !heroVisible) {
-          rafHandle = 0
-          return
-        }
-        rafHandle = requestAnimationFrame(animate)
-
-        const dampFactor = Math.min(0.05, 1 / 60)
-        smoothProgress = smoothDamp(smoothProgress, targetProgress, 6.25 * dampFactor / (1 - 6.25 * dampFactor + 0.001))
-        const p = smoothProgress
-        const keys = isMobile() ? MOBILE_KEYS : DESKTOP_KEYS
-        interpKeyframes(keys, p, camState)
-
-        const ease = 8.5 * dampFactor / (1 - 8.5 * dampFactor + 0.001)
-        targetPosVec.set(camState.position[0], camState.position[1], camState.position[2])
-        targetLookVec.set(camState.lookAt[0], camState.lookAt[1], camState.lookAt[2])
-        livePos.lerp(targetPosVec, ease)
-        liveLook.lerp(targetLookVec, ease)
-        camera.position.copy(livePos)
-
-        lookMatrix.lookAt(camera.position, liveLook, camera.up)
-        lookQuat.setFromRotationMatrix(lookMatrix)
-        camera.quaternion.slerp(lookQuat, 10 * dampFactor / (1 - 10 * dampFactor + 0.001))
-
-        if (Math.abs(camState.fov - camera.fov) > 0.01) {
-          camera.fov = smoothDamp(camera.fov, camState.fov, ease)
+        // ── resize ─────────────────────────────────────────────
+        const resize = () => {
+          const w = canvas.clientWidth,
+            h = canvas.clientHeight
+          if (w === 0 || h === 0) return
+          renderer.setSize(w, h, false)
+          camera.aspect = w / h
           camera.updateProjectionMatrix()
         }
+        resize()
+        const obs = new ResizeObserver(resize)
+        obs.observe(canvas)
 
-        camera.updateMatrixWorld(true)
-
-        const introOp = p < 0.03 ? 1 : p < 0.06 ? 1 - (p - 0.03) / 0.03 : 0
-        stage.style.setProperty("--intro-opacity", String(introOp.toFixed(3)))
-
-        const earlyOp = remap01(p, 0.885, 0.915)
-        const lateOp = remap01(p, 0.925, 0.975)
-        stage.style.setProperty("--cwf-early", String(earlyOp.toFixed(3)))
-        stage.style.setProperty("--cwf-late", String(lateOp.toFixed(3)))
-
-        // trigger letter animation + floral canvas
-        if (lateOp > 0.08 && !florStarted) {
-          florStarted = true
-          stage.classList.add("cwf-letters-active")
-          florTimer = setTimeout(() => { stopFlor = startFlorAnim(disposedRef) }, 600)
+        // ── scroll-driven camera ───────────────────────────────
+        let targetProgress = 0
+        let smoothProgress = 0
+        const camState = {
+          position: [0.3, 1.65, 10.35] as [number, number, number],
+          lookAt: [-1.7, 1.72, 4.2] as [number, number, number],
+          fov: 44,
         }
+        const livePos = new THREE.Vector3(0.3, 1.65, 10.35)
+        const liveLook = new THREE.Vector3(-1.7, 1.72, 4.2)
+        const lookMatrix = new THREE.Matrix4()
+        const lookQuat = new THREE.Quaternion()
 
-        const finaleVisible = p >= 0.95
-        if (finaleVisible !== atFinaleRef.current) {
-          atFinaleRef.current = finaleVisible
-          setAtFinale(finaleVisible)
+        const isMobile = () => window.innerWidth <= 760 || window.innerHeight > window.innerWidth
+
+        const finaleCorners = [
+          new THREE.Vector3(-finaleArt.width / 2, finaleArt.height / 2, 0.08),
+          new THREE.Vector3(finaleArt.width / 2, finaleArt.height / 2, 0.08),
+          new THREE.Vector3(-finaleArt.width / 2, -finaleArt.height / 2, 0.08),
+          new THREE.Vector3(finaleArt.width / 2, -finaleArt.height / 2, 0.08),
+        ]
+        const tempVec = new THREE.Vector3()
+        const targetPosVec = new THREE.Vector3()
+        const targetLookVec = new THREE.Vector3()
+
+        let rafHandle = 0
+        let florStarted = false
+        let florTimer: ReturnType<typeof setTimeout> | undefined
+        const onScroll = () => {
+          const rect = section.getBoundingClientRect()
+          const stickyTop = Number.parseFloat(getComputedStyle(stage).top) || 0
+          const scrollable = Math.max(section.offsetHeight - stage.offsetHeight, 1)
+          targetProgress = Math.min(1, Math.max(0, (stickyTop - rect.top) / scrollable))
+          stage.style.setProperty("--journey-progress", String(targetProgress))
         }
+        window.addEventListener("scroll", onScroll, { passive: true })
+        onScroll()
 
-        // hero projection
-        const artObj = scene.getObjectByName(`artwork-${finaleArt.id}`)
-        if (artObj && heroOverlay) {
-          artObj.updateWorldMatrix(true, false)
-          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
-          finaleCorners.forEach(c => {
-            tempVec.copy(c).applyMatrix4(artObj.matrixWorld).project(camera)
-            const sx = (tempVec.x * 0.5 + 0.5) * canvas.clientWidth
-            const sy = (-tempVec.y * 0.5 + 0.5) * canvas.clientHeight
-            minX = Math.min(minX, sx); maxX = Math.max(maxX, sx)
-            minY = Math.min(minY, sy); maxY = Math.max(maxY, sy)
+        let heroVisible = true
+        const heroVisObs = new IntersectionObserver(
+          (entries) => {
+            heroVisible = entries[0]?.isIntersecting ?? true
+            if (!heroVisible) {
+              clearTimeout(florTimer)
+              stopFlor?.()
+              stopFlor = undefined
+              florStarted = false
+            }
+            if (heroVisible && !disposed && !rafHandle) {
+              rafHandle = requestAnimationFrame(animate)
+            }
+          },
+          { rootMargin: "200px 0px" }
+        )
+        heroVisObs.observe(section)
+
+        const animate = () => {
+          if (disposed || !heroVisible) {
+            rafHandle = 0
+            return
+          }
+          rafHandle = requestAnimationFrame(animate)
+
+          const dampFactor = Math.min(0.05, 1 / 60)
+          smoothProgress = smoothDamp(
+            smoothProgress,
+            targetProgress,
+            (6.25 * dampFactor) / (1 - 6.25 * dampFactor + 0.001)
+          )
+          const p = smoothProgress
+          const keys = isMobile() ? MOBILE_KEYS : DESKTOP_KEYS
+          interpKeyframes(keys, p, camState)
+
+          const ease = (8.5 * dampFactor) / (1 - 8.5 * dampFactor + 0.001)
+          targetPosVec.set(camState.position[0], camState.position[1], camState.position[2])
+          targetLookVec.set(camState.lookAt[0], camState.lookAt[1], camState.lookAt[2])
+          livePos.lerp(targetPosVec, ease)
+          liveLook.lerp(targetLookVec, ease)
+          camera.position.copy(livePos)
+
+          lookMatrix.lookAt(camera.position, liveLook, camera.up)
+          lookQuat.setFromRotationMatrix(lookMatrix)
+          camera.quaternion.slerp(lookQuat, (10 * dampFactor) / (1 - 10 * dampFactor + 0.001))
+
+          if (Math.abs(camState.fov - camera.fov) > 0.01) {
+            camera.fov = smoothDamp(camera.fov, camState.fov, ease)
+            camera.updateProjectionMatrix()
+          }
+
+          camera.updateMatrixWorld(true)
+
+          const introOp = p < 0.03 ? 1 : p < 0.06 ? 1 - (p - 0.03) / 0.03 : 0
+          stage.style.setProperty("--intro-opacity", String(introOp.toFixed(3)))
+
+          const earlyOp = remap01(p, 0.885, 0.915)
+          const lateOp = remap01(p, 0.925, 0.975)
+          stage.style.setProperty("--cwf-early", String(earlyOp.toFixed(3)))
+          stage.style.setProperty("--cwf-late", String(lateOp.toFixed(3)))
+
+          // trigger letter animation + floral canvas
+          if (lateOp > 0.08 && !florStarted) {
+            florStarted = true
+            stage.classList.add("cwf-letters-active")
+            florTimer = setTimeout(() => {
+              stopFlor = startFlorAnim(disposedRef)
+            }, 600)
+          }
+
+          const finaleVisible = p >= 0.95
+          if (finaleVisible !== atFinaleRef.current) {
+            atFinaleRef.current = finaleVisible
+            setAtFinale(finaleVisible)
+          }
+
+          // hero projection
+          const artObj = scene.getObjectByName(`artwork-${finaleArt.id}`)
+          if (artObj && heroOverlay) {
+            artObj.updateWorldMatrix(true, false)
+            let minX = Number.POSITIVE_INFINITY,
+              minY = Number.POSITIVE_INFINITY,
+              maxX = Number.NEGATIVE_INFINITY,
+              maxY = Number.NEGATIVE_INFINITY
+            finaleCorners.forEach((c) => {
+              tempVec.copy(c).applyMatrix4(artObj.matrixWorld).project(camera)
+              const sx = (tempVec.x * 0.5 + 0.5) * canvas.clientWidth
+              const sy = (-tempVec.y * 0.5 + 0.5) * canvas.clientHeight
+              minX = Math.min(minX, sx)
+              maxX = Math.max(maxX, sx)
+              minY = Math.min(minY, sy)
+              maxY = Math.max(maxY, sy)
+            })
+
+            const growT = remap01(p, 0.93, 0.995)
+            const fadeT = remap01(p, 0.885, 0.915)
+            const projX = lerpScalar(minX, 0, growT)
+            const projY = lerpScalar(minY, 0, growT)
+            const projW = lerpScalar(maxX - minX, canvas.clientWidth, growT)
+            const projH = lerpScalar(maxY - minY, canvas.clientHeight, growT)
+
+            heroOverlay.style.transform = `translate3d(${projX.toFixed(2)}px, ${projY.toFixed(2)}px, 0)`
+            heroOverlay.style.width = `${Math.max(projW, 1).toFixed(2)}px`
+            heroOverlay.style.height = `${Math.max(projH, 1).toFixed(2)}px`
+            heroOverlay.style.opacity = String(fadeT.toFixed(3))
+            heroOverlay.style.visibility = p > 0.6 ? "visible" : "hidden"
+          }
+
+          const canvasOp = p > 0.97 ? 1 - remap01(p, 0.97, 1) * 0.3 : 1
+          stage.style.setProperty("--canvas-opacity", String(canvasOp.toFixed(3)))
+
+          renderer.render(scene, camera)
+        }
+        animate()
+        revealTimer = setTimeout(finishLoading, 900)
+
+        // ── cleanup ────────────────────────────────────────────
+        const cleanup = () => {
+          disposed = true
+          disposedRef.current = true
+          clearTimeout(revealTimer)
+          clearTimeout(florTimer)
+          stopFlor?.()
+          heroVisObs.disconnect()
+          if (rafHandle) cancelAnimationFrame(rafHandle)
+          window.removeEventListener("scroll", onScroll)
+          obs.disconnect()
+          renderer.dispose()
+          textures.forEach((t) => t.dispose())
+          scene.traverse((obj) => {
+            const mesh = obj as T.Mesh
+            if (mesh.geometry) mesh.geometry.dispose()
+            const mat = mesh.material as T.Material | T.Material[] | undefined
+            if (Array.isArray(mat)) mat.forEach((m) => m.dispose())
+            else if (mat) mat.dispose()
           })
-
-          const growT = remap01(p, 0.93, 0.995)
-          const fadeT = remap01(p, 0.885, 0.915)
-          const projX = lerpScalar(minX, 0, growT)
-          const projY = lerpScalar(minY, 0, growT)
-          const projW = lerpScalar(maxX - minX, canvas.clientWidth, growT)
-          const projH = lerpScalar(maxY - minY, canvas.clientHeight, growT)
-
-          heroOverlay.style.transform = `translate3d(${projX.toFixed(2)}px, ${projY.toFixed(2)}px, 0)`
-          heroOverlay.style.width = `${Math.max(projW, 1).toFixed(2)}px`
-          heroOverlay.style.height = `${Math.max(projH, 1).toFixed(2)}px`
-          heroOverlay.style.opacity = String(fadeT.toFixed(3))
-          heroOverlay.style.visibility = p > 0.6 ? "visible" : "hidden"
         }
-
-        const canvasOp = p > 0.97 ? 1 - remap01(p, 0.97, 1) * 0.3 : 1
-        stage.style.setProperty("--canvas-opacity", String(canvasOp.toFixed(3)))
-
-        renderer.render(scene, camera)
-      }
-      animate()
-      revealTimer = setTimeout(finishLoading, 900)
-
-      // ── cleanup ────────────────────────────────────────────
-      const cleanup = () => {
-        disposed = true
-        disposedRef.current = true
-        clearTimeout(revealTimer)
-        clearTimeout(florTimer)
-        stopFlor?.()
-        heroVisObs.disconnect()
-        if (rafHandle) cancelAnimationFrame(rafHandle)
-        window.removeEventListener("scroll", onScroll)
-        obs.disconnect()
-        renderer.dispose()
-        textures.forEach(t => t.dispose())
-        scene.traverse((obj) => {
-          const mesh = obj as T.Mesh
-          if (mesh.geometry) mesh.geometry.dispose()
-          const mat = mesh.material as T.Material | T.Material[] | undefined
-          if (Array.isArray(mat)) mat.forEach(m => m.dispose())
-          else if (mat) mat.dispose()
-        })
-      }
-      ;(canvas as unknown as { __gc?: () => void }).__gc = cleanup
-    }).catch(() => {
-      if (!disposed) {
-        setDismissed(true)
-        setFailed(true)
-      }
-    })
+        ;(canvas as unknown as { __gc?: () => void }).__gc = cleanup
+      })
+      .catch(() => {
+        if (!disposed) {
+          setDismissed(true)
+          setFailed(true)
+        }
+      })
 
     return () => {
       disposed = true
@@ -892,22 +1351,43 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
   }, [finaleArt])
 
   return (
-    <section ref={sectionRef} className="gallery-journey" data-failed={failed} aria-labelledby="gallery-title">
+    <section
+      ref={sectionRef}
+      className="gallery-journey"
+      data-failed={failed}
+      aria-labelledby="gallery-title"
+    >
       <div className={`gallery-stage${atFinale ? " cwf-letters-active" : ""}`} ref={stageRef}>
-        <div className="gallery-canvas-shell" aria-hidden="true"><canvas ref={canvasRef} /></div>
+        <div className="gallery-canvas-shell" aria-hidden="true">
+          <canvas ref={canvasRef} />
+        </div>
         <div className="gallery-exposure" aria-hidden="true" />
-        <button type="button" onClick={onExit} className="gallery-journey__leave">Rời phòng triển lãm</button>
+        <button type="button" onClick={onExit} className="gallery-journey__leave">
+          Rời phòng triển lãm
+        </button>
 
         <div className="gallery-intro">
           <p className="gallery-intro__eyebrow">Space of the Art · Smithsonian</p>
-          <h2 id="gallery-title">Đi qua từng<br /><em>khung tranh.</em></h2>
+          <h2 id="gallery-title">
+            Đi qua từng
+            <br />
+            <em>khung tranh.</em>
+          </h2>
           {failed && <p role="status">Khung nhìn 3D chưa sẵn sàng trên thiết bị này.</p>}
           {!failed && <p className="gallery-intro__location">Cuộn để đi qua phòng tranh</p>}
         </div>
 
-        <div className="scroll-cue" aria-hidden="true"><span>Cuộn để đi tiếp</span><i /></div>
+        <div className="scroll-cue" aria-hidden="true">
+          <span>Cuộn để đi tiếp</span>
+          <i />
+        </div>
 
-        <div ref={heroOverlayRef} className="hero-projection" aria-hidden="true" style={{ opacity: 0, visibility: "hidden" }}>
+        <div
+          ref={heroOverlayRef}
+          className="hero-projection"
+          aria-hidden="true"
+          style={{ opacity: 0, visibility: "hidden" }}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={FINALE.image} alt="" />
         </div>
@@ -916,17 +1396,38 @@ export function GalleryWalkthroughHero({ onExit }: { onExit: () => void }) {
           <canvas ref={florCanvasRef} className="cwf-floral-canvas" role="presentation" />
           <h2 ref={titleRef} className="cwf-main-title" aria-label="Smithsonian">
             {SMITHSONIAN_LETTERS.map((ch, i) => (
-              <span aria-hidden="true" key={i} className="cwf-letter" style={{ "--i": String(i) } as React.CSSProperties}>{ch}</span>
+              <span
+                aria-hidden="true"
+                key={i}
+                className="cwf-letter"
+                style={{ "--i": String(i) } as React.CSSProperties}
+              >
+                {ch}
+              </span>
             ))}
           </h2>
-          <p className="cwf-subtitle">Sáu bảo tàng. Một hành trình qua các bộ sưu tập Smithsonian.</p>
-          {atFinale && <div className="cwf-cta-row"><Link href="#danh-ba" className="cwf-cta-btn">Xem danh sách bảo tàng <span aria-hidden="true">→</span></Link></div>}
+          <p className="cwf-subtitle">
+            Sáu bảo tàng. Một hành trình qua các bộ sưu tập Smithsonian.
+          </p>
+          {atFinale && (
+            <div className="cwf-cta-row">
+              <Link href="#danh-ba" className="cwf-cta-btn">
+                Xem danh sách bảo tàng <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          )}
         </div>
-        {!dismissed && <div className="gallery-journey__progress" role="status">
-          <span>Đang chuẩn bị phòng tranh</span>
-          <span aria-hidden="true">{Math.round(loadProgress * 100)}%</span>
-        </div>}
-        {dismissed && !failed && <div className="gallery-journey__position" aria-hidden="true"><i /></div>}
+        {!dismissed && (
+          <div className="gallery-journey__progress" role="status">
+            <span>Đang chuẩn bị phòng tranh</span>
+            <span aria-hidden="true">{Math.round(loadProgress * 100)}%</span>
+          </div>
+        )}
+        {dismissed && !failed && (
+          <div className="gallery-journey__position" aria-hidden="true">
+            <i />
+          </div>
+        )}
       </div>
     </section>
   )

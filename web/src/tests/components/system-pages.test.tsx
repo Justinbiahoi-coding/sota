@@ -1,13 +1,17 @@
-// @vitest-environment jsdom
-import type { ReactNode } from "react"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import NotFound from "@/app/not-found"
 import ErrorBoundary from "@/app/error"
 import GlobalError from "@/app/global-error"
+import NotFound from "@/app/not-found"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+// @vitest-environment jsdom
+import type { ReactNode } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("next/link", () => ({
-  default: ({ href, children, ...rest }: { href: string; children: ReactNode; className?: string }) => (
+  default: ({
+    href,
+    children,
+    ...rest
+  }: { href: string; children: ReactNode; className?: string }) => (
     <a href={href} {...rest}>
       {children}
     </a>
@@ -24,8 +28,14 @@ describe("System 404 and Error recovery pages", () => {
     render(<NotFound />)
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Phòng trưng bày này")
     expect(screen.getByRole("link", { name: /Về trang chủ/i })).toHaveAttribute("href", "/")
-    expect(screen.getByRole("link", { name: /Khám phá bảo tàng/i })).toHaveAttribute("href", "/kham-pha")
-    expect(screen.getByRole("link", { name: /Cửa hàng lưu niệm/i })).toHaveAttribute("href", "/cua-hang")
+    expect(screen.getByRole("link", { name: /Khám phá bảo tàng/i })).toHaveAttribute(
+      "href",
+      "/kham-pha"
+    )
+    expect(screen.getByRole("link", { name: /Cửa hàng lưu niệm/i })).toHaveAttribute(
+      "href",
+      "/cua-hang"
+    )
   })
 
   it("renders error boundary with digest and triggers reset on retry", () => {
@@ -55,4 +65,3 @@ describe("System 404 and Error recovery pages", () => {
     expect(consoleError).toHaveBeenCalledWith(err)
   })
 })
-

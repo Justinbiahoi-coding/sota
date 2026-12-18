@@ -1,13 +1,13 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import Image from "next/image"
-import Link from "next/link"
-import { X, ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 import type { Product } from "@/lib/mock-data"
 import { SHOP_CATEGORY_LABELS } from "@/lib/shop-discovery"
 import { formatShopPrice } from "@/lib/shop-price"
+import { ChevronLeft, ChevronRight, ShoppingBag, X } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
+import { useEffect, useRef, useState } from "react"
 import type * as ThreeTypes from "three"
 
 export const MAX_GALLERY_PRODUCTS = 24
@@ -67,7 +67,7 @@ function drawPlaceholderArtwork(
   product: Product,
   fg: string,
   centerX: number,
-  centerY: number,
+  centerY: number
 ) {
   ctx.save()
   ctx.translate(centerX, centerY)
@@ -112,7 +112,7 @@ function drawPlaceholderArtwork(
 
 function makeProductCanvas(
   product: Product,
-  onPhotoLoaded?: (canvas: HTMLCanvasElement) => void,
+  onPhotoLoaded?: (canvas: HTMLCanvasElement) => void
 ): HTMLCanvasElement {
   const W = 300
   const H = 400
@@ -187,13 +187,7 @@ function makeProductCanvas(
       const drawH = img.naturalHeight * ratio
       ctx.fillStyle = "#ffffff"
       ctx.fillRect(matX + 1, matY + 1, matW - 2, matH - 2)
-      ctx.drawImage(
-        img,
-        matX + (matW - drawW) / 2,
-        matY + (matH - drawH) / 2,
-        drawW,
-        drawH,
-      )
+      ctx.drawImage(img, matX + (matW - drawW) / 2, matY + (matH - drawH) / 2, drawW, drawH)
       onPhotoLoaded(canvas)
     }
     img.src = product.image
@@ -217,7 +211,10 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
   const [addedId, setAddedId] = useState("")
   const [failedPanelImage, setFailedPanelImage] = useState("")
   // the room is rebuilt only when the hung products change, not each time one of their photos arrives
-  const layoutKey = products.slice(0, MAX_GALLERY_PRODUCTS).map(({ id }) => id).join("|")
+  const layoutKey = products
+    .slice(0, MAX_GALLERY_PRODUCTS)
+    .map(({ id }) => id)
+    .join("|")
 
   useEffect(() => {
     productsRef.current = products
@@ -238,8 +235,8 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
       renderer.outputColorSpace = THREE.SRGBColorSpace
       const scene = new THREE.Scene()
-      scene.background = new THREE.Color(0xF6EFE3)
-      scene.fog = new THREE.Fog(0xF6EFE3, 10, 46)
+      scene.background = new THREE.Color(0xf6efe3)
+      scene.fog = new THREE.Fog(0xf6efe3, 10, 46)
       const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 100)
       scene.add(new THREE.HemisphereLight(0xfffdf6, 0xe9cfa6, 1.55))
 
@@ -261,18 +258,26 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         return t
       }
 
-      const outerTex = gradTex([[0, "#F0E5D0"], [0.6, "#FAF2E2"], [1, "#EBD9C0"]])
+      const outerTex = gradTex([
+        [0, "#F0E5D0"],
+        [0.6, "#FAF2E2"],
+        [1, "#EBD9C0"],
+      ])
       const outerW = new THREE.Mesh(
         Object.assign(new THREE.CylinderGeometry(R, R, CH, 120, 1, true), { name: "outer" }),
-        new THREE.MeshBasicMaterial({ side: THREE.BackSide, map: outerTex }),
+        new THREE.MeshBasicMaterial({ side: THREE.BackSide, map: outerTex })
       )
       outerW.position.y = CH / 2
       scene.add(outerW)
 
-      const innerTex = gradTex([[0, "#F3E8D8"], [0.5, "#FFF8EE"], [1, "#EDE0C8"]])
+      const innerTex = gradTex([
+        [0, "#F3E8D8"],
+        [0.5, "#FFF8EE"],
+        [1, "#EDE0C8"],
+      ])
       const innerW = new THREE.Mesh(
         new THREE.CylinderGeometry(RIN, RIN, CH, 96, 1, true),
-        new THREE.MeshBasicMaterial({ side: THREE.FrontSide, map: innerTex }),
+        new THREE.MeshBasicMaterial({ side: THREE.FrontSide, map: innerTex })
       )
       innerW.position.y = CH / 2
       scene.add(innerW)
@@ -292,7 +297,10 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
 
       const clGeo = new THREE.CircleGeometry(R, 120)
       clGeo.rotateX(-Math.PI / 2)
-      const cl = new THREE.Mesh(clGeo, new THREE.MeshBasicMaterial({ color: 0xFAF0DF, side: THREE.BackSide }))
+      const cl = new THREE.Mesh(
+        clGeo,
+        new THREE.MeshBasicMaterial({ color: 0xfaf0df, side: THREE.BackSide })
+      )
       cl.position.y = CH
       scene.add(cl)
 
@@ -301,7 +309,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       const PY = 1.95
       const planeGeo = new THREE.PlaneGeometry(PW, PH)
       const frameGeo = new THREE.BoxGeometry(PW + 0.07, PH + 0.07, 0.025)
-      const frameMat = new THREE.MeshBasicMaterial({ color: 0xC8A058 })
+      const frameMat = new THREE.MeshBasicMaterial({ color: 0xc8a058 })
       const textureByProductId = new Map<string, ThreeTypes.CanvasTexture>()
       const photoByProductId = new Map<string, string>()
       const printMeshes: Array<{ mesh: ThreeTypes.Mesh; product: Product; isOuter: boolean }> = []
@@ -383,8 +391,15 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         camera.position.set(r * Math.cos(thV), y, r * Math.sin(thV))
         const tan = new THREE.Vector3(Math.sin(thV), 0, -Math.cos(thV))
         const nor = new THREE.Vector3(Math.cos(thV), 0, Math.sin(thV))
-        const dir = new THREE.Vector3().addScaledVector(tan, Math.cos(yaw)).addScaledVector(nor, Math.sin(yaw))
-        camera.lookAt(camera.position.clone().add(dir).add(new THREE.Vector3(0, pitch, 0)))
+        const dir = new THREE.Vector3()
+          .addScaledVector(tan, Math.cos(yaw))
+          .addScaledVector(nor, Math.sin(yaw))
+        camera.lookAt(
+          camera.position
+            .clone()
+            .add(dir)
+            .add(new THREE.Vector3(0, pitch, 0))
+        )
       }
 
       function stepBack() {
@@ -464,7 +479,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
           const rect = canvas.getBoundingClientRect()
           mouse.set(
             ((e.clientX - rect.left) / rect.width) * 2 - 1,
-            -((e.clientY - rect.top) / rect.height) * 2 + 1,
+            -((e.clientY - rect.top) / rect.height) * 2 + 1
           )
           ray.setFromCamera(mouse, camera)
           const hits = ray.intersectObjects(printMeshes.map((p) => p.mesh))
@@ -552,7 +567,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
             lerp(glide.r0, glide.r1, e2),
             lerp(glide.yaw0, glide.yaw1, e2),
             lerp(glide.y0, glide.y1, e2),
-            lerp(glide.p0, glide.p1, e2),
+            lerp(glide.p0, glide.p1, e2)
           )
           if (!focused) th = lerp(glide.th0, glide.th1, e)
           if (t >= 1) {
@@ -590,7 +605,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
             if (Array.isArray(m.material)) {
               m.material.forEach((mt: ThreeTypes.Material) => mt.dispose())
             } else {
-              (m.material as ThreeTypes.Material).dispose()
+              ;(m.material as ThreeTypes.Material).dispose()
             }
           }
         })
@@ -623,23 +638,31 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         <div className="absolute inset-0 grid place-items-center bg-[#F6EFE3]/90 p-6 text-center">
           <div>
             <p className="font-heading text-3xl text-stone-900">Phòng trưng bày đang trống</p>
-            <p className="mt-2 text-sm text-stone-600">Không có vật phẩm nào khớp bộ lọc hiện tại. Hãy đổi danh mục hoặc từ khóa tìm kiếm.</p>
+            <p className="mt-2 text-sm text-stone-600">
+              Không có vật phẩm nào khớp bộ lọc hiện tại. Hãy đổi danh mục hoặc từ khóa tìm kiếm.
+            </p>
           </div>
         </div>
       ) : (
         <ul className="sr-only" aria-label="Vật phẩm trong phòng trưng bày">
           {products.slice(0, MAX_GALLERY_PRODUCTS).map((product) => (
-            <li key={product.id}><Link href={`/cua-hang/${product.slug}`}>{product.name}</Link></li>
+            <li key={product.id}>
+              <Link href={`/cua-hang/${product.slug}`}>{product.name}</Link>
+            </li>
           ))}
         </ul>
       )}
 
       <div className="pointer-events-none absolute bottom-6 right-6 text-right text-xs text-stone-500">
-        <span className="block">Bấm vào phòng rồi cuộn, kéo hoặc dùng phím mũi tên để đi dọc hành lang</span>
+        <span className="block">
+          Bấm vào phòng rồi cuộn, kéo hoặc dùng phím mũi tên để đi dọc hành lang
+        </span>
         <span className="block">Nhấn vào vật phẩm để xem chi tiết</span>
       </div>
 
-      <div className={`absolute left-4 top-1/2 -translate-y-1/2 flex-col gap-2 ${products.length ? "flex" : "hidden"}`}>
+      <div
+        className={`absolute left-4 top-1/2 -translate-y-1/2 flex-col gap-2 ${products.length ? "flex" : "hidden"}`}
+      >
         <button
           type="button"
           aria-label="Di chuyển sang trái"
@@ -658,11 +681,15 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         </button>
       </div>
 
-      <div className={`absolute inset-y-0 right-0 w-72 md:w-80 bg-white border-l border-[#e2e2df] flex flex-col transition-transform duration-300 ${panel ? "translate-x-0" : "translate-x-full"}`}>
+      <div
+        className={`absolute inset-y-0 right-0 w-72 md:w-80 bg-white border-l border-[#e2e2df] flex flex-col transition-transform duration-300 ${panel ? "translate-x-0" : "translate-x-full"}`}
+      >
         {panel && (
           <>
             <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200">
-              <span className="text-xs text-stone-500">{SHOP_CATEGORY_LABELS[panel.category] ?? panel.category}</span>
+              <span className="text-xs text-stone-500">
+                {SHOP_CATEGORY_LABELS[panel.category] ?? panel.category}
+              </span>
               <button
                 type="button"
                 aria-label="Đóng chi tiết sản phẩm"
@@ -692,10 +719,16 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
                   Ảnh đang cập nhật
                 </div>
               )}
-              <h3 className="font-heading text-xl font-light italic text-stone-900 leading-snug">{panel.name}</h3>
-              <p className="mt-1 font-heading text-lg font-semibold text-[#92400e]">{formatShopPrice(panel.price, panel.id)}</p>
+              <h3 className="font-heading text-xl font-light italic text-stone-900 leading-snug">
+                {panel.name}
+              </h3>
+              <p className="mt-1 font-heading text-lg font-semibold text-[#92400e]">
+                {formatShopPrice(panel.price, panel.id)}
+              </p>
               <p className="mt-3 text-sm leading-relaxed text-stone-600">{panel.description}</p>
-              {panel.inventory === 0 && <p className="mt-3 font-mono text-xs tracking-wider text-red-600">HẾT HÀNG</p>}
+              {panel.inventory === 0 && (
+                <p className="mt-3 font-mono text-xs tracking-wider text-red-600">HẾT HÀNG</p>
+              )}
             </div>
             <div className="border-t border-stone-200 px-5 py-4 flex flex-col gap-2">
               <button
@@ -711,16 +744,29 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
                   })
                   setAddedId(panel.id)
                 }}
-                disabled={!hydrated || panel.inventory <= (items.find((item) => item.productId === panel.id)?.qty ?? 0)}
+                disabled={
+                  !hydrated ||
+                  panel.inventory <= (items.find((item) => item.productId === panel.id)?.qty ?? 0)
+                }
                 className="gallery-action w-full"
               >
                 <ShoppingBag className="size-3.5" aria-hidden="true" />
                 Thêm vào giỏ
               </button>
               <p role="status" className="min-h-5 text-center text-xs text-emerald-800">
-                {addedId === panel.id ? <>Đã thêm vào giỏ · <Link href="/gio-hang" className="underline">Xem giỏ hàng</Link></> : null}
+                {addedId === panel.id ? (
+                  <>
+                    Đã thêm vào giỏ ·{" "}
+                    <Link href="/gio-hang" className="underline">
+                      Xem giỏ hàng
+                    </Link>
+                  </>
+                ) : null}
               </p>
-              <Link href={`/cua-hang/${panel.slug}`} className="text-center text-xs text-stone-500 hover:text-stone-900 transition border-b border-transparent hover:border-stone-400 pb-0.5">
+              <Link
+                href={`/cua-hang/${panel.slug}`}
+                className="text-center text-xs text-stone-500 hover:text-stone-900 transition border-b border-transparent hover:border-stone-400 pb-0.5"
+              >
                 Xem chi tiết
               </Link>
             </div>

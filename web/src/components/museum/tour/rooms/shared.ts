@@ -32,11 +32,30 @@ export type TourRoom = {
 
 const CREDIT = "Bản quét Smithsonian Open Access · CC0"
 
-export function buildRoom({ folder: name, intro, objects }: { folder: string; intro: string; objects: TourObject[] }): TourRoom {
+export function buildRoom({
+  folder: name,
+  intro,
+  objects,
+}: { folder: string; intro: string; objects: TourObject[] }): TourRoom {
   const folder = `/tour-3d/${name}/`
   const room: TourRoom = { intro, artifacts: [], exhibits: {}, partners: {} }
   for (const object of objects) {
-    const { year, category, period, keywords, description, facts, question, megabytes, size, partner, thread, scan, files, ...model } = object
+    const {
+      year,
+      category,
+      period,
+      keywords,
+      description,
+      facts,
+      question,
+      megabytes,
+      size,
+      partner,
+      thread,
+      scan,
+      files,
+      ...model
+    } = object
     const image = folder + model.id + ".webp"
     const imageAlt = (model.study ? "Mô hình minh họa: " : "Bản quét 3D: ") + model.name
     room.exhibits[model.id] = {

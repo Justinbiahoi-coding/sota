@@ -1,13 +1,12 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
-import { describe, expect, it } from "vitest"
 import {
+  EARTH_AGE_YEARS,
   crowdEstimates,
   crowdHours,
   crowdSummary,
   crowdWord,
   dailyObjects,
-  EARTH_AGE_YEARS,
   earthClock,
   getOpenState,
   getWashingtonTime,
@@ -22,6 +21,7 @@ import {
   timelineEras,
 } from "@/lib/discovery"
 import { museumVisits } from "@/lib/museum-visit"
+import { describe, expect, it } from "vitest"
 
 const slugs = museumVisits.map(({ slug }) => slug)
 const publicFile = (src: string) => path.join(process.cwd(), "public", src)
@@ -40,9 +40,16 @@ describe("Washington clock", () => {
       closes: "17:30",
       minutesLeft: 360,
     })
-    expect(getOpenState(naturalHistory, new Date("2026-12-18T13:00:00Z"))).toEqual({ state: "later", opens: "10:00" })
-    expect(getOpenState(naturalHistory, new Date("2026-12-18T23:00:00Z"))).toEqual({ state: "closed" })
-    expect(getOpenState(naturalHistory, new Date("2026-12-25T16:00:00Z"))).toEqual({ state: "closed" })
+    expect(getOpenState(naturalHistory, new Date("2026-12-18T13:00:00Z"))).toEqual({
+      state: "later",
+      opens: "10:00",
+    })
+    expect(getOpenState(naturalHistory, new Date("2026-12-18T23:00:00Z"))).toEqual({
+      state: "closed",
+    })
+    expect(getOpenState(naturalHistory, new Date("2026-12-25T16:00:00Z"))).toEqual({
+      state: "closed",
+    })
   })
 
   it("falls back to the first museum for an unknown slug", () => {
@@ -80,7 +87,9 @@ describe("Object of the day", () => {
   it("cycles through every highlight before repeating", () => {
     const start = Date.parse("2026-01-01T00:00:00Z")
     const seen = new Set(
-      dailyObjects.map((_, offset) => objectOfTheDay(new Date(start + offset * 86_400_000).toISOString().slice(0, 10)))
+      dailyObjects.map((_, offset) =>
+        objectOfTheDay(new Date(start + offset * 86_400_000).toISOString().slice(0, 10))
+      )
     )
     expect(seen.size).toBe(dailyObjects.length)
     for (const item of dailyObjects) expect(slugs).toContain(item.museum)
@@ -105,9 +114,12 @@ describe("Crowd estimates", () => {
     const { quietest, busiest } = crowdSummary(hours)
     expect(quietest.label).toBe("10:00")
     expect(busiest.label).toBe("13:00")
-    expect(crowdSummary([...hours.slice(0, -1).map((hour) => ({ ...hour, level: 50 })), { ...hours[7], level: 0 }]).quietest.label).toBe(
-      "10:00"
-    )
+    expect(
+      crowdSummary([
+        ...hours.slice(0, -1).map((hour) => ({ ...hour, level: 50 })),
+        { ...hours[7], level: 0 },
+      ]).quietest.label
+    ).toBe("10:00")
   })
 
   it("names each level in words", () => {

@@ -1,5 +1,3 @@
-// @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
   getCachedProductImage,
   getCachedShopCatalog,
@@ -12,6 +10,8 @@ import {
   sizedImageUrl,
 } from "@/lib/shop-media"
 import { requestShopCatalog, warmShopCatalog } from "@/lib/shop-warmup"
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({ museums: vi.fn(), products: vi.fn(), media: vi.fn() }))
 
@@ -36,14 +36,22 @@ afterEach(() => {
 
 describe("shop cache kept on the device", () => {
   it("asks the CDN for a smaller picture and leaves other hosts alone", () => {
-    expect(sizedImageUrl("https://cdn.shopify.com/a.jpg")).toBe("https://cdn.shopify.com/a.jpg?width=960")
-    expect(sizedImageUrl("https://cdn.shopify.com/a.jpg?v=3")).toBe("https://cdn.shopify.com/a.jpg?v=3&width=960")
-    expect(sizedImageUrl("https://cdn.shopify.com/a.jpg?width=200")).toBe("https://cdn.shopify.com/a.jpg?width=200")
+    expect(sizedImageUrl("https://cdn.shopify.com/a.jpg")).toBe(
+      "https://cdn.shopify.com/a.jpg?width=960"
+    )
+    expect(sizedImageUrl("https://cdn.shopify.com/a.jpg?v=3")).toBe(
+      "https://cdn.shopify.com/a.jpg?v=3&width=960"
+    )
+    expect(sizedImageUrl("https://cdn.shopify.com/a.jpg?width=200")).toBe(
+      "https://cdn.shopify.com/a.jpg?width=200"
+    )
     expect(sizedImageUrl("https://example.test/a.jpg")).toBe("https://example.test/a.jpg")
   })
 
   it("remembers which picture belongs to which product across visits", async () => {
-    await resolveProductImage("p1", async () => ({ data: [{ storage_path: "https://cdn.test/p1.jpg" }] }))
+    await resolveProductImage("p1", async () => ({
+      data: [{ storage_path: "https://cdn.test/p1.jpg" }],
+    }))
     setCachedProductImage("p2", "https://cdn.test/p2.jpg")
     setCachedProductImage("p3", null)
     expect(localStorage.getItem(MEDIA_KEY)).toBeNull()
@@ -83,7 +91,10 @@ describe("shop cache kept on the device", () => {
   })
 
   it("ignores a stored catalog that is a day old, broken or empty", () => {
-    localStorage.setItem(CATALOG_KEY, JSON.stringify({ savedAt: Date.now() - 25 * 60 * 60 * 1000, value: [{ id: "old" }] }))
+    localStorage.setItem(
+      CATALOG_KEY,
+      JSON.stringify({ savedAt: Date.now() - 25 * 60 * 60 * 1000, value: [{ id: "old" }] })
+    )
     restoreShopCache()
     expect(getCachedShopCatalog()).toBeNull()
 
@@ -101,7 +112,10 @@ describe("shop cache kept on the device", () => {
   })
 
   it("keeps a catalog already in memory over the stored one, and restores only once", () => {
-    localStorage.setItem(CATALOG_KEY, JSON.stringify({ savedAt: Date.now(), value: [{ id: "stored" }] }))
+    localStorage.setItem(
+      CATALOG_KEY,
+      JSON.stringify({ savedAt: Date.now(), value: [{ id: "stored" }] })
+    )
     setCachedShopCatalog([{ id: "memory" }])
     restoreShopCache()
     expect(getCachedShopCatalog()).toEqual([{ id: "memory" }])
@@ -125,12 +139,24 @@ describe("shop cache kept on the device", () => {
 describe("head start on the shop", () => {
   beforeEach(() => {
     vi.useRealTimers()
-    mocks.museums.mockResolvedValue({ data: [{ id: "m1", slug: "national-portrait-gallery", name: "National Portrait Gallery" }] })
-    mocks.products.mockResolvedValue({ data: [
-      { id: liveId(1), name: "Poster", price: "714000", stock_quantity: 4 },
-      { id: liveId(2), name: "Postcard", price: "26000", stock_quantity: 9 },
-    ] })
-    mocks.media.mockResolvedValue({ data: [{ media_type: "image", is_primary: true, storage_path: "https://cdn.shopify.com/poster.jpg" }] })
+    mocks.museums.mockResolvedValue({
+      data: [{ id: "m1", slug: "national-portrait-gallery", name: "National Portrait Gallery" }],
+    })
+    mocks.products.mockResolvedValue({
+      data: [
+        { id: liveId(1), name: "Poster", price: "714000", stock_quantity: 4 },
+        { id: liveId(2), name: "Postcard", price: "26000", stock_quantity: 9 },
+      ],
+    })
+    mocks.media.mockResolvedValue({
+      data: [
+        {
+          media_type: "image",
+          is_primary: true,
+          storage_path: "https://cdn.shopify.com/poster.jpg",
+        },
+      ],
+    })
   })
 
   it("shares one request between callers that ask at the same time", async () => {
@@ -147,9 +173,18 @@ describe("head start on the shop", () => {
   it("fills the catalog and looks up the first pictures before the visitor arrives", async () => {
     warmShopCatalog()
     warmShopCatalog()
-    await vi.waitFor(() => expect(getCachedShopCatalog<{ name: string }[]>()?.map(({ name }) => name)).toEqual(["Poster", "Postcard"]))
+    await vi.waitFor(() =>
+      expect(getCachedShopCatalog<{ name: string }[]>()?.map(({ name }) => name)).toEqual([
+        "Poster",
+        "Postcard",
+      ])
+    )
     expect(mocks.museums).toHaveBeenCalledTimes(1)
-    await vi.waitFor(() => expect(getCachedProductImage(liveId(1)).url).toBe("https://cdn.shopify.com/poster.jpg?width=960"))
+    await vi.waitFor(() =>
+      expect(getCachedProductImage(liveId(1)).url).toBe(
+        "https://cdn.shopify.com/poster.jpg?width=960"
+      )
+    )
     expect(mocks.media).toHaveBeenCalledWith("souvenir", liveId(2))
     expect(shopCatalogAge()).toBeLessThan(5_000)
 

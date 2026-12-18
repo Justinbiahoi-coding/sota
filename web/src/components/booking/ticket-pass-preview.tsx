@@ -1,9 +1,18 @@
 "use client"
 
-import Image from "next/image"
-import { ArrowRight, CalendarDays, CalendarPlus, Check, Copy, MapPin, Printer, Ticket } from "lucide-react"
 import { EntryQr } from "@/components/site/entry-qr"
 import type { PassMuseum } from "@/lib/booking-utils"
+import {
+  ArrowRight,
+  CalendarDays,
+  CalendarPlus,
+  Check,
+  Copy,
+  MapPin,
+  Printer,
+  Ticket,
+} from "lucide-react"
+import Image from "next/image"
 
 export type { PassMuseum }
 
@@ -62,7 +71,9 @@ export function TicketPassPreview({
       <div className="sota-pass" data-issued={confirmed}>
         <div className="sota-pass-head">
           <span>Vé thử nghiệm</span>
-          <span className="text-[#ffdfce]">{confirmed ? "Đã cấp vé" : `Bước ${step + 1} trên 4`}</span>
+          <span className="text-[#ffdfce]">
+            {confirmed ? "Đã cấp vé" : `Bước ${step + 1} trên 4`}
+          </span>
         </div>
 
         <div className="sota-pass-body">
@@ -78,9 +89,7 @@ export function TicketPassPreview({
                 />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-stone-500">
-                  Bảo tàng điểm đến
-                </p>
+                <p className="text-xs font-bold text-stone-500">Bảo tàng điểm đến</p>
                 <p className="mt-0.5 font-heading text-xl font-semibold leading-tight text-black">
                   {museum.name}
                 </p>
@@ -92,9 +101,7 @@ export function TicketPassPreview({
             </div>
           ) : (
             <div className="border-b border-[#e5e5e5] pb-3">
-              <p className="text-xs font-bold text-stone-500">
-                Chưa chọn bảo tàng
-              </p>
+              <p className="text-xs font-bold text-stone-500">Chưa chọn bảo tàng</p>
               <p className="mt-1 font-heading text-xl italic text-[#525252]">
                 Hãy chọn bảo tàng ở bước 1
               </p>
@@ -103,18 +110,14 @@ export function TicketPassPreview({
 
           <div className="mt-3.5 grid grid-cols-2 gap-3 text-xs">
             <div className="border border-[#e5e5e5] bg-[#fafafa] p-2.5">
-              <p className="text-xs text-stone-500">
-                Ngày tham quan
-              </p>
+              <p className="text-xs text-stone-500">Ngày tham quan</p>
               <p className="mt-1 flex items-center gap-1.5 font-semibold text-black">
                 <CalendarDays className="size-3.5 text-stone-600" aria-hidden="true" />
                 {formattedDate || "Chưa chọn"}
               </p>
             </div>
             <div className="border border-[#e5e5e5] bg-[#fafafa] p-2.5">
-              <p className="text-xs text-stone-500">
-                Khung giờ vào cổng
-              </p>
+              <p className="text-xs text-stone-500">Khung giờ vào cổng</p>
               <p className="mt-1 font-semibold text-black">{slot ?? "Chưa chọn"}</p>
             </div>
           </div>
@@ -142,9 +145,7 @@ export function TicketPassPreview({
             )}
 
             <div className="flex items-baseline justify-between border-t border-[#e5e5e5] pt-2.5">
-              <span className="text-[13px] font-bold text-black">
-                Tổng mô phỏng
-              </span>
+              <span className="text-[13px] font-bold text-black">Tổng mô phỏng</span>
               <span className="font-heading text-2xl font-semibold text-black">
                 {step >= 2 || totalTickets > 0 ? totalFormatted : "—"}
               </span>
@@ -156,9 +157,7 @@ export function TicketPassPreview({
           {confirmed && receipt ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="sota-pass-stamp">
-                  BẢN THỬ NGHIỆM
-                </span>
+                <span className="sota-pass-stamp">BẢN THỬ NGHIỆM</span>
                 {receipt.invoice && (
                   <span className="font-mono text-[11px] font-semibold text-stone-600">
                     {receipt.invoice}
@@ -171,9 +170,7 @@ export function TicketPassPreview({
                   <EntryQr value={receipt.code} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs text-stone-500">
-                    Mã vé thử nghiệm
-                  </p>
+                  <p className="text-xs text-stone-500">Mã vé thử nghiệm</p>
                   <p className="mt-0.5 break-all font-mono text-base font-bold tracking-wider text-black">
                     {receipt.code}
                   </p>
@@ -196,7 +193,11 @@ export function TicketPassPreview({
               </div>
 
               <div className="sota-bk-no-print grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <button type="button" onClick={onPrint} className="gallery-action gallery-action-muted sota-bk-btn-secondary w-full">
+                <button
+                  type="button"
+                  onClick={onPrint}
+                  className="gallery-action gallery-action-muted sota-bk-btn-secondary w-full"
+                >
                   <Printer className="size-4" aria-hidden="true" />
                   In vé / PDF
                 </button>
@@ -218,12 +219,8 @@ export function TicketPassPreview({
                 <div className="flex items-center gap-2.5">
                   <Ticket className="size-4 shrink-0 text-[#525252]" aria-hidden="true" />
                   <div>
-                    <p className="text-xs font-bold text-black">
-                      Mã QR minh họa
-                    </p>
-                    <p className="text-xs text-stone-500">
-                      Có ngay sau khi bạn xác nhận ở bước 3.
-                    </p>
+                    <p className="text-xs font-bold text-black">Mã QR minh họa</p>
+                    <p className="text-xs text-stone-500">Có ngay sau khi bạn xác nhận ở bước 3.</p>
                   </div>
                 </div>
               </div>

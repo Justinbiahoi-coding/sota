@@ -1,4 +1,4 @@
-import { getMuseumHours, museumVisits, type MuseumVisit } from "./museum-visit"
+import { type MuseumVisit, getMuseumHours, museumVisits } from "./museum-visit"
 
 type Slug = MuseumVisit["slug"]
 
@@ -38,12 +38,14 @@ export function walkingMinutes(from: Slug, to: Slug) {
   const [a, b] = [museumPlaces[from], museumPlaces[to]]
   const north = (a[0] - b[0]) * 111
   const east = (a[1] - b[1]) * 86.6
-  return Math.max(5, Math.ceil((Math.abs(north) + Math.abs(east)) / 4.5 * 60 / 5) * 5)
+  return Math.max(5, Math.ceil((((Math.abs(north) + Math.abs(east)) / 4.5) * 60) / 5) * 5)
 }
 
 function orders<T>(items: T[]): T[][] {
   if (items.length < 2) return [items]
-  return items.flatMap((item, index) => orders(items.filter((_, other) => other !== index)).map((rest) => [item, ...rest]))
+  return items.flatMap((item, index) =>
+    orders(items.filter((_, other) => other !== index)).map((rest) => [item, ...rest])
+  )
 }
 
 function walkThrough(order: Slug[], start: number, minutes: number, date: string): DayPlan {
@@ -74,7 +76,10 @@ function walkThrough(order: Slug[], start: number, minutes: number, date: string
 }
 
 /** The order that fits the opening hours, finishes earliest and asks for the least walking. */
-export function planDay(slugs: Slug[], { start = 600, minutes = 90, date = "" }: { start?: number; minutes?: number; date?: string } = {}): DayPlan | null {
+export function planDay(
+  slugs: Slug[],
+  { start = 600, minutes = 90, date = "" }: { start?: number; minutes?: number; date?: string } = {}
+): DayPlan | null {
   if (!slugs.length) return null
   return orders(slugs.slice(0, MAX_STOPS))
     .map((order) => walkThrough(order, start, minutes, date))

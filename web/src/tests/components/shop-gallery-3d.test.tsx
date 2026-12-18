@@ -1,22 +1,26 @@
-// @vitest-environment jsdom
-import type { ReactNode } from "react"
-import { cleanup, render, screen } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
 import {
-  buildGallerySlots,
   INNER_WALL_SLOTS,
   MAX_GALLERY_PRODUCTS,
   OUTER_WALL_SLOTS,
   Shop3DGallery,
+  buildGallerySlots,
 } from "@/components/shop/shop-gallery-3d"
 import type { Product } from "@/lib/mock-data"
+import { cleanup, render, screen } from "@testing-library/react"
+// @vitest-environment jsdom
+import type { ReactNode } from "react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("next/image", () => ({
   default: ({ alt }: { alt?: string }) => <span role="img" aria-label={alt || "image"} />,
 }))
 
 vi.mock("next/link", () => ({
-  default: ({ href, children, ...rest }: { href: string; children: ReactNode; className?: string }) => (
+  default: ({
+    href,
+    children,
+    ...rest
+  }: { href: string; children: ReactNode; className?: string }) => (
     <a href={href} {...rest}>
       {children}
     </a>
@@ -71,4 +75,3 @@ describe("Shop3DGallery", () => {
     unmount()
   })
 })
-

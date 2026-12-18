@@ -1,19 +1,26 @@
 "use client"
 
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowLeft, ArrowRight } from "lucide-react"
-import { type CSSProperties, type FocusEvent, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import {
+  type TimelineEra,
   earthClock,
   earthSeconds,
   formatEarthClock,
   museumAccents,
   museumBySlug,
-  type TimelineEra,
   timeline,
   timelineEras,
 } from "@/lib/discovery"
+import { ArrowLeft, ArrowRight } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
+import {
+  type CSSProperties,
+  type FocusEvent,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import "./discovery.css"
 
 /** oldest first */
@@ -21,7 +28,8 @@ const entries = [...timeline].sort((a, b) => b.yearsAgo - a.yearsAgo)
 const MIDNIGHT = 86_400
 
 /** Wide, tall screens with a taste for motion get the pinned version: scrolling down moves through time. */
-const PIN_QUERY = "(min-width: 960px) and (min-height: 780px) and (prefers-reduced-motion: no-preference)"
+const PIN_QUERY =
+  "(min-width: 960px) and (min-height: 780px) and (prefers-reduced-motion: no-preference)"
 
 function subscribePin(onChange: () => void) {
   const query = window.matchMedia?.(PIN_QUERY)
@@ -71,12 +79,16 @@ export function EarthTimeline() {
       progress.current?.style.setProperty("--progress", String(ratio))
       const start = list.scrollLeft <= 4
       const end = list.scrollLeft >= max - 4
-      setEdges((current) => (current.start === start && current.end === end ? current : { start, end }))
+      setEdges((current) =>
+        current.start === start && current.end === end ? current : { start, end }
+      )
 
       // the era of the first card still mostly in view, and the time between the two cards at the left edge
       const left = list.getBoundingClientRect().left
       const cards = [...list.children] as HTMLElement[]
-      const index = cards.findIndex((child) => child.getBoundingClientRect().right - left > child.clientWidth / 2)
+      const index = cards.findIndex(
+        (child) => child.getBoundingClientRect().right - left > child.clientWidth / 2
+      )
       const first = cards[index]
       const seen = first?.dataset.era as TimelineEra | undefined
       if (seen) setEra(seen)
@@ -161,8 +173,9 @@ export function EarthTimeline() {
             <div>
               <h2 id="timeline-title">4,54 tỷ năm trong một ngày</h2>
               <p>
-                Hãy nén cả lịch sử Trái Đất vào 24 giờ. Khủng long xuất hiện lúc 22:47, còn mọi hiện vật do
-                con người làm ra trong sáu bảo tàng đều nằm gọn trong giây cuối cùng trước nửa đêm.
+                Hãy nén cả lịch sử Trái Đất vào 24 giờ. Khủng long xuất hiện lúc 22:47, còn mọi hiện
+                vật do con người làm ra trong sáu bảo tàng đều nằm gọn trong giây cuối cùng trước
+                nửa đêm.
               </p>
             </div>
             <p className="sota-timeline__dial" aria-hidden="true">
@@ -232,12 +245,7 @@ export function EarthTimeline() {
                     Đồng hồ Trái Đất: {earthClock(entry.yearsAgo)}
                   </span>
                   <span className="sota-timeline__photo" data-cutout={entry.cutout || undefined}>
-                    <Image
-                      src={entry.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 768px) 20rem, 72vw"
-                    />
+                    <Image src={entry.image} alt="" fill sizes="(min-width: 768px) 20rem, 72vw" />
                   </span>
                   <span className="sota-timeline__title">{entry.title}</span>
                   <span className="sota-timeline__text">{entry.text}</span>

@@ -127,10 +127,7 @@
   border: 1px solid var(--night-line);
   color: inherit;
   cursor: pointer;
-  transition:
-    background-color 160ms,
-    transform 160ms,
-    opacity 160ms;
+  transition: background-color 160ms, transform 160ms, opacity 160ms;
 }
 .sota-timeline__arrow:hover:not(:disabled) {
   background: rgb(239 231 220 / 0.1);
@@ -156,9 +153,7 @@
   color: #d9d0c5;
   font-size: 0.9rem;
   cursor: pointer;
-  transition:
-    background-color 200ms,
-    color 200ms;
+  transition: background-color 200ms, color 200ms;
 }
 .sota-timeline__eras button:hover {
   color: #fff;
@@ -444,9 +439,7 @@
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 160ms,
-    color 160ms;
+  transition: background-color 160ms, color 160ms;
 }
 .sota-segmented button[aria-pressed="true"] {
   background: var(--accent, var(--sota-ink));
@@ -473,9 +466,7 @@
   height: calc(var(--level) * 1%);
   background: color-mix(in oklab, var(--accent) 30%, white);
   transform-origin: bottom;
-  transition:
-    height 320ms var(--sota-ease-out, ease-out),
-    background-color 200ms;
+  transition: height 320ms var(--sota-ease-out, ease-out), background-color 200ms;
 }
 .sota-crowd__bar[data-now] > span {
   background: var(--accent);

@@ -1,12 +1,12 @@
-// @vitest-environment jsdom
-import type { ReactNode } from "react"
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { HallInvite } from "@/components/museum/hall/hall-invite"
 import { SHOP_STOP, bays, mainStop, stops } from "@/components/museum/hall/hall-plan"
 import type { HallEvents } from "@/components/museum/hall/hall-stage"
 import { MuseumHall } from "@/components/museum/hall/museum-hall"
 import { NAV, isNavCurrent } from "@/components/site/nav"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+// @vitest-environment jsdom
+import type { ReactNode } from "react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const hall = vi.hoisted(() => ({
   events: undefined as HallEvents | undefined,
@@ -36,11 +36,19 @@ vi.mock("next/link", () => ({
 
 beforeEach(() => {
   Object.defineProperties(HTMLDialogElement.prototype, {
-    showModal: { configurable: true, value(this: HTMLDialogElement) { this.setAttribute("open", "") } },
-    close: { configurable: true, value(this: HTMLDialogElement) {
-      this.removeAttribute("open")
-      this.dispatchEvent(new Event("close"))
-    } },
+    showModal: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.setAttribute("open", "")
+      },
+    },
+    close: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.removeAttribute("open")
+        this.dispatchEvent(new Event("close"))
+      },
+    },
   })
 })
 
@@ -67,11 +75,20 @@ describe("MuseumHall", () => {
     for (const bay of bays) {
       const heading = within(list).getByRole("heading", { level: 3, name: bay.name })
       const room = heading.closest("li") as HTMLElement
-      expect(within(room).getByRole("link", { name: "Phòng hiện vật 3D" })).toHaveAttribute("href", bay.tour)
-      expect(within(room).getByRole("link", { name: "Trang bảo tàng" })).toHaveAttribute("href", bay.detail)
+      expect(within(room).getByRole("link", { name: "Phòng hiện vật 3D" })).toHaveAttribute(
+        "href",
+        bay.tour
+      )
+      expect(within(room).getByRole("link", { name: "Trang bảo tàng" })).toHaveAttribute(
+        "href",
+        bay.detail
+      )
     }
-    for (const work of stops.filter(({ bay }) => bay >= 0)) expect(within(list).getByText(work.name)).toBeInTheDocument()
-    expect(within(list).getByText("Thứ tự dưới đây cũng là thứ tự bạn gặp khi đi từ cửa vào.")).toBeInTheDocument()
+    for (const work of stops.filter(({ bay }) => bay >= 0))
+      expect(within(list).getByText(work.name)).toBeInTheDocument()
+    expect(
+      within(list).getByText("Thứ tự dưới đây cũng là thứ tự bạn gặp khi đi từ cửa vào.")
+    ).toBeInTheDocument()
     expect(screen.getByRole("dialog", { hidden: true })).not.toHaveAttribute("open")
   })
 
@@ -118,10 +135,19 @@ describe("MuseumHall", () => {
     const label = within(dialog).getByRole("complementary")
     expect(within(label).getByRole("heading", { name: work.name })).toBeInTheDocument()
     expect(within(label).getByText(work.text)).toBeInTheDocument()
-    expect(within(label).getByRole("link", { name: "Xoay hiện vật này 3D" })).toHaveAttribute("href", `${bay.tour}#${work.model}`)
-    expect(within(label).getByRole("link", { name: "Trang bảo tàng" })).toHaveAttribute("href", bay.detail)
+    expect(within(label).getByRole("link", { name: "Xoay hiện vật này 3D" })).toHaveAttribute(
+      "href",
+      `${bay.tour}#${work.model}`
+    )
+    expect(within(label).getByRole("link", { name: "Trang bảo tàng" })).toHaveAttribute(
+      "href",
+      bay.detail
+    )
     expect(dialog.querySelector(".sota-hall__seen")?.textContent).toBe("Đã xem 1 / 18")
-    expect(within(dialog).getByRole("button", { name: bay.name })).toHaveAttribute("aria-pressed", "true")
+    expect(within(dialog).getByRole("button", { name: bay.name })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
 
     // Looking at the same work twice does not count twice; looking away hides the label.
     act(() => hall.events?.onFocus(null))
@@ -140,7 +166,10 @@ describe("MuseumHall", () => {
     const work = stops.find(({ model, bay }) => !model && bay >= 0)
     if (!work) throw new Error("every work has a model")
     act(() => hall.events?.onFocus(work.id))
-    expect(within(dialog).getByRole("link", { name: "Vào phòng hiện vật 3D" })).toHaveAttribute("href", bays[work.bay].tour)
+    expect(within(dialog).getByRole("link", { name: "Vào phòng hiện vật 3D" })).toHaveAttribute(
+      "href",
+      bays[work.bay].tour
+    )
   })
 
   it("sends visitors to the shop at the end of the hall without counting it as a work", async () => {
@@ -148,7 +177,10 @@ describe("MuseumHall", () => {
     act(() => hall.events?.onFocus(SHOP_STOP))
     const label = within(dialog).getByRole("complementary")
     expect(within(label).getByRole("heading", { name: "Cửa hàng lưu niệm" })).toBeInTheDocument()
-    expect(within(label).getByRole("link", { name: "Ghé cửa hàng" })).toHaveAttribute("href", "/cua-hang")
+    expect(within(label).getByRole("link", { name: "Ghé cửa hàng" })).toHaveAttribute(
+      "href",
+      "/cua-hang"
+    )
     expect(dialog.querySelector(".sota-hall__seen")?.textContent).toBe("Đã xem 0 / 18")
   })
 
@@ -195,7 +227,7 @@ describe("MuseumHall", () => {
   })
 
   it("also clears the hall away when the dialog is closed with Escape", async () => {
-    const dialog = await enter() as HTMLDialogElement
+    const dialog = (await enter()) as HTMLDialogElement
     act(() => dialog.close())
     expect(hall.stage.dispose).toHaveBeenCalledTimes(1)
   })
@@ -206,7 +238,9 @@ describe("MuseumHall", () => {
     fireEvent.click(screen.getByRole("button", { name: "Vào sảnh 3D" }))
     const dialog = screen.getByRole("dialog", { name: "Sảnh Sota 3D" })
     await waitFor(() => expect(dialog).toHaveAttribute("data-status", "failed"))
-    expect(within(dialog).getByRole("alert")).toHaveTextContent("Thiết bị này không dựng được sảnh 3D.")
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      "Thiết bị này không dựng được sảnh 3D."
+    )
     expect(within(dialog).queryByRole("button", { name: "Hiện vật tiếp" })).not.toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole("button", { name: "Về danh sách" }))
     expect(dialog).not.toHaveAttribute("open")
@@ -222,7 +256,17 @@ describe("MuseumHall", () => {
   it("leans the gallery wall toward the pointer", () => {
     render(<MuseumHall />)
     const intro = screen.getByRole("region", { name: "Sảnh Sota" })
-    intro.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 100, right: 200, bottom: 100, x: 0, y: 0, toJSON() {} })
+    intro.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 100,
+      right: 200,
+      bottom: 100,
+      x: 0,
+      y: 0,
+      toJSON() {},
+    })
     fireEvent.pointerMove(intro, { clientX: 150, pointerType: "touch" })
     expect(intro.style.getPropertyValue("--lean")).toBe("")
     fireEvent.pointerMove(intro, { clientX: 150, pointerType: "mouse" })
@@ -234,8 +278,13 @@ describe("ways into the hall", () => {
   it("invites visitors from other pages", () => {
     render(<HallInvite />)
     const invite = screen.getByRole("region", { name: "Đi bộ qua cả sáu bảo tàng" })
-    expect(within(invite).getByRole("link", { name: "Vào sảnh 3D" })).toHaveAttribute("href", "/tham-quan")
-    expect(within(invite).getByText(/treo 18 hiện vật nổi tiếng nhất trong 6 gian/)).toBeInTheDocument()
+    expect(within(invite).getByRole("link", { name: "Vào sảnh 3D" })).toHaveAttribute(
+      "href",
+      "/tham-quan"
+    )
+    expect(
+      within(invite).getByText(/treo 18 hiện vật nổi tiếng nhất trong 6 gian/)
+    ).toBeInTheDocument()
   })
 
   it("sits under exploring the museums instead of taking a place in the main menu", () => {

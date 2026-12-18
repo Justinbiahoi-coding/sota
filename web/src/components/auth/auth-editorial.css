@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
   min-height: calc(100svh - var(--sota-header-height));
-  background:#f8efe5;
+  background: #f8efe5;
 }
 .sota-auth-panel {
   display: flex;
@@ -11,29 +11,70 @@
   justify-content: center;
   padding: clamp(2rem, 6vw, 6rem) var(--sota-gutter);
 }
-.sota-auth-inner { width: min(100%, 27rem); }
-.sota-auth-stage {
-  display:flex;
-  flex-direction:column;
-  min-height:14rem;
-  background:#452837;
-  color:#ffe8da;
+.sota-auth-inner {
+  width: min(100%, 27rem);
 }
-.sota-auth-stage__image { position:relative; flex:1; min-height:12rem; overflow:hidden; }
-.sota-auth-stage img { object-fit: cover; object-position: center 48%; }
-.sota-auth-stage figcaption { padding:.7rem .9rem; font-size:.88rem; }
-.sota-auth-tabs { display: flex; flex-wrap: wrap; gap: 0 1.5rem; border-bottom: 1px solid var(--sota-line); margin-bottom: 1.65rem; }
-.sota-auth-tab { min-height: 2.75rem; display: inline-flex; align-items: center; font-weight: 650; border-bottom: 2px solid transparent; color: var(--sota-muted); }
-.sota-auth-tab:hover { color: var(--sota-ink); }
-.sota-auth-tab[aria-current="page"] { border-color: var(--sota-accent); color: var(--sota-ink); }
+.sota-auth-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 14rem;
+  background: #452837;
+  color: #ffe8da;
+}
+.sota-auth-stage__image {
+  position: relative;
+  flex: 1;
+  min-height: 12rem;
+  overflow: hidden;
+}
+.sota-auth-stage img {
+  object-fit: cover;
+  object-position: center 48%;
+}
+.sota-auth-stage figcaption {
+  padding: .7rem .9rem;
+  font-size: .88rem;
+}
+.sota-auth-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  border-bottom: 1px solid var(--sota-line);
+  margin-bottom: 1.65rem;
+}
+.sota-auth-tab {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 650;
+  border-bottom: 2px solid transparent;
+  color: var(--sota-muted);
+}
+.sota-auth-tab:hover {
+  color: var(--sota-ink);
+}
+.sota-auth-tab[aria-current="page"] {
+  border-color: var(--sota-accent);
+  color: var(--sota-ink);
+}
 .sota-auth-title {
-  font: 480 clamp(3.25rem, 6.7vw, 5.25rem)/0.97 var(--font-display), Georgia, serif;
+  font: 480 clamp(3.25rem, 6.7vw, 5.25rem) / 0.97 var(--font-display), Georgia, serif;
   letter-spacing: -0.05em;
   color: var(--sota-ink);
   text-wrap: balance;
 }
-.sota-auth-lead { color: var(--sota-muted); font-size: 1.0625rem; margin-top: 0.8rem; line-height: 1.55; max-width: 41ch; }
-.sota-auth-field-label { font-size: 0.9375rem; font-weight: 650; color: var(--sota-ink); }
+.sota-auth-lead {
+  color: var(--sota-muted);
+  font-size: 1.0625rem;
+  margin-top: 0.8rem;
+  line-height: 1.55;
+  max-width: 41ch;
+}
+.sota-auth-field-label {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--sota-ink);
+}
 .sota-auth-input {
   width: 100%;
   min-height: 2.9rem;
@@ -43,22 +84,50 @@
   background: var(--sota-paper);
   color: var(--sota-ink);
 }
-.sota-auth-input::placeholder { color: var(--sota-muted); }
-.sota-auth-input[aria-invalid="true"] { border-color: var(--sota-accent); }
-.sota-auth-input:focus { border-color: var(--sota-ink); }
-.sota-auth-btn-primary { width: 100%; min-height: 3rem; justify-content: space-between; }
-.sota-auth-alert, .sota-auth-success {
+.sota-auth-input::placeholder {
+  color: var(--sota-muted);
+}
+.sota-auth-input[aria-invalid="true"] {
+  border-color: var(--sota-accent);
+}
+.sota-auth-input:focus {
+  border-color: var(--sota-ink);
+}
+.sota-auth-btn-primary {
+  width: 100%;
+  min-height: 3rem;
+  justify-content: space-between;
+}
+.sota-auth-alert,
+.sota-auth-success {
   padding: 0.75rem 0.875rem;
   border-left: 2px solid;
   font-size: 0.9375rem;
 }
-.sota-auth-alert { color: #94201f; background: #fff2f2; }
-.sota-auth-success { color: #176041; background: #edf8f1; }
+.sota-auth-alert {
+  color: #94201f;
+  background: #fff2f2;
+}
+.sota-auth-success {
+  color: #176041;
+  background: #edf8f1;
+}
 @media (min-width: 900px) {
-  .sota-auth-shell { grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr); }
-  .sota-auth-stage { margin:clamp(1rem,2vw,2rem) clamp(1rem,3vw,3rem) clamp(1rem,2vw,2rem) 0; }
+  .sota-auth-shell {
+    grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+  }
+  .sota-auth-stage {
+    margin: clamp(1rem, 2vw, 2rem) clamp(1rem, 3vw, 3rem) clamp(1rem, 2vw, 2rem) 0;
+  }
 }
-@media (prefers-reduced-motion:no-preference) {
-  .sota-auth-stage img { animation:sota-auth-window .6s ease-out; }
+@media (prefers-reduced-motion: no-preference) {
+  .sota-auth-stage img {
+    animation: sota-auth-window .6s ease-out;
+  }
 }
-@keyframes sota-auth-window { from { opacity:.72; transform:scale(1.025); } }
+@keyframes sota-auth-window {
+  from {
+    opacity: 0.72;
+    transform: scale(1.025);
+  }
+}

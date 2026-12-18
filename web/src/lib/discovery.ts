@@ -1,10 +1,10 @@
-import { museumGuides, type GuideHighlight } from "./museum-guides"
+import { type GuideHighlight, museumGuides } from "./museum-guides"
 import {
+  type MuseumVisit,
+  WASHINGTON_TIME_ZONE,
   getMuseumHours,
   getWashingtonDate,
-  type MuseumVisit,
   museumVisits,
-  WASHINGTON_TIME_ZONE,
 } from "./museum-visit"
 
 export type MuseumSlug = MuseumVisit["slug"]
@@ -387,8 +387,7 @@ export const museumFacts: Record<MuseumSlug, MuseumFact[]> = {
     },
     {
       question: "Ai thiết kế mái kính của sân trong?",
-      answer:
-        "Foster + Partners. Tấm lưới kính uốn lượn phủ trọn sân Kogod, hoàn thành năm 2007.",
+      answer: "Foster + Partners. Tấm lưới kính uốn lượn phủ trọn sân Kogod, hoàn thành năm 2007.",
     },
   ],
   hirshhorn: [
@@ -399,8 +398,7 @@ export const museumFacts: Record<MuseumSlug, MuseumFact[]> = {
     },
     {
       question: "Joseph Hirshhorn đã tặng bao nhiêu tác phẩm?",
-      answer:
-        "Gần 6.000 tác phẩm vào năm 1966, làm nền cho bảo tàng mở cửa năm 1974.",
+      answer: "Gần 6.000 tác phẩm vào năm 1966, làm nền cho bảo tàng mở cửa năm 1974.",
     },
     {
       question: "Vườn điêu khắc có gì đặc biệt?",
@@ -485,7 +483,11 @@ export function crowdWord(level: number) {
 
 /* ── Which museum suits you ─────────────────────────────────────── */
 
-export type QuizOption = { label: string; points: Partial<Record<MuseumSlug, number>>; image?: string }
+export type QuizOption = {
+  label: string
+  points: Partial<Record<MuseumSlug, number>>
+  image?: string
+}
 export type QuizQuestion = { id: string; question: string; options: QuizOption[] }
 
 export const quiz: QuizQuestion[] = [
@@ -494,14 +496,26 @@ export const quiz: QuizQuestion[] = [
     id: "interest",
     question: "Điều gì cuốn hút bạn nhất?",
     options: [
-      { label: "Khủng long, đá quý và thế giới tự nhiên", points: { "lich-su-tu-nhien": 4 }, image: "/museum-photos/highlights/nations-trex.webp" },
-      { label: "Máy bay, tên lửa và vũ trụ", points: { "hang-khong-vu-tru": 4 }, image: "/museum-photos/highlights/spirit-st-louis.webp" },
+      {
+        label: "Khủng long, đá quý và thế giới tự nhiên",
+        points: { "lich-su-tu-nhien": 4 },
+        image: "/museum-photos/highlights/nations-trex.webp",
+      },
+      {
+        label: "Máy bay, tên lửa và vũ trụ",
+        points: { "hang-khong-vu-tru": 4 },
+        image: "/museum-photos/highlights/spirit-st-louis.webp",
+      },
       {
         label: "Những con người và câu chuyện làm nên lịch sử",
         points: { "lich-su-hoa-ky": 3, "phong-tranh-chan-dung": 3 },
         image: "/museum-photos/highlights/lincoln-cracked-plate.webp",
       },
-      { label: "Nghệ thuật, cổ xưa hay đương đại", points: { "nghe-thuat-chau-a": 3, hirshhorn: 3 }, image: "/museum-photos/highlights/thunder-god.webp" },
+      {
+        label: "Nghệ thuật, cổ xưa hay đương đại",
+        points: { "nghe-thuat-chau-a": 3, hirshhorn: 3 },
+        image: "/museum-photos/highlights/thunder-god.webp",
+      },
     ],
   },
   {
@@ -516,7 +530,10 @@ export const quiz: QuizQuestion[] = [
         label: "Nhóm bạn",
         points: { hirshhorn: 2, "hang-khong-vu-tru": 1, "phong-tranh-chan-dung": 1 },
       },
-      { label: "Một mình, muốn yên tĩnh", points: { "nghe-thuat-chau-a": 3, "phong-tranh-chan-dung": 1 } },
+      {
+        label: "Một mình, muốn yên tĩnh",
+        points: { "nghe-thuat-chau-a": 3, "phong-tranh-chan-dung": 1 },
+      },
       {
         label: "Ông bà, bố mẹ",
         points: { "lich-su-hoa-ky": 2, "phong-tranh-chan-dung": 1, "nghe-thuat-chau-a": 1 },
@@ -533,7 +550,12 @@ export const quiz: QuizQuestion[] = [
       },
       {
         label: "Khoảng hai giờ",
-        points: { "lich-su-hoa-ky": 1, "phong-tranh-chan-dung": 1, "nghe-thuat-chau-a": 1, hirshhorn: 1 },
+        points: {
+          "lich-su-hoa-ky": 1,
+          "phong-tranh-chan-dung": 1,
+          "nghe-thuat-chau-a": 1,
+          hirshhorn: 1,
+        },
       },
       { label: "Nửa ngày trở lên", points: { "lich-su-tu-nhien": 2, "hang-khong-vu-tru": 2 } },
     ],
@@ -542,12 +564,36 @@ export const quiz: QuizQuestion[] = [
     id: "photo",
     question: "Khung cảnh nào khiến bạn muốn chụp ảnh nhất?",
     options: [
-      { label: "Bộ xương khổng lồ dưới mái vòm", points: { "lich-su-tu-nhien": 2 }, image: "/museum-elephant.webp" },
-      { label: "Một con tàu vũ trụ thật", points: { "hang-khong-vu-tru": 2 }, image: "/museum-photos/highlights/columbia.webp" },
-      { label: "Lá cờ đã thành quốc ca", points: { "lich-su-hoa-ky": 2 }, image: "/museum-photos/highlights/star-spangled-banner.webp" },
-      { label: "Sân trong dưới mái kính uốn lượn", points: { "phong-tranh-chan-dung": 2 }, image: "/museum-photos/portrait.webp" },
-      { label: "Căn phòng phủ toàn xanh lam và vàng", points: { "nghe-thuat-chau-a": 2 }, image: "/museum-photos/highlights/peacock-room.webp" },
-      { label: "Tòa nhà tròn giữa vườn tượng", points: { hirshhorn: 2 }, image: "/museum-photos/highlights/hirshhorn-courtyard.webp" },
+      {
+        label: "Bộ xương khổng lồ dưới mái vòm",
+        points: { "lich-su-tu-nhien": 2 },
+        image: "/museum-elephant.webp",
+      },
+      {
+        label: "Một con tàu vũ trụ thật",
+        points: { "hang-khong-vu-tru": 2 },
+        image: "/museum-photos/highlights/columbia.webp",
+      },
+      {
+        label: "Lá cờ đã thành quốc ca",
+        points: { "lich-su-hoa-ky": 2 },
+        image: "/museum-photos/highlights/star-spangled-banner.webp",
+      },
+      {
+        label: "Sân trong dưới mái kính uốn lượn",
+        points: { "phong-tranh-chan-dung": 2 },
+        image: "/museum-photos/portrait.webp",
+      },
+      {
+        label: "Căn phòng phủ toàn xanh lam và vàng",
+        points: { "nghe-thuat-chau-a": 2 },
+        image: "/museum-photos/highlights/peacock-room.webp",
+      },
+      {
+        label: "Tòa nhà tròn giữa vườn tượng",
+        points: { hirshhorn: 2 },
+        image: "/museum-photos/highlights/hirshhorn-courtyard.webp",
+      },
     ],
   },
 ]

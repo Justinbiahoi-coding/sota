@@ -1,6 +1,16 @@
 import { api } from "@/lib/api/client"
-import { loadMuseumProducts, mergeShopCatalog, type ShopMuseum, type ShopProduct } from "@/lib/shop-catalog"
-import { getCachedShopCatalog, resolveProductImage, restoreShopCache, setCachedShopCatalog } from "@/lib/shop-media"
+import {
+  type ShopMuseum,
+  type ShopProduct,
+  loadMuseumProducts,
+  mergeShopCatalog,
+} from "@/lib/shop-catalog"
+import {
+  getCachedShopCatalog,
+  resolveProductImage,
+  restoreShopCache,
+  setCachedShopCatalog,
+} from "@/lib/shop-media"
 import { isLiveProduct } from "@/lib/shop-price"
 
 type CatalogAnswer = Awaited<ReturnType<typeof loadMuseumProducts>> & { museums: ShopMuseum[] }
@@ -14,7 +24,9 @@ let inFlight: Promise<CatalogAnswer> | undefined
 export function requestShopCatalog(): Promise<CatalogAnswer> {
   inFlight ??= (async () => {
     const museums: ShopMuseum[] = (await api.museums.list({ limit: 20 })).data
-    const answer = await loadMuseumProducts(museums, (id) => api.museums.products(id, { limit: 100 }))
+    const answer = await loadMuseumProducts(museums, (id) =>
+      api.museums.products(id, { limit: 100 })
+    )
     return { museums, ...answer }
   })().finally(() => {
     inFlight = undefined
@@ -32,15 +44,19 @@ const FIRST_SCREEN = 8
 export function warmShopCatalog() {
   restoreShopCache()
   if (getCachedShopCatalog<ShopProduct[]>()?.length || inFlight) return
-  requestShopCatalog().then(({ loaded, failed }) => {
-    if (failed.length) return
-    const catalog = mergeShopCatalog([], loaded)
-    if (!catalog.length) return
-    setCachedShopCatalog(catalog, true)
-    for (const { id } of catalog.filter((product) => isLiveProduct(product.id)).slice(0, FIRST_SCREEN)) {
-      void resolveProductImage(id, (productId) => api.media("souvenir", productId))
-    }
-  }).catch(() => {
-    // The shop page reports a catalog that cannot be reached; a failed head start stays silent.
-  })
+  requestShopCatalog()
+    .then(({ loaded, failed }) => {
+      if (failed.length) return
+      const catalog = mergeShopCatalog([], loaded)
+      if (!catalog.length) return
+      setCachedShopCatalog(catalog, true)
+      for (const { id } of catalog
+        .filter((product) => isLiveProduct(product.id))
+        .slice(0, FIRST_SCREEN)) {
+        void resolveProductImage(id, (productId) => api.media("souvenir", productId))
+      }
+    })
+    .catch(() => {
+      // The shop page reports a catalog that cannot be reached; a failed head start stays silent.
+    })
 }

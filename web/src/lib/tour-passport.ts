@@ -35,7 +35,11 @@ export function parsePassport(text: string | null): TourPassport {
 
 export function readPassport(): TourPassport {
   let text: string | null = null
-  try { text = localStorage.getItem(KEY) } catch { /* private browsing */ }
+  try {
+    text = localStorage.getItem(KEY)
+  } catch {
+    /* private browsing */
+  }
   if (text !== cachedText) {
     cachedText = text
     cached = parsePassport(text)
@@ -44,7 +48,11 @@ export function readPassport(): TourPassport {
 }
 
 function save(passport: TourPassport) {
-  try { localStorage.setItem(KEY, JSON.stringify(passport)) } catch { /* the visit still works without a record */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(passport))
+  } catch {
+    /* the visit still works without a record */
+  }
   window.dispatchEvent(new Event(CHANGED))
 }
 
@@ -53,7 +61,8 @@ export function recordVisit(room: string, object: string, today = new Date()) {
   const entry = passport[room] ?? { seen: [] }
   if (entry.seen.includes(object)) return
   const seen = [...entry.seen, object]
-  const stamped = entry.stamped ?? (seen.length >= STAMP_GOAL ? today.toLocaleDateString("sv-SE") : undefined)
+  const stamped =
+    entry.stamped ?? (seen.length >= STAMP_GOAL ? today.toLocaleDateString("sv-SE") : undefined)
   save({ ...passport, [room]: { seen, ...(stamped ? { stamped } : {}) } })
 }
 

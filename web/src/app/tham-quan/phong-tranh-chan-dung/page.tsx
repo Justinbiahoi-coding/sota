@@ -4,7 +4,8 @@ import { museumVisits } from "@/lib/museum-visit"
 
 export const metadata = {
   title: "Phòng 3D Phòng tranh Chân dung",
-  description: "Đi quanh tám chân dung của Smithsonian: mặt nạ Lincoln, tượng Washington của Houdon và khuôn mặt Helen Keller.",
+  description:
+    "Đi quanh tám chân dung của Smithsonian: mặt nạ Lincoln, tượng Washington của Houdon và khuôn mặt Helen Keller.",
 }
 
 export default function Page() {

@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
 import { Pause, Play } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 
 export type MuseumFilm = { src: string; poster: string; title: string }
 
@@ -38,9 +38,18 @@ export function MuseumFilmPlayer({ film }: { film: MuseumFilm }) {
 
   return (
     <figure className="sota-museum-film">
-      <video ref={media} aria-label={film.title} src={film.src} poster={film.poster}
-        muted playsInline preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-        onError={() => setError(true)} />
+      <video
+        ref={media}
+        aria-label={film.title}
+        src={film.src}
+        poster={film.poster}
+        muted
+        playsInline
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onError={() => setError(true)}
+      />
       <figcaption>
         <span>{film.title}</span>
         <button type="button" className="sota-film-toggle" onClick={toggle}>
@@ -48,7 +57,11 @@ export function MuseumFilmPlayer({ film }: { film: MuseumFilm }) {
           {playing ? "Tạm dừng" : "Phát đoạn phim"}
         </button>
       </figcaption>
-      {error && <p className="sota-film-error" role="status">Chưa phát được đoạn phim. Bạn có thể thử lại.</p>}
+      {error && (
+        <p className="sota-film-error" role="status">
+          Chưa phát được đoạn phim. Bạn có thể thử lại.
+        </p>
+      )}
     </figure>
   )
 }

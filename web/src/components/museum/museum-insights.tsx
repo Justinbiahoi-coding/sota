@@ -1,6 +1,5 @@
 "use client"
 
-import { type CSSProperties, useState } from "react"
 import { useVisitClock } from "@/components/site/use-visit-clock"
 import {
   type CrowdDay,
@@ -11,7 +10,8 @@ import {
   museumAccents,
   museumFacts,
 } from "@/lib/discovery"
-import { getWashingtonDate, type MuseumVisit } from "@/lib/museum-visit"
+import { type MuseumVisit, getWashingtonDate } from "@/lib/museum-visit"
+import { type CSSProperties, useState } from "react"
 import "@/components/home/discovery.css"
 
 function isWeekend(date: string) {

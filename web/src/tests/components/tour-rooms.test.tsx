@@ -1,24 +1,44 @@
-// @vitest-environment jsdom
-import type { ReactNode } from "react"
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import ExplorePage from "@/app/kham-pha/page"
+import HirshhornRoom from "@/app/tham-quan/hirshhorn/page"
 import AmericanHistoryRoom from "@/app/tham-quan/lich-su-hoa-ky/page"
 import AsianArtRoom from "@/app/tham-quan/nghe-thuat-chau-a/page"
-import HirshhornRoom from "@/app/tham-quan/hirshhorn/page"
 import PortraitRoom from "@/app/tham-quan/phong-tranh-chan-dung/page"
-import ExplorePage from "@/app/kham-pha/page"
 import { MuseumGuide } from "@/components/museum/museum-guide"
 import { museumVisits } from "@/lib/museum-visit"
 import { clearPassport, recordVisit } from "@/lib/tour-passport"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+// @vitest-environment jsdom
+import type { ReactNode } from "react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const { stage } = vi.hoisted(() => ({
-  stage: Object.fromEntries(["load", "compare", "focus", "orbit", "zoom", "spin", "rake", "clay", "control", "reset", "dispose"].map((name) => [name, vi.fn()])),
+  stage: Object.fromEntries(
+    [
+      "load",
+      "compare",
+      "focus",
+      "orbit",
+      "zoom",
+      "spin",
+      "rake",
+      "clay",
+      "control",
+      "reset",
+      "dispose",
+    ].map((name) => [name, vi.fn()])
+  ),
 }))
 
 vi.mock("@/components/museum/tour/model-stage", () => ({ createModelStage: () => stage }))
-vi.mock("next/image", () => ({ default: ({ alt }: { alt?: string }) => <span role="img" aria-label={alt || "image"} /> }))
+vi.mock("next/image", () => ({
+  default: ({ alt }: { alt?: string }) => <span role="img" aria-label={alt || "image"} />,
+}))
 vi.mock("next/link", () => ({
-  default: ({ href, children, ...rest }: { href: string; children: ReactNode }) => <a href={href} {...rest}>{children}</a>,
+  default: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
 }))
 
 beforeEach(() => {
@@ -89,10 +109,14 @@ describe("3D rooms", () => {
     vi.useFakeTimers()
     fireEvent.click(screen.getByRole("button", { name: "Dẫn xem 3 điểm" }))
     expect(stage.focus).toHaveBeenLastCalledWith(0)
-    await act(async () => { await vi.advanceTimersByTimeAsync(10_000) })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000)
+    })
     expect(stage.focus).toHaveBeenLastCalledWith(1)
     fireEvent.click(screen.getByRole("button", { name: "Tạm dừng dẫn xem" }))
-    await act(async () => { await vi.advanceTimersByTimeAsync(60_000) })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000)
+    })
     expect(stage.focus).toHaveBeenLastCalledWith(1)
   })
 
@@ -103,7 +127,10 @@ describe("3D rooms", () => {
     await openModel()
     const compare = screen.getByRole("button", { name: "So với Mặt nạ Lincoln, 1860" })
     fireEvent.click(compare)
-    expect(stage.compare).toHaveBeenLastCalledWith(expect.objectContaining({ id: "lincoln-1860" }), expect.anything())
+    expect(stage.compare).toHaveBeenLastCalledWith(
+      expect.objectContaining({ id: "lincoln-1860" }),
+      expect.anything()
+    )
     fireEvent.click(compare)
     expect(stage.compare).toHaveBeenLastCalledWith(null, expect.anything())
     stage.compare.mockRejectedValueOnce(new Error("offline"))
@@ -127,11 +154,16 @@ describe("museum guide", () => {
   it.each(museumVisits)("gives practical help for $name", (museum) => {
     render(<MuseumGuide museum={museum} />)
     const guide = screen.getByRole("region", { name: "Cẩm nang tham quan" })
-    expect(within(guide).getByRole("heading", { level: 3, name: "Không thể bỏ lỡ" })).toBeInTheDocument()
+    expect(
+      within(guide).getByRole("heading", { level: 3, name: "Không thể bỏ lỡ" })
+    ).toBeInTheDocument()
     expect(within(guide).getByRole("region", { name: "Lộ trình 60 phút" })).toBeInTheDocument()
     expect(within(guide).getByRole("region", { name: "Lộ trình 120 phút" })).toBeInTheDocument()
     expect(within(guide).getByRole("heading", { name: /^Metro:/ })).toBeInTheDocument()
-    expect(within(guide).getByRole("link", { name: "Kiểm tra trang chính thức" })).toHaveAttribute("href", museum.official)
+    expect(within(guide).getByRole("link", { name: "Kiểm tra trang chính thức" })).toHaveAttribute(
+      "href",
+      museum.official
+    )
   })
 })
 
@@ -139,13 +171,21 @@ describe("explore page", () => {
   it("links every building on the map and plans the day around the choices", async () => {
     render(<ExplorePage />)
     const map = screen.getByRole("group", { name: /Bản đồ sáu bảo tàng/ })
-    expect(within(map).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(museumVisits.map(({ detail }) => detail))
+    expect(
+      within(map)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href"))
+    ).toEqual(museumVisits.map(({ detail }) => detail))
     const planner = screen.getByRole("region", { name: "Một ngày trên National Mall" })
     expect(within(planner).getByRole("heading", { level: 3 })).toHaveTextContent("2 bảo tàng")
-    fireEvent.click(within(planner).getByRole("checkbox", { name: "Phòng tranh Chân dung Quốc gia" }))
+    fireEvent.click(
+      within(planner).getByRole("checkbox", { name: "Phòng tranh Chân dung Quốc gia" })
+    )
     fireEvent.click(within(planner).getByRole("checkbox", { name: "Lịch sử Hoa Kỳ" }))
     expect(within(planner).getByRole("checkbox", { name: "Bảo tàng Hirshhorn" })).toBeDisabled()
-    expect(within(map).getByRole("link", { name: "Phòng tranh Chân dung Quốc gia, điểm số 4" })).toBeInTheDocument()
+    expect(
+      within(map).getByRole("link", { name: "Phòng tranh Chân dung Quốc gia, điểm số 4" })
+    ).toBeInTheDocument()
     fireEvent.change(within(planner).getByLabelText("Mỗi bảo tàng"), { target: { value: "120" } })
     fireEvent.change(within(planner).getByLabelText("Bắt đầu"), { target: { value: "14:00" } })
     expect(within(planner).getAllByText(/Không kịp trước giờ đóng cửa/).length).toBeGreaterThan(0)
@@ -164,12 +204,17 @@ describe("explore page", () => {
   })
 
   it("shows six rooms and the stamps already earned", () => {
-    for (const id of ["drum", "courtyard", "ring", "mobile", "matter"]) recordVisit("hirshhorn", id, new Date(2026, 11, 17))
+    for (const id of ["drum", "courtyard", "ring", "mobile", "matter"])
+      recordVisit("hirshhorn", id, new Date(2026, 11, 17))
     render(<ExplorePage />)
     const rooms = screen.getByRole("region", { name: "Sáu phòng 3D" })
     expect(within(rooms).getAllByRole("listitem")).toHaveLength(6)
-    expect(within(rooms).getByRole("img", { name: "Con dấu Bảo tàng Hirshhorn, ngày 17.12.2026" })).toBeInTheDocument()
+    expect(
+      within(rooms).getByRole("img", { name: "Con dấu Bảo tàng Hirshhorn, ngày 17.12.2026" })
+    ).toBeInTheDocument()
     fireEvent.click(within(rooms).getByRole("button", { name: "Xóa hộ chiếu" }))
-    expect(within(rooms).getByRole("img", { name: "Chưa có con dấu Bảo tàng Hirshhorn" })).toBeInTheDocument()
+    expect(
+      within(rooms).getByRole("img", { name: "Chưa có con dấu Bảo tàng Hirshhorn" })
+    ).toBeInTheDocument()
   })
 })

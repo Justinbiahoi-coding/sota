@@ -1,6 +1,6 @@
+import { proxy } from "@/proxy"
 import { NextRequest } from "next/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { proxy } from "@/proxy"
 
 const getUserMock = vi.fn()
 const createServerClientMock = vi.fn<(...args: unknown[]) => void>()
@@ -12,7 +12,9 @@ vi.mock("@supabase/ssr", () => ({
     options: {
       cookies: {
         getAll: () => unknown[]
-        setAll: (c: Array<{ name: string; value: string; options?: Record<string, unknown> }>) => void
+        setAll: (
+          c: Array<{ name: string; value: string; options?: Record<string, unknown> }>
+        ) => void
       }
     }
   ) => {
@@ -31,8 +33,8 @@ vi.mock("@supabase/ssr", () => ({
 
 afterEach(() => {
   vi.clearAllMocks()
-  delete process.env.NEXT_PUBLIC_SUPABASE_URL
-  delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  Reflect.deleteProperty(process.env, "NEXT_PUBLIC_SUPABASE_URL")
+  Reflect.deleteProperty(process.env, "NEXT_PUBLIC_SUPABASE_ANON_KEY")
 })
 
 describe("Next.js auth proxy fast-path", () => {

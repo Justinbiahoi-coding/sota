@@ -2,18 +2,35 @@ import { expect, test } from "@playwright/test"
 
 const postcardId = "283c7236-7ffe-41a5-9764-efec41842f4a"
 const modelId = "ef594b8d-4cb7-49ca-b2a5-82cb56da90fb"
-const postcard = { id: postcardId, museum_id: "asian", name: "Chao Shao-an Boxed Notecards", price: "99000", stock_quantity: 3 }
-const model = { id: modelId, museum_id: "air", name: "Mô hình Apollo", price: "189000", stock_quantity: 6 }
+const postcard = {
+  id: postcardId,
+  museum_id: "asian",
+  name: "Chao Shao-an Boxed Notecards",
+  price: "99000",
+  stock_quantity: 3,
+}
+const model = {
+  id: modelId,
+  museum_id: "air",
+  name: "Mô hình Apollo",
+  price: "189000",
+  stock_quantity: 6,
+}
 const museums = [
   { id: "asian", slug: "national-museum-of-asian-art", name: "National Museum of Asian Art" },
   { id: "air", slug: "national-air-and-space-museum", name: "National Air and Space Museum" },
 ]
 
-test("finds Vietnamese museum names and recovers an unavailable collection in place", async ({ page }) => {
+test("finds Vietnamese museum names and recovers an unavailable collection in place", async ({
+  page,
+}) => {
   const requests: string[] = []
   await page.route("**/api/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname
-    const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type,authorization" }
+    const headers = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "content-type,authorization",
+    }
     if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers })
     if (path === "/api/v1/museums") return route.fulfill({ headers, json: { data: museums } })
     if (path === "/api/v1/museums/asian/products") {
@@ -24,11 +41,26 @@ test("finds Vietnamese museum names and recovers an unavailable collection in pl
       const failedOnce = requests.includes("air")
       requests.push("air")
       if (failedOnce) return route.fulfill({ headers, json: { data: [model] } })
-      return route.fulfill({ status: 503, headers, json: { error: { code: "unavailable", message: "Unavailable" } } })
+      return route.fulfill({
+        status: 503,
+        headers,
+        json: { error: { code: "unavailable", message: "Unavailable" } },
+      })
     }
-    if (path === `/api/v1/products/${postcardId}`) return route.fulfill({ headers, json: { data: postcard } })
+    if (path === `/api/v1/products/${postcardId}`)
+      return route.fulfill({ headers, json: { data: postcard } })
     if (path.startsWith("/api/v1/media")) {
-      return route.fulfill({ headers, json: { data: [{ media_type: "image", public_url: new URL("/souvenirs-editorial.webp", page.url()).href }] } })
+      return route.fulfill({
+        headers,
+        json: {
+          data: [
+            {
+              media_type: "image",
+              public_url: new URL("/souvenirs-editorial.webp", page.url()).href,
+            },
+          ],
+        },
+      })
     }
     return route.fallback()
   })

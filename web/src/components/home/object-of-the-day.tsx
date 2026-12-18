@@ -1,15 +1,19 @@
 "use client"
 
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowRight, Shuffle } from "lucide-react"
-import type { CSSProperties } from "react"
 import { useVisitClock } from "@/components/site/use-visit-clock"
 import { museumAccents, museumBySlug, objectOfTheDay } from "@/lib/discovery"
 import { getWashingtonDate } from "@/lib/museum-visit"
+import { ArrowRight, Shuffle } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
+import type { CSSProperties } from "react"
 import "./discovery.css"
 
-const dateLabel = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long" })
+const dateLabel = new Intl.DateTimeFormat("vi-VN", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+})
 
 function nextDate(date: string) {
   const next = new Date(`${date}T12:00:00Z`)

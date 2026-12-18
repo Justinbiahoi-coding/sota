@@ -1,13 +1,20 @@
 "use client"
 
+import { type MuseumSlug, museumAccents, museumBySlug } from "@/lib/discovery"
+import { ArrowUpRight } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
 import { type CSSProperties, useState } from "react"
-import { type MuseumSlug, museumAccents, museumBySlug } from "@/lib/discovery"
 import "./exhibition-panels.css"
 
-type Exhibition = { museum: MuseumSlug; title: string; text: string; image: string; anchor: string; focus?: string }
+type Exhibition = {
+  museum: MuseumSlug
+  title: string
+  text: string
+  image: string
+  anchor: string
+  focus?: string
+}
 
 /** One room worth the trip in each of the six museums. */
 const exhibitions: Exhibition[] = [
@@ -74,9 +81,19 @@ export function ExhibitionPanels() {
               if (event.pointerType === "mouse") setActive(index)
             }}
           >
-            <Link href={`${museum.detail}#${item.anchor}`} className="sota-panel__link" onFocus={() => setActive(index)}>
+            <Link
+              href={`${museum.detail}#${item.anchor}`}
+              className="sota-panel__link"
+              onFocus={() => setActive(index)}
+            >
               <span className="sota-panel__photo">
-                <Image src={item.image} alt="" fill sizes="(min-width: 960px) 44vw, 82vw" style={{ objectPosition: item.focus }} />
+                <Image
+                  src={item.image}
+                  alt=""
+                  fill
+                  sizes="(min-width: 960px) 44vw, 82vw"
+                  style={{ objectPosition: item.focus }}
+                />
               </span>
               <span className="sota-panel__spine" aria-hidden="true">
                 {museum.name}

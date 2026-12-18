@@ -1,6 +1,13 @@
+import {
+  cartFingerprint,
+  isSandboxPaymentUrl,
+  readVnpayDraft,
+  saveVnpayDraft,
+  vnpayOrderId,
+  vnpayResultHref,
+} from "@/lib/vnpay-checkout"
 // @vitest-environment jsdom
 import { afterEach, expect, it } from "vitest"
-import { cartFingerprint, isSandboxPaymentUrl, readVnpayDraft, saveVnpayDraft, vnpayOrderId, vnpayResultHref } from "@/lib/vnpay-checkout"
 
 const id = "ec90895e-efa1-4f6a-8f88-63c340e4de61"
 afterEach(() => sessionStorage.clear())
@@ -14,8 +21,12 @@ it("normalizes a provider reference and builds a local status link", () => {
 })
 
 it("restricts navigation to the sandbox payment endpoint", () => {
-  expect(isSandboxPaymentUrl("https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=123")).toBe(true)
-  expect(isSandboxPaymentUrl("https://sandbox.vnpayment.vn.example/paymentv2/vpcpay.html")).toBe(false)
+  expect(
+    isSandboxPaymentUrl("https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=123")
+  ).toBe(true)
+  expect(isSandboxPaymentUrl("https://sandbox.vnpayment.vn.example/paymentv2/vpcpay.html")).toBe(
+    false
+  )
   expect(isSandboxPaymentUrl("https://sandbox.vnpayment.vn/other")).toBe(false)
   expect(isSandboxPaymentUrl("https://u@sandbox.vnpayment.vn/paymentv2/vpcpay.html")).toBe(false)
   expect(isSandboxPaymentUrl("/relative")).toBe(false)

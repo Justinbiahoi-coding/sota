@@ -4,7 +4,7 @@ import { ArtifactBrowser } from "../artifact-browser"
 import { ModelViewer } from "../tour/model-viewer"
 import type { ModelExhibit } from "../tour/types"
 import { airDetails } from "./details"
-import { airExhibits, AIR_FOLDER, AIR_MUSEUM } from "./exhibits"
+import { AIR_FOLDER, AIR_MUSEUM, airExhibits } from "./exhibits"
 
 function era(year: number) {
   if (year < 1965) return "Tiên phong (1903–1964)"
@@ -13,17 +13,22 @@ function era(year: number) {
   return "Thế kỷ XXI"
 }
 
-const models = new Map(airExhibits.map(({ id, name, image, imageAlt, files, viewingAngle }): [string, ModelExhibit] => [id, {
-  id,
-  name,
-  image,
-  imageAlt,
-  viewingAngle,
-  hotspots: airDetails[id]?.hotspots,
-  exposure: .86,
-  files: files.map((file) => AIR_FOLDER + file),
-  standUpright: id === "saturn",
-}]))
+const models = new Map(
+  airExhibits.map(({ id, name, image, imageAlt, files, viewingAngle }): [string, ModelExhibit] => [
+    id,
+    {
+      id,
+      name,
+      image,
+      imageAlt,
+      viewingAngle,
+      hotspots: airDetails[id]?.hotspots,
+      exposure: 0.86,
+      files: files.map((file) => AIR_FOLDER + file),
+      standUpright: id === "saturn",
+    },
+  ])
+)
 const artifacts = airExhibits.map((exhibit) => ({
   ...exhibit,
   period: era(exhibit.year),
@@ -35,6 +40,13 @@ const artifacts = airExhibits.map((exhibit) => ({
 }))
 
 export function AirModelGallery() {
-  return <ArtifactBrowser room="hang-khong-vu-tru" museum="Hàng không và Vũ trụ" museumHref={AIR_MUSEUM} items={artifacts}
-    renderModel={(id) => <ModelViewer exhibit={models.get(id)!} />} />
+  return (
+    <ArtifactBrowser
+      room="hang-khong-vu-tru"
+      museum="Hàng không và Vũ trụ"
+      museumHref={AIR_MUSEUM}
+      items={artifacts}
+      renderModel={(id) => <ModelViewer exhibit={models.get(id)!} />}
+    />
+  )
 }

@@ -1,12 +1,12 @@
 "use client"
 
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useEffect, useState, type FormEvent } from "react"
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock } from "lucide-react"
 import { AuthShowcase } from "@/components/auth/auth-showcase"
 import { evaluatePasswordStrength, translateAuthError } from "@/lib/auth-errors"
 import { createClient } from "@/lib/supabase/client"
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock } from "lucide-react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { type FormEvent, useEffect, useState } from "react"
 import "@/components/auth/auth-editorial.css"
 
 const STRENGTH_COLORS: Record<number, string> = {
@@ -85,7 +85,6 @@ export default function Page() {
 
   return (
     <section className="sota-auth-shell gallery-page" aria-label="Đặt lại mật khẩu">
-
       <div className="sota-auth-panel">
         <div className="sota-auth-inner">
           <div className="sota-auth-header">
@@ -93,7 +92,8 @@ export default function Page() {
               Đặt lại mật khẩu.
             </h1>
             <p className="sota-auth-lead">
-              Thiết lập mật khẩu mới dài tối thiểu 8 ký tự để tiếp tục truy cập vé và đơn hàng của bạn.
+              Thiết lập mật khẩu mới dài tối thiểu 8 ký tự để tiếp tục truy cập vé và đơn hàng của
+              bạn.
             </p>
           </div>
 
@@ -136,16 +136,12 @@ export default function Page() {
                         className="h-1 transition-colors"
                         style={{
                           backgroundColor:
-                            idx < strength.score
-                              ? STRENGTH_COLORS[strength.score]
-                              : "#e5e5e5",
+                            idx < strength.score ? STRENGTH_COLORS[strength.score] : "#e5e5e5",
                         }}
                       />
                     ))}
                   </div>
-                  <p className="mt-1 text-xs text-stone-600">
-                    Độ mạnh: {strength.label}
-                  </p>
+                  <p className="mt-1 text-xs text-stone-600">Độ mạnh: {strength.label}</p>
                 </div>
               )}
             </div>
@@ -172,9 +168,7 @@ export default function Page() {
                 />
               </div>
               {mismatch && (
-                <p className="mt-1 text-xs text-[#c81e1e]">
-                  Mật khẩu xác nhận chưa trùng khớp
-                </p>
+                <p className="mt-1 text-xs text-[#c81e1e]">Mật khẩu xác nhận chưa trùng khớp</p>
               )}
             </div>
 
@@ -194,7 +188,11 @@ export default function Page() {
               </div>
             )}
 
-            <button type="submit" disabled={loading} className="gallery-action sota-auth-btn-primary mt-1">
+            <button
+              type="submit"
+              disabled={loading}
+              className="gallery-action sota-auth-btn-primary mt-1"
+            >
               <span>{loading ? "Đang lưu…" : "Lưu mật khẩu mới"}</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </button>

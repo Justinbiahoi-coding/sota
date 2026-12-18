@@ -1,9 +1,12 @@
-import type { MetadataRoute } from "next"
 import { products } from "@/lib/mock-data"
 import { museumVisits } from "@/lib/museum-visit"
+import type { MetadataRoute } from "next"
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://sota-museum.vercel.app").replace(/\/+$/, "")
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://sota-museum.vercel.app").replace(
+    /\/+$/,
+    ""
+  )
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, changeFrequency: "weekly", priority: 1.0 },
@@ -39,4 +42,3 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [...staticRoutes, ...museumRoutes, ...productRoutes]
 }
-

@@ -1,8 +1,8 @@
+import { productBySlug, products } from "@/lib/mock-data"
+import { isLiveProduct } from "@/lib/shop-price"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
-import { products, productBySlug } from "@/lib/mock-data"
-import { isLiveProduct } from "@/lib/shop-price"
 import { ProductDetailView } from "./product-detail-view"
 
 export async function generateMetadata({
@@ -15,7 +15,8 @@ export async function generateMetadata({
   if (!match) {
     return {
       title: "Chi tiết vật phẩm lưu niệm",
-      description: "Thông tin chi tiết, giá bán và bảo tàng phát hành vật phẩm lưu niệm tại cửa hàng Sota.",
+      description:
+        "Thông tin chi tiết, giá bán và bảo tàng phát hành vật phẩm lưu niệm tại cửa hàng Sota.",
     }
   }
   return {

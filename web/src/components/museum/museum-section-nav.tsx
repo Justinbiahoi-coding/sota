@@ -1,7 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { ArrowRight } from "lucide-react"
+import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import "./museum-section-nav.css"
 
@@ -14,7 +14,10 @@ const sections = [
 ]
 
 /** A bar that follows you down a museum page: where you are, how far you have read, and the ticket link. */
-export function MuseumSectionNav({ bookingHref, bookingLabel }: { bookingHref: string; bookingLabel: string }) {
+export function MuseumSectionNav({
+  bookingHref,
+  bookingLabel,
+}: { bookingHref: string; bookingLabel: string }) {
   const [current, setCurrent] = useState(sections[0].id)
   const bar = useRef<HTMLElement>(null)
 

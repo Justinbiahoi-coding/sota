@@ -1,7 +1,8 @@
 "use client"
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react"
 import { restoreCart } from "@/lib/cart-storage"
+import type React from "react"
+import { createContext, useCallback, useContext, useEffect, useState } from "react"
 
 export type CartItem = {
   productId: string
@@ -44,20 +45,33 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const raw = localStorage.getItem(STORAGE_KEY)
         const restored = restoreCart(raw)
         // keep anything added in the moment before the saved cart finished loading
-        setItems((early) => early.reduce((merged, item) => {
-          const saved = merged.find(({ productId }) => productId === item.productId)
-          return saved
-            ? merged.map((line) => line === saved ? { ...line, qty: Math.min(line.qty + item.qty, item.inventory ?? 999, 999) } : line)
-            : [...merged, item]
-        }, restored.items))
+        setItems((early) => {
+          const merged = [...restored.items]
+          for (const item of early) {
+            const index = merged.findIndex(({ productId }) => productId === item.productId)
+            if (index >= 0) {
+              merged[index] = {
+                ...merged[index],
+                qty: Math.min(merged[index].qty + item.qty, item.inventory ?? 999, 999),
+              }
+            } else {
+              merged.push(item)
+            }
+          }
+          return merged
+        })
         if (restored.recovered) {
-          setRecoveryNotice(restored.items.length
-            ? "Đã khôi phục các vật phẩm hợp lệ. Một số dữ liệu giỏ cũ đã được sửa hoặc bỏ qua."
-            : "Giỏ cũ không còn dữ liệu hợp lệ. Bạn có thể chọn lại vật phẩm từ cửa hàng.")
+          setRecoveryNotice(
+            restored.items.length
+              ? "Đã khôi phục các vật phẩm hợp lệ. Một số dữ liệu giỏ cũ đã được sửa hoặc bỏ qua."
+              : "Giỏ cũ không còn dữ liệu hợp lệ. Bạn có thể chọn lại vật phẩm từ cửa hàng."
+          )
           if (raw) localStorage.setItem("sota_cart_recovery_backup", raw)
         }
       } catch {
-        setRecoveryNotice("Trình duyệt chưa cho phép lưu giỏ. Giỏ hiện tại vẫn dùng được trong phiên này.")
+        setRecoveryNotice(
+          "Trình duyệt chưa cho phép lưu giỏ. Giỏ hiện tại vẫn dùng được trong phiên này."
+        )
       }
       setHydrated(true)
     })
@@ -105,25 +119,51 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (qty <= 0) {
       setItems((prev) => prev.filter((i) => i.productId !== productId))
     } else {
-      setItems((prev) => prev.map((i) => (i.productId === productId ? { ...i, qty: Math.min(qty, i.inventory || 999, 999) } : i)))
+      setItems((prev) =>
+        prev.map((i) =>
+          i.productId === productId ? { ...i, qty: Math.min(qty, i.inventory || 999, 999) } : i
+        )
+      )
     }
   }, [])
 
   const clearCart = useCallback(() => setItems([]), [])
   const dismissRecoveryNotice = useCallback(() => setRecoveryNotice(""), [])
 
-  const applyProductSnapshot = useCallback((productId: string, snapshot: { price: number; inventory: number }) => {
-    if (snapshot.inventory < 1) return
-    setItems((previous) => previous.map((item) => item.productId === productId
-      ? { ...item, ...snapshot, qty: Math.min(item.qty, snapshot.inventory) }
-      : item))
-  }, [])
+  const applyProductSnapshot = useCallback(
+    (productId: string, snapshot: { price: number; inventory: number }) => {
+      if (snapshot.inventory < 1) return
+      setItems((previous) =>
+        previous.map((item) =>
+          item.productId === productId
+            ? { ...item, ...snapshot, qty: Math.min(item.qty, snapshot.inventory) }
+            : item
+        )
+      )
+    },
+    []
+  )
 
   const totalQty = items.reduce((s, i) => s + i.qty, 0)
   const totalCents = items.reduce((s, i) => s + i.price * i.qty, 0)
 
   return (
-    <CartContext.Provider value={{ items, totalQty, totalCents, hydrated, recoveryNotice, dismissRecoveryNotice, addItem, removeItem, removeItems, updateQty, applyProductSnapshot, clearCart }}>
+    <CartContext.Provider
+      value={{
+        items,
+        totalQty,
+        totalCents,
+        hydrated,
+        recoveryNotice,
+        dismissRecoveryNotice,
+        addItem,
+        removeItem,
+        removeItems,
+        updateQty,
+        applyProductSnapshot,
+        clearCart,
+      }}
+    >
       {children}
     </CartContext.Provider>
   )

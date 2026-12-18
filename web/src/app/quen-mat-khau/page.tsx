@@ -1,11 +1,11 @@
 "use client"
 
-import Link from "next/link"
-import { useState, type FormEvent } from "react"
-import { ArrowLeft, ArrowRight, AtSign, CheckCircle2 } from "lucide-react"
 import { AuthShowcase } from "@/components/auth/auth-showcase"
 import { translateAuthError } from "@/lib/auth-errors"
 import { createClient } from "@/lib/supabase/client"
+import { ArrowLeft, ArrowRight, AtSign, CheckCircle2 } from "lucide-react"
+import Link from "next/link"
+import { type FormEvent, useState } from "react"
 import "@/components/auth/auth-editorial.css"
 
 export default function Page() {
@@ -38,7 +38,6 @@ export default function Page() {
 
   return (
     <section className="sota-auth-shell gallery-page" aria-label="Quên mật khẩu">
-
       <div className="sota-auth-panel">
         <div className="sota-auth-inner">
           <div className="sota-auth-header">
@@ -56,8 +55,8 @@ export default function Page() {
               <div>
                 <p className="font-semibold text-black">Đã gửi liên kết khôi phục</p>
                 <p className="mt-1 text-sm text-stone-700">
-                  Email đặt lại đã được gửi đến <strong className="text-black">{email}</strong>.
-                  Vui lòng kiểm tra hộp thư (kể cả thư mục spam) trong vòng 15 phút.
+                  Email đặt lại đã được gửi đến <strong className="text-black">{email}</strong>. Vui
+                  lòng kiểm tra hộp thư (kể cả thư mục spam) trong vòng 15 phút.
                 </p>
               </div>
             </div>
@@ -91,7 +90,11 @@ export default function Page() {
                 </p>
               )}
 
-              <button type="submit" disabled={loading} className="gallery-action sota-auth-btn-primary mt-1">
+              <button
+                type="submit"
+                disabled={loading}
+                className="gallery-action sota-auth-btn-primary mt-1"
+              >
                 <span>{loading ? "Đang gửi liên kết…" : "Gửi liên kết đặt lại"}</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
               </button>

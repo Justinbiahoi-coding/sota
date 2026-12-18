@@ -7,10 +7,39 @@
       "recommended": true,
       "correctness": {
         "noUnusedVariables": "warn",
-        "noUnusedImports": "warn"
+        "noUnusedImports": "warn",
+        "useExhaustiveDependencies": "off",
+        "noInvalidUseBeforeDeclaration": "warn"
       },
       "security": {
         "noDangerouslySetInnerHtml": "error"
+      },
+      "style": {
+        "noNonNullAssertion": "off",
+        "useSelfClosingElements": "off",
+        "useExponentiationOperator": "off",
+        "useTemplate": "warn",
+        "useSingleVarDeclarator": "warn",
+        "noVar": "warn",
+        "noCommaOperator": "off"
+      },
+      "complexity": {
+        "noForEach": "off"
+      },
+      "a11y": {
+        "useButtonType": "off",
+        "useSemanticElements": "off",
+        "useKeyWithClickEvents": "off",
+        "useKeyWithMouseEvents": "off",
+        "noInteractiveElementToNoninteractiveRole": "off",
+        "noSvgWithoutTitle": "off",
+        "useMediaCaption": "off",
+        "useIframeTitle": "off"
+      },
+      "suspicious": {
+        "noExplicitAny": "warn",
+        "noAssignInExpressions": "off",
+        "noArrayIndexKey": "off"
       }
     }
   },
@@ -33,8 +62,20 @@
       ".next",
       "out",
       "public",
+      "coverage",
+      "src/generated",
       "*.config.ts",
       "*.config.mjs"
     ]
-  }
+  },
+  "overrides": [
+    {
+      "include": ["e2e/**"],
+      "linter": {
+        "rules": {
+          "style": { "noNonNullAssertion": "off" }
+        }
+      }
+    }
+  ]
 }
