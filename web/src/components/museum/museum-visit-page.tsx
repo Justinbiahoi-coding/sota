@@ -1,10 +1,14 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react"
+import type { CSSProperties } from "react"
 import { VisitHours } from "@/components/site/visit-facts"
+import { museumAccents } from "@/lib/discovery"
 import { museumPhotographs, type MuseumVisit } from "@/lib/museum-visit"
 import { MuseumFilmPlayer, type MuseumFilm } from "./museum-film"
 import { MuseumGuide } from "./museum-guide"
+import { MuseumInsights } from "./museum-insights"
+import { MuseumSectionNav } from "./museum-section-nav"
 import { MuseumSouvenirStrip } from "./museum-souvenir-strip"
 
 type Story = {
@@ -39,7 +43,11 @@ export function MuseumVisitPage({ museum, film, heroPhoto, stories }: {
   const photo = heroPhoto ?? fallbackPhoto
 
   return (
-    <div className="gallery-page museum-editorial" data-museum={museum.slug}>
+    <div
+      className="gallery-page museum-editorial"
+      data-museum={museum.slug}
+      style={{ "--accent": museumAccents[museum.slug].accent, "--accent-soft": museumAccents[museum.slug].soft } as CSSProperties}
+    >
       <div className="sota-museum-opening">
       <header className="gallery-wrap sota-museum-hero">
         <div className="gallery-enter" data-enter>
@@ -80,6 +88,7 @@ export function MuseumVisitPage({ museum, film, heroPhoto, stories }: {
           <div><dt className="sota-meta">Lối vào</dt><dd>{museum.entrance}</dd></div>
         </dl>
       </section>
+      <MuseumSectionNav bookingHref={"/dat-ve?museum=" + museum.slug} bookingLabel={isTimedEntry ? "Lấy vé" : "Lên lịch"} />
       <section id="trien-lam" className="gallery-wrap sota-editorial-section" aria-labelledby="museum-exhibition-title">
         <div className="sota-section-heading">
           <h2 id="museum-exhibition-title">Triển lãm tiêu biểu</h2>
@@ -87,7 +96,7 @@ export function MuseumVisitPage({ museum, film, heroPhoto, stories }: {
         </div>
         <div className="grid gap-12 lg:gap-20">
           {stories.map((story) => (
-            <article id={story.id} key={story.id} className="sota-story-spread">
+            <article id={story.id} key={story.id} className="sota-story-spread" data-reveal>
               <div className="sota-editorial-image">
                 <Image src={story.image} alt={story.alt} fill sizes="(min-width: 768px) 54vw, 92vw" style={{ objectPosition: story.focus }} />
               </div>
@@ -101,6 +110,7 @@ export function MuseumVisitPage({ museum, film, heroPhoto, stories }: {
         </div>
       </section>
       <MuseumGuide museum={museum} />
+      <MuseumInsights museum={museum} />
       <MuseumSouvenirStrip museumSlug={museum.slug} museumName={museum.name} />
     </div>
   )

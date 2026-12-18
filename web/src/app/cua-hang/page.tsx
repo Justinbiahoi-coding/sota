@@ -3,7 +3,7 @@
 import Image from "next/image"
 import dynamic from "next/dynamic"
 import Link from "next/link"
-import { useState, useEffect, useMemo, Suspense } from "react"
+import { type CSSProperties, type PointerEvent as ReactPointerEvent, useState, useEffect, useLayoutEffect, useMemo, useRef, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import {
   ShoppingBag,
@@ -13,9 +13,13 @@ import {
   X,
   ChevronDown,
   ArrowDown,
+  ArrowRight,
+  Eye,
   SlidersHorizontal,
 } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
+import { type MuseumSlug, museumAccents } from "@/lib/discovery"
+import { museumPhotographs } from "@/lib/museum-visit"
 import type { ProductCategory } from "@/lib/mock-data"
 import { api } from "@/lib/api/client"
 import { formatShopPrice, isLiveProduct } from "@/lib/shop-price"
@@ -24,8 +28,11 @@ import { normalizeShopText, SHOP_CATEGORY_LABELS, shopMuseumName, shopMuseumSlug
 import {
   getCachedShopCatalog,
   prefetchProductImages,
+  restoreShopCache,
   setCachedShopCatalog,
+  shopCatalogAge,
 } from "@/lib/shop-media"
+import { requestShopCatalog } from "@/lib/shop-warmup"
 import { ContentState } from "@/components/site/content-state"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
 import "./shop-editorial.css"
@@ -47,7 +54,23 @@ const MUSEUM_TABS: { label: string; slug: string }[] = [
 
 const CATEGORIES = Object.keys(SHOP_CATEGORY_LABELS) as ProductCategory[]
 
-function ProductCard({ product }: { product: ShopProduct }) {
+function accentOf(slug: string) {
+  return museumAccents[shopMuseumSlug(slug) as MuseumSlug]?.accent
+}
+
+/** Cards and the shop window lean a few degrees towards the pointer. */
+function tilt(event: ReactPointerEvent<HTMLElement>) {
+  if (event.pointerType !== "mouse") return
+  const box = event.currentTarget.getBoundingClientRect()
+  event.currentTarget.style.setProperty("--tilt-x", ((event.clientX - box.left) / box.width - 0.5).toFixed(3))
+  event.currentTarget.style.setProperty("--tilt-y", ((event.clientY - box.top) / box.height - 0.5).toFixed(3))
+}
+function settle(event: ReactPointerEvent<HTMLElement>) {
+  event.currentTarget.style.removeProperty("--tilt-x")
+  event.currentTarget.style.removeProperty("--tilt-y")
+}
+
+function ProductCard({ product, onQuick }: { product: ShopProduct; onQuick: (product: ShopProduct) => void }) {
   const { addItem, items } = useCart()
   const quantity = items.find((item) => item.productId === product.id)?.qty ?? 0
   const [addedAtQuantity, setAddedAtQuantity] = useState(0)
@@ -75,7 +98,18 @@ function ProductCard({ product }: { product: ShopProduct }) {
   }
 
   return (
-    <article className="sota-product-card">
+    <article
+      className="sota-product-card"
+      data-added={added || undefined}
+      style={{ "--accent": accentOf(product.museumSlug) } as CSSProperties}
+      onPointerMove={tilt}
+      onPointerLeave={settle}
+    >
+      {quantity > 0 && (
+        <p className="sota-product-incart" key={quantity}>
+          <Check size={14} aria-hidden="true" /> {quantity} trong giỏ
+        </p>
+      )}
       <Link href={"/cua-hang/" + product.slug} className="sota-product-link">
         <div
           className={
@@ -100,10 +134,14 @@ function ProductCard({ product }: { product: ShopProduct }) {
             <span className="px-3 text-center text-sm text-[#525252]">Ảnh đang cập nhật</span>
           )}
         </div>
+        <span className="sota-shelf-ledge" aria-hidden="true" />
         <p className="sota-meta mt-3">{SHOP_CATEGORY_LABELS[product.category]}</p>
         <h3>{product.name}</h3>
       </Link>
-      <p className="mt-2 font-mono text-sm tabular-nums">{formatShopPrice(product.price, product.id)}</p>
+      <p className="sota-price-tag">{formatShopPrice(product.price, product.id)}</p>
+      <button type="button" className="sota-quick-open" onClick={() => onQuick(product)} aria-label={`Xem nhanh: ${product.name}`}>
+        <Eye size={16} aria-hidden="true" /> <span>Xem nhanh</span>
+      </button>
       <button
         type="button"
         onClick={handleAdd}
@@ -121,7 +159,64 @@ function ProductCard({ product }: { product: ShopProduct }) {
   )
 }
 
+/** A closer look without leaving the shelf. */
+function QuickView({ product, onClose }: { product: ShopProduct | null; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const { addItem, items } = useCart()
+  const quantity = product ? (items.find((item) => item.productId === product.id)?.qty ?? 0) : 0
+
+  useEffect(() => {
+    if (product && !dialog.current?.open) dialog.current?.showModal()
+  }, [product])
+
+  const soldOut = !product || quantity >= product.inventory
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Esc already closes a modal dialog; the click only adds backdrop dismissal
+    <dialog
+      ref={dialog}
+      className="sota-quick"
+      aria-labelledby="quick-title"
+      style={{ "--accent": product ? accentOf(product.museumSlug) : undefined } as CSSProperties}
+      onClose={onClose}
+      onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close() }}
+    >
+      {product && (
+        <div className="sota-quick__sheet">
+          <div className="sota-quick__photo">
+            {product.image
+              ? <Image src={product.image} alt="" fill sizes="(min-width: 768px) 28rem, 90vw" className={isLiveProduct(product.id) ? "object-contain p-4" : "object-cover"} />
+              : <span>Ảnh đang cập nhật</span>}
+          </div>
+          <div className="sota-quick__copy">
+            <p className="sota-meta">{SHOP_CATEGORY_LABELS[product.category]}{shopMuseumName(shopMuseumSlug(product.museumSlug)) ? ` · ${shopMuseumName(shopMuseumSlug(product.museumSlug))}` : ""}</p>
+            <h2 id="quick-title">{product.name}</h2>
+            <p className="sota-quick__price">{formatShopPrice(product.price, product.id)}</p>
+            {product.description && <p className="sota-quick__text">{product.description}</p>}
+            <p className="sota-quick__stock" data-low={product.inventory <= 5 || undefined}>
+              {product.inventory === 0 ? "Đã hết hàng" : product.inventory <= 5 ? `Chỉ còn ${product.inventory} món` : "Còn hàng"}
+              {quantity > 0 && ` · ${quantity} trong giỏ`}
+            </p>
+            <div className="sota-quick__actions">
+              <button type="button" className="gallery-action" disabled={soldOut}
+                onClick={() => addItem({
+                  productId: product.id, name: product.name, price: product.price,
+                  image: product.image || "/souvenirs-editorial.webp", museumSlug: product.museumSlug, inventory: product.inventory,
+                })}>
+                <ShoppingBag size={16} aria-hidden="true" /> {product.inventory === 0 ? "Hết hàng" : soldOut ? "Đã chọn hết" : "Bỏ vào giỏ"}
+              </button>
+              <Link href={`/cua-hang/${product.slug}`} className="sota-link">Xem đầy đủ <ArrowRight size={16} aria-hidden="true" /></Link>
+            </div>
+          </div>
+          <button type="button" className="gallery-icon-button sota-quick__close" aria-label="Đóng xem nhanh" onClick={() => dialog.current?.close()}><X size={16} aria-hidden="true" /></button>
+        </div>
+      )}
+    </dialog>
+  )
+}
+
 const CHUNK_SIZE = 8 // Progressive load step
+/** A catalog fetched this recently, for example by the head start on the shop link, is not fetched again. */
+const CATALOG_FRESH_FOR = 60_000
 const GALLERY_PRODUCT_LIMIT = 24 // matches MAX_GALLERY_PRODUCTS in the 3D room (kept local so the room stays lazy-loaded)
 
 function CatalogSkeletonGrid() {
@@ -158,6 +253,7 @@ function ShopContent() {
   const [sortBy, setSortBy] = useState<"default" | "price-asc" | "price-desc" | "name-asc">("default")
   const [view, setView] = useState<"grid" | "gallery">("grid")
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [quick, setQuick] = useState<ShopProduct | null>(null)
 
   const cachedCatalog = getCachedShopCatalog<ShopProduct[]>()
   const hasApiConfigured = Boolean(process.env.NEXT_PUBLIC_API_URL)
@@ -169,6 +265,19 @@ function ShopContent() {
   const [failedMuseums, setFailedMuseums] = useState<ShopMuseum[]>([])
   const [request, setRequest] = useState<{ retryMuseums?: ShopMuseum[] }>({})
   const [catalogComplete, setCatalogComplete] = useState(false)
+  /** True between an answer from the backend and the moment it is written to the cache. */
+  const fetched = useRef(false)
+
+  // An earlier visit left the catalog on this device: show it before the first paint and check it in the background.
+  // It is read here, not while rendering, so the first render in the browser matches the page the server sent.
+  useLayoutEffect(() => {
+    restoreShopCache()
+    const stored = getCachedShopCatalog<ShopProduct[]>()
+    if (!stored) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLiveProducts(stored)
+    setIsLoading(false)
+  }, [])
 
   // Progressive loading chunk limit
   const [visibleCount, setVisibleCount] = useState(CHUNK_SIZE)
@@ -184,12 +293,16 @@ function ShopContent() {
 
     async function loadCatalog() {
       try {
-        const targets = request.retryMuseums ?? (await api.museums.list({ limit: 20 })).data
-        if (!targets.length && !hasApiConfigured) return
-        const { loaded, failed } = await loadMuseumProducts(
-          targets, (id) => api.museums.products(id, { limit: 100 }),
-        )
+        if (!request.retryMuseums && shopCatalogAge() < CATALOG_FRESH_FOR) {
+          setCatalogComplete(true)
+          return
+        }
+        const whole = request.retryMuseums ? undefined : await requestShopCatalog()
+        if (whole && !whole.museums.length && !hasApiConfigured) return
+        const { loaded, failed } = whole
+          ?? await loadMuseumProducts(request.retryMuseums ?? [], (id) => api.museums.products(id, { limit: 100 }))
         if (!active) return
+        fetched.current = true
 
         const failedSlugs = new Set(failed.map(({ slug }) => shopMuseumSlug(slug)))
         setLiveProducts((previous) => {
@@ -214,7 +327,9 @@ function ShopContent() {
   }, [hasApiConfigured, request])
 
   useEffect(() => {
-    if (catalogComplete) setCachedShopCatalog(liveProducts)
+    if (!catalogComplete) return
+    setCachedShopCatalog(liveProducts, fetched.current)
+    fetched.current = false
   }, [catalogComplete, liveProducts])
 
   const museumProducts = useMemo(() => selectedMuseum === "all"
@@ -307,6 +422,15 @@ function ShopContent() {
     return counts
   }, [museumProducts])
 
+  const museumCounts = useMemo(() => {
+    const counts = new Map<string, number>([["all", liveProducts.length]])
+    for (const { museumSlug } of liveProducts) {
+      const slug = shopMuseumSlug(museumSlug)
+      counts.set(slug, (counts.get(slug) ?? 0) + 1)
+    }
+    return counts
+  }, [liveProducts])
+
   const museumName = shopMuseumName(selectedMuseum)
   const activeFilterCount = Number(selectedMuseum !== "all") + Number(category !== "all") + Number(sortBy !== "default")
   const filtersActive = Boolean(searchQuery || activeFilterCount)
@@ -327,7 +451,7 @@ function ShopContent() {
 
   return (
     <div className="gallery-page sota-shop">
-      <header className="sota-shop-vitrine">
+      <header className="sota-shop-vitrine" onPointerMove={tilt} onPointerLeave={settle}>
         <div className="gallery-wrap sota-shop-vitrine__inner">
           <div className="gallery-enter" data-enter>
             <h1 className="gallery-title">Cửa hàng <em>lưu niệm</em></h1>
@@ -342,6 +466,24 @@ function ShopContent() {
       </header>
       <section id="bo-suu-tap" className="gallery-wrap sota-shop-catalog" aria-labelledby="catalog-title">
         <h2 id="catalog-title" className="sr-only">Danh mục lưu niệm</h2>
+        <nav className="sota-shelves" aria-label="Mua theo bảo tàng">
+          {MUSEUM_TABS.map(({ slug, label }) => (
+            <button
+              key={slug}
+              type="button"
+              className="sota-shelf"
+              aria-pressed={selectedMuseum === slug}
+              style={{ "--accent": accentOf(slug) } as CSSProperties}
+              onClick={() => setSelectedMuseum(slug)}
+            >
+              <span className="sota-shelf__photo">
+                <Image src={museumPhotographs[slug as MuseumSlug]?.src ?? "/souvenirs-editorial.webp"} alt="" fill sizes="(min-width: 960px) 13vw, 42vw" />
+              </span>
+              <span className="sota-shelf__name">{slug === "all" ? "Tất cả" : label}</span>
+              <span className="sota-shelf__count">{museumCounts.get(slug) ?? 0} món</span>
+            </button>
+          ))}
+        </nav>
         <div className="sota-catalog-toolbar">
           <div className="sota-catalog-field sota-catalog-search">
             <Search size={18} aria-hidden="true" />
@@ -420,7 +562,7 @@ function ShopContent() {
           ) : (
             <>
               <div className="sota-product-grid">
-                {visibleProducts.map((product) => <ProductCard key={product.id} product={product} />)}
+                {visibleProducts.map((product) => <ProductCard key={product.id} product={product} onQuick={setQuick} />)}
               </div>
               {hasMore && (
                 <div className="sota-catalog-more" ref={setLoadMoreTarget}>
@@ -432,6 +574,7 @@ function ShopContent() {
             </>
           )}
       </section>
+      <QuickView product={quick} onClose={() => setQuick(null)} />
     </div>
   )
 }

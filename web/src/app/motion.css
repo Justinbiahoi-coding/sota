@@ -1,0 +1,185 @@
+/*
+ * Motion layer: small, quick responses to pointer and keyboard.
+ * Only transform and opacity move; colours fade. Everything stops under reduced motion.
+ */
+
+:root {
+  --sota-ease-out: cubic-bezier(0.22, 0.65, 0.32, 1);
+  --sota-press: scale(0.985);
+}
+
+/* ── Press feedback ─────────────────────────────────────────────── */
+:is(.gallery-action, .gallery-icon-button) {
+  transition: background-color 160ms, border-color 160ms, color 160ms, transform 160ms
+    var(--sota-ease-out);
+}
+:is(.gallery-action, .gallery-icon-button):active:not(:disabled) {
+  transform: var(--sota-press);
+}
+html
+  :is(
+    .sota-bk-museum-card,
+    .sota-bk-day-btn,
+    .sota-bk-slot-btn,
+    .sota-object-index__chips button,
+    .sota-tours__reset button
+  ):active:not(:disabled) {
+  transform: var(--sota-press);
+}
+html :is(.sota-bk-day-btn, .sota-bk-slot-btn, .sota-object-index__chips button) {
+  transition: border-color 150ms, background-color 150ms, color 150ms, transform 150ms
+    var(--sota-ease-out);
+}
+
+/* ── Links: the underline darkens and drops a hair ──────────────── */
+.sota-link {
+  transition: color 180ms, text-decoration-color 180ms, text-underline-offset 180ms
+    var(--sota-ease-out);
+}
+.sota-link:is(:hover, :focus-visible) {
+  text-underline-offset: 0.32em;
+}
+
+/* ── Arrows lean towards where the link goes ────────────────────── */
+:is(.sota-link, .gallery-action, .sota-editorial-card, .sota-tours a, .sota-object-index__cta)
+  :is(.lucide-arrow-right, .lucide-arrow-up-right, .lucide-arrow-left, .lucide-arrow-down) {
+  transition: transform 200ms var(--sota-ease-out);
+}
+:is(.sota-link, .gallery-action, .sota-editorial-card, .sota-tours a, .sota-object-index__cta):is(
+    :hover,
+    :focus-visible
+  )
+  .lucide-arrow-right {
+  transform: translateX(3px);
+}
+:is(.sota-link, .gallery-action, .sota-editorial-card, .sota-tours a):is(:hover, :focus-visible)
+  .lucide-arrow-up-right {
+  transform: translate(2px, -2px);
+}
+:is(.sota-link, .gallery-action):is(:hover, :focus-visible) .lucide-arrow-left {
+  transform: translateX(-3px);
+}
+:is(.sota-link, .gallery-action):is(:hover, :focus-visible) .lucide-arrow-down {
+  transform: translateY(2px);
+}
+
+/* ── Cards: a razor border instead of a shadow ──────────────────── */
+/* component sheets load after this one, so these carry one extra element of weight */
+html .sota-tours a {
+  transition: border-color 180ms, transform 220ms var(--sota-ease-out);
+}
+html .sota-tours a:hover {
+  transform: translateY(-2px);
+}
+.sota-editorial-card-copy {
+  transition: border-color 200ms;
+}
+.sota-editorial-card:is(:hover, :focus-visible) .sota-editorial-card-copy {
+  border-bottom-color: var(--sota-ink);
+}
+
+/* ── Focus: one crisp ring wherever a section did not set its own ── */
+/* currentColor keeps the ring readable on the dark rooms as well as on paper */
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+/* scroll reveal ([data-reveal]) runs in components/site/scroll-reveal.tsx via element.animate() */
+@media (prefers-reduced-motion: no-preference) {
+  /* product cards arrive as they are added: on first load, "Xem thêm" and infinite scroll */
+  .sota-product-grid > * {
+    animation: sota-card-arrive 240ms ease-out both;
+  }
+  .sota-product-grid > :nth-child(4n + 2) {
+    animation-delay: 40ms;
+  }
+  .sota-product-grid > :nth-child(4n + 3) {
+    animation-delay: 80ms;
+  }
+  .sota-product-grid > :nth-child(4n + 4) {
+    animation-delay: 120ms;
+  }
+}
+@keyframes sota-card-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ── Loading surface shared by image placeholders ──────────────── */
+.sota-loading-surface {
+  background: linear-gradient(100deg, #f1efe9 30%, #faf9f6 50%, #f1efe9 70%) 0 0 / 300% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sota-loading-surface {
+    animation: sota-loading-sweep 1.35s ease-in-out infinite;
+  }
+}
+@keyframes sota-loading-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html
+    :is(
+      .gallery-action,
+      .gallery-icon-button,
+      .sota-link,
+      .sota-tours a,
+      .sota-editorial-card-copy,
+      .sota-bk-day-btn,
+      .sota-bk-slot-btn,
+      .sota-object-index__chips button
+    ),
+  html
+    :is(.sota-link, .gallery-action, .sota-editorial-card, .sota-tours a, .sota-object-index__cta)
+    svg {
+    transition: none;
+  }
+  :is(
+      .gallery-action,
+      .gallery-icon-button,
+      .sota-bk-museum-card,
+      .sota-bk-day-btn,
+      .sota-bk-slot-btn
+    ):active,
+  .sota-tours a:hover,
+  :is(.sota-link, .gallery-action, .sota-editorial-card, .sota-tours a, .sota-object-index__cta)
+    svg {
+    transform: none !important;
+  }
+}
+
+/* cart: a line lifts its photograph on hover, and a changed quantity or total ticks into place */
+.sota-cart-line > div:first-child img {
+  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sota-cart-line:hover > div:first-child img {
+  transform: scale(1.06);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sota-cart-qty {
+    animation: sota-cart-tick 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+@keyframes sota-cart-tick {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sota-cart-line > div:first-child img {
+    transition: none;
+  }
+}

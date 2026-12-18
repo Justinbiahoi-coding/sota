@@ -49,7 +49,7 @@ export function MuseumStep({
   return (
     <div>
       {loading && (
-        <p role="status" className="mb-4 font-mono text-xs uppercase tracking-wider text-stone-500">
+        <p role="status" className="mb-4 text-xs text-stone-500">
           Đang đồng bộ danh mục bảo tàng…
         </p>
       )}
@@ -96,7 +96,7 @@ export function MuseumStep({
                   <span className="sota-bk-museum-highlights">{museum.highlights}</span>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-[#e5e5e5] pt-2.5 font-mono text-[10px] uppercase tracking-wider text-stone-600">
+                <div className="mt-4 flex items-center justify-between border-t border-[#e5e5e5] pt-2.5 text-xs text-stone-600">
                   <span>
                     {museum.opens} – {museum.closes}
                   </span>
@@ -165,10 +165,10 @@ export function ScheduleStep({
     <div className="space-y-8">
       <div>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-black">
-            01 · Chọn nhanh 7 ngày tới
+          <p className="text-[13px] font-bold text-black">
+            Chọn nhanh trong 7 ngày tới
           </p>
-          <span className="font-mono text-[10px] uppercase tracking-wider text-stone-500">
+          <span className="text-xs text-stone-500">
             Giờ Washington, D.C.
           </span>
         </div>
@@ -185,13 +185,13 @@ export function ScheduleStep({
                 onClick={() => onDateChange(item.iso)}
                 className="sota-bk-day-btn disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <span className="font-mono text-[10px] uppercase tracking-wider opacity-70">
+                <span className="text-xs opacity-70">
                   {item.weekday}
                 </span>
                 <span className="font-heading text-2xl font-semibold leading-none">
                   {item.dayNum}
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-wider opacity-70">
+                <span className="text-xs opacity-70">
                   {closed ? "Đóng cửa" : item.monthLabel}
                 </span>
               </button>
@@ -200,7 +200,7 @@ export function ScheduleStep({
         </div>
 
         <label className="mt-4 flex flex-wrap items-center gap-3 text-xs font-semibold text-stone-700">
-          <span className="inline-flex items-center gap-1.5 font-mono uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5">
             <CalendarDays className="size-3.5" aria-hidden="true" />
             Hoặc chọn ngày khác:
           </span>
@@ -217,8 +217,8 @@ export function ScheduleStep({
       </div>
 
       <fieldset className="border-t border-[#e5e5e5] pt-6">
-        <legend className="mb-3 font-mono text-[11px] font-bold uppercase tracking-widest text-black">
-          02 · Chọn khung giờ thử nghiệm
+        <legend className="mb-3 text-[13px] font-bold text-black">
+          Chọn khung giờ thử nghiệm
         </legend>
 
         <div className="sota-bk-slot-grid">
@@ -237,9 +237,6 @@ export function ScheduleStep({
                     <Clock className="size-3.5" aria-hidden="true" />
                     {time}
                   </span>
-                  {active && (
-                    <span className="size-2 rounded-full bg-[#c81e1e]" aria-hidden="true" />
-                  )}
                 </div>
 
               </button>
@@ -331,7 +328,7 @@ export function TierStep({
             >
               <div>
                 <p className="font-heading text-2xl font-semibold text-black">{tier.name}</p>
-                <p className="mt-0.5 font-mono text-xs font-semibold uppercase tracking-wider text-stone-600">
+                <p className="mt-0.5 text-xs font-semibold text-stone-600">
                   {formatTicketPrice(tier.price, hasMuseumId)}
                 </p>
               </div>
@@ -369,10 +366,10 @@ export function TierStep({
           ? `Mỗi lượt đặt tối đa ${MAX_TICKETS_PER_ORDER} vé. Đoàn đông hơn vui lòng đặt thêm lượt khác.`
           : `Đã chọn ${totalTickets} vé.`}
       </p>
-      <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-stone-500">
+      <p className="mt-4 text-[13px] text-stone-500">
         {hasMuseumId
-          ? "Hệ thống thanh toán mô phỏng · Xuất vé QR ngay lập tức"
-          : "Dữ liệu mẫu ngoại tuyến · Xuất vé QR thử nghiệm"}
+          ? "Thanh toán mô phỏng, vé QR có ngay sau khi xác nhận."
+          : "Dữ liệu mẫu ngoại tuyến, vé QR chỉ để thử nghiệm."}
       </p>
 
       {error && (
@@ -430,10 +427,7 @@ export function ConfirmStep({
   return (
     <div className="space-y-6">
       <div className="border border-[#d7d7d7] border-l-[3px] border-l-black bg-[#fafafa] p-5">
-        <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#c81e1e]">
-          Đã tạo vé thử nghiệm
-        </p>
-        <h3 className="mt-1 font-heading text-2xl font-semibold text-black">
+        <h3 className="font-heading text-2xl font-semibold text-black">
           Vé thử nghiệm đã sẵn sàng.
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-stone-600">

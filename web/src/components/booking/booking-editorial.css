@@ -105,11 +105,8 @@
 }
 
 .sota-bk-rail-label {
-  font-family: var(--font-label), monospace;
-  font-size: 11px;
+  font-size: 0.86rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--sota-muted);
 }
 
@@ -233,11 +230,8 @@
   background: var(--sota-accent);
   color: #ffffff;
   padding: 0.2rem 0.5rem;
-  font-family: var(--font-label), monospace;
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .sota-bk-museum-highlights {
@@ -245,10 +239,7 @@
   display: inline-block;
   border-left: 2px solid var(--sota-accent);
   padding-left: 0.5rem;
-  font-family: var(--font-label), monospace;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: #525252;
 }
 
@@ -347,11 +338,8 @@
   background:#482b3e;
   color: #ffffff;
   padding: 0.75rem 1.15rem;
-  font-family: var(--font-label), monospace;
-  font-size: 10px;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .sota-pass-body {

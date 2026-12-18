@@ -225,7 +225,6 @@ export function ArtifactBrowser({ room, museum, museumHref, intro, items, render
         <section id="muc-luc-hien-vat" className="sota-object-index" aria-labelledby="object-index-title">
           <header className="sota-object-index__head">
             <div>
-              <p className="sota-object-index__eyebrow">Toàn bộ bộ sưu tập</p>
               <h2 id="object-index-title">Mục lục hiện vật</h2>
               <p className="sota-object-index__hint">
                 Chọn một thẻ bên dưới để xem ảnh, mô hình 3D và thông tin chi tiết của hiện vật ở phía trên.

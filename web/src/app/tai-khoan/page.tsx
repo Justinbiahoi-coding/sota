@@ -7,13 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { ArrowRight, KeyRound, LogOut, ReceiptText, TicketCheck, UserRound } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { api } from "@/lib/api/client"
-import {
-  canCancelOrder,
-  canCancelTicket,
-  ticketStatusBadgeClass,
-  translateCancelError,
-} from "@/lib/account-utils"
-import { formatVndOrPrice } from "@/lib/shop-price"
+import { translateCancelError } from "@/lib/account-utils"
 import { cn } from "@/lib/utils"
 import { translateAuthError } from "@/lib/auth-errors"
 
@@ -23,35 +17,12 @@ import { ConfirmDialog, GalleryDialog } from "@/components/site/gallery-dialog"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
 import { EntryQr } from "@/components/site/entry-qr"
 import { DeviceDemoHistory } from "@/components/site/device-demo-history"
+import { AccountOrders, orderCode, type AccountOrder } from "@/components/account/account-orders"
+import { AccountTickets, type AccountTicket } from "@/components/account/account-tickets"
 import { formatPrice } from "@/lib/mock-data"
 
-type Ticket = {
-  id?: string
-  code: string | null
-  invoice?: string
-  museum: string
-  date: string
-  time: string
-  adults?: number
-  children: number
-  total: number
-  status?: string
-  demo?: boolean
-}
-
-type Order = {
-  id: string
-  invoice?: string
-  status?: string
-  items: { productId?: string; name: string; qty: number; price: number; image: string }[]
-  shippingFee?: number
-  total: number
-  name: string
-  address: string
-  createdAt: string
-  demo?: boolean
-  sandbox?: boolean
-}
+type Ticket = AccountTicket
+type Order = AccountOrder
 
 const DB_MUSEUM_VI_NAMES: Record<string, string> = {
   "national-museum-of-natural-history": "Bảo tàng Lịch sử Tự nhiên",
@@ -60,21 +31,6 @@ const DB_MUSEUM_VI_NAMES: Record<string, string> = {
   "national-portrait-gallery": "Phòng tranh Chân dung Quốc gia",
   "hirshhorn-museum-and-sculpture-garden": "Bảo tàng và Vườn điêu khắc Hirshhorn",
   "national-museum-of-asian-art": "Bảo tàng Nghệ thuật Châu Á",
-}
-
-const TICKET_STATUS_LABEL: Record<string, string> = {
-  confirmed: "Đã xác nhận",
-  used: "Đã soát vé",
-  pending: "Chờ thanh toán",
-  cancelled: "Đã hủy",
-}
-
-const ORDER_STATUS_LABEL: Record<string, string> = {
-  confirmed: "Đã xác nhận",
-  shipped: "Đang giao hàng",
-  completed: "Hoàn tất",
-  pending: "Chờ thanh toán",
-  cancelled: "Đã hủy",
 }
 
 export default function TaiKhoanPage() {
@@ -180,9 +136,19 @@ function AccountContent() {
         setDisplayNameInput(fallbackName)
         localStorage.setItem("sota_user_name", fallbackName)
 
+        // The four answers do not depend on each other: ask together, then read them in turn.
+        const [me, museums, ticketOrders, shopOrders] = await Promise.allSettled([
+          api.me.get(),
+          api.museums.list({ limit: 20 }),
+          api.ticketOrders.list({ limit: 50 }),
+          api.shopOrders.list({ limit: 50 }),
+        ])
+        if (!active) return
+
         // 1. Lấy hồ sơ & vai trò từ Express /me
         try {
-          const meRes = await api.me.get()
+          if (me.status === "rejected") throw me.reason
+          const meRes = me.value
           if (active && meRes?.data) {
             const name = meRes.data.display_name || fallbackName
             setUserName(name)
@@ -206,7 +172,8 @@ function AccountContent() {
         // 2. Lấy danh sách bảo tàng để ánh xạ tên
         const museumMap = new Map<string, string>()
         try {
-          const mRes = await api.museums.list({ limit: 20 })
+          if (museums.status === "rejected") throw museums.reason
+          const mRes = museums.value
           for (const m of mRes?.data ?? []) {
             museumMap.set(m.id, DB_MUSEUM_VI_NAMES[m.slug] ?? m.name)
           }
@@ -214,7 +181,8 @@ function AccountContent() {
 
         // 3. Lấy danh sách vé đã đặt từ Backend API
         try {
-          const ticketRes = await api.ticketOrders.list({ limit: 50 })
+          if (ticketOrders.status === "rejected") throw ticketOrders.reason
+          const ticketRes = ticketOrders.value
           const serverTickets: Ticket[] = (ticketRes?.data ?? []).map((t) => ({
             id: t.id,
             code: t.entry_code,
@@ -233,10 +201,12 @@ function AccountContent() {
         }
 
         try {
-          const shopRes = await api.shopOrders.list({ limit: 50 })
+          if (shopOrders.status === "rejected") throw shopOrders.reason
+          const shopRes = shopOrders.value
           const serverOrders: Order[] = shopRes.data.map((order) => ({
             id: order.id,
             status: order.status,
+            museum: museumMap.get(order.museum_id),
             sandbox: order.payment_method === "vnpay_sandbox",
             items: [],
             shippingFee: order.shipping_fee ? Number(order.shipping_fee) : undefined,
@@ -467,72 +437,16 @@ function AccountContent() {
               Vé đặt ở chế độ thử nghiệm được lưu riêng trên thiết bị này, xem ở mục bên dưới.
             </ContentState>
           ) : (
-            <ul className="space-y-4">
-              {tickets.map((tk) => (
-                <li key={tk.id ?? tk.code}>
-                  <div className="gallery-sheet flex flex-wrap items-center justify-between gap-4 p-5 transition-colors hover:border-black">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <p className="font-heading text-xl font-semibold text-black">{tk.museum}</p>
-                        {tk.status && (
-                          <span className={cn("border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider", ticketStatusBadgeClass(tk.status))}>
-                            {TICKET_STATUS_LABEL[tk.status] ?? tk.status}
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1.5 font-mono text-xs text-stone-600">
-                        {tk.date} · {tk.time}
-                      </p>
-                      <p className="mt-1.5 text-sm text-stone-700">
-                        {tk.adults ? `${tk.adults} khách${tk.children ? ` (gồm ${tk.children} trẻ em)` : ""} · ` : ""}
-                        <span className="font-semibold text-black">
-                          {tk.demo ? formatPrice(tk.total) : tk.id ? new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(tk.total) : formatVndOrPrice(tk.total)}
-                        </span>
-                      </p>
-                      <p className="mt-1.5 font-mono text-xs font-bold tracking-widest text-black">
-                        {tk.code}{" "}
-                        {tk.invoice && (
-                          <span className="font-normal text-stone-500">· {tk.invoice}</span>
-                        )}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {tk.code && tk.status !== "cancelled" && (
-                        <button
-                          type="button"
-                          onClick={() => { setQrTicket(tk); ticketDialog.current?.showModal() }}
-                          className="gallery-action gallery-action-muted"
-                          aria-haspopup="dialog"
-                        >
-                          <TicketCheck className="size-4 text-black" />
-                          Xem mã QR
-                        </button>
-                      )}
-                      {canCancelTicket(tk) && tk.id && (
-                        <button
-                          type="button"
-                          disabled={cancellingId === tk.id}
-                          onClick={() => {
-                            setCancelError("")
-                            setPendingCancel({
-                              kind: "ticket",
-                              id: tk.id!,
-                              label: `${tk.museum} (${tk.date} · ${tk.time})`,
-                            })
-                            cancelDialog.current?.showModal()
-                          }}
-                          className="gallery-action gallery-action-muted text-[#9f1239] disabled:opacity-60"
-                          aria-label={"Hủy vé " + tk.museum}
-                          aria-haspopup="dialog"
-                        >
-                          {cancellingId === tk.id ? "Đang hủy…" : "Hủy vé"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <AccountTickets
+              tickets={tickets}
+              cancellingId={cancellingId}
+              onShowCode={(ticket) => { setQrTicket(ticket); ticketDialog.current?.showModal() }}
+              onCancel={(ticket) => {
+                setCancelError("")
+                setPendingCancel({ kind: "ticket", id: ticket.id ?? "", label: `${ticket.museum} (${ticket.date} · ${ticket.time})` })
+                cancelDialog.current?.showModal()
+              }}
+            />
           )}
         </div>
       )}
@@ -552,49 +466,20 @@ function AccountContent() {
             <ContentState state="empty" title="Bạn chưa có đơn hàng"
               action={<Link href="/cua-hang" className="gallery-action">Ghé cửa hàng</Link>} />
           ) : (
-            <ul className="divide-y divide-[#e2e2df] border-y border-[#e2e2df]">
-              {orders.map((ord) => (
-                <li key={ord.id} className="grid items-center gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-                  <div className="min-w-0">
-                    <p className="break-words font-mono text-sm font-semibold">{ord.invoice || ord.id}</p>
-                    <p className="mt-1 text-sm text-[#525252]">{new Date(ord.createdAt).toLocaleDateString("vi-VN")}</p>
-                  </div>
-                  <div className="sm:text-right">
-                    <p className="font-semibold tabular-nums">{ord.demo ? formatPrice(ord.total) : new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(ord.total)}</p>
-                    <p className="text-sm text-[#525252]">{ord.demo ? "Đã xác nhận đơn thử nghiệm" : ORDER_STATUS_LABEL[ord.status ?? ""] ?? ord.status}</p>
-                    {ord.sandbox && <Link href={`/gio-hang/ket-qua-vnpay?order=${encodeURIComponent(ord.id)}`} className="sota-link text-sm">Xem trạng thái VNPay Sandbox</Link>}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button type="button" className="gallery-action gallery-action-muted" aria-haspopup="dialog"
-                      onClick={() => {
-                        setOpenedOrderId(ord.id)
-                        void loadOrderDetails(ord)
-                        orderDialog.current?.showModal()
-                      }}>Xem chi tiết</button>
-                    {canCancelOrder(ord) && (
-                      <button
-                        type="button"
-                        disabled={cancellingId === ord.id}
-                        onClick={() => {
-                          setCancelError("")
-                          setPendingCancel({
-                            kind: "order",
-                            id: ord.id,
-                            label: `đơn hàng ${ord.invoice || ord.id}`,
-                          })
-                          cancelDialog.current?.showModal()
-                        }}
-                        className="gallery-action gallery-action-muted text-[#9f1239] disabled:opacity-60"
-                        aria-label={"Hủy đơn " + (ord.invoice || ord.id)}
-                        aria-haspopup="dialog"
-                      >
-                        {cancellingId === ord.id ? "Đang hủy…" : "Hủy đơn"}
-                      </button>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <AccountOrders
+              orders={orders}
+              cancellingId={cancellingId}
+              onOpen={(order) => {
+                setOpenedOrderId(order.id)
+                void loadOrderDetails(order)
+                orderDialog.current?.showModal()
+              }}
+              onCancel={(order) => {
+                setCancelError("")
+                setPendingCancel({ kind: "order", id: order.id, label: `đơn hàng ${orderCode(order)}` })
+                cancelDialog.current?.showModal()
+              }}
+            />
           )}
         </div>
       )}
@@ -626,7 +511,7 @@ function AccountContent() {
           <GalleryDialog dialogRef={profileDialog} title="Sửa hồ sơ" drawer>
             <form onSubmit={handleSaveProfile} className="mt-5 space-y-4">
               <label className="block text-xs text-stone-700">
-                <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-black">Họ và tên hiển thị</span>
+                <span className="mb-1.5 block text-sm font-semibold text-black">Họ và tên hiển thị</span>
                 <input
                   type="text"
                   required
@@ -636,7 +521,7 @@ function AccountContent() {
                 />
               </label>
               <label className="block text-xs text-stone-700">
-                <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-black">Số điện thoại</span>
+                <span className="mb-1.5 block text-sm font-semibold text-black">Số điện thoại</span>
                 <input
                   type="tel"
                   value={phoneInput}
@@ -659,7 +544,7 @@ function AccountContent() {
             onClose={() => { setNewPassword(""); setConfirmPassword(""); setPwMsg("") }}>
             <form onSubmit={handleChangePassword} className="mt-5 space-y-4">
               <label className="block text-xs text-stone-700">
-                <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-black">Mật khẩu mới</span>
+                <span className="mb-1.5 block text-sm font-semibold text-black">Mật khẩu mới</span>
                 <input
                   type="password"
                   minLength={8}
@@ -670,7 +555,7 @@ function AccountContent() {
                 />
               </label>
               <label className="block text-xs text-stone-700">
-                <span className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-black">Nhập lại mật khẩu mới</span>
+                <span className="mb-1.5 block text-sm font-semibold text-black">Nhập lại mật khẩu mới</span>
                 <input
                   type="password"
                   minLength={8}
@@ -706,7 +591,7 @@ function AccountContent() {
       </GalleryDialog>
       <GalleryDialog dialogRef={orderDialog} title="Chi tiết đơn hàng" drawer onClose={() => setOpenedOrderId(undefined)}>
         {openedOrder && <div className="space-y-4 pt-5">
-          <p className="break-all font-mono text-sm">{openedOrder.invoice || openedOrder.id}</p>
+          <p className="break-all font-mono text-sm">{orderCode(openedOrder)}</p>
           <p className="text-sm text-[#525252]">
             {openedOrder.sandbox
               ? "Đơn thanh toán qua cổng VNPay Sandbox."

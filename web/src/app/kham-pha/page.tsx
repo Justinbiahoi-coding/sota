@@ -1,6 +1,8 @@
 import { airExhibits } from "@/components/museum/air-space/exhibits"
+import { HallInvite } from "@/components/museum/hall/hall-invite"
 import { MallPlanner } from "@/components/museum/mall-planner"
 import { MuseumDirectory } from "@/components/museum/museum-directory"
+import { MuseumQuiz } from "@/components/museum/museum-quiz"
 import { americanHistory } from "@/components/museum/tour/rooms/american-history"
 import { asianArt } from "@/components/museum/tour/rooms/asian-art"
 import { hirshhorn } from "@/components/museum/tour/rooms/hirshhorn"
@@ -12,7 +14,7 @@ import "../museum-editorial.css"
 
 export const metadata = {
   title: "Khám phá các bảo tàng",
-  description: "Sáu bảo tàng Smithsonian, bản đồ National Mall, lịch trình một ngày và sáu phòng hiện vật 3D.",
+  description: "Sáu bảo tàng Smithsonian, trắc nghiệm chọn nơi ghé trước, bản đồ National Mall, lịch trình một ngày, sảnh 3D đi bộ được và sáu phòng hiện vật 3D.",
 }
 
 const rooms: Record<MuseumVisit["slug"], { image: string; teaser: string; count: number }> = {
@@ -28,7 +30,9 @@ export default function KhamPhaPage() {
   return (
     <div className="gallery-page museum-editorial">
       <MuseumDirectory standalone />
+      <MuseumQuiz />
       <MallPlanner />
+      <HallInvite />
       <TourCollection rooms={museumVisits.map(({ slug, name, tour }) => ({ slug, name, href: tour, ...rooms[slug] }))} />
     </div>
   )

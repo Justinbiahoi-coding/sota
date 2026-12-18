@@ -62,7 +62,7 @@ export function TicketPassPreview({
       <div className="sota-pass" data-issued={confirmed}>
         <div className="sota-pass-head">
           <span>Vé thử nghiệm</span>
-          <span className="text-[#ffdfce]">{confirmed ? "Đã cấp vé" : `BƯỚC ${step + 1}/4`}</span>
+          <span className="text-[#ffdfce]">{confirmed ? "Đã cấp vé" : `Bước ${step + 1} trên 4`}</span>
         </div>
 
         <div className="sota-pass-body">
@@ -78,7 +78,7 @@ export function TicketPassPreview({
                 />
               </div>
               <div className="min-w-0">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-stone-500">
+                <p className="text-xs font-bold text-stone-500">
                   Bảo tàng điểm đến
                 </p>
                 <p className="mt-0.5 font-heading text-xl font-semibold leading-tight text-black">
@@ -92,18 +92,18 @@ export function TicketPassPreview({
             </div>
           ) : (
             <div className="border-b border-[#e5e5e5] pb-3">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-stone-500">
+              <p className="text-xs font-bold text-stone-500">
                 Chưa chọn bảo tàng
               </p>
               <p className="mt-1 font-heading text-xl italic text-[#525252]">
-                Vui lòng chọn bảo tàng ở bước 01
+                Hãy chọn bảo tàng ở bước 1
               </p>
             </div>
           )}
 
           <div className="mt-3.5 grid grid-cols-2 gap-3 text-xs">
             <div className="border border-[#e5e5e5] bg-[#fafafa] p-2.5">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-stone-500">
+              <p className="text-xs text-stone-500">
                 Ngày tham quan
               </p>
               <p className="mt-1 flex items-center gap-1.5 font-semibold text-black">
@@ -112,15 +112,15 @@ export function TicketPassPreview({
               </p>
             </div>
             <div className="border border-[#e5e5e5] bg-[#fafafa] p-2.5">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-stone-500">
+              <p className="text-xs text-stone-500">
                 Khung giờ vào cổng
               </p>
-              <p className="mt-1 font-mono font-bold text-black">{slot ?? "Chưa chọn"}</p>
+              <p className="mt-1 font-semibold text-black">{slot ?? "Chưa chọn"}</p>
             </div>
           </div>
 
           <div className="mt-3.5 space-y-1.5 border-t border-[#e5e5e5] pt-3">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-stone-500">
+            <div className="flex items-center justify-between text-xs text-stone-500">
               <span>Chi tiết vé</span>
               <span>{totalTickets} khách</span>
             </div>
@@ -142,7 +142,7 @@ export function TicketPassPreview({
             )}
 
             <div className="flex items-baseline justify-between border-t border-[#e5e5e5] pt-2.5">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-black">
+              <span className="text-[13px] font-bold text-black">
                 Tổng mô phỏng
               </span>
               <span className="font-heading text-2xl font-semibold text-black">
@@ -171,7 +171,7 @@ export function TicketPassPreview({
                   <EntryQr value={receipt.code} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-stone-500">
+                  <p className="text-xs text-stone-500">
                     Mã vé thử nghiệm
                   </p>
                   <p className="mt-0.5 break-all font-mono text-base font-bold tracking-wider text-black">
@@ -180,7 +180,7 @@ export function TicketPassPreview({
                   <button
                     type="button"
                     onClick={onCopyCode}
-                    className="sota-bk-no-print mt-1 inline-flex min-h-11 items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-stone-700 underline underline-offset-4 hover:text-[#c81e1e]"
+                    className="sota-bk-no-print mt-1 inline-flex min-h-11 items-center gap-1 text-xs font-bold text-stone-700 underline underline-offset-4 hover:text-[#c81e1e]"
                   >
                     {copied ? (
                       <>
@@ -218,11 +218,11 @@ export function TicketPassPreview({
                 <div className="flex items-center gap-2.5">
                   <Ticket className="size-4 shrink-0 text-[#525252]" aria-hidden="true" />
                   <div>
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-black">
+                    <p className="text-xs font-bold text-black">
                       Mã QR minh họa
                     </p>
-                    <p className="text-[11px] text-stone-500">
-                      Sẽ được cấp ngay sau khi xác nhận ở bước 03.
+                    <p className="text-xs text-stone-500">
+                      Có ngay sau khi bạn xác nhận ở bước 3.
                     </p>
                   </div>
                 </div>

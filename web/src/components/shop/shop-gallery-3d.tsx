@@ -634,7 +634,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         </ul>
       )}
 
-      <div className="pointer-events-none absolute bottom-6 right-6 text-right font-mono text-[10px] uppercase tracking-widest text-stone-500">
+      <div className="pointer-events-none absolute bottom-6 right-6 text-right text-xs text-stone-500">
         <span className="block">Bấm vào phòng rồi cuộn, kéo hoặc dùng phím mũi tên để đi dọc hành lang</span>
         <span className="block">Nhấn vào vật phẩm để xem chi tiết</span>
       </div>
@@ -662,7 +662,7 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
         {panel && (
           <>
             <div className="flex items-center justify-between px-5 py-4 border-b border-stone-200">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-stone-500">{SHOP_CATEGORY_LABELS[panel.category] ?? panel.category}</span>
+              <span className="text-xs text-stone-500">{SHOP_CATEGORY_LABELS[panel.category] ?? panel.category}</span>
               <button
                 type="button"
                 aria-label="Đóng chi tiết sản phẩm"
@@ -720,8 +720,8 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
               <p role="status" className="min-h-5 text-center text-xs text-emerald-800">
                 {addedId === panel.id ? <>Đã thêm vào giỏ · <Link href="/gio-hang" className="underline">Xem giỏ hàng</Link></> : null}
               </p>
-              <Link href={`/cua-hang/${panel.slug}`} className="text-center font-mono text-xs uppercase tracking-widest text-stone-500 hover:text-stone-900 transition border-b border-transparent hover:border-stone-400 pb-0.5">
-                Xem chi tiết →
+              <Link href={`/cua-hang/${panel.slug}`} className="text-center text-xs text-stone-500 hover:text-stone-900 transition border-b border-transparent hover:border-stone-400 pb-0.5">
+                Xem chi tiết
               </Link>
             </div>
           </>
