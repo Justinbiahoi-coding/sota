@@ -16,7 +16,7 @@ export function MuseumGuide({ museum }: { museum: MuseumVisit }) {
 
       <section aria-labelledby="guide-highlights">
         <h3 id="guide-highlights" className="sota-guide__title">Không thể bỏ lỡ</h3>
-        <ol className="sota-guide__highlights">
+        <ol className="sota-guide__highlights" data-reveal="group">
           {highlights.map((item) => (
             <li key={item.name}>
               <div className="sota-guide__photo">
@@ -38,7 +38,7 @@ export function MuseumGuide({ museum }: { museum: MuseumVisit }) {
 
       <section aria-labelledby="guide-routes">
         <h3 id="guide-routes" className="sota-guide__title">Bạn có bao nhiêu thời gian?</h3>
-        <div className="sota-guide__routes">
+        <div className="sota-guide__routes" data-reveal="group">
           {routes.map(({ minutes, title, stops }) => (
             <section key={minutes} aria-label={`Lộ trình ${minutes} phút`}>
               <p className="sota-guide__minutes"><strong>{minutes}</strong> phút</p>
@@ -51,7 +51,7 @@ export function MuseumGuide({ museum }: { museum: MuseumVisit }) {
 
       <section aria-labelledby="guide-tips">
         <h3 id="guide-tips" className="sota-guide__title">Trước khi đi</h3>
-        <div className="sota-guide__practical">
+        <div className="sota-guide__practical" data-reveal>
           <dl>
             {tips.map(({ title, text }) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}
           </dl>

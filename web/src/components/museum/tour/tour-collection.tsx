@@ -26,7 +26,7 @@ export function TourCollection({ rooms }: { rooms: TourSummary[] }) {
             ? "Hộ chiếu của bạn đã kín. Cảm ơn bạn đã đi hết sáu phòng."
             : `Mở ${STAMP_GOAL} hiện vật 3D trong một phòng để nhận con dấu của bảo tàng đó.`}
         </p>
-        <ul className="sota-tours">
+        <ul className="sota-tours" data-reveal="group">
           {rooms.map(({ slug, name, href, image, teaser, count }) => {
             const visit = passport[slug]
             return (

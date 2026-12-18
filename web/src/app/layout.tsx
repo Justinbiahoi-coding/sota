@@ -2,11 +2,13 @@ import type { Metadata } from "next"
 import { Suspense, type ReactNode } from "react"
 import { PostHogProvider } from "@/components/providers/posthog-provider"
 import { Geist_Mono, Hanken_Grotesk, Newsreader, Pinyon_Script } from "next/font/google"
+import { ScrollReveal } from "@/components/site/scroll-reveal"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { CartProvider } from "@/lib/cart-context"
 import "./globals.css"
 import "./gallery-commerce.css"
+import "./motion.css"
 
 // the faces follow pear.no's (Flecha, GT Standard, GT Standard Mono), with free stand-ins that carry
 // Vietnamese: a sharp, high-contrast serif for titles, a grotesk for text, a mono for labels and buttons
@@ -77,6 +79,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Suspense>
               <SiteFooter />
             </Suspense>
+            <ScrollReveal />
           </CartProvider>
         </PostHogProvider>
       </body>

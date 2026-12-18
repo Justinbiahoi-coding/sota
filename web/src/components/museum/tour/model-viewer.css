@@ -94,3 +94,8 @@
 }
 @keyframes tour-viewer-wait { from { background-position:100% 0; } to { background-position:-25% 0; } }
 @keyframes tour-viewer-note { from { opacity:0; transform:translateY(6px); } }
+/* the model fades in over its poster instead of popping in */
+@media (prefers-reduced-motion:no-preference) {
+  .tour-viewer[data-renderer=ready] .tour-viewer__canvas canvas { animation:tour-viewer-reveal .3s ease-out; }
+}
+@keyframes tour-viewer-reveal { from { opacity:0; } }

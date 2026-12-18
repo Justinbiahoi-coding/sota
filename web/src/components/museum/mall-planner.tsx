@@ -88,7 +88,7 @@ export function MallPlanner() {
       <div className="sota-section-heading"><h2 id="planner-title">Một ngày trên National Mall</h2></div>
       <p className="sota-planner__lead">Chọn tối đa {MAX_STOPS} bảo tàng. Sota sắp thứ tự theo giờ mở cửa và quãng đi bộ ngắn nhất.</p>
 
-      <div className="sota-planner__layout">
+      <div className="sota-planner__layout" data-reveal>
         <figure className="sota-planner__map">
           <div className="sota-planner__frame"><svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label="Bản đồ sáu bảo tàng quanh National Mall">
             <g aria-hidden="true">
