@@ -197,7 +197,7 @@ describe("DatVePage end-to-end flow", () => {
     const passNextBtn = within(screen.getByRole("complementary")).getByRole("button", { name: "Chọn ngày và giờ" })
     expect(passNextBtn).not.toBeDisabled()
     fireEvent.click(passNextBtn)
-    expect(await screen.findByText(/01 · Chọn nhanh 7 ngày tới/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Chọn nhanh trong 7 ngày tới/i)).toBeInTheDocument()
 
     await chooseVisitDate()
 
@@ -275,7 +275,7 @@ describe("DatVePage end-to-end flow", () => {
     expect(await screen.findByText(/SOTA sẽ dùng vé mẫu/)).toBeInTheDocument()
     await chooseVisitDate()
     fireEvent.click(await screen.findByRole("button", { name: "Xác nhận đặt vé" }))
-    expect(await screen.findByText("Đã tạo vé thử nghiệm")).toBeInTheDocument()
+    expect(await screen.findByText("Vé thử nghiệm đã sẵn sàng.")).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem("sota_tickets") ?? "[]")).toHaveLength(1)
     expect(ticketOrderCreateMock).not.toHaveBeenCalled()
   })

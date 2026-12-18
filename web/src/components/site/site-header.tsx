@@ -7,6 +7,11 @@ import { Menu, UserRound, X } from "lucide-react"
 import { CartIcon } from "./cart-icon"
 import { ACCOUNT_LINK, CART_LINK, NAV, VISIT_LINK, isNavCurrent } from "./nav"
 
+/** The shop takes a moment to answer: start asking while the visitor is still reaching for its link. */
+function warmShop() {
+  void import("@/lib/shop-warmup").then(({ warmShopCatalog }) => warmShopCatalog()).catch(() => {})
+}
+
 export function SiteHeader() {
   const pathname = usePathname()
   const [openedOn, setOpenedOn] = useState<string | null>(null)
@@ -54,7 +59,8 @@ export function SiteHeader() {
         </button>
         <nav className="sota-nav" id="site-navigation" data-open={menuOpen} aria-label="Điều hướng chính">
           {NAV.map(({ href, label }) => (
-            <Link key={href} href={href} className="sota-nav-link" aria-current={current(href)} onClick={closeMenu}>{label}</Link>
+            <Link key={href} href={href} className="sota-nav-link" aria-current={current(href)} onClick={closeMenu}
+              onPointerEnter={href === "/cua-hang" ? warmShop : undefined} onFocus={href === "/cua-hang" ? warmShop : undefined}>{label}</Link>
           ))}
           <CartIcon current={Boolean(current(CART_LINK.href))} onNavigate={closeMenu} />
           <Link href={ACCOUNT_LINK.href} className="sota-nav-link" aria-current={current(ACCOUNT_LINK.href)} onClick={closeMenu}>

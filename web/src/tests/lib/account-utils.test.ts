@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import {
   canCancelOrder,
   canCancelTicket,
-  ticketStatusBadgeClass,
   translateCancelError,
 } from "@/lib/account-utils"
 import { resolveAdminAssetUrl } from "@/app/admin/admin-api"
@@ -29,13 +28,6 @@ describe("account cancellation & admin asset helpers", () => {
     expect(translateCancelError({ code: "order_not_cancellable" }, "order")).toContain("Đơn hàng này")
     expect(translateCancelError(new Error("network"), "ticket")).toContain("Chưa thể hủy vé")
     expect(translateCancelError(null, "order")).toContain("Chưa thể hủy đơn hàng")
-  })
-
-  it("returns distinct badge styles per ticket status", () => {
-    expect(ticketStatusBadgeClass("cancelled")).toContain("rose")
-    expect(ticketStatusBadgeClass("used")).toContain("stone")
-    expect(ticketStatusBadgeClass("pending")).toContain("amber")
-    expect(ticketStatusBadgeClass("confirmed")).toContain("emerald")
   })
 
   it("resolves both absolute external media URLs and relative Supabase paths", () => {

@@ -271,7 +271,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
                 {mode === "login" && (
                   <Link
                     href="/quen-mat-khau"
-                    className="font-mono text-[11px] font-semibold uppercase tracking-wider text-stone-600 underline underline-offset-4 hover:text-[#c81e1e]"
+                    className="text-[13px] font-semibold text-stone-600 underline underline-offset-4 hover:text-[#c81e1e]"
                   >
                     Quên mật khẩu?
                   </Link>
@@ -307,7 +307,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
               </div>
 
               {capsLockOn && (
-                <p className="mt-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-700">
+                <p className="mt-1.5 text-xs font-semibold text-amber-700">
                   Cảnh báo: Đang bật phím Caps Lock
                 </p>
               )}
@@ -328,7 +328,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
                       />
                     ))}
                   </div>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-stone-600">
+                  <p className="mt-1 text-xs text-stone-600">
                     Độ mạnh: {strength.label}
                   </p>
                 </div>
@@ -359,7 +359,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
                   />
                 </div>
                 {passwordsMismatch && (
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[#c81e1e]">
+                  <p className="mt-1 text-xs text-[#c81e1e]">
                     Mật khẩu xác nhận chưa trùng khớp
                   </p>
                 )}

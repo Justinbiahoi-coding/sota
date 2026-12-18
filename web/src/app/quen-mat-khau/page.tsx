@@ -42,10 +42,7 @@ export default function Page() {
       <div className="sota-auth-panel">
         <div className="sota-auth-inner">
           <div className="sota-auth-header">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#c81e1e]">
-              Khôi phục truy cập · Bảo mật Sota
-            </p>
-            <h1 className="sota-auth-title mt-3 gallery-enter" data-enter>
+            <h1 className="sota-auth-title gallery-enter" data-enter>
               Quên mật khẩu.
             </h1>
             <p className="sota-auth-lead">
@@ -104,7 +101,7 @@ export default function Page() {
           <div className="mt-7 border-t border-[#e5e5e5] pt-5">
             <Link
               href="/dang-nhap"
-              className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-black hover:text-[#c81e1e]"
+              className="inline-flex items-center gap-2 text-[13px] font-bold text-black hover:text-[#c81e1e]"
             >
               <ArrowLeft className="size-3.5" aria-hidden="true" />
               Quay lại đăng nhập

@@ -49,9 +49,7 @@ body:has(.sota-header) #main-content { color: var(--sota-ink); }
 }
 
 .gallery-kicker, .sota-meta {
-  font: 500 0.75rem/1.4 var(--font-label), monospace;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font: 600 0.86rem/1.4 var(--font-body), system-ui, sans-serif;
   color: var(--sota-muted);
 }
 

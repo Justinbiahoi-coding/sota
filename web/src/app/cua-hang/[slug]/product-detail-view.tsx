@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Check, Landmark, Maximize2, Share2, X } from "lucide-react"
 import { artifactById, type Product } from "@/lib/mock-data"
+import { type MuseumSlug, museumAccents } from "@/lib/discovery"
 import { museumVisits } from "@/lib/museum-visit"
 import { ProductAddToCart } from "@/components/shop/product-add-to-cart"
 import { RelatedProducts } from "@/components/shop/related-products"
@@ -14,6 +15,13 @@ import { getCachedProductImage, resolveProductImage } from "@/lib/shop-media"
 import { api } from "@/lib/api/client"
 import "../shop-editorial.css"
 
+/** A loupe: the photograph enlarges around the pointer. */
+function magnify(event: ReactPointerEvent<HTMLElement>) {
+  if (event.pointerType !== "mouse") return
+  const box = event.currentTarget.getBoundingClientRect()
+  event.currentTarget.style.setProperty("--zoom-x", (((event.clientX - box.left) / box.width) * 100).toFixed(1) + "%")
+  event.currentTarget.style.setProperty("--zoom-y", (((event.clientY - box.top) / box.height) * 100).toFixed(1) + "%")
+}
 
 export function ProductDetailView({
   slug,
@@ -119,7 +127,10 @@ export function ProductDetailView({
   }
 
   return (
-    <section className="gallery-page sota-shop-detail py-7 md:py-12">
+    <section
+      className="gallery-page sota-shop-detail py-7 md:py-12"
+      style={{ "--accent": museumAccents[viMuseumSlug as MuseumSlug]?.accent } as CSSProperties}
+    >
       <div className="gallery-wrap">
         <nav aria-label="Đường dẫn" className="mb-6 flex min-h-11 flex-wrap items-center gap-2 text-sm text-[#525252]">
           <Link href="/cua-hang" className="font-bold text-black underline-offset-4 hover:text-[#c81e1e] hover:underline">Cửa hàng</Link>
@@ -137,11 +148,12 @@ export function ProductDetailView({
             aria-haspopup="dialog"
             disabled={!imageSrc}
             onClick={() => dialog.current?.showModal()}
+            onPointerMove={magnify}
             className="sota-shop-detail__vitrine gallery-enter group relative isolate block overflow-hidden cursor-pointer"
           >
             <div className="relative aspect-[4/3] overflow-hidden">
               {imageSrc ? (
-                <Image src={imageSrc} alt={product.name} fill preload onError={() => setFailedImage(product.image)} sizes="(max-width: 1023px) 90vw, 45vw" className="object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.025]" />
+                <Image src={imageSrc} alt={product.name} fill preload onError={() => setFailedImage(product.image)} sizes="(max-width: 1023px) 90vw, 45vw" className="sota-shop-detail__photo object-contain" />
               ) : (
                 <div className="sota-photo-pending absolute inset-0 grid place-items-center text-sm text-stone-500" role="img" aria-label={product.name}>Ảnh vật phẩm đang cập nhật</div>
               )}
@@ -159,11 +171,11 @@ export function ProductDetailView({
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
               <span className="flex items-center gap-2 font-semibold text-black"><Landmark className="size-4 text-[#c81e1e]" />{museumName}</span>
-              {viMuseumSlug && <Link href={museumHref} className="font-mono text-xs font-bold uppercase tracking-wider text-black underline underline-offset-4 hover:text-[#c81e1e]">Tham quan bảo tàng</Link>}
+              {viMuseumSlug && <Link href={museumHref} className="text-xs font-bold text-black underline underline-offset-4 hover:text-[#c81e1e]">Tham quan bảo tàng</Link>}
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex min-h-9 items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#525252] underline-offset-4 hover:text-black hover:underline cursor-pointer"
+                className="inline-flex min-h-9 items-center gap-1.5 text-xs font-bold text-[#525252] underline-offset-4 hover:text-black hover:underline cursor-pointer"
               >
                 {copiedLink ? <Check className="size-3.5 text-emerald-700" aria-hidden="true" /> : <Share2 className="size-3.5" aria-hidden="true" />}
                 {copiedLink ? "Đã sao chép liên kết" : "Sao chép liên kết"}
