@@ -1,3 +1,4 @@
+import { Guestbook } from "@/components/community/guestbook"
 import { VisitHours } from "@/components/site/visit-facts"
 import { museumAccents } from "@/lib/discovery"
 import { type MuseumVisit, museumPhotographs } from "@/lib/museum-visit"
@@ -163,6 +164,7 @@ export function MuseumVisitPage({
       <MuseumGuide museum={museum} />
       <MuseumInsights museum={museum} />
       <MuseumSouvenirStrip museumSlug={museum.slug} museumName={museum.name} />
+      <Guestbook museumSlug={museum.slug} museumName={headingTitle} />
     </div>
   )
 }
