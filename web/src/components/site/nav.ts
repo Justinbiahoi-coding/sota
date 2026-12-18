@@ -1,6 +1,7 @@
 export const NAV = [
   { href: "/kham-pha", label: "Khám phá" },
   { href: "/cua-hang", label: "Cửa hàng" },
+  { href: "/cong-dong", label: "Cộng đồng" },
 ] as const
 
 export const VISIT_LINK = { href: "/dat-ve", label: "Đặt vé" } as const
