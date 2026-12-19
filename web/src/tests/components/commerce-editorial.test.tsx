@@ -170,11 +170,11 @@ describe("Souvenir catalogue and product details", () => {
     fireEvent.click(screen.getByRole("button", { name: "Xem phòng 3D" }))
     expect(await screen.findByText("Phòng lưu niệm 3D")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Về danh mục" }))
-    fireEvent.click(screen.getByRole("button", { name: "Thêm vào giỏ: " + sample.name }))
+    fireEvent.click(screen.getByRole("button", { name: `Thêm vào giỏ: ${sample.name}` }))
     await waitFor(() =>
       expect(JSON.parse(localStorage.getItem("sota_cart") ?? "[]")).toHaveLength(1)
     )
-    expect(screen.getByText("Đã thêm " + sample.name + " vào giỏ hàng.")).toBeInTheDocument()
+    expect(screen.getByText(`Đã thêm ${sample.name} vào giỏ hàng.`)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: /Giỏ hàng/ })).toHaveAttribute("href", "/gio-hang")
   })
 
@@ -307,7 +307,7 @@ describe("Souvenir catalogue and product details", () => {
     )
     const book = await screen.findByRole("link", { name: /Sách bảo tàng/ })
     await waitFor(() => expect(mocks.media).toHaveBeenCalledWith("souvenir", hardcover))
-    expect(book).toHaveAttribute("href", "/cua-hang/" + hardcover)
+    expect(book).toHaveAttribute("href", `/cua-hang/${hardcover}`)
     expect(screen.getByRole("button", { name: "Hết hàng Áo vải bảo tàng" })).toBeDisabled()
     fireEvent.click(within(book).getByRole("img"))
     expect(await screen.findByText("Ảnh đang cập nhật")).toBeInTheDocument()
@@ -380,7 +380,7 @@ describe("Cart and account workspace", () => {
         <CartPage />
       </CartProvider>
     )
-    const remove = await screen.findByRole("button", { name: "Xóa " + sample.name })
+    const remove = await screen.findByRole("button", { name: `Xóa ${sample.name}` })
     fireEvent.click(remove)
     const dialog = screen.getByRole("dialog", { name: "Xóa vật phẩm khỏi giỏ?" })
     expect(dialog).toHaveTextContent(sample.name)
@@ -399,8 +399,8 @@ describe("Cart and account workspace", () => {
         <CartPage />
       </CartProvider>
     )
-    fireEvent.click(await screen.findByRole("button", { name: "Tăng số lượng " + sample.name }))
-    fireEvent.click(screen.getByRole("button", { name: "Giảm số lượng " + sample.name }))
+    fireEvent.click(await screen.findByRole("button", { name: `Tăng số lượng ${sample.name}` }))
+    fireEvent.click(screen.getByRole("button", { name: `Giảm số lượng ${sample.name}` }))
     fillCheckout()
     fireEvent.submit(
       screen.getByRole("button", { name: "Xác nhận đơn thử nghiệm" }).closest("form")!
@@ -423,7 +423,7 @@ describe("Cart and account workspace", () => {
       </CartProvider>
     )
     const submit = await screen.findByRole("button", { name: "Xác nhận đơn thử nghiệm" })
-    fireEvent.click(screen.getByRole("button", { name: "Tăng số lượng " + sample.name }))
+    fireEvent.click(screen.getByRole("button", { name: `Tăng số lượng ${sample.name}` }))
     const form = submit.closest("form")!
     fillCheckout()
     fireEvent.submit(form)
@@ -432,7 +432,7 @@ describe("Cart and account workspace", () => {
     expect(submit).toBeDisabled()
     expect(localStorage.getItem("sota_cart")).toContain(orderId)
     expect(mocks.purchase).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole("button", { name: "Cập nhật " + sample.name }))
+    fireEvent.click(screen.getByRole("button", { name: `Cập nhật ${sample.name}` }))
     expect(screen.getByLabelText("Họ và tên")).toHaveValue("Khách tham quan")
     expect(JSON.parse(localStorage.getItem("sota_cart") ?? "[]")[0]).toMatchObject({
       price: 55000,
@@ -457,10 +457,10 @@ describe("Cart and account workspace", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Kiểm tra giá và tồn kho" }))
     expect(await screen.findByText(/Vật phẩm đã hết hàng/)).toBeInTheDocument()
     expect(
-      screen.queryByRole("button", { name: "Cập nhật " + sample.name })
+      screen.queryByRole("button", { name: `Cập nhật ${sample.name}` })
     ).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Xác nhận đơn thử nghiệm" })).toBeDisabled()
-    fireEvent.click(screen.getByRole("button", { name: "Xóa " + sample.name }))
+    fireEvent.click(screen.getByRole("button", { name: `Xóa ${sample.name}` }))
     fireEvent.click(
       within(screen.getByRole("dialog")).getByRole("button", { name: "Xóa vật phẩm" })
     )

@@ -210,10 +210,10 @@ function buildQuadBuffer(
   w: number,
   h: number
 ) {
-  const x0 = left * 2 - 1,
-    x1 = (left + w) * 2 - 1
-  const y0 = 1 - top * 2,
-    y1 = 1 - (top + h) * 2
+  const x0 = left * 2 - 1
+  const x1 = (left + w) * 2 - 1
+  const y0 = 1 - top * 2
+  const y1 = 1 - (top + h) * 2
   const buf = gl.createBuffer()!
   gl.bindBuffer(gl.ARRAY_BUFFER, buf)
   // TL, BL, TR, BR  (triangle strip)
@@ -242,8 +242,8 @@ function buildHitData(img: HTMLImageElement, scale = 0.5): HitData {
   const c = document.createElement("canvas")
   c.width = w
   c.height = h
-  c.getContext("2d")!.drawImage(img, 0, 0, w, h)
-  return { data: c.getContext("2d")!.getImageData(0, 0, w, h).data, w, h }
+  c.getContext("2d")?.drawImage(img, 0, 0, w, h)
+  return { data: c.getContext("2d")?.getImageData(0, 0, w, h).data, w, h }
 }
 
 function bindBuffer(gl: WebGLRenderingContext, prog: WebGLProgram, buf: WebGLBuffer) {
@@ -274,15 +274,15 @@ export function MuseumMapGL() {
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
-    let disposed = false,
-      rafId = 0
+    let disposed = false
+    let rafId = 0
 
     const glRaw = canvas.getContext("webgl", { alpha: false })
     if (!glRaw) return
     const gl: WebGLRenderingContext = glRaw
 
-    const W = 1672,
-      H = 941
+    const W = 1672
+    const H = 941
     canvas.width = W
     canvas.height = H
     gl.viewport(0, 0, W, H)
@@ -426,16 +426,16 @@ export function MuseumMapGL() {
     const rect = canvas.getBoundingClientRect()
     const mx = e.clientX - rect.left
     const my = e.clientY - rect.top
-    const cw = rect.width,
-      ch = rect.height
+    const cw = rect.width
+    const ch = rect.height
 
     // Test front-to-back (last rendered = frontmost)
     for (let i = BUILDINGS.length - 1; i >= 0; i--) {
       const b = BUILDINGS[i]
-      const bx = b.left * cw,
-        by = b.top * ch
-      const bw = b.w * cw,
-        bh = b.h * ch
+      const bx = b.left * cw
+      const by = b.top * ch
+      const bw = b.w * cw
+      const bh = b.h * ch
 
       if (mx < bx || mx > bx + bw || my < by || my > by + bh) continue
 

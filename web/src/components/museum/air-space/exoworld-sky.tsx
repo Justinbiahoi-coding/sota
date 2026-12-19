@@ -24,7 +24,7 @@ export function ExoworldSky({ lit = false }: { lit?: boolean }) {
         const alpha = motion.matches
           ? star.opacity
           : star.opacity * (0.76 + 0.24 * Math.sin(time * 0.0015 + star.phase))
-        context.fillStyle = (lit ? "rgba(43, 80, 109," : "rgba(249, 221, 163,") + alpha + ")"
+        context.fillStyle = `${(lit ? "rgba(43, 80, 109," : "rgba(249, 221, 163,") + alpha})`
         context.beginPath()
         context.arc(star.x, star.y, star.r, 0, Math.PI * 2)
         context.fill()
@@ -75,5 +75,5 @@ export function ExoworldSky({ lit = false }: { lit?: boolean }) {
     }
   }, [lit])
 
-  return <canvas ref={canvas} className="air-stars" role="presentation" />
+  return <canvas ref={canvas} className="air-stars" />
 }

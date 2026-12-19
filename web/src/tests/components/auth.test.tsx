@@ -54,8 +54,8 @@ vi.mock("@/lib/supabase/client", () => ({
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
-  delete process.env.NEXT_PUBLIC_SUPABASE_URL
-  delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  process.env.NEXT_PUBLIC_SUPABASE_URL = undefined
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = undefined
   window.history.replaceState({}, "", "/")
 })
 

@@ -429,11 +429,11 @@ export class AdminBackendStore {
 
     const send = () => {
       const headers = new Headers(fetchInit.headers)
-      headers.set("Authorization", "Bearer " + token)
+      headers.set("Authorization", `Bearer ${token}`)
       if (fetchInit.body && !(fetchInit.body instanceof FormData)) {
         headers.set("Content-Type", "application/json")
       }
-      return fetch(base.replace(/\/$/, "") + "/api/v1" + path, {
+      return fetch(`${base.replace(/\/$/, "")}/api/v1${path}`, {
         ...fetchInit,
         headers,
         cache: "no-store",

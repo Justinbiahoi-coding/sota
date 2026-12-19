@@ -68,13 +68,13 @@ const ERA_LABELS: Record<Era, { vi: string; en: string }> = {
   modern: { vi: "Hiện đại", en: "Modern Era" },
 }
 
-const CATEGORIES = [
+const _CATEGORIES = [
   { id: "all", label: "Tất cả", icon: "grid" },
   { id: "may-bay", label: "Máy bay", icon: "plane" },
   { id: "tau-vu-tru", label: "Tàu vũ trụ", icon: "rocket" },
 ]
 
-const artifacts: ASArtifact[] = [
+const _artifacts: ASArtifact[] = [
   {
     id: "wright-flyer",
     name: "1903 Wright Flyer",
@@ -589,8 +589,8 @@ function GlobeHero() {
           const phiLen = scaledWidths[i] * D2R
 
           // Collage jitter: 45% chance shorten tile flush to top or bottom
-          let ts = thetaS,
-            tl = thetaE - thetaS
+          let ts = thetaS
+          let tl = thetaE - thetaS
           if (rng() < 0.2) {
             const shorten = rng() * 0.2 * tl
             if (rng() < 0.5) {
@@ -643,8 +643,8 @@ function GlobeHero() {
 
       // ── Resize ────────────────────────────────────────────────────────────
       function onResize() {
-        const w = wrapper.clientWidth,
-          h = wrapper.clientHeight
+        const w = wrapper.clientWidth
+        const h = wrapper.clientHeight
         if (!w || !h) return
         renderer.setSize(w, h, false)
         camera.aspect = w / h
@@ -655,8 +655,8 @@ function GlobeHero() {
       onResize()
 
       // ── Scroll coupling ───────────────────────────────────────────────────
-      let spinVelocity = 0,
-        lastScrollY = window.scrollY
+      let spinVelocity = 0
+      let lastScrollY = window.scrollY
       function onScroll() {
         const dy = window.scrollY - lastScrollY
         lastScrollY = window.scrollY
@@ -665,11 +665,11 @@ function GlobeHero() {
       window.addEventListener("scroll", onScroll, { passive: true })
 
       // ── Drag ──────────────────────────────────────────────────────────────
-      let isDragging = false,
-        lastPX = 0,
-        lastPY = 0,
-        lastPT = 0,
-        trackedVX = 0
+      let isDragging = false
+      let lastPX = 0
+      let lastPY = 0
+      let lastPT = 0
+      let trackedVX = 0
       function onPointerDown(e: PointerEvent) {
         canvas.setPointerCapture(e.pointerId)
         canvas.classList.add("drag")
@@ -684,8 +684,8 @@ function GlobeHero() {
         if (!isDragging) return
         const now = performance.now()
         const dt2 = Math.max((now - lastPT) / 1000, 0.001)
-        const dx = e.clientX - lastPX,
-          dy = e.clientY - lastPY
+        const dx = e.clientX - lastPX
+        const dy = e.clientY - lastPY
         lastPX = e.clientX
         lastPY = e.clientY
         lastPT = now
@@ -712,9 +712,9 @@ function GlobeHero() {
       canvas.addEventListener("pointercancel", onPointerEnd)
 
       // ── Render loop ───────────────────────────────────────────────────────
-      let lastFT = performance.now(),
-        raf: number,
-        isInView = true
+      let lastFT = performance.now()
+      let raf: number
+      let isInView = true
       const perfObs = new IntersectionObserver(
         (e) => {
           isInView = e[0].isIntersecting
@@ -740,14 +740,14 @@ function GlobeHero() {
         if (introStarted && !introFinished) {
           const el = (now - introStartTime) / 1000
           const p = Math.min(el / 1.1, 1)
-          const pe = 1 - Math.pow(1 - p, 3)
+          const pe = 1 - (1 - p) ** 3
           sphereGroup.scale.set(
             0.42 + 0.58 * pe,
             (0.42 + 0.58 * pe) * (0.22 + 0.78 * pe),
             0.42 + 0.58 * pe
           )
           sphereGroup.position.y = -(1 - pe) * 0.62
-          sphereGroup.rotation.y += Math.pow(1 - pe, 2) * 2.6 * dt
+          sphereGroup.rotation.y += (1 - pe) ** 2 * 2.6 * dt
 
           for (const t of allTiles) {
             const age = el - t.startDelay
@@ -755,7 +755,7 @@ function GlobeHero() {
             if (age <= 0) {
               mat.uniforms.uOp.value = 0
             } else if (age < 0.5) {
-              mat.uniforms.uOp.value = 1 - Math.pow(1 - age / 0.5, 3)
+              mat.uniforms.uOp.value = 1 - (1 - age / 0.5) ** 3
             } else {
               mat.uniforms.uOp.value = 1
             }

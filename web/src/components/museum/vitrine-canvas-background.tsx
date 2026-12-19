@@ -213,10 +213,6 @@ export function VitrineCanvasBackground() {
   }, [])
 
   return (
-    <canvas
-      ref={bgCanvasRef}
-      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-      role="presentation"
-    />
+    <canvas ref={bgCanvasRef} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
   )
 }

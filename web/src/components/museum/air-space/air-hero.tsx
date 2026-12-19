@@ -70,9 +70,7 @@ export function AirMuseumStory() {
   const prefersStill = mounted && reducedMotion === true
   const playing = !paused && !prefersStill
 
-  useEffect(() => {
-    queueMicrotask(() => setMounted(true))
-  }, [])
+  useEffect(() => setMounted(true), [])
 
   useEffect(() => {
     if (film) void video.current?.play().catch(() => {})
@@ -139,7 +137,7 @@ export function AirMuseumStory() {
             <p>
               Theo dấu những cỗ máy đã đưa con người từ bãi cát Kitty Hawk đến Mặt Trăng và xa hơn.
             </p>
-            <Link href={AIR_TOUR + "#eagle"} className="flight-button">
+            <Link href={`${AIR_TOUR}#eagle`} className="flight-button">
               <Box size={17} /> Tham quan 3D
             </Link>
           </motion.div>
@@ -172,7 +170,7 @@ export function AirMuseumStory() {
             Saturn V đưa ba phi hành gia Apollo 11 lên đường tới Mặt Trăng. Xem lại cảnh phóng, rồi
             xoay mô hình để quan sát ba tầng đẩy.
           </p>
-          <Link href={AIR_TOUR + "#saturn"} className="flight-button">
+          <Link href={`${AIR_TOUR}#saturn`} className="flight-button">
             <Box size={17} /> Xem Saturn V
           </Link>
         </motion.div>
@@ -230,7 +228,7 @@ export function AirMuseumStory() {
               <AnimatePresence mode="wait">
                 <SandTransitionImage
                   key={chapter.id}
-                  src={"/air-space/" + chapter.image}
+                  src={`/air-space/${chapter.image}`}
                   alt={chapter.heading}
                   className="flight-sand-image"
                 />
@@ -254,7 +252,7 @@ export function AirMuseumStory() {
             <div className="flight-chapter-text" aria-live="polite">
               <h3>{chapter.line}</h3>
               <p>{exhibit.description}</p>
-              <Link href={AIR_TOUR + "#" + chapter.id}>
+              <Link href={`${AIR_TOUR}#${chapter.id}`}>
                 Mở mô hình 3D <ArrowUpRight size={16} />
               </Link>
             </div>

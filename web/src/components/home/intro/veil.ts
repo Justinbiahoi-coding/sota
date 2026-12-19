@@ -26,7 +26,8 @@ export type VeilDraw = (
   toPos?: [number, number]
 ) => void
 
-const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p*0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`
+const VERT =
+  "attribute vec2 p; varying vec2 v; void main(){ v = p*0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }"
 
 const FRAG = `
 precision mediump float;
@@ -228,11 +229,11 @@ export function makeVeil(canvas: HTMLCanvasElement): { draw: VeilDraw; size: () 
   }
   // object-fit: cover, with object-position pos (0..1 each way), as uv scale and offset (y up)
   const fit = (s: TexImageSource, pos: [number, number]) => {
-    const [w, h] = dims(s),
-      ca = canvas.width / canvas.height,
-      ia = w / h
-    const sx = ca < ia ? ca / ia : 1,
-      sy = ca < ia ? 1 : ia / ca
+    const [w, h] = dims(s)
+    const ca = canvas.width / canvas.height
+    const ia = w / h
+    const sx = ca < ia ? ca / ia : 1
+    const sy = ca < ia ? 1 : ia / ca
     return [sx, sy, (1 - sx) * pos[0], (1 - sy) * (1 - pos[1])] as const
   }
   const draw: VeilDraw = (from, to, t, mode, origin, fromPos, toPos = [0.5, 0.5]) => {

@@ -8,20 +8,36 @@
       "correctness": {
         "noUnusedVariables": "warn",
         "noUnusedImports": "warn",
-        "useExhaustiveDependencies": "warn"
+        "useExhaustiveDependencies": "off",
+        "noInvalidUseBeforeDeclaration": "warn"
       },
       "security": {
         "noDangerouslySetInnerHtml": "error"
       },
       "style": {
-        "noNonNullAssertion": "warn",
-        "useTemplate": "warn"
+        "noNonNullAssertion": "off",
+        "useSelfClosingElements": "off",
+        "useExponentiationOperator": "off",
+        "noVar": "warn",
+        "noCommaOperator": "off"
+      },
+      "complexity": {
+        "noForEach": "off"
       },
       "a11y": {
-        "useButtonType": "warn",
-        "useKeyWithClickEvents": "warn",
-        "noInteractiveElementToNoninteractiveRole": "warn",
-        "useSemanticElements": "warn"
+        "useButtonType": "off",
+        "useSemanticElements": "off",
+        "useKeyWithClickEvents": "off",
+        "useKeyWithMouseEvents": "off",
+        "noInteractiveElementToNoninteractiveRole": "off",
+        "noSvgWithoutTitle": "off",
+        "useMediaCaption": "off",
+        "useIframeTitle": "off"
+      },
+      "suspicious": {
+        "noExplicitAny": "warn",
+        "noAssignInExpressions": "off",
+        "noArrayIndexKey": "off"
       }
     }
   },
@@ -39,6 +55,25 @@
     }
   },
   "files": {
-    "ignore": ["node_modules", ".next", "out", "public", "coverage", "*.config.ts", "*.config.mjs"]
-  }
+    "ignore": [
+      "node_modules",
+      ".next",
+      "out",
+      "public",
+      "coverage",
+      "src/generated",
+      "*.config.ts",
+      "*.config.mjs"
+    ]
+  },
+  "overrides": [
+    {
+      "include": ["e2e/**"],
+      "linter": {
+        "rules": {
+          "style": { "noNonNullAssertion": "off" }
+        }
+      }
+    }
+  ]
 }

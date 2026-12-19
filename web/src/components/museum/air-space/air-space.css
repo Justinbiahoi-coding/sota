@@ -439,6 +439,27 @@
   align-items: center;
 }
 
+.flight-tour.nha-hero {
+  --nha-sage: #1f4a6b;
+  --nha-sage-tint: #dde6eb;
+  --nha-bg: #f0eee6;
+  --nha-panel: #fbf8f1;
+  --nha-ink: #08162b;
+  --nha-muted: #514e45;
+  --nha-chip: #e8e6df;
+  --nha-line: #d8cebc;
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+.flight-tour.nha-hero[data-theme="dusk"] {
+  --nha-bg: #08162b;
+  --nha-panel: #10223b;
+  --nha-line: #b48c453f;
+  --nha-ink: #f7f4ec;
+  --nha-muted: #c8c4b8;
+  --nha-chip: #21354e;
+  --nha-sage: #f1d39b;
+  --nha-sage-tint: #243951;
+}
 .flight-tour
   :is(.nha-brand, .nha-tab__name, .nha-detail__name, .nha-detail__h2, .nha-featured-card__title) {
   font-family: var(--font-display), Georgia, serif;
@@ -482,8 +503,8 @@
 }
 .flight-tour .nha-caption {
   z-index: 4;
-  color: #f7f7f5;
-  background: #141414;
+  color: #fff0d2;
+  background: #08162bd6;
   border-radius: .3rem;
   padding: .36rem .62rem;
   width: max-content;
@@ -504,11 +525,11 @@
   position: absolute;
   inset: 0;
   isolation: isolate;
-  color: #f7f7f5;
-  background: #262626;
+  color: #f8f2e9;
+  background: radial-gradient(ellipse at 54% 42%, #55697d, #21364b 76%, #15293d);
 }
 .flight-tour[data-theme="dusk"] .flight-local-viewer {
-  background: #141414;
+  background: radial-gradient(ellipse at 54% 42%, #263b59, #08162b 80%);
 }
 .flight-local-viewer .air-canvas {
   position: absolute;
@@ -549,7 +570,7 @@
   object-fit: contain;
 }
 .flight-local-viewer .air-viewer-fallback button {
-  color: #ffffff;
+  color: #ffe4ab;
   text-decoration: underline;
 }
 .flight-local-viewer .air-viewer-footer {
@@ -572,10 +593,10 @@
   pointer-events: auto;
 }
 .flight-local-viewer .air-model-tools button {
-  color: #f7f7f5;
-  background: #141414;
+  color: #f8f2e9;
+  background: #08162bd9;
   border-radius: .25rem;
-  border: 1px solid #70706d;
+  border: 1px solid #d4af3777;
   display: grid;
   place-items: center;
   width: 2.55rem;
@@ -583,8 +604,8 @@
 }
 .flight-local-viewer .air-model-tools button:hover,
 .flight-local-viewer .air-model-tools button[aria-pressed="true"] {
-  background: #f7f7f5;
-  color: #141414;
+  background: #ead2a2;
+  color: #08162b;
 }
 .flight-local-viewer .air-model-tools button:disabled {
   opacity: 0.45;
@@ -597,7 +618,7 @@
   text-align: left;
 }
 .flight-era-row .nha-era-dot {
-  background: var(--sota-accent);
+  background: #a17b3f;
 }
 .flight-era-row[aria-pressed="true"],
 .flight-era-row:hover {
@@ -762,12 +783,4 @@
   .flight-tour * {
     transition-duration: 0s !important;
   }
-}
-
-.flight-tour.nha-hero .nha-center {
-  min-width: 0;
-}
-.flight-tour-mobile > :is(a, button),
-.air-model-tools button {
-  min-height: 44px;
 }

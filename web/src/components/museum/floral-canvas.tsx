@@ -15,8 +15,8 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
 
     const ctx = canvas.getContext("2d")!
     const dpr = Math.min(devicePixelRatio, 2)
-    const W = canvas.clientWidth,
-      H = canvas.clientHeight
+    const W = canvas.clientWidth
+    const H = canvas.clientHeight
     canvas.width = W * dpr
     canvas.height = H * dpr
     ctx.scale(dpr, dpr)
@@ -36,10 +36,10 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
     const rng = (a: number, b: number) => a + rnd() * (b - a)
     const TAU = Math.PI * 2
 
-    const C_STEM = "#A8A08A",
-      C_FLINE = "#FFD0B8",
-      C_CORE = "#0E0B0A",
-      C_VEIN = "rgba(28,28,27,0.18)"
+    const C_STEM = "#A8A08A"
+    const C_FLINE = "#FFD0B8"
+    const C_CORE = "#0E0B0A"
+    const C_VEIN = "rgba(28,28,27,0.18)"
     const S = spans[0].getBoundingClientRect().height
 
     type V = [number, number]
@@ -70,21 +70,21 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
       delay: number
     }
 
-    const gStems: StemG[] = [],
-      gLeaves: LeafG[] = [],
-      gPoppies: PoppyG[] = [],
-      gPods: PodG[] = []
+    const gStems: StemG[] = []
+    const gLeaves: LeafG[] = []
+    const gPoppies: PoppyG[] = []
+    const gPods: PodG[] = []
 
     function mkVine(bx: number, by: number, dir: number, len: number): V[] {
-      const N = 40,
-        step = len / N
-      const amp = rng(0.35, 0.8) * rng(0.8, 1.4),
-        waves = rng(1, 2.6),
-        bend = rng(-0.6, 0.6),
-        phase = rnd() * TAU
+      const N = 40
+      const step = len / N
+      const amp = rng(0.35, 0.8) * rng(0.8, 1.4)
+      const waves = rng(1, 2.6)
+      const bend = rng(-0.6, 0.6)
+      const phase = rnd() * TAU
       const pts: V[] = []
-      let x = bx,
-        y = by
+      let x = bx
+      let y = by
       for (let i = 0; i <= N; i++) {
         pts.push([x, y])
         const u = i / N
@@ -97,9 +97,9 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
 
     function mkCurl(px: number, py: number, dir: number): V[] {
       const pts: V[] = []
-      let x = px,
-        y = py,
-        a = dir
+      let x = px
+      let y = py
+      let a = dir
       const r0 = rng(0.05, 0.1) * S
       for (let i = 0; i < 14; i++) {
         pts.push([x, y])
@@ -113,8 +113,8 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
 
     function addLeaves(pts: V[], delay: number, count: number) {
       for (let j = 0; j < count; j++) {
-        const u = rng(0.2, 0.85),
-          idx = Math.min(Math.floor(u * (pts.length - 2)), pts.length - 2)
+        const u = rng(0.2, 0.85)
+        const idx = Math.min(Math.floor(u * (pts.length - 2)), pts.length - 2)
         const stemA = Math.atan2(pts[idx + 1][1] - pts[idx][1], pts[idx + 1][0] - pts[idx][0])
         gLeaves.push({
           p: pts[idx],
@@ -126,8 +126,8 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
     }
 
     function addTip(pts: V[], delay: number, pChance: number, bloom: number) {
-      const tip = pts[pts.length - 1],
-        prev = pts[pts.length - 2]
+      const tip = pts[pts.length - 1]
+      const prev = pts[pts.length - 2]
       const tipA = Math.atan2(tip[1] - prev[1], tip[0] - prev[0])
       if (rnd() < pChance) {
         gPoppies.push({
@@ -148,12 +148,12 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
 
     spans.forEach((span, li) => {
       const r = span.getBoundingClientRect()
-      const cx = r.left - cr.left + r.width / 2,
-        lw = r.width
+      const cx = r.left - cr.left + r.width / 2
+      const lw = r.width
       const midY = r.top - cr.top + r.height * 0.5
-      const pChance = rng(0.25, 0.4),
-        lean = rng(-0.2, 0.2),
-        bloom = rng(0.7, 1.0)
+      const pChance = rng(0.25, 0.4)
+      const lean = rng(-0.2, 0.2)
+      const bloom = rng(0.7, 1.0)
 
       const nUp = rnd() < 0.3 ? 2 : 1
       for (let si = 0; si < nUp; si++) {
@@ -167,10 +167,10 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
         addLeaves(pts, delay, Math.floor(rnd() * 1.8))
         addTip(pts, delay, pChance, bloom)
         if (si === 0 && rnd() < 0.2) {
-          const fU = rng(0.3, 0.6),
-            fIdx = Math.floor(fU * (pts.length - 1))
-          const fp = pts[fIdx],
-            fn = pts[Math.min(fIdx + 1, pts.length - 1)]
+          const fU = rng(0.3, 0.6)
+          const fIdx = Math.floor(fU * (pts.length - 1))
+          const fp = pts[fIdx]
+          const fn = pts[Math.min(fIdx + 1, pts.length - 1)]
           const brPts = mkVine(
             fp[0],
             fp[1],
@@ -218,19 +218,19 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
 
       if (li > 0 && rnd() < 0.7) {
         const pr = spans[li - 1].getBoundingClientRect()
-        const pcx = pr.left - cr.left + pr.width / 2,
-          pMidY = pr.top - cr.top + pr.height * 0.5
-        const fx = cx - lw * 0.1,
-          fy = midY + rng(-0.3, 0.3) * S
-        const tx = pcx + pr.width * 0.1,
-          ty = pMidY + rng(-0.3, 0.3) * S
+        const pcx = pr.left - cr.left + pr.width / 2
+        const pMidY = pr.top - cr.top + pr.height * 0.5
+        const fx = cx - lw * 0.1
+        const fy = midY + rng(-0.3, 0.3) * S
+        const tx = pcx + pr.width * 0.1
+        const ty = pMidY + rng(-0.3, 0.3) * S
         const bulge = rng(-0.4, 0.4) * S
-        const cp1x = fx + (tx - fx) * 0.3 + rng(-8, 8),
-          cp2x = tx + (fx - tx) * 0.3 + rng(-8, 8)
+        const cp1x = fx + (tx - fx) * 0.3 + rng(-8, 8)
+        const cp2x = tx + (fx - tx) * 0.3 + rng(-8, 8)
         const pts: V[] = []
         for (let i = 0; i <= 24; i++) {
-          const t = i / 24,
-            m = 1 - t
+          const t = i / 24
+          const m = 1 - t
           pts.push([
             m ** 3 * fx + 3 * m ** 2 * t * cp1x + 3 * m * t ** 2 * cp2x + t ** 3 * tx,
             m ** 3 * fy +
@@ -268,8 +268,8 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
       ctx.lineCap = "round"
       ctx.lineJoin = "round"
       for (let k = 0; k <= drawTo; k++) {
-        const x = s.pts[k][0] + bx,
-          y = s.pts[k][1] + by
+        const x = s.pts[k][0] + bx
+        const y = s.pts[k][1] + by
         k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
       }
       ctx.stroke()
@@ -287,20 +287,20 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
       const N = 18
       ctx.beginPath()
       for (let i = 0; i <= N; i++) {
-        const u = i / N,
-          x = u * L,
-          baseW = 0.3 * L * Math.sin(Math.PI * u ** 0.8)
-        const tp = u * 5.5,
-          tu = tp - Math.floor(tp)
+        const u = i / N
+        const x = u * L
+        const baseW = 0.3 * L * Math.sin(Math.PI * u ** 0.8)
+        const tp = u * 5.5
+        const tu = tp - Math.floor(tp)
         const w = baseW * (0.28 + 0.72 * (tu < 0.7 ? tu / 0.7 : 1 - (tu - 0.7) / 0.3))
         i === 0 ? ctx.moveTo(x, 0) : ctx.lineTo(x, -w)
       }
       for (let i = N; i >= 0; i--) {
-        const u = i / N,
-          x = u * L,
-          baseW = 0.3 * L * Math.sin(Math.PI * u ** 0.8)
-        const tp = (u + 0.09) * 5.5,
-          tu = tp - Math.floor(tp)
+        const u = i / N
+        const x = u * L
+        const baseW = 0.3 * L * Math.sin(Math.PI * u ** 0.8)
+        const tp = (u + 0.09) * 5.5
+        const tu = tp - Math.floor(tp)
         ctx.lineTo(x, baseW * (0.28 + 0.72 * (tu < 0.7 ? tu / 0.7 : 1 - (tu - 0.7) / 0.3)))
       }
       ctx.closePath()
@@ -389,8 +389,8 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
             0.045 * Math.sin(5 * theta + pop.ph1 + pi) +
             0.03 * Math.sin(9 * theta + pop.ph2) +
             0.012 * Math.sin(15 * theta + 2 * pi)
-          const x = pt.cx + Math.cos(theta) * pt.rx * crinkle,
-            y = pt.cy + Math.sin(theta) * pt.ry * crinkle
+          const x = pt.cx + Math.cos(theta) * pt.rx * crinkle
+          const y = pt.cy + Math.sin(theta) * pt.ry * crinkle
           j === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
         }
         ctx.closePath()
@@ -452,8 +452,8 @@ export function FloralCanvas({ titleRef }: { titleRef: React.RefObject<HTMLEleme
 
     function florFrame() {
       if (disposed.current) return
-      const t = performance.now() - t0,
-        bf = Math.floor(t / 120)
+      const t = performance.now() - t0
+      const bf = Math.floor(t / 120)
       ctx.clearRect(0, 0, W, H)
       gStems.forEach((s, i) => drawStem(s, t, i, bf))
       gLeaves.forEach((l, i) => drawLeaf(l, t, i + 1000, bf))

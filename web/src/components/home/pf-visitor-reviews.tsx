@@ -71,8 +71,8 @@ export function PfVisitorReviews() {
   }
 
   const onWheel = (e: React.WheelEvent) => {
-    const dx = Math.abs(e.deltaX),
-      dy = Math.abs(e.deltaY)
+    const dx = Math.abs(e.deltaX)
+    const dy = Math.abs(e.deltaY)
     if (dx < 5 && dy < 5) return // ignore tiny jitter
     if (dy > dx * 2) return // mostly vertical → let page scroll
     e.preventDefault()
