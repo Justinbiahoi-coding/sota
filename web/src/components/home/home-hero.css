@@ -1,0 +1,277 @@
+/* Home hero: six museums take turns behind the title; the board underneath says which are open. */
+
+@property --mx {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 64%;
+}
+@property --my {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 38%;
+}
+
+.sota-entrance {
+  transition: --mx 700ms cubic-bezier(0.2, 0.7, 0.2, 1), --my 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sota-hero-slide {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.sota-hero-slide[data-previous] {
+  visibility: visible;
+  z-index: 0;
+}
+.sota-hero-slide[data-active] {
+  visibility: visible;
+  z-index: 1;
+}
+.sota-hero-slide img {
+  object-fit: cover;
+  object-position: 55% 42%;
+}
+
+/* After hours in Washington: the galleries are dark, and a torch lights the way. */
+.sota-hero-light {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx) var(--my),
+    rgb(20 12 10 / 0) 0,
+    rgb(20 12 10 / 0) 8rem,
+    rgb(20 12 10 / 0.34) 18rem,
+    rgb(20 12 10 / 0.62) 34rem
+  );
+}
+
+.sota-hero-board {
+  display: grid;
+  gap: 0.75rem;
+  border-top: 1px solid #ffe2d164;
+  padding-block: 0.9rem 1.1rem;
+}
+.sota-hero-board__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
+.sota-hero-now {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  min-width: 0;
+  color: #fff8ef;
+}
+.sota-hero-now__count {
+  flex: none;
+  color: #e7c2ad;
+  font: 600 0.78rem / 1 var(--font-label), monospace;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.sota-hero-now__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.8rem;
+  min-width: 0;
+}
+.sota-hero-now__name {
+  font: 500 clamp(1.35rem, 2.1vw, 1.9rem) / 1.05 var(--font-display), Georgia, serif;
+  letter-spacing: -0.025em;
+}
+.sota-hero-now__subject {
+  color: #ecd3c4;
+  font-size: 0.92rem;
+}
+.sota-hero-now > svg {
+  flex: none;
+  align-self: center;
+  color: #ffdfc9;
+  transition: transform 200ms;
+}
+.sota-hero-now:hover .sota-hero-now__name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+.sota-hero-now:hover > svg {
+  transform: translate(2px, -2px);
+}
+.sota-hero-board__now {
+  color: #f3dccd;
+  font-size: 0.92rem;
+}
+.sota-hero-board__now strong {
+  color: #fff8ef;
+  font-variant-numeric: tabular-nums;
+}
+.sota-hero-board > .sota-entrance-link {
+  justify-self: start;
+  min-height: 2.5rem;
+}
+
+.sota-hero-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) auto;
+  align-items: stretch;
+  gap: 0.9rem;
+}
+.sota-hero-tab {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-height: 3.6rem;
+  padding: 0 0 0.25rem;
+  color: #e9d3c5;
+  text-align: left;
+  cursor: pointer;
+  transition: color 200ms;
+}
+.sota-hero-tab:hover,
+.sota-hero-tab[aria-current] {
+  color: #fff8ef;
+}
+.sota-hero-tab__bar {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  background: rgb(255 240 228 / 0.24);
+}
+.sota-hero-tab__bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--tab-accent) 55%, white);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.sota-hero-tab[aria-current] .sota-hero-tab__bar::after {
+  transform: none;
+}
+.sota-hero-tab__name {
+  font-weight: 650;
+  line-height: 1.2;
+}
+.sota-hero-tab__state {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  opacity: 0.86;
+  font-variant-numeric: tabular-nums;
+}
+.sota-hero-tab__state[data-state="open"] {
+  color: #b9e6c3;
+  opacity: 1;
+}
+.sota-hero-pause {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid #ffe2d164;
+  color: #fff8ef;
+  cursor: pointer;
+  transition: background-color 160ms, transform 160ms;
+}
+.sota-hero-pause:hover {
+  background: rgb(255 240 228 / 0.12);
+}
+.sota-hero-pause:active {
+  transform: scale(0.95);
+}
+.sota-entrance .sota-hero-tab:focus-visible,
+.sota-entrance .sota-hero-now:focus-visible {
+  outline: 2px solid #ffdfc9;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the next museum opens out of the circle of light */
+  .sota-hero-slide[data-active] {
+    animation: sota-hero-open 1150ms cubic-bezier(0.65, 0, 0.25, 1) both;
+  }
+  .sota-hero-slide[data-active]:only-of-type,
+  .sota-hero-slide[data-active]:first-child:not(:has(~ [data-previous])) {
+    animation: none;
+  }
+  .sota-hero-now__text {
+    animation: sota-hero-line 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .sota-entrance[data-running] .sota-hero-slide[data-active] img {
+    animation: sota-hero-drift calc(var(--slide-ms) + 1.5s) ease-out both;
+  }
+  .sota-entrance[data-running] .sota-hero-tab[aria-current] .sota-hero-tab__bar::after {
+    animation: sota-hero-progress var(--slide-ms) linear both;
+  }
+}
+@keyframes sota-hero-open {
+  from {
+    clip-path: circle(0% at var(--mx) var(--my));
+  }
+  to {
+    clip-path: circle(150% at var(--mx) var(--my));
+  }
+}
+@keyframes sota-hero-line {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+@keyframes sota-hero-drift {
+  from {
+    transform: scale(1.07);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes sota-hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sota-entrance {
+    transition: none;
+  }
+}
+@media (hover: none) {
+  .sota-hero-light {
+    background: radial-gradient(
+      circle at 64% 38%,
+      rgb(20 12 10 / 0) 6rem,
+      rgb(20 12 10 / 0.45) 30rem
+    );
+  }
+}
+
+@media (max-width: 959px) {
+  .sota-hero-now__subject {
+    display: none;
+  }
+  .sota-hero-tabs {
+    grid-template-columns: repeat(6, minmax(8.5rem, 1fr)) auto;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
+  }
+  .sota-hero-tab {
+    scroll-snap-align: start;
+  }
+}

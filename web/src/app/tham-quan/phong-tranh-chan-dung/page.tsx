@@ -1,12 +1,13 @@
-import PortraitGallery from "@/components/museum/portrait-gallery"
-import type { Metadata } from "next"
+import { portrait } from "@/components/museum/tour/rooms/portrait"
+import { TourRoom } from "@/components/museum/tour/tour-room"
+import { museumVisits } from "@/lib/museum-visit"
 
-export const metadata: Metadata = {
-  title: "Tham quan — Phòng tranh Chân dung Quốc gia | Sota",
+export const metadata = {
+  title: "Phòng 3D Phòng tranh Chân dung",
   description:
-    "Hành trình qua lịch sử Hoa Kỳ qua chân dung tranh vẽ, nhiếp ảnh của những nhân vật định hình đất nước.",
+    "Đi quanh tám chân dung của Smithsonian: mặt nạ Lincoln, tượng Washington của Houdon và khuôn mặt Helen Keller.",
 }
 
 export default function Page() {
-  return <PortraitGallery />
+  return <TourRoom museum={museumVisits[3]} room={portrait} />
 }

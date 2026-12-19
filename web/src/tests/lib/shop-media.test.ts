@@ -30,7 +30,7 @@ describe("shop-media helper", () => {
     ).toBe("https://cdn.test/primary.jpg")
 
     expect(selectPrimaryImageUrl([{ storage_path: "https://cdn.shopify.com/mug.jpg" }])).toBe(
-      "https://cdn.shopify.com/mug.jpg"
+      "https://cdn.shopify.com/mug.jpg?width=960"
     )
 
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://sb.example.com///")
@@ -68,7 +68,7 @@ describe("shop-media helper", () => {
     expect(getCachedShopCatalog()).toEqual([{ id: "p-1" }])
   })
 
-  it("caps concurrency at 4 simultaneous media requests", async () => {
+  it("caps concurrency at 6 simultaneous media requests", async () => {
     let active = 0
     let maxActive = 0
     const resolvers: Array<() => void> = []
@@ -89,8 +89,8 @@ describe("shop-media helper", () => {
     const promises = ids.map((id) => resolveProductImage(id, fetcher))
 
     await Promise.resolve()
-    expect(maxActive).toBe(4)
-    expect(fetcher).toHaveBeenCalledTimes(4)
+    expect(maxActive).toBe(6)
+    expect(fetcher).toHaveBeenCalledTimes(6)
 
     while (resolvers.length > 0 || active > 0) {
       const release = resolvers.shift()
@@ -101,7 +101,7 @@ describe("shop-media helper", () => {
 
     const urls = await Promise.all(promises)
     expect(urls).toHaveLength(10)
-    expect(maxActive).toBeLessThanOrEqual(4)
+    expect(maxActive).toBeLessThanOrEqual(6)
   })
 
   it("retries transient failures and avoids poisoning cache on persistent error", async () => {

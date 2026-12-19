@@ -1,0 +1,628 @@
+/* Sảnh Sota: a gallery wall as the invitation, a full-window hall to walk through, and the same works as a plain list. */
+
+.sota-hall-intro {
+  --lean: 0;
+  position: relative;
+  overflow: clip;
+  background: #f7f4ec;
+}
+.sota-hall-intro__wall {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.9rem, 3vw, 3rem);
+  height: clamp(15rem, 40vw, 27rem);
+  padding: clamp(1.5rem, 4vw, 3rem) var(--sota-gutter, 1.25rem) clamp(1.25rem, 3vw, 2.25rem);
+  background: radial-gradient(60% 90% at 50% 0%, rgb(255 251 240 / 0.95), transparent 70%),
+    linear-gradient(#e9e2d6, #f3eee4 30%, #ebe4d8 86%, #cfc6b7);
+}
+.sota-hall-intro__frame {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(6rem, 17vw, 15rem);
+  aspect-ratio: 4 / 3;
+  border: clamp(4px, 0.55vw, 8px) solid #2b2622;
+  background: #d8d0c2;
+  transform: translateX(calc(var(--lean) * var(--depth) * -1));
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sota-hall-intro__frame:nth-child(2) {
+  aspect-ratio: 5 / 4;
+  width: clamp(5rem, 13vw, 11rem);
+}
+.sota-hall-intro__frame:nth-child(3) {
+  aspect-ratio: 3 / 2;
+  width: clamp(9rem, 25vw, 22rem);
+}
+.sota-hall-intro__frame:nth-child(4) {
+  aspect-ratio: 1;
+  width: clamp(5rem, 12vw, 10rem);
+}
+.sota-hall-intro__frame:nth-child(5) {
+  aspect-ratio: 3 / 4;
+  width: clamp(4.5rem, 10vw, 9rem);
+}
+.sota-hall-intro__frame img {
+  object-fit: cover;
+}
+.sota-hall-intro__floor {
+  height: clamp(1.75rem, 4vw, 3.25rem);
+  background: linear-gradient(rgb(40 24 8 / 0.28), transparent 45%),
+    repeating-linear-gradient(
+      90deg,
+      #b48d5f 0 5.5rem,
+      #a98253 5.5rem 11rem,
+      #bd9668 11rem 16.5rem,
+      #a57d50 16.5rem 22rem
+    );
+  transform: translateX(calc(var(--lean) * -1.6rem)) scaleX(1.08);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sota-hall-intro__copy {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 1rem clamp(1.5rem, 5vw, 5rem);
+  align-items: start;
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(2.5rem, 6vw, 5rem);
+}
+.sota-hall-intro h1 {
+  grid-row: span 3;
+  font: 470 clamp(3.4rem, 9vw, 8.5rem) / 0.88 var(--font-display), Georgia, serif;
+  letter-spacing: -0.055em;
+}
+.sota-hall-intro__copy > p {
+  max-width: 46ch;
+  color: #44403c;
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  line-height: 1.5;
+}
+.sota-hall-intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+.sota-hall-intro__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(28 25 23 / 0.14);
+  color: #57534e;
+  font-size: 0.92rem;
+}
+.sota-hall-intro__facts strong {
+  display: block;
+  color: #141414;
+  font-size: 1rem;
+}
+
+/* the same works as a list: the way in without WebGL, and a record of what was seen */
+.sota-hall-list {
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem);
+  scroll-margin-top: var(--sota-header-height, 4.5rem);
+}
+.sota-hall-list .sota-section-heading p {
+  color: #57534e;
+}
+.sota-hall-list__bays {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: 1.5rem;
+}
+.sota-hall-list__bays > li {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 3px solid var(--accent);
+}
+.sota-hall-list h3 {
+  font: 500 clamp(1.45rem, 2.2vw, 1.9rem) / 1.05 var(--font-display), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+.sota-hall-list__bays ul {
+  display: grid;
+  gap: 0.6rem;
+}
+.sota-hall-list__bays ul li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.8rem;
+  align-items: center;
+}
+.sota-hall-list__thumb {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--accent-soft);
+}
+.sota-hall-list__thumb img {
+  object-fit: cover;
+}
+.sota-hall-list__bays ul strong {
+  display: block;
+  line-height: 1.25;
+}
+.sota-hall-list__bays ul span span {
+  color: #6b645b;
+  font-size: 0.88rem;
+}
+.sota-hall-list__bays li[data-seen="true"] .sota-hall-list__thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sota-hall-list__bays > li > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  font-size: 0.95rem;
+}
+
+/* the hall itself fills the window */
+.sota-hall {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #ebe5d9;
+  color: #141414;
+}
+.sota-hall::backdrop {
+  background: #ebe5d9;
+}
+.sota-hall__view {
+  position: absolute;
+  inset: 0;
+  outline: none;
+}
+.sota-hall__view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.sota-hall__view canvas:active {
+  cursor: grabbing;
+}
+.sota-hall[data-status="failed"] .sota-hall__view {
+  visibility: hidden;
+}
+
+:where(
+    .sota-hall__where,
+    .sota-hall__seen,
+    .sota-hall__tool,
+    .sota-hall__placard,
+    .sota-hall__help,
+    .sota-hall__map,
+    .sota-hall__bays button,
+    .sota-hall__walk
+  ) {
+  border: 1px solid rgb(20 20 20 / 0.16);
+  background: #fffaf3;
+}
+.sota-hall__state {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  text-align: center;
+  font-size: 1.05rem;
+}
+.sota-hall__top {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+.sota-hall__where,
+.sota-hall__seen {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  font-weight: 650;
+}
+.sota-hall__where {
+  margin-right: auto;
+  font: 500 1.2rem / 1 var(--font-display), Georgia, serif;
+}
+.sota-hall__where {
+  border-bottom: 4px solid var(--accent, #141414);
+}
+.sota-hall__seen {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.sota-hall__tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  justify-content: center;
+  padding: 0 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.18s, color 0.18s;
+}
+.sota-hall__tool:hover,
+.sota-hall__tool[aria-pressed="true"] {
+  background: #141414;
+  color: #fffaf3;
+}
+.sota-hall :is(button, a):focus-visible {
+  outline: 2px solid #141414;
+  outline-offset: 2px;
+}
+
+.sota-hall__help {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(25rem, calc(100% - 1.5rem));
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+.sota-hall__help h2 {
+  font: 500 1.9rem / 1 var(--font-display), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+.sota-hall__help ul {
+  display: grid;
+  gap: 0.65rem;
+  color: #44403c;
+}
+.sota-hall__help strong {
+  display: block;
+  color: #141414;
+}
+.sota-hall__help .gallery-action {
+  justify-self: start;
+}
+
+.sota-hall__placard {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  width: min(23rem, 36vw);
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.25rem 1.35rem 1.4rem;
+  border-top: 4px solid var(--accent, #141414);
+  transform: translateY(-50%);
+  animation: sota-hall-placard 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes sota-hall-placard {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.sota-hall__placard-museum {
+  color: var(--accent, #141414);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.sota-hall__placard h2 {
+  font: 500 clamp(1.6rem, 2.4vw, 2.15rem) / 1.02 var(--font-display), Georgia, serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.sota-hall__placard-facts {
+  font-weight: 650;
+}
+.sota-hall__placard-facts span {
+  display: block;
+  color: #6b645b;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.sota-hall__placard > p:not([class]) {
+  color: #44403c;
+  line-height: 1.5;
+}
+.sota-hall__placard-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  padding-top: 0.35rem;
+}
+
+.sota-hall__bottom {
+  display: contents;
+}
+.sota-hall__map {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  width: 6.5rem;
+  padding: 0.35rem;
+}
+.sota-hall__map-nave {
+  fill: #f1ebdf;
+}
+.sota-hall__map rect[data-current] {
+  stroke-width: 0.18;
+}
+.sota-hall__map rect[data-current="true"] {
+  stroke-width: 0.6;
+}
+.sota-hall__map circle[data-seen="false"] {
+  fill-opacity: 0.28;
+}
+.sota-hall__map g path {
+  fill: #141414;
+  stroke: #fffaf3;
+  stroke-width: 0.25;
+}
+.sota-hall__steps {
+  position: absolute;
+  left: 50%;
+  bottom: 4.1rem;
+  display: flex;
+  gap: 0.5rem;
+  transform: translateX(-50%);
+}
+.sota-hall__next {
+  background: #141414;
+  color: #fffaf3;
+}
+.sota-hall__next:hover {
+  background: #c81e1e;
+}
+.sota-hall__bays {
+  position: absolute;
+  left: 50%;
+  bottom: 0.75rem;
+  display: flex;
+  gap: 0.4rem;
+  max-width: calc(100% - 17rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+  transform: translateX(-50%);
+}
+.sota-hall__bays button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.18s;
+}
+.sota-hall__bays button {
+  border-bottom: 4px solid var(--accent);
+}
+.sota-hall__bays button:hover,
+.sota-hall__bays button[aria-pressed="true"] {
+  background: #141414;
+  color: #fffaf3;
+}
+.sota-hall__walk {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 4.1rem;
+  display: none;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.sota-hall__walk:active {
+  background: #141414;
+  color: #fffaf3;
+}
+@media (hover: none) {
+  .sota-hall__walk {
+    display: grid;
+  }
+  .sota-hall__help-keys {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .sota-hall-intro__copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sota-hall-intro h1 {
+    grid-row: auto;
+  }
+  .sota-hall-list__bays {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sota-hall__placard {
+    width: min(21rem, 44vw);
+  }
+}
+@media (max-width: 699px) {
+  .sota-hall-intro__frame:nth-child(1),
+  .sota-hall-intro__frame:nth-child(5) {
+    display: none;
+  }
+  .sota-hall-list__bays {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sota-hall__seen {
+    display: none;
+  }
+  .sota-hall__where {
+    min-width: 0;
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+  .sota-hall__map {
+    top: 4.1rem;
+    bottom: auto;
+    width: 4.2rem;
+    padding: 0.25rem;
+  }
+  .sota-hall__steps {
+    left: 0.75rem;
+    transform: none;
+  }
+  .sota-hall__leave span,
+  .sota-hall__steps span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .sota-hall__bays {
+    left: 0.75rem;
+    right: 0.75rem;
+    max-width: none;
+    transform: none;
+  }
+  .sota-hall__placard {
+    top: auto;
+    right: 0.75rem;
+    left: 0.75rem;
+    bottom: 8.6rem;
+    width: auto;
+    max-height: 36dvh;
+    overflow: auto;
+    padding: 1rem 1.1rem 1.1rem;
+    transform: none;
+  }
+  .sota-hall__placard h2 {
+    font-size: 1.45rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sota-hall-intro__frame,
+  .sota-hall-intro__floor {
+    transform: none;
+    transition: none;
+  }
+  .sota-hall__placard {
+    animation: none;
+  }
+  .sota-hall__tool,
+  .sota-hall__bays button {
+    transition: none;
+  }
+}
+
+/* the same wall as an invitation on other pages */
+.sota-hall-invite .sota-hall-intro__wall {
+  height: clamp(11rem, 24vw, 17rem);
+}
+.sota-hall-invite__copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.85fr);
+  align-items: end;
+  gap: 1.75rem clamp(2rem, 5vw, 4.5rem);
+  padding-block: clamp(2rem, 4.5vw, 3.5rem) clamp(2.5rem, 5vw, 4.25rem);
+}
+.sota-hall-invite__eyebrow {
+  color: #6b645b;
+  font: 600 0.74rem / 1.2 var(--font-label), monospace;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.7rem;
+}
+.sota-hall-invite h2 {
+  font: 470 clamp(2.2rem, 4.6vw, 4rem) / 0.95 var(--font-display), Georgia, serif;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.sota-hall-invite__lead > p:not(.sota-hall-invite__eyebrow) {
+  max-width: 48ch;
+  margin-top: 0.85rem;
+  color: #44403c;
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+.sota-hall-invite__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-top: 1.25rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid rgb(28 25 23 / 0.14);
+}
+.sota-hall-invite__facts dt {
+  color: #6b645b;
+  font: 600 0.72rem / 1.2 var(--font-label), monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sota-hall-invite__facts dd {
+  margin-top: 0.2rem;
+  color: #141414;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.sota-hall-invite__side {
+  display: grid;
+  gap: 1.1rem;
+  justify-items: start;
+}
+.sota-hall-invite__thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 22rem;
+}
+.sota-hall-invite__thumbs li {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid #2b2622;
+  background: #d8d0c2;
+}
+.sota-hall-invite__thumbs img {
+  object-fit: cover;
+}
+.sota-hall-invite__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.4rem;
+}
+.sota-hall-invite__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #141414;
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.26em;
+  text-decoration-color: rgb(28 25 23 / 0.35);
+}
+.sota-hall-invite__link:hover {
+  text-decoration-color: currentColor;
+}
+@media (max-width: 899px) {
+  .sota-hall-invite__copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -19,10 +19,21 @@ export function isVisitDate(value: string) {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
 }
 
+/** Timed passes are released at most this many days ahead. */
+export const BOOKING_WINDOW_DAYS = 90
+
+export function getLatestVisitDate(today: string) {
+  const latest = new Date(`${today}T00:00:00Z`)
+  latest.setUTCDate(latest.getUTCDate() + BOOKING_WINDOW_DAYS)
+  return latest.toISOString().slice(0, 10)
+}
+
+export type VisitDateIssue = "invalid" | "closed" | "too_far"
+
 type VisitSchedule = {
   hours: ReturnType<typeof getMuseumHours>
   slots: TimeSlot[]
-  issue: "invalid" | "closed" | null
+  issue: VisitDateIssue | null
 }
 
 export function getVisitSchedule(
@@ -32,6 +43,7 @@ export function getVisitSchedule(
 ): VisitSchedule {
   const today = getWashingtonDate(now)
   if (!isVisitDate(date) || date < today) return { hours: null, slots: [], issue: "invalid" }
+  if (date > getLatestVisitDate(today)) return { hours: null, slots: [], issue: "too_far" }
   const hours = museum ? getMuseumHours(museum, date) : null
   if (museum && !hours) return { hours: null, slots: [], issue: "closed" }
   const cutoff = date === today ? washingtonClock.format(now) : ""

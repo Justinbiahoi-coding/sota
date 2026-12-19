@@ -2,7 +2,7 @@ import ResultPage from "@/app/gio-hang/ket-qua-vnpay/page"
 import { CartProvider } from "@/lib/cart-context"
 import { cartFingerprint, readVnpayDraft, saveVnpayDraft } from "@/lib/vnpay-checkout"
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({ get: vi.fn(), link: vi.fn() }))
@@ -63,6 +63,30 @@ it("ignores a successful return parameter until the server confirms the stored o
   expect(await screen.findByText(/SHP-27/)).toBeInTheDocument()
   await waitFor(() => expect(localStorage.getItem("sota_cart")).toBe("[]"))
   expect(readVnpayDraft()).toBeNull()
+})
+
+it("stops checking after about 20 seconds and says what to do next", async () => {
+  vi.useFakeTimers()
+  try {
+    mocks.get.mockResolvedValue({
+      data: { order: { payment_method: "vnpay_sandbox", payment_status: "unpaid" } },
+    })
+    open()
+    for (let i = 0; i < 12; i += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2500)
+      })
+    }
+    expect(mocks.get).toHaveBeenCalledTimes(10)
+    expect(screen.getByText("VNPay Sandbox chưa gửi kết quả")).toBeInTheDocument()
+    expect(screen.getByText(/khoảng 20 giây/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Xem lịch sử đơn" })).toHaveAttribute(
+      "href",
+      "/tai-khoan?tab=orders"
+    )
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 it("shows a failed order and preserves the cart for another attempt", async () => {

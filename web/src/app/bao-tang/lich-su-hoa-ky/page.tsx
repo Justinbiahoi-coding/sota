@@ -13,18 +13,19 @@ const stories = [
     id: "star-spangled-banner",
     title: "Lá cờ The Star-Spangled Banner",
     description:
-      "Hiện vật biểu tượng năm 1814 truyền cảm hứng cho quốc ca Hoa Kỳ, được bảo quản trong phòng tối kiểm soát độ ẩm nghiêm ngặt.",
-    image: "/museum-photos/american-history.webp",
-    alt: "Bảo tàng Lịch sử Hoa Kỳ trên đại lộ National Mall",
+      "Hiện vật biểu tượng năm 1814 truyền cảm hứng cho quốc ca Hoa Kỳ, nay được giữ trong một phòng tối có kiểm soát nhiệt độ và độ ẩm.",
+    image: "/museum-photos/highlights/star-spangled-banner.webp",
+    alt: "Lá cờ Star-Spangled Banner treo đứng, ảnh chụp khoảng năm 1964",
+    focus: "50% 22%",
     href: "https://americanhistory.si.edu/exhibitions/star-spangled-banner",
   },
   {
     id: "entertainment-nation",
-    title: "Văn hóa đại chúng & đổi mới sáng tạo",
+    title: "Sân khấu, màn ảnh và sân vận động",
     description:
-      "Từ sân khấu Broadway, điện ảnh kinh điển đến những bước ngoặt khoa học đời sống Hoa Kỳ suốt hơn hai thế kỷ.",
-    image: "/gallery/EndOfGallery.webp",
-    alt: "Không gian trưng bày triển lãm văn hóa và nghệ thuật",
+      "Triển lãm Entertainment Nation kể lịch sử Hoa Kỳ qua âm nhạc, thể thao, phim ảnh và sân khấu. Đôi giày đỏ trong Phù thủy xứ Oz là ngôi sao của phòng này.",
+    image: "/museum-photos/highlights/ruby-slippers.webp",
+    alt: "Đôi giày đỏ đính sequin của Dorothy trong tủ kính",
     href: "https://americanhistory.si.edu/exhibitions/entertainment-nation",
   },
 ]

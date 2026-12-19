@@ -25,7 +25,7 @@ export async function createClient() {
             )
           } catch {
             // Bỏ qua nếu gọi từ Server Component (không ghi được cookie ở
-            // đây) — middleware sẽ làm mới session thay, xem Supabase docs.
+            // đây) — proxy (src/proxy.ts) sẽ làm mới session thay, xem Supabase docs.
           }
         },
       },

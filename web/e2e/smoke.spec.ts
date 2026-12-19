@@ -28,6 +28,6 @@ test.describe("Public pages load", () => {
 
   test("header navigation hiển thị", async ({ page }) => {
     await page.goto("/")
-    await expect(page.getByRole("navigation")).toBeVisible()
+    await expect(page.getByRole("navigation", { name: "Điều hướng chính" })).toBeVisible()
   })
 })

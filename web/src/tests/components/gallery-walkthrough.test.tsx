@@ -70,9 +70,10 @@ it("advances the gallery on scroll, pauses offstage and releases renderer resour
   vi.stubGlobal(
     "IntersectionObserver",
     class {
+      observe = observer.observe
+      disconnect = observer.disconnect
       constructor(callback: IntersectionObserverCallback) {
         visibility ??= callback
-        return observer
       }
     }
   )

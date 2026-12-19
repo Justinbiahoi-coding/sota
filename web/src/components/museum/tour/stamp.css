@@ -1,0 +1,32 @@
+/* A dashed outline until the room is finished, then an inked stamp. */
+.sota-stamp {
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.sota-stamp:not([data-filled]) > circle {
+  stroke-dasharray: 3 4.5;
+}
+.sota-stamp[data-filled] {
+  transform: rotate(-9deg);
+}
+.sota-stamp__text text {
+  fill: currentColor;
+  stroke: none;
+  font: 700 8px var(--font-label), monospace;
+  letter-spacing: .06em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sota-stamp[data-filled] {
+    animation: sota-stamp .28s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+}
+@keyframes sota-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-2deg) scale(1.5);
+  }
+}

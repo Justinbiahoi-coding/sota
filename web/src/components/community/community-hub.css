@@ -1,0 +1,400 @@
+/* Community hub: editorial photography hero, 6 visual museum spaces, live activity grid, and active guestbook. */
+
+.sota-commons__hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #1b1614;
+  color: #fff7ee;
+}
+.sota-commons__hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.sota-commons__hero-bg img {
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 0.36;
+  filter: saturate(0.75);
+  transition: opacity 0.45s ease;
+}
+.sota-commons__hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+      90deg,
+      rgb(20 15 13 / 0.92),
+      rgb(20 15 13 / 0.72) 55%,
+      rgb(20 15 13 / 0.56)
+    ), linear-gradient(0deg, rgb(20 15 13 / 0.94), transparent 45%);
+}
+.sota-commons__hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.75fr);
+  gap: clamp(1.75rem, 4vw, 4rem);
+  align-items: end;
+  padding-block: clamp(3rem, 6vw, 5.25rem) clamp(2.5rem, 5vw, 4rem);
+}
+.sota-commons__eyebrow {
+  color: #e6c6b1;
+  font: 600 0.75rem / 1.2 var(--font-label), monospace;
+  letter-spacing: 0.12em;
+}
+.sota-commons__hero h1 {
+  margin-top: 0.75rem;
+  font: 470 clamp(3.1rem, 8.2vw, 6.75rem) / 0.9 var(--font-display), Georgia, serif;
+  letter-spacing: -0.05em;
+}
+.sota-commons__lead {
+  max-width: 52ch;
+  margin-top: 1.1rem;
+  color: #ebd7ca;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 1.55;
+}
+.sota-commons__figures {
+  margin-top: 0.8rem;
+  color: #fff3e8;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+.sota-commons__hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
+}
+.sota-commons__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.85rem;
+  padding: 0 1.25rem;
+  background: #ffdfc9;
+  color: #2f1517;
+  font-size: 0.94rem;
+  font-weight: 680;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+.sota-commons__cta:hover {
+  background: #fff5ea;
+}
+.sota-commons__hero-link {
+  color: #f4dccb;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+  text-decoration-color: rgb(244 220 203 / 0.45);
+}
+.sota-commons__hero-link:hover {
+  color: #fff;
+  text-decoration-color: currentColor;
+}
+
+.sota-commons__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgb(255 232 214 / 0.28);
+  padding-top: 1rem;
+  gap: 1rem;
+}
+.sota-commons__stats dt {
+  color: #d8baaa;
+  font: 600 0.74rem / 1.2 var(--font-label), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sota-commons__stats dd {
+  margin-top: 0.35rem;
+  color: #fff7ee;
+  font: 480 clamp(1.9rem, 3.2vw, 2.6rem) / 1 var(--font-display), Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Main hub sections ────────────────────────────────────── */
+.sota-commons__sections {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+.sota-commons__section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sota-ink);
+  margin-bottom: 1.35rem;
+}
+.sota-commons__section-head h2 {
+  font: 490 clamp(1.8rem, 3vw, 2.55rem) / 1.04 var(--font-display), Georgia, serif;
+  letter-spacing: -0.03em;
+}
+.sota-commons__section-head p {
+  max-width: 44ch;
+  color: var(--sota-muted);
+  font-size: 0.94rem;
+}
+
+/* ── Six visual museum cards ──────────────────────────────── */
+.sota-commons__shelves fieldset {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+  min-width: 0;
+}
+.sota-commons__book {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid rgb(28 25 23 / 0.14);
+  border-top: 3px solid var(--accent);
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.sota-commons__book:hover {
+  border-color: var(--sota-ink);
+  transform: translateY(-2px);
+}
+.sota-commons__book:active {
+  transform: none;
+}
+.sota-commons__book[aria-pressed="true"] {
+  border-color: var(--sota-ink);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+.sota-commons__book-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  overflow: hidden;
+  background: #2f2a26;
+}
+.sota-commons__book-media img {
+  object-fit: cover;
+  transition: transform 0.35s ease-out;
+}
+.sota-commons__book:hover .sota-commons__book-media img {
+  transform: scale(1.04);
+}
+.sota-commons__book-badge {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.55rem;
+  background: rgb(20 15 13 / 0.84);
+  color: #fff7ee;
+  font: 600 0.75rem / 1.2 var(--font-label), monospace;
+  font-variant-numeric: tabular-nums;
+}
+.sota-commons__book-badge svg {
+  fill: #f4c150;
+  color: #f4c150;
+}
+.sota-commons__book-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1;
+  padding: 0.95rem 1.05rem 1.05rem;
+}
+.sota-commons__book-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.sota-commons__book strong {
+  color: var(--sota-ink);
+  font: 540 1.28rem / 1.15 var(--font-display), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+.sota-commons__active-dot {
+  flex-shrink: 0;
+  color: var(--accent);
+  font: 650 0.72rem / 1 var(--font-label), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.sota-commons__score {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.65rem;
+  margin-top: auto;
+  --book-accent: var(--accent);
+}
+.sota-commons__score b {
+  font: 520 1.3rem / 1 var(--font-display), Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+.sota-commons__score i {
+  color: var(--sota-muted);
+  font-size: 0.88rem;
+}
+.sota-commons__tally {
+  color: var(--sota-muted);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+/* ── Cross-museum activity pulse grid ─────────────────────── */
+.sota-commons__pulse-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.sota-commons__line {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  height: 100%;
+  padding: 1.05rem 1.1rem;
+  border: 1px solid rgb(28 25 23 / 0.14);
+  border-left: 3px solid var(--accent, var(--sota-line));
+  background: #fff;
+  text-align: left;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+button.sota-commons__line {
+  cursor: pointer;
+}
+button.sota-commons__line:hover {
+  border-color: var(--sota-ink);
+  border-left-color: var(--accent);
+  transform: translateY(-2px);
+}
+.sota-commons__line--skeleton {
+  min-height: 8.5rem;
+}
+.sota-commons__line-head {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--sota-muted);
+}
+.sota-commons__line-thumb {
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border: 1px solid rgb(28 25 23 / 0.1);
+  background: #2f2a26;
+}
+.sota-commons__line-thumb img {
+  object-fit: cover;
+}
+.sota-commons__where {
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.sota-commons__quote {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--sota-ink);
+  font: 480 1.08rem / 1.45 var(--font-display), Georgia, serif;
+  overflow-wrap: anywhere;
+}
+.sota-commons__line-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgb(28 25 23 / 0.08);
+}
+.sota-commons__mini-avatar {
+  display: grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border: 1px solid var(--av-border);
+  background: var(--av-bg);
+  color: var(--av-fg);
+  font-size: 0.65rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.sota-commons__by {
+  color: var(--sota-muted);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.sota-commons__quiet-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 1.4rem 1.6rem;
+  border: 1px solid rgb(28 25 23 / 0.14);
+  background: #fff;
+}
+.sota-commons__quiet {
+  max-width: 58ch;
+  color: var(--sota-muted);
+  font: italic 1.15rem / 1.45 var(--font-display), Georgia, serif;
+}
+
+.sota-commons__workspace {
+  scroll-margin-top: var(--sota-header-height, 4.5rem);
+  border-top: 1px solid rgb(28 25 23 / 0.14);
+}
+
+@media (max-width: 1023px) {
+  .sota-commons__hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sota-commons__stats {
+    max-width: 28rem;
+  }
+  .sota-commons__shelves fieldset,
+  .sota-commons__pulse-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 599px) {
+  .sota-commons__shelves fieldset,
+  .sota-commons__pulse-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sota-commons__book-media {
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sota-commons__hero-bg img,
+  .sota-commons__book,
+  .sota-commons__book-media img,
+  button.sota-commons__line {
+    transition: none;
+  }
+  .sota-commons__book:hover,
+  button.sota-commons__line:hover {
+    transform: none;
+  }
+  .sota-commons__book:hover .sota-commons__book-media img {
+    transform: none;
+  }
+}

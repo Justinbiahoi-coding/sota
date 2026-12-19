@@ -21,7 +21,13 @@ type Result = {
   state: PaymentStatus | "loading" | "error" | "sign-in"
   invoice?: string
   expired?: boolean
+  /** still unpaid after the last automatic check */
+  stalled?: boolean
 }
+
+/** automatic checks after the first one, 2.5 s apart (about 22 s in all) */
+const VNPAY_POLL_LIMIT = 9
+const VNPAY_POLL_MS = 2500
 
 function PaymentResult({ orderId }: { orderId: string }) {
   const [result, setResult] = useState<Result>({ state: "loading" })
@@ -46,7 +52,7 @@ function PaymentResult({ orderId }: { orderId: string }) {
   useEffect(() => {
     let active = true
     let timer: ReturnType<typeof setTimeout>
-    let remaining = 9
+    let remaining = VNPAY_POLL_LIMIT
 
     async function check() {
       try {
@@ -59,13 +65,15 @@ function PaymentResult({ orderId }: { orderId: string }) {
         const expired = Boolean(
           data.order.payment_expires_at && Date.parse(data.order.payment_expires_at) <= Date.now()
         )
+        const unpaid = data.order.payment_status === "unpaid"
+        const keepChecking = unpaid && remaining-- > 0
         setResult({
           state: data.order.payment_status,
           invoice: data.invoice?.invoice_number,
           expired,
+          stalled: unpaid && !keepChecking,
         })
-        if (data.order.payment_status === "unpaid" && remaining-- > 0)
-          timer = setTimeout(check, 2500)
+        if (keepChecking) timer = setTimeout(check, VNPAY_POLL_MS)
       } catch (error) {
         if (active)
           setResult({
@@ -160,11 +168,12 @@ function PaymentResult({ orderId }: { orderId: string }) {
     default:
       return (
         <ContentState
-          state="loading"
-          title="Chờ VNPay Sandbox xác nhận"
+          state={result.stalled ? "empty" : "loading"}
+          title={result.stalled ? "VNPay Sandbox chưa gửi kết quả" : "Chờ VNPay Sandbox xác nhận"}
           action={
             <div className="flex flex-wrap gap-2">
               {refresh}
+              {result.stalled && history}
               {!result.expired && (
                 <button
                   type="button"
@@ -183,9 +192,11 @@ function PaymentResult({ orderId }: { orderId: string }) {
             </div>
           }
         >
-          {result.expired
-            ? "Liên kết đã hết hạn. Máy chủ vẫn chờ kết quả đối soát từ VNPay."
-            : "Trạng thái sẽ cập nhật khi máy chủ nhận thông báo từ VNPay."}
+          {result.stalled
+            ? "Sota đã tự kiểm tra trong khoảng 20 giây nhưng máy chủ chưa nhận thông báo từ VNPay. Nếu bạn đã thanh toán, hãy bấm Kiểm tra lại sau ít phút hoặc xem lịch sử đơn; đơn chưa thanh toán sẽ không bị trừ tiền."
+            : result.expired
+              ? "Liên kết đã hết hạn. Máy chủ vẫn chờ kết quả đối soát từ VNPay."
+              : "Trạng thái sẽ cập nhật khi máy chủ nhận thông báo từ VNPay."}
         </ContentState>
       )
   }

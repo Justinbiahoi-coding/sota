@@ -75,6 +75,18 @@ function catalogItem(kind: Exclude<AdminKind, "exhibit">, row: CatalogRow): Admi
   }
 }
 
+export function resolveAdminAssetUrl(
+  asset: Pick<MediaAsset, "storage_bucket" | "storage_path">,
+  supabaseUrl?: string
+): string {
+  if (asset.storage_path.startsWith("http://") || asset.storage_path.startsWith("https://")) {
+    return asset.storage_path
+  }
+  const base = (supabaseUrl ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/+$/, "")
+  const path = asset.storage_path.split("/").map(encodeURIComponent).join("/")
+  return `${base}/storage/v1/object/public/${encodeURIComponent(asset.storage_bucket)}/${path}`
+}
+
 export class AdminBackendStore {
   role: AdminRole = "anon"
   profile: UserProfile | null = null
@@ -84,6 +96,8 @@ export class AdminBackendStore {
   selectedMuseum = ""
   ready = false
   loading = false
+  loadingMedia = false
+  mediaLoadedMuseum = ""
   saving = false
   error = ""
   private revision = 0
@@ -108,6 +122,8 @@ export class AdminBackendStore {
     this.orders = []
     this.assets = []
     this.selectedMuseum = ""
+    this.mediaLoadedMuseum = ""
+    this.loadingMedia = false
   }
   private deny(error: AdminApiError) {
     if (error.status === 401 || error.status === 403) {
@@ -142,10 +158,10 @@ export class AdminBackendStore {
     }
     const send = () => {
       const headers = new Headers(init.headers)
-      headers.set("Authorization", `Bearer ${token}`)
+      headers.set("Authorization", "Bearer " + token)
       if (init.body && !(init.body instanceof FormData))
         headers.set("Content-Type", "application/json")
-      return fetch(`${base.replace(/\/$/, "")}/api/v1${path}`, {
+      return fetch(base.replace(/\/$/, "") + "/api/v1" + path, {
         ...init,
         headers,
         cache: "no-store",
@@ -205,7 +221,7 @@ export class AdminBackendStore {
           .slice(offset, offset + 8)
           .map((order) =>
             this.request<ApiResponse<T | { order: T; items: T["items"]; invoice: T["invoice"] }>>(
-              `/${resource}/${order.id}`
+              "/" + resource + "/" + order.id
             )
           )
       )
@@ -222,7 +238,7 @@ export class AdminBackendStore {
     let offset = 0
     while (true) {
       const result = await this.request<PaginatedResponse<T>>(
-        `${path + (path.includes("?") ? "&" : "?")}limit=100&offset=${offset}`
+        path + (path.includes("?") ? "&" : "?") + "limit=100&offset=" + offset
       )
       rows.push(...result.data)
       offset += result.data.length
@@ -264,6 +280,7 @@ export class AdminBackendStore {
       this.assets = this.assets.filter((a) => permitted.some((m) => m.id === a.museum))
       const museum = permitted.find((m) => m.id === this.selectedMuseum) ?? permitted[0]
       this.selectedMuseum = museum?.id ?? ""
+      this.mediaLoadedMuseum = ""
       if (museum) await this.loadData(museum.id, generation)
     } catch (error) {
       if (generation !== this.generation) return
@@ -316,11 +333,11 @@ export class AdminBackendStore {
   }
   private async loadData(museum: string, generation: number) {
     const [artifacts, products, tickets, admissions, shop] = await Promise.all([
-      this.all<Artifact>(`/admin/museums/${museum}/artifacts`),
-      this.all<SouvenirProduct>(`/admin/museums/${museum}/products`),
-      this.all<TicketType>(`/admin/museums/${museum}/ticket-types`),
-      this.all<TicketOrder>(`/admin/museums/${museum}/ticket-orders`),
-      this.all<ShopOrder>(`/admin/museums/${museum}/shop-orders`),
+      this.all<Artifact>("/admin/museums/" + museum + "/artifacts"),
+      this.all<SouvenirProduct>("/admin/museums/" + museum + "/products"),
+      this.all<TicketType>("/admin/museums/" + museum + "/ticket-types"),
+      this.all<TicketOrder>("/admin/museums/" + museum + "/ticket-orders"),
+      this.all<ShopOrder>("/admin/museums/" + museum + "/shop-orders"),
     ])
     const [ticketDetails, shopDetails] = await Promise.all([
       this.orderDetails<TicketOrder>(admissions, "ticket-orders"),
@@ -339,8 +356,8 @@ export class AdminBackendStore {
     ]
   }
   private order(o: TicketOrder | ShopOrder, kind: "ticket" | "shop"): ConnectedOrder {
-    const ticket = o as TicketOrder
-    const shop = o as ShopOrder
+    const ticket = o as TicketOrder,
+      shop = o as ShopOrder
     const lines = (o.items ?? []).map((item) => ({
       name:
         "product_name" in item
@@ -386,6 +403,7 @@ export class AdminBackendStore {
     this.selectedMuseum = id
     this.orders = []
     this.assets = this.assets.filter((a) => a.museum === id)
+    this.mediaLoadedMuseum = ""
     this.items = this.items.filter((i) => i.kind === "museum")
     this.loading = true
     this.error = ""
@@ -411,6 +429,48 @@ export class AdminBackendStore {
   }
   media(museum: string) {
     return this.assets.filter((a) => a.museum === museum).sort((a, b) => a.sequence - b.sequence)
+  }
+  async loadMuseumMedia(museum: string, force = false) {
+    this.guard(museum)
+    if (!force && (this.mediaLoadedMuseum === museum || this.loadingMedia)) return
+    const generation = this.generation
+    const targets = this.items.filter(
+      (i) => i.museum === museum && (i.kind === "artifact" || i.kind === "product")
+    )
+    this.loadingMedia = true
+    this.publish()
+    try {
+      const collected: AdminAsset[] = []
+      const seenIds = new Set<string>()
+      for (let offset = 0; offset < targets.length; offset += 6) {
+        const batch = targets.slice(offset, offset + 6)
+        const results = await Promise.allSettled(
+          batch.map((target) => {
+            const entityType = target.kind === "artifact" ? "artifact" : "souvenir"
+            return this.request<PaginatedResponse<MediaAsset>>(
+              `/media?entity_type=${entityType}&entity_id=${encodeURIComponent(target.id)}`
+            )
+          })
+        )
+        if (generation !== this.generation) return
+        for (const res of results) {
+          if (res.status !== "fulfilled") continue
+          for (const row of res.value.data ?? []) {
+            if (seenIds.has(row.id)) continue
+            seenIds.add(row.id)
+            collected.push(this.asset(row))
+          }
+        }
+      }
+      if (generation !== this.generation) return
+      this.assets = [...this.assets.filter((a) => a.museum !== museum), ...collected]
+      this.mediaLoadedMuseum = museum
+    } finally {
+      if (generation === this.generation) {
+        this.loadingMedia = false
+        this.publish()
+      }
+    }
   }
   private guard(museum: string) {
     if (!this.profile || !this.museums().some((m) => m.id === museum))
@@ -462,10 +522,10 @@ export class AdminBackendStore {
       if (kind === "ticket")
         Object.assign(body, { price: fields.price, is_available: status === "available" })
       const path = id
-        ? `/admin/${resources[kind]}/${id}`
+        ? "/admin/" + resources[kind] + "/" + id
         : kind === "museum"
           ? "/admin/museums"
-          : `/admin/museums/${museum}/${resources[kind]}`
+          : "/admin/museums/" + museum + "/" + resources[kind]
       const result = await this.request<ApiResponse<CatalogRow>>(path, {
         method: id ? "PATCH" : "POST",
         body: JSON.stringify(body),
@@ -495,8 +555,8 @@ export class AdminBackendStore {
     return this.write(async () => {
       const path =
         status === "cancelled"
-          ? `/${order.kind === "ticket" ? "ticket-orders" : "shop-orders"}/${id}/cancel`
-          : `/admin/shop-orders/${id}/fulfillment`
+          ? "/" + (order.kind === "ticket" ? "ticket-orders" : "shop-orders") + "/" + id + "/cancel"
+          : "/admin/shop-orders/" + id + "/fulfillment"
       await this.request(path, {
         method: status === "cancelled" ? "POST" : "PATCH",
         ...(status === "cancelled" ? {} : { body: JSON.stringify({ status }) }),
@@ -505,7 +565,7 @@ export class AdminBackendStore {
       if (status === "cancelled" && order.kind === "shop") {
         // Refresh stock after the successful server transaction without retrying the mutation.
         try {
-          const products = await this.all<SouvenirProduct>(`/admin/museums/${museum}/products`)
+          const products = await this.all<SouvenirProduct>("/admin/museums/" + museum + "/products")
           if (this.profile)
             this.items = [
               ...this.items.filter((i) => i.kind !== "product"),
@@ -543,16 +603,16 @@ export class AdminBackendStore {
     })
   }
   private asset(a: MediaAsset): AdminAsset {
-    const path = a.storage_path.split("/").map(encodeURIComponent).join("/")
+    const fileName = a.storage_path.split("/").pop()?.split("?")[0] ?? a.id
     return {
       id: a.id,
       museum: a.museum_id,
       target: a.entity_id,
-      name: a.storage_path.split("/").pop() ?? a.id,
+      name: fileName,
       primary: a.is_primary,
       sequence: a.sort_order,
-      mime: a.mime_type,
-      url: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${encodeURIComponent(a.storage_bucket)}/${path}`,
+      mime: a.mime_type || (a.media_type === "video" ? "video/mp4" : "image/jpeg"),
+      url: resolveAdminAssetUrl(a),
     }
   }
   async upload(museum: string, target: string, file: File) {
@@ -581,7 +641,7 @@ export class AdminBackendStore {
   async updateMedia(museum: string, id: string, sequence: number, primary: boolean) {
     this.guard(museum)
     return this.write(async () => {
-      const { data } = await this.request<ApiResponse<MediaAsset>>(`/admin/media/${id}`, {
+      const { data } = await this.request<ApiResponse<MediaAsset>>("/admin/media/" + id, {
         method: "PATCH",
         body: JSON.stringify({ sort_order: sequence, is_primary: primary }),
       })
@@ -597,7 +657,7 @@ export class AdminBackendStore {
   async removeMedia(museum: string, id: string) {
     this.guard(museum)
     return this.write(async () => {
-      await this.request(`/admin/media/${id}`, { method: "DELETE" })
+      await this.request("/admin/media/" + id, { method: "DELETE" })
       this.assets = this.assets.filter((a) => a.id !== id)
     })
   }

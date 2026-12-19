@@ -54,8 +54,8 @@ vi.mock("@/lib/supabase/client", () => ({
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
-  process.env.NEXT_PUBLIC_SUPABASE_URL = undefined
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = undefined
+  Reflect.deleteProperty(process.env, "NEXT_PUBLIC_SUPABASE_URL")
+  Reflect.deleteProperty(process.env, "NEXT_PUBLIC_SUPABASE_ANON_KEY")
   window.history.replaceState({}, "", "/")
 })
 
@@ -197,7 +197,7 @@ describe("Password recovery pages", () => {
     fireEvent.submit(screen.getByRole("button", { name: /Lưu mật khẩu mới/i }).closest("form")!)
 
     await waitFor(() => {
-      expect(pushMock).toHaveBeenCalledWith("/dang-nhap")
+      expect(pushMock).toHaveBeenCalledWith("/tai-khoan?reset=1")
     })
   })
 

@@ -23,3 +23,61 @@ asian-art.webp
 Freer Gallery 1, Quadell, CC BY-SA 2.0
 https://commons.wikimedia.org/wiki/File:Freer_Gallery_1.jpg
 https://creativecommons.org/licenses/by-sa/2.0/
+
+highlights/hope-diamond.webp
+Hope Diamond, 45.52 Carats, South Africa (10436497285), Gary Todd from Xinzheng, China, CC0
+https://commons.wikimedia.org/wiki/File:Hope_Diamond,_45.52_Carats,_South_Africa_(10436497285).jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+
+highlights/wright-flyer.webp
+Wright 1903 Flyer (10437509703), Gary Todd from Xinzheng, China, CC0
+https://commons.wikimedia.org/wiki/File:Wright_1903_Flyer_(10437509703).jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+
+highlights/columbia.webp
+Apollo 11 Command Module Columbia (NASM2016-04274), Smithsonian Institution/Eric Long, CC0
+https://commons.wikimedia.org/wiki/File:Apollo_11_Command_Module_Columbia_(NASM2016-04274).jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+
+highlights/spirit-st-louis.webp
+Charles Lindbergh's Spirit of St Louis airplane 14956v, Carol M. Highsmith, public domain
+https://commons.wikimedia.org/wiki/File:Charles_Lindbergh%27s_Spirit_of_St_Louis_airplane_14956v.jpg
+
+highlights/star-spangled-banner.webp
+Star Spangled Banner Flag on display at the Smithsonian's National Museum of History and Technology, around 1964, unknown photographer, public domain
+https://commons.wikimedia.org/wiki/File:Star_Spangled_Banner_Flag_on_display_at_the_Smithsonian%27s_National_Museum_of_History_and_Technology,_around_1964.jpg
+
+highlights/lansdowne.webp
+Gilbert Stuart, George Washington (Lansdowne portrait, 1796), Gilbert Stuart, public domain
+https://commons.wikimedia.org/wiki/File:Gilbert_Stuart,_George_Washington_(Lansdowne_portrait,_1796).jpg
+
+highlights/lincoln-cracked-plate.webp
+"Cracked Plate" Abraham Lincoln, Alexander Gardner, public domain
+https://commons.wikimedia.org/wiki/File:%22Cracked_Plate%22_Abraham_Lincoln.png
+
+highlights/peacock-room.webp
+Freer Gallery of Art - Dec 2018 - Sarah Stierch 02, Missvain, CC BY 4.0
+https://commons.wikimedia.org/wiki/File:Freer_Gallery_of_Art_-_Dec_2018_-_Sarah_Stierch_02.jpg
+https://creativecommons.org/licenses/by/4.0/
+
+highlights/thunder-god.webp
+Thunder God (Google Art Project), Katsushika Hokusai, public domain
+https://commons.wikimedia.org/wiki/File:Katsushika_Hokusai_-_Thunder_God_-_Google_Art_Project.jpg
+
+highlights/hirshhorn-courtyard.webp
+Hirshhorn Museum DC 2007 Ihof, Gryffindor, public domain
+https://commons.wikimedia.org/wiki/File:Hirshhorn_Museum_DC_2007_Ihof.jpg
+
+highlights/rodin.webp
+Auguste Rodin 002, Gryffindor, public domain
+https://commons.wikimedia.org/wiki/File:Auguste_Rodin_002.jpg
+
+highlights/ruby-slippers.webp
+Dorothy's Ruby Slippers, Lorie Shaull, CC BY 2.0
+https://commons.wikimedia.org/wiki/File:Dorothy%27s_Ruby_Slippers.jpg
+https://creativecommons.org/licenses/by/2.0/
+
+highlights/nations-trex.webp
+Tyrannosaurus rex at the Smithsonian NMNH, Ryan Schwark, CC0
+https://commons.wikimedia.org/wiki/File:Tyrannosaurus_rex_at_the_Smithsonian_NMNH.jpg
+https://creativecommons.org/publicdomain/zero/1.0/

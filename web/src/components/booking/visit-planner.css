@@ -1,0 +1,412 @@
+/* Plan a visit: pick a museum by its photograph, pick a day from the next two weeks, read your day. */
+
+.sota-plan__hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(15rem, 40vh, 24rem);
+  overflow: hidden;
+  background: #231917;
+  color: #fff2e5;
+}
+.sota-plan__stage,
+.sota-plan__photo {
+  position: absolute;
+  inset: 0;
+}
+.sota-plan__stage {
+  z-index: -1;
+}
+.sota-plan__photo img {
+  object-fit: cover;
+  object-position: center 42%;
+}
+.sota-plan__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      90deg,
+      rgb(28 21 20 / 0.9),
+      rgb(36 25 22 / 0.55) 46%,
+      rgb(33 22 20 / 0.1) 82%
+    ), linear-gradient(0deg, color-mix(in oklab, var(--accent) 30%, #1d1311) 0%, transparent 46%);
+}
+.sota-plan__hero-inner {
+  padding-block: clamp(1.75rem, 5vw, 3.5rem);
+}
+.sota-plan__hero .sota-bk-lead {
+  max-width: 46ch;
+}
+
+.sota-plan__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+  padding-block: clamp(1.75rem, 4vw, 3.5rem);
+}
+.sota-plan__steps {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.25rem);
+  min-width: 0;
+}
+.sota-plan__step {
+  min-width: 0;
+  border-top: 2px solid #141414;
+  padding-top: 1rem;
+}
+.sota-plan__step > :is(legend, h2),
+.sota-plan__result-step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  font: 500 clamp(1.6rem, 2.6vw, 2.2rem) / 1.05 var(--font-display), Georgia, serif;
+  letter-spacing: -0.03em;
+}
+.sota-plan__step > legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+.sota-plan__step > legend + * {
+  clear: both;
+}
+.sota-plan :is(legend, h2, .sota-plan__result-step) > span:first-child {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  background: var(--accent);
+  color: #fff;
+  font: 700 0.85rem / 1 var(--font-sans), sans-serif;
+  letter-spacing: 0;
+  transition: background-color 400ms;
+}
+
+/* six museums as photographs */
+.sota-plan__museums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  padding-top: 1.1rem;
+}
+.sota-plan__museum {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  gap: 0.15rem;
+  min-height: clamp(8.5rem, 13vw, 11rem);
+  padding: 0.8rem 0.85rem;
+  overflow: hidden;
+  background: #2b1f1c;
+  color: #fff6ec;
+  cursor: pointer;
+  transition: transform 160ms;
+}
+.sota-plan__museum input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.sota-plan__museum-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.sota-plan__museum-photo img {
+  object-fit: cover;
+  filter: saturate(0.45) brightness(0.55);
+  transition: filter 400ms, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sota-plan__museum::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgb(20 12 10 / 0.86), rgb(20 12 10 / 0.05) 72%);
+}
+.sota-plan__museum::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--tile-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 400ms cubic-bezier(0.65, 0, 0.25, 1);
+}
+.sota-plan__museum:hover .sota-plan__museum-photo img,
+.sota-plan__museum:has(input:checked) .sota-plan__museum-photo img {
+  filter: none;
+  transform: scale(1.06);
+}
+.sota-plan__museum:has(input:checked)::after {
+  transform: none;
+}
+.sota-plan__museum:has(input:checked) {
+  outline: 2px solid var(--tile-accent);
+  outline-offset: 2px;
+}
+.sota-plan__museum:has(input:focus-visible) {
+  outline: 2px solid #141414;
+  outline-offset: 3px;
+}
+.sota-plan__museum:active {
+  transform: scale(0.985);
+}
+.sota-plan__museum-name {
+  font: 520 1.2rem / 1.08 var(--font-display), Georgia, serif;
+  letter-spacing: -0.015em;
+}
+.sota-plan__museum-entry {
+  color: #eadbd0;
+  font-size: 0.8rem;
+}
+
+/* the next two weeks */
+.sota-plan__days {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(5.4rem, 1fr);
+  gap: 0.4rem;
+  min-height: 5.6rem;
+  margin-top: 1.1rem;
+  padding-block: 3px 0.6rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.sota-plan__days[aria-busy="true"] {
+  background: linear-gradient(100deg, #ece3d7 20%, #f7f2ea 45%, #ece3d7 70%);
+}
+.sota-plan__day {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.55rem 0.5rem;
+  border: 1px solid #d8c9bd;
+  background: #fff;
+  color: #2b201c;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: background-color 180ms, color 180ms, border-color 180ms, transform 160ms;
+}
+.sota-plan__day strong {
+  font: 520 1.35rem / 1.05 var(--font-display), Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+.sota-plan__day[data-weekend] > span:first-child {
+  color: var(--accent);
+  font-weight: 700;
+}
+.sota-plan__day:hover {
+  border-color: #141414;
+}
+.sota-plan__day:active {
+  transform: scale(0.97);
+}
+.sota-plan__day[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.sota-plan__day[aria-pressed="true"] > span:first-child {
+  color: inherit;
+}
+.sota-plan__day[data-closed] {
+  background: transparent;
+  color: #7a6a61;
+}
+.sota-plan__day[data-closed] strong {
+  text-decoration: line-through;
+}
+.sota-plan__day:focus-visible {
+  outline: 2px solid #141414;
+  outline-offset: 2px;
+}
+.sota-plan__date {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 20rem;
+  margin-top: 0.75rem;
+  color: #141414;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.sota-plan__date input {
+  min-height: 2.75rem;
+  min-width: 0;
+  border: 1px solid #d7d7d7;
+  background: #fff;
+  padding-inline: 0.75rem;
+  font-weight: 400;
+}
+
+/* your day */
+.sota-plan__result {
+  position: sticky;
+  top: calc(var(--sota-header-height, 4.5rem) + 1rem);
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  border: 1px solid #d7c8bb;
+  border-top: 4px solid var(--accent);
+  background: #fff;
+  padding: clamp(1.25rem, 2.6vw, 2rem);
+  transition: border-color 400ms;
+}
+.sota-plan__result-step {
+  font-size: 1rem;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: #525252;
+}
+.sota-plan__result h2 {
+  margin-top: 0.6rem;
+  font: 480 clamp(2rem, 3.4vw, 3rem) / 0.98 var(--font-display), Georgia, serif;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.sota-plan__result-en {
+  color: #6b6b6b;
+  font-size: 0.9rem;
+}
+.sota-plan__hours {
+  display: block;
+  margin-top: 1rem;
+  color: #141414;
+  font: 420 clamp(2.6rem, 5vw, 4.4rem) / 0.95 var(--font-display), Georgia, serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.04em;
+}
+.sota-plan__hours[data-issue] {
+  font: 600 1.05rem / 1.45 var(--font-sans), sans-serif;
+  letter-spacing: 0;
+  border-left: 3px solid #c81e1e;
+  padding-left: 0.75rem;
+}
+.sota-plan__live {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+.sota-plan__live[data-state="open"] {
+  color: #2f7a45;
+}
+.sota-plan__crowd {
+  margin-top: 1rem;
+}
+.sota-plan__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 3.25rem;
+  border-bottom: 1px solid #141414;
+}
+.sota-plan__bars span {
+  flex: 1;
+  height: calc(var(--level) * 1%);
+  min-height: 3px;
+  background: var(--accent-soft);
+  transition: height 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sota-plan__bars span[data-quiet] {
+  background: var(--accent);
+}
+.sota-plan__crowd p {
+  margin-top: 0.5rem;
+  color: #525252;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.sota-plan__crowd strong {
+  color: #141414;
+}
+.sota-plan__facts {
+  display: grid;
+  gap: 0.8rem;
+  margin-block: 1rem;
+  border-block: 1px solid #e5e5e5;
+  padding-block: 1rem;
+  font-size: 0.92rem;
+}
+.sota-plan__facts dt {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 650;
+}
+.sota-plan__facts dd {
+  margin-top: 0.2rem;
+  padding-left: 1.45rem;
+  color: #44403c;
+}
+.sota-plan__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-top: 0.5rem;
+}
+.sota-plan__note {
+  border-top: 1px solid #d7d7d7;
+  padding-block: 1.5rem;
+  color: #44403c;
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sota-plan__photo[data-wipe] {
+    animation: sota-plan-wipe 900ms cubic-bezier(0.65, 0, 0.25, 1) both;
+  }
+  .sota-plan__result h2 {
+    animation: sota-plan-rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+@keyframes sota-plan-wipe {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes sota-plan-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sota-plan__museum-photo img,
+  .sota-plan__museum::after,
+  .sota-plan__bars span,
+  .sota-plan__day {
+    transition: none;
+  }
+}
+
+@media (max-width: 959px) {
+  .sota-plan__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sota-plan__result {
+    position: static;
+  }
+}
+@media (max-width: 639px) {
+  .sota-plan__museums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sota-plan__museum {
+    min-height: 7.25rem;
+  }
+}

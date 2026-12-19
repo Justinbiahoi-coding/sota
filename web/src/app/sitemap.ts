@@ -11,6 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, changeFrequency: "weekly", priority: 1.0 },
     { url: `${baseUrl}/kham-pha`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/tham-quan`, changeFrequency: "monthly", priority: 0.85 },
+    { url: `${baseUrl}/cong-dong`, changeFrequency: "daily", priority: 0.8 },
     { url: `${baseUrl}/dat-ve`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${baseUrl}/cua-hang`, changeFrequency: "daily", priority: 0.9 },
   ]

@@ -1,0 +1,445 @@
+/* The 3D viewer shared by every museum room. */
+.tour-viewer {
+  --viewer-paper: #fffaf3;
+  --viewer-ink: #26191b;
+  --viewer-line: #6f6660;
+  --viewer-accent: #c81e1e;
+  display: flex;
+  flex-direction: column;
+  color: var(--viewer-paper);
+  background: #1d1a19;
+}
+.tour-viewer button {
+  cursor: pointer;
+}
+.tour-viewer button:disabled {
+  cursor: default;
+}
+.tour-viewer__stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1.3;
+  min-height: 19rem;
+  background: radial-gradient(circle at 50% 44%, #8d8780, #45413d 78%);
+}
+.tour-viewer__canvas {
+  position: absolute;
+  inset: 0;
+}
+.tour-viewer__canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.tour-viewer__canvas canvas:active {
+  cursor: grabbing;
+}
+.tour-viewer__canvas:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+.tour-viewer[data-renderer="loading"] .tour-viewer__canvas,
+.tour-viewer[data-renderer="error"] .tour-viewer__canvas {
+  visibility: hidden;
+}
+
+/* Numbered points sit on the object; the outer box is the touch target. */
+.tour-viewer__point {
+  position: absolute;
+  top: -1.375rem;
+  left: -1.375rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  transition: opacity .18s;
+}
+.tour-viewer__point[data-visible="false"] {
+  opacity: 0;
+  visibility: hidden;
+}
+.tour-viewer__point span {
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: var(--viewer-paper);
+  color: var(--viewer-ink);
+  border: 1px solid #26191b66;
+  font: 700 .78rem / 1 var(--font-label), monospace;
+  transition: transform .18s, background-color .18s, color .18s;
+}
+.tour-viewer__point:hover span {
+  transform: scale(1.16);
+}
+.tour-viewer__point[aria-pressed="true"] span {
+  background: var(--viewer-accent);
+  border-color: var(--viewer-paper);
+  color: #fff;
+  transform: scale(1.16);
+}
+.tour-viewer__point:focus-visible {
+  outline: 0;
+}
+.tour-viewer__point:focus-visible span {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.tour-viewer__pair {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  pointer-events: none;
+}
+.tour-viewer__pair span {
+  padding: .8rem .9rem;
+  font: 560 1rem / 1.25 var(--font-display), Georgia, serif;
+}
+.tour-viewer__pair span + span {
+  border-inline-start: 1px solid #fffaf38c;
+}
+
+.tour-viewer__waiting {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  text-align: center;
+}
+.tour-viewer__waiting > div:first-child {
+  position: absolute;
+  inset: 0;
+}
+.tour-viewer__waiting img {
+  object-fit: contain;
+}
+.tour-viewer__waiting > :not(:first-child) {
+  position: relative;
+  margin-top: auto;
+  margin-bottom: 4.6rem;
+  padding: .45rem .8rem;
+  background: #1d1a19;
+  font-size: .9rem;
+}
+.tour-viewer__waiting button {
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.tour-viewer__loading::after {
+  content: "";
+  display: block;
+  height: 2px;
+  margin-top: .4rem;
+  background: linear-gradient(90deg, var(--viewer-accent) 40%, #6f6660 40%);
+  background-size: 250% 100%;
+}
+
+.tour-viewer__tools {
+  position: absolute;
+  right: .7rem;
+  bottom: .7rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 1px;
+  border: 1px solid #1d1a19;
+  background: #1d1a19;
+}
+.tour-viewer__tools button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: #2d2927;
+  color: var(--viewer-paper);
+  transition: background-color .15s, color .15s;
+}
+.tour-viewer__tools button:hover:not(:disabled),
+.tour-viewer__tools button[aria-pressed="true"] {
+  background: var(--viewer-paper);
+  color: var(--viewer-ink);
+}
+.tour-viewer__tools button:active:not(:disabled) svg {
+  transform: scale(0.88);
+}
+.tour-viewer__tools button:disabled {
+  color: #9a918b;
+}
+
+.tour-viewer__panel {
+  display: grid;
+  gap: 1px;
+  background: #443e3b;
+  border-top: 1px solid #443e3b;
+}
+.tour-viewer__panel > * {
+  background: #1d1a19;
+  padding: .8rem .9rem;
+}
+.tour-viewer__panel[inert] {
+  opacity: 0.55;
+}
+.tour-viewer__lenses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.tour-viewer__lenses button,
+.tour-viewer__choice label span {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  padding: .3rem .8rem;
+  border: 1px solid var(--viewer-line);
+  font-size: .92rem;
+  font-weight: 620;
+  text-align: start;
+  transition: background-color .15s, color .15s, border-color .15s;
+}
+.tour-viewer__lenses button:hover,
+.tour-viewer__choice label:hover span {
+  border-color: var(--viewer-paper);
+}
+.tour-viewer__lenses button[aria-pressed="true"],
+.tour-viewer__choice input:checked + span {
+  background: var(--viewer-paper);
+  border-color: var(--viewer-paper);
+  color: var(--viewer-ink);
+}
+.tour-viewer__lenses svg {
+  flex: none;
+}
+
+.tour-viewer__note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .4rem 1rem;
+  align-items: start;
+}
+.tour-viewer__count {
+  font: 700 1.5rem / 1 var(--font-display), Georgia, serif;
+  color: #ff9d8f;
+  font-variant-numeric: tabular-nums;
+}
+.tour-viewer__count span {
+  font-size: .9rem;
+  color: #cfc4bb;
+}
+.tour-viewer__note strong {
+  display: block;
+  font: 600 1.15rem / 1.25 var(--font-display), Georgia, serif;
+}
+.tour-viewer__note div > p {
+  margin-top: .25rem;
+  max-width: 38rem;
+  color: #e9ddd2;
+  line-height: 1.5;
+}
+.tour-viewer__steps {
+  display: flex;
+}
+.tour-viewer__steps button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: -.5rem;
+}
+.tour-viewer__steps button:hover:not(:disabled) {
+  background: var(--viewer-paper);
+  color: var(--viewer-ink);
+}
+.tour-viewer__steps button:disabled {
+  opacity: 0.4;
+}
+
+.tour-viewer__control {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
+  gap: .1rem 1rem;
+  align-items: center;
+}
+.tour-viewer__control label,
+.tour-viewer__choice legend {
+  font-size: .92rem;
+  font-weight: 650;
+}
+.tour-viewer__control > p {
+  grid-column: 2;
+  color: #cfc4bb;
+  font-size: .85rem;
+  line-height: 1.45;
+}
+.tour-viewer__control > .tour-viewer__ends {
+  display: flex;
+  justify-content: space-between;
+}
+.tour-viewer__control input {
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.tour-viewer__control input::-webkit-slider-runnable-track {
+  height: 3px;
+  background: #8d827a;
+}
+.tour-viewer__control input::-moz-range-track {
+  height: 3px;
+  background: #8d827a;
+}
+.tour-viewer__control input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: -.56rem;
+  border-radius: 50%;
+  border: 3px solid var(--viewer-paper);
+  background: var(--viewer-accent);
+  transition: transform .15s;
+}
+.tour-viewer__control input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  border: 3px solid var(--viewer-paper);
+  background: var(--viewer-accent);
+}
+.tour-viewer__control input:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+.tour-viewer__choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  border: 0;
+}
+.tour-viewer__choice legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+.tour-viewer__choice label {
+  position: relative;
+  cursor: pointer;
+}
+.tour-viewer__choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.tour-viewer
+  :is(.tour-viewer__tools, .tour-viewer__lenses, .tour-viewer__steps, .tour-viewer__waiting)
+  button:focus-visible,
+.tour-viewer__control input:focus-visible,
+.tour-viewer__choice input:focus-visible + span {
+  outline: 2px solid #ffc2b5;
+  outline-offset: 2px;
+  z-index: 1;
+  position: relative;
+}
+
+.tour-viewer[data-full] {
+  height: 100%;
+}
+.tour-viewer[data-full] .tour-viewer__stage {
+  flex: 1;
+  aspect-ratio: auto;
+  min-height: 0;
+}
+.tour-viewer[data-full] .tour-viewer__panel {
+  flex: none;
+  max-height: 45%;
+  overflow-y: auto;
+}
+
+@media (max-width: 767px) {
+  .tour-viewer__stage {
+    aspect-ratio: 0.96;
+    min-height: 0;
+  }
+  .tour-viewer__tools {
+    left: .5rem;
+    right: .5rem;
+    bottom: .5rem;
+    flex-wrap: nowrap;
+    justify-content: stretch;
+  }
+  .tour-viewer__tools button {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .tour-viewer__lenses button {
+    flex: 1 1 auto;
+  }
+  .tour-viewer__note {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .tour-viewer__note > div[aria-live] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .tour-viewer__steps {
+    justify-content: flex-end;
+  }
+  .tour-viewer__control {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tour-viewer__control > p {
+    grid-column: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-viewer__loading::after {
+    animation: tour-viewer-wait 1.3s linear infinite;
+  }
+  .tour-viewer__note {
+    animation: tour-viewer-note .24s ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-viewer *,
+  .tour-viewer *::after {
+    transition: none;
+  }
+}
+@keyframes tour-viewer-wait {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -25% 0;
+  }
+}
+@keyframes tour-viewer-note {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* the model fades in over its poster instead of popping in */
+@media (prefers-reduced-motion: no-preference) {
+  .tour-viewer[data-renderer="ready"] .tour-viewer__canvas canvas {
+    animation: tour-viewer-reveal .3s ease-out;
+  }
+}
+@keyframes tour-viewer-reveal {
+  from {
+    opacity: 0;
+  }
+}

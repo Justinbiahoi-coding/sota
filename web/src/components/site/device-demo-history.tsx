@@ -43,8 +43,10 @@ export function DeviceDemoHistory() {
     const link = document.createElement("a")
     link.href = url
     link.download = `sota-demo-${ticket.code}.ics`
+    document.body.appendChild(link)
     link.click()
-    URL.revokeObjectURL(url)
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   function renderHistory() {
@@ -54,7 +56,7 @@ export function DeviceDemoHistory() {
         return <p role="status">Chưa có đơn thử nghiệm trên thiết bị này.</p>
       return (
         <ul className="grid gap-3">
-          {history.orders.toReversed().map((item) => (
+          {[...history.orders].reverse().map((item) => (
             <li
               key={item.id}
               className="gallery-sheet flex flex-wrap items-center justify-between gap-4 p-5"
@@ -84,7 +86,7 @@ export function DeviceDemoHistory() {
       return <p role="status">Chưa có vé thử nghiệm trên thiết bị này.</p>
     return (
       <ul className="grid gap-3">
-        {history.tickets.toReversed().map((item) => (
+        {[...history.tickets].reverse().map((item) => (
           <li
             key={item.code}
             className="gallery-sheet flex flex-wrap items-center justify-between gap-4 p-5"

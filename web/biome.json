@@ -18,6 +18,8 @@
         "noNonNullAssertion": "off",
         "useSelfClosingElements": "off",
         "useExponentiationOperator": "off",
+        "useTemplate": "warn",
+        "useSingleVarDeclarator": "warn",
         "noVar": "warn",
         "noCommaOperator": "off"
       },

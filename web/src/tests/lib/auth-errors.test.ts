@@ -5,6 +5,7 @@ import {
   evaluatePasswordStrength,
   getSafeRedirect,
   translateAuthError,
+  translateAuthErrorCode,
 } from "@/lib/auth-errors"
 import { describe, expect, it } from "vitest"
 
@@ -45,7 +46,21 @@ describe("evaluatePasswordStrength", () => {
   })
 })
 
+describe("translateAuthErrorCode", () => {
+  it("maps known callback codes and falls back to a generic message", () => {
+    expect(translateAuthErrorCode("invalid_link")).toContain("hết hạn")
+    expect(translateAuthErrorCode("<script>")).not.toContain("<script>")
+    expect(translateAuthErrorCode(null)).toBeTruthy()
+  })
+})
+
 describe("getSafeRedirect & buildAuthHref", () => {
+  it("rejects protocol-relative and backslash paths that leave the site", () => {
+    expect(getSafeRedirect("//evil.com")).toBe("/tai-khoan")
+    expect(getSafeRedirect("/\\evil.com")).toBe("/tai-khoan")
+    expect(getSafeRedirect("/.//evil.com")).toBe("/tai-khoan")
+  })
+
   it("allows safe internal routes and blocks open redirects (CWE-601)", () => {
     expect(getSafeRedirect("/dat-ve")).toBe("/dat-ve")
     expect(getSafeRedirect("/dat-ve?museum=lich-su-tu-nhien#step")).toBe(

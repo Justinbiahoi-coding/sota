@@ -17,13 +17,88 @@ export interface ResolveMediaOptions {
 }
 
 const DEFAULT_SUPABASE_URL = "https://onauuvsjpnmjxqxeiuvy.supabase.co"
-const MAX_CONCURRENCY = 4
+// Browsers open at most six connections to one origin, so a seventh request would only queue.
+const MAX_CONCURRENCY = 6
+const MEDIA_KEY = "sota-shop-media-v1"
+const CATALOG_KEY = "sota-shop-catalog-v1"
+const STORED_FOR = 24 * 60 * 60 * 1000
+/** Wide enough for a product page on a dense screen, a third of the weight of the original. */
+const CDN_WIDTH = 960
 
 const resolvedMedia = new Map<string, string | null>()
 const inFlightMedia = new Map<string, Promise<string | null>>()
 const pendingQueue: Array<() => void> = []
 let activeCount = 0
 let cachedCatalog: unknown = null
+let catalogSavedAt = 0
+let restored = false
+let saving: ReturnType<typeof setTimeout> | undefined
+let savingCatalog: ReturnType<typeof setTimeout> | undefined
+
+function storage(): Storage | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage
+  } catch {
+    return null
+  }
+}
+
+function readStored<T>(key: string): { savedAt: number; value: T } | null {
+  try {
+    const stored = JSON.parse(storage()?.getItem(key) ?? "null") as {
+      savedAt?: number
+      value?: T
+    } | null
+    if (!stored || typeof stored.savedAt !== "number" || Date.now() - stored.savedAt > STORED_FOR)
+      return null
+    return stored.value === undefined ? null : { savedAt: stored.savedAt, value: stored.value }
+  } catch {
+    return null
+  }
+}
+
+function writeStored(key: string, value: unknown, savedAt = Date.now()) {
+  try {
+    storage()?.setItem(key, JSON.stringify({ savedAt, value }))
+  } catch {
+    // A full or blocked storage only costs the next visit its head start.
+  }
+}
+
+function saveMediaSoon() {
+  if (saving || !storage()) return
+  saving = setTimeout(() => {
+    saving = undefined
+    const found: Record<string, string> = {}
+    for (const [id, url] of resolvedMedia) if (url) found[id] = url
+    writeStored(MEDIA_KEY, found)
+  }, 400)
+}
+
+/**
+ * Brings back what an earlier visit already learned: which image belongs to which product, and the catalog.
+ * Call it from the browser only, after hydration, so the first paint matches the server.
+ */
+export function restoreShopCache() {
+  if (restored || !storage()) return
+  restored = true
+  const media = readStored<Record<string, string>>(MEDIA_KEY)
+  for (const [id, url] of Object.entries(media?.value ?? {})) {
+    if (typeof url === "string" && !resolvedMedia.has(id)) resolvedMedia.set(id, sizedImageUrl(url))
+  }
+  if (cachedCatalog) return
+  const catalog = readStored<unknown[]>(CATALOG_KEY)
+  if (Array.isArray(catalog?.value) && catalog.value.length > 0) {
+    cachedCatalog = catalog.value
+    catalogSavedAt = catalog.savedAt
+  }
+}
+
+/** Asks the CDN for a picture no larger than the page can show. Other hosts are left alone. */
+export function sizedImageUrl(url: string) {
+  if (!url.startsWith("https://cdn.shopify.com/") || /[?&]width=/.test(url)) return url
+  return `${url}${url.includes("?") ? "&" : "?"}width=${CDN_WIDTH}`
+}
 
 function pumpQueue() {
   while (activeCount < MAX_CONCURRENCY && pendingQueue.length > 0) {
@@ -79,8 +154,9 @@ export function selectPrimaryImageUrl(
   const chosen = imageCandidates.find((asset) => asset.is_primary) ?? imageCandidates[0]
   if (!chosen) return null
 
-  if (chosen.public_url && isHttpUrl(chosen.public_url)) return chosen.public_url
-  if (chosen.storage_path && isHttpUrl(chosen.storage_path)) return chosen.storage_path
+  if (chosen.public_url && isHttpUrl(chosen.public_url)) return sizedImageUrl(chosen.public_url)
+  if (chosen.storage_path && isHttpUrl(chosen.storage_path))
+    return sizedImageUrl(chosen.storage_path)
 
   if (chosen.storage_path) {
     const baseUrl = supabaseUrl ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? DEFAULT_SUPABASE_URL
@@ -109,6 +185,7 @@ export function getCachedProductImage(productId: string): {
 /** Seed the resolved media cache (useful when product detail resolves independently). */
 export function setCachedProductImage(productId: string, url: string | null) {
   resolvedMedia.set(productId, url)
+  if (url) saveMediaSoon()
 }
 
 /**
@@ -136,6 +213,7 @@ export function resolveProductImage(
         const res = await fetcher(productId)
         const url = selectPrimaryImageUrl(res?.data, options.supabaseUrl)
         resolvedMedia.set(productId, url)
+        if (url) saveMediaSoon()
         return url
       } catch {
         if (attempt < retries && retryDelayMs > 0) {
@@ -190,8 +268,21 @@ export function getCachedShopCatalog<T>(): T | null {
 }
 
 /** Store the shop product catalog in memory for instant navigation back to `/cua-hang`. */
-export function setCachedShopCatalog<T>(catalog: T | null) {
+export function setCachedShopCatalog<T>(catalog: T | null, fetched = false) {
   cachedCatalog = catalog
+  // The age counts from the last answer of the backend, not from the last picture that came in.
+  if (!catalog) catalogSavedAt = 0
+  else if (fetched || !catalogSavedAt) catalogSavedAt = Date.now()
+  if (!catalog || savingCatalog || !storage()) return
+  savingCatalog = setTimeout(() => {
+    savingCatalog = undefined
+    if (cachedCatalog) writeStored(CATALOG_KEY, cachedCatalog, catalogSavedAt)
+  }, 400)
+}
+
+/** Milliseconds since the catalog was last fetched, or Infinity when there is none. */
+export function shopCatalogAge() {
+  return cachedCatalog && catalogSavedAt ? Date.now() - catalogSavedAt : Number.POSITIVE_INFINITY
 }
 
 /** Clear media and catalog caches plus queue state for isolated tests. */
@@ -201,4 +292,16 @@ export function resetShopMediaCache() {
   pendingQueue.length = 0
   activeCount = 0
   cachedCatalog = null
+  catalogSavedAt = 0
+  restored = false
+  if (saving) clearTimeout(saving)
+  if (savingCatalog) clearTimeout(savingCatalog)
+  saving = undefined
+  savingCatalog = undefined
+  try {
+    storage()?.removeItem(MEDIA_KEY)
+    storage()?.removeItem(CATALOG_KEY)
+  } catch {
+    // Nothing was stored.
+  }
 }

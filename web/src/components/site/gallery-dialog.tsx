@@ -68,6 +68,7 @@ export function ConfirmDialog({
           type="button"
           className="gallery-action gallery-action-muted"
           ref={cancel}
+          // biome-ignore lint/a11y/noAutofocus: keep initial dialog focus on the safe Cancel action
           autoFocus
           onClick={() => dialogRef.current?.close()}
         >

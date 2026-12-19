@@ -1,9 +1,8 @@
-export const PROTECTED_ROUTES = ["/don-hang", "/ve-cua-toi"] as const
-
-export function isProtectedRoute(pathname: string): boolean {
-  return PROTECTED_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))
-}
-
+/**
+ * The proxy only keeps an existing Supabase session fresh. It never turns visitors away:
+ * pages that need an account (orders, VNPay results, admin) check the session themselves,
+ * and `/tai-khoan` still shows device-only demo tickets to guests.
+ */
 export function hasSupabaseAuthCookie(
   cookies: ReadonlyArray<{ name: string; value?: string }>
 ): boolean {
@@ -11,8 +10,7 @@ export function hasSupabaseAuthCookie(
 }
 
 export function shouldCheckSupabaseSession(
-  pathname: string,
   cookies: ReadonlyArray<{ name: string; value?: string }>
 ): boolean {
-  return isProtectedRoute(pathname) || hasSupabaseAuthCookie(cookies)
+  return hasSupabaseAuthCookie(cookies)
 }

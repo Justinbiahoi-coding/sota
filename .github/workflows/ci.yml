@@ -75,7 +75,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: next-build
-          path: web/.next
+          path: |
+            web/.next
+            !web/.next/cache
+          # .next is a dot-folder: upload-artifact v4 skips hidden files unless told otherwise
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 1
 
   # ── 4a. Unit tests + coverage (song song với e2e) ───────────────────────────

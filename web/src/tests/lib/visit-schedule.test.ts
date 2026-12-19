@@ -1,5 +1,10 @@
 import { getMuseumHours, getWashingtonDate, museumVisits } from "@/lib/museum-visit"
-import { getVisitSchedule, isVisitDate } from "@/lib/visit-schedule"
+import {
+  BOOKING_WINDOW_DAYS,
+  getLatestVisitDate,
+  getVisitSchedule,
+  isVisitDate,
+} from "@/lib/visit-schedule"
 import { describe, expect, it } from "vitest"
 
 const naturalHistory = museumVisits[0]
@@ -7,6 +12,13 @@ const hirshhorn = museumVisits[4]
 const winterMorning = new Date("2026-12-21T15:05:00Z")
 
 describe("Washington museum schedules", () => {
+  it("stops releasing passes beyond the booking window", () => {
+    expect(BOOKING_WINDOW_DAYS).toBe(90)
+    expect(getLatestVisitDate("2026-12-21")).toBe("2027-03-21")
+    expect(getVisitSchedule(naturalHistory, "2027-03-22", winterMorning).issue).toBe("too_far")
+    expect(getVisitSchedule(naturalHistory, "2027-03-21", winterMorning).issue).not.toBe("too_far")
+  })
+
   it("uses the local date across midnight and daylight saving time", () => {
     expect(getWashingtonDate(new Date("2026-12-11T04:59:00Z"))).toBe("2026-12-10")
     expect(getWashingtonDate(new Date("2026-07-11T04:00:00Z"))).toBe("2026-07-11")

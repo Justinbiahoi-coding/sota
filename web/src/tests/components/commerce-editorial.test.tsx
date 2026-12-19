@@ -8,7 +8,7 @@ import { products } from "@/lib/mock-data"
 import { resetShopMediaCache } from "@/lib/shop-media"
 import { formatVndOrPrice } from "@/lib/shop-price"
 import { cartFingerprint, readVnpayDraft, saveVnpayDraft } from "@/lib/vnpay-checkout"
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -175,6 +175,29 @@ describe("Souvenir catalogue and product details", () => {
       expect(JSON.parse(localStorage.getItem("sota_cart") ?? "[]")).toHaveLength(1)
     )
     expect(screen.getByText("Đã thêm " + sample.name + " vào giỏ hàng.")).toBeInTheDocument()
+    expect(screen.getByText(/1 trong giỏ/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Xem nhanh: " + sample.name }))
+    const quick = screen.getByRole("dialog", { name: sample.name })
+    expect(within(quick).getByText(/1 trong giỏ/)).toBeInTheDocument()
+    fireEvent.click(within(quick).getByRole("button", { name: /Bỏ vào giỏ/ }))
+    expect(within(quick).getByText(/2 trong giỏ/)).toBeInTheDocument()
+    expect(within(quick).getByRole("link", { name: /Xem đầy đủ/ })).toHaveAttribute(
+      "href",
+      "/cua-hang/" + sample.slug
+    )
+    fireEvent.click(within(quick).getByRole("button", { name: "Đóng xem nhanh" }))
+    expect(screen.queryByRole("dialog", { name: sample.name })).not.toBeInTheDocument()
+    const shelves = screen.getByRole("navigation", { name: "Mua theo bảo tàng" })
+    expect(within(shelves).getByRole("button", { name: /Tất cả/ })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
+    fireEvent.click(within(shelves).getByRole("button", { name: /Hàng không & Vũ trụ/ }))
+    expect(window.location.search).toBe("?museum=hang-khong-vu-tru")
+    const card = screen.getAllByRole("article")[0]
+    fireEvent.pointerMove(card, { pointerType: "mouse", clientX: 10, clientY: 10 })
+    fireEvent.pointerLeave(card)
+    expect(card.style.getPropertyValue("--tilt-x")).toBe("")
     expect(screen.getByRole("link", { name: /Giỏ hàng/ })).toHaveAttribute("href", "/gio-hang")
   })
 
@@ -249,9 +272,15 @@ describe("Souvenir catalogue and product details", () => {
     const dialog = screen.getByRole("dialog", { name: "Ảnh sản phẩm" })
     fireEvent.click(within(dialog).getByRole("button", { name: "Đóng ảnh" }))
     expect(dialog).not.toHaveAttribute("open")
+    fireEvent.pointerMove(screen.getByRole("button", { name: "Phóng to ảnh sản phẩm" }), {
+      pointerType: "mouse",
+      clientX: 5,
+      clientY: 5,
+    })
     const add = screen.getByRole("button", { name: "Thêm vào giỏ" })
     await waitFor(() => expect(add).toBeEnabled())
-    fireEvent.click(screen.getByRole("button", { name: "Tăng số lượng" }))
+    const quantity = screen.getByRole("group", { name: "Số lượng" })
+    fireEvent.click(within(quantity).getByRole("button", { name: "Tăng số lượng" }))
     fireEvent.click(add)
     expect(screen.getByText(/2 trong giỏ/)).toBeInTheDocument()
   })
@@ -399,8 +428,9 @@ describe("Cart and account workspace", () => {
         <CartPage />
       </CartProvider>
     )
-    fireEvent.click(await screen.findByRole("button", { name: "Tăng số lượng " + sample.name }))
-    fireEvent.click(screen.getByRole("button", { name: "Giảm số lượng " + sample.name }))
+    const line = await screen.findByRole("group", { name: "Số lượng " + sample.name })
+    fireEvent.click(within(line).getByRole("button", { name: "Tăng số lượng " + sample.name }))
+    fireEvent.click(within(line).getByRole("button", { name: "Giảm số lượng " + sample.name }))
     fillCheckout()
     fireEvent.submit(
       screen.getByRole("button", { name: "Xác nhận đơn thử nghiệm" }).closest("form")!
@@ -467,6 +497,23 @@ describe("Cart and account workspace", () => {
     expect(screen.getByText("Giỏ hàng đang trống")).toBeInTheDocument()
   })
 
+  it("adopts cart changes made in another tab", async () => {
+    render(
+      <CartProvider>
+        <CartPage />
+      </CartProvider>
+    )
+    expect(await screen.findByText("Giỏ hàng đang trống")).toBeInTheDocument()
+    const otherTab = JSON.stringify([
+      { productId: sample.id, name: sample.name, price: sample.price, image: sample.image, qty: 2 },
+    ])
+    localStorage.setItem("sota_cart", otherTab)
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: "sota_cart", newValue: otherTab }))
+    })
+    expect(await screen.findByText(sample.name)).toBeInTheDocument()
+  })
+
   it("restores a mixed legacy cart without NaN values or a page crash", async () => {
     localStorage.setItem(
       "sota_cart",
@@ -490,7 +537,9 @@ describe("Cart and account workspace", () => {
     expect(await screen.findByText(/Đã khôi phục các vật phẩm hợp lệ/)).toBeInTheDocument()
     expect(screen.getByText(sample.name)).toBeInTheDocument()
     expect(screen.queryByText(/NaN/)).not.toBeInTheDocument()
-    expect(JSON.parse(localStorage.getItem("sota_cart") ?? "[]")).toHaveLength(1)
+    await waitFor(() =>
+      expect(JSON.parse(localStorage.getItem("sota_cart") ?? "[]")).toHaveLength(1)
+    )
     fireEvent.click(screen.getByRole("button", { name: "Đã hiểu" }))
     expect(screen.queryByText(/Đã khôi phục các vật phẩm hợp lệ/)).not.toBeInTheDocument()
   })

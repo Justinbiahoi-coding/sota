@@ -1,11 +1,10 @@
-import AirSpacePage from "@/components/museum/air-space-page"
-import type { Metadata } from "next"
+import { AirModelGallery } from "@/components/museum/air-space/model-gallery"
 
-export const metadata: Metadata = {
-  title: "Tham quan — Hàng không & Vũ trụ | Sota",
-  description: "Khám phá các hiện vật 3D của Bảo tàng Hàng không và Vũ trụ Quốc gia Smithsonian.",
+export const metadata = {
+  title: "Phòng 3D Hàng không và Vũ trụ",
+  description: "Khám phá các mô hình hiện vật hàng không và vũ trụ của Smithsonian.",
 }
 
 export default function Page() {
-  return <AirSpacePage />
+  return <AirModelGallery />
 }

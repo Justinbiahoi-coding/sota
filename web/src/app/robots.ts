@@ -11,7 +11,16 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/auth/"],
+        disallow: [
+          "/admin",
+          "/auth/",
+          "/tai-khoan",
+          "/gio-hang",
+          "/dang-nhap",
+          "/dang-ky",
+          "/quen-mat-khau",
+          "/dat-lai-mat-khau",
+        ],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

@@ -23,7 +23,6 @@ const NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: "home", label: "Tổng quan" },
   { id: "museum", label: "Bảo tàng" },
   { id: "artifact", label: "Hiện vật" },
-  { id: "exhibit", label: "Triển lãm" },
   { id: "ticket", label: "Loại vé" },
   { id: "gate", label: "Soát vé" },
   { id: "product", label: "Lưu niệm" },
@@ -47,7 +46,6 @@ export default function AdminPortalPage() {
   const [visitFilter, setVisitFilter] = useState("")
   const [reportFrom, setReportFrom] = useState("")
   const [reportTo, setReportTo] = useState("")
-  const [reportExhibit, setReportExhibit] = useState("")
 
   // Toast notice and Modals
   const [notice, setNotice] = useState<string | null>(null)
@@ -64,8 +62,10 @@ export default function AdminPortalPage() {
   const [modalError, setModalError] = useState<string | null>(null)
 
   useEffect(() => {
-    setReportFrom(getAdminDay(-29))
-    setReportTo(getAdminDay())
+    queueMicrotask(() => {
+      setReportFrom(getAdminDay(-29))
+      setReportTo(getAdminDay())
+    })
     void adminStore.initialize()
     const unsubscribe = adminStore.watchAuth()
     const unsubscribeStore = adminStore.subscribe(() => {
@@ -84,6 +84,11 @@ export default function AdminPortalPage() {
       window.removeEventListener("focus", refresh)
     }
   }, [adminStore])
+
+  useEffect(() => {
+    if (page !== "media" || !museumId || !adminStore.profile || adminStore.loading) return
+    void adminStore.loadMuseumMedia(museumId)
+  }, [adminStore, museumId, page, adminStore.profile, adminStore.loading])
 
   const showNotice = useCallback((msg: string) => {
     setNotice(msg)
@@ -428,18 +433,6 @@ export default function AdminPortalPage() {
                 PAGE BODIES (matching app.js home, catalog, orders, media, report)
             ────────────────────────────────────────────────────────────────── */}
 
-            {page === "exhibit" && (
-              <p className="p-4 border">Backend chưa có API quản lý triển lãm.</p>
-            )}
-            {page === "artifact" && (
-              <p className="mb-4 text-sm">Nhập Smithsonian đang chờ API backend.</p>
-            )}
-            {page === "media" && (
-              <p className="mb-4 text-sm">
-                Backend chưa có API liệt kê media quản trị. Danh sách này hiển thị các tệp được tải
-                lên trong phiên hiện tại.
-              </p>
-            )}
             {(page === "home" || page === "report") && (
               <p className="mb-4 text-sm">
                 Tổng hợp vé từ đơn hàng Express theo ngày tạo đơn (Asia/Ho_Chi_Minh). Thanh toán
@@ -758,6 +751,15 @@ export default function AdminPortalPage() {
                   Ảnh và video gắn với hiện vật hoặc sản phẩm của bảo tàng.
                 </p>
 
+                {adminStore.loadingMedia && (
+                  <p
+                    className="p-4 bg-white border border-[#d6ddd3] rounded text-[#53685f] text-sm"
+                    role="status"
+                  >
+                    Đang tải thư viện media từ bảo tàng…
+                  </p>
+                )}
+
                 {adminStore.media(museumId).map((a) => {
                   const targetName =
                     adminStore.items.find((x) => x.id === a.target)?.name || a.target
@@ -766,11 +768,25 @@ export default function AdminPortalPage() {
                       key={a.id}
                       className="bg-white border border-[#d6ddd3] rounded-[6px] p-3.5 sm:p-4 flex items-center justify-between gap-4 flex-wrap"
                     >
-                      <div className="flex-1 min-w-[140px] space-y-1">
-                        <h3 className="text-[1.06rem] font-bold text-[#202d2a]">{a.name}</h3>
-                        <p className="text-xs text-[#53685f]">
-                          {targetName} · Thứ tự {a.sequence} {a.primary ? "· Tệp chính" : ""}
-                        </p>
+                      <div className="flex items-center gap-3.5 flex-1 min-w-[180px]">
+                        <div className="w-14 h-14 shrink-0 rounded border border-[#d6ddd3] bg-[#edf2eb] overflow-hidden flex items-center justify-center">
+                          {a.mime.startsWith("image/") ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={a.url} alt="" className="w-full h-full object-contain" />
+                          ) : (
+                            <span className="text-[10px] font-mono uppercase text-[#184c40]">
+                              Video
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0 space-y-1">
+                          <h3 className="text-[1.06rem] font-bold text-[#202d2a] truncate">
+                            {a.name}
+                          </h3>
+                          <p className="text-xs text-[#53685f] truncate">
+                            {targetName} · Thứ tự {a.sequence} {a.primary ? "· Tệp chính" : ""}
+                          </p>
+                        </div>
                       </div>
 
                       <button
@@ -787,9 +803,9 @@ export default function AdminPortalPage() {
                   )
                 })}
 
-                {!adminStore.media(museumId).length && (
+                {!adminStore.loadingMedia && !adminStore.media(museumId).length && (
                   <p className="p-6 border border-dashed border-[#92a598] rounded text-[#53685f] text-sm text-center">
-                    Thư viện đang trống. Chọn Thêm tệp để thử với tệp trên máy.
+                    Thư viện đang trống. Chọn Thêm tệp để tải ảnh/video lên bảo tàng.
                   </p>
                 )}
               </div>
@@ -829,24 +845,6 @@ export default function AdminPortalPage() {
                     />
                   </label>
 
-                  <label className="grid gap-1 text-xs font-semibold text-[#53685f]">
-                    <span>Triển lãm</span>
-                    <select
-                      value={reportExhibit}
-                      disabled
-                      title="Backend chưa hỗ trợ thống kê triển lãm"
-                      onChange={(e) => setReportExhibit(e.target.value)}
-                      className="border border-[#a8b6aa] rounded px-2.5 py-1.5 bg-white text-xs text-[#202d2a]"
-                    >
-                      <option value="">Tất cả</option>
-                      {adminStore.list(museumId, "exhibit").map((x) => (
-                        <option key={x.id} value={x.id}>
-                          {x.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
                   <button
                     type="submit"
                     className="bg-[#184c40] hover:bg-[#143e34] text-white px-4 py-1.5 rounded text-xs font-semibold cursor-pointer"
@@ -862,7 +860,7 @@ export default function AdminPortalPage() {
                 {(() => {
                   let r = { rows: [] as ConnectedOrder[], qty: 0, total: 0 }
                   try {
-                    r = adminStore.report(museumId, reportFrom, reportTo, reportExhibit)
+                    r = adminStore.report(museumId, reportFrom, reportTo)
                   } catch (err: unknown) {
                     return (
                       <p className="p-4 bg-[#fee2e2] text-[#991b1b] rounded text-xs">

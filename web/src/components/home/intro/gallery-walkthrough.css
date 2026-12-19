@@ -181,10 +181,7 @@
 
 /* early elements (subtitle, CTA, status) */
 .cwf-subtitle,
-.cwf-cta-row,
-.cwf-status,
-.cwf-scroll-more,
-.cwf-stats {
+.cwf-cta-row {
   opacity: var(--cwf-early, 0);
   will-change: opacity;
 }
@@ -206,12 +203,8 @@
 }
 
 /* badges, subtitle, CTA etc. above the floral canvas */
-.cwf-museum-badges,
 .cwf-subtitle,
-.cwf-cta-row,
-.cwf-status,
-.cwf-scroll-more,
-.cwf-stats {
+.cwf-cta-row {
   position: relative;
   z-index: 3;
 }
@@ -226,11 +219,7 @@
 .gallery-stage.cwf-letters-active .cwf-letter {
   animation-play-state: running;
 }
-.gallery-stage.cwf-letters-instant .cwf-letter {
-  animation: none;
-  opacity: 1;
-  transform: none;
-}
+
 @keyframes cwf-type-in {
   from {
     opacity: 0;
@@ -240,36 +229,6 @@
     opacity: 1;
     transform: none;
   }
-}
-
-/* museum badge icons row */
-/* hero page tabs bar — below SMITHSONIAN title */
-.cwf-hero-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem 2rem;
-  margin-bottom: 1.5rem;
-  padding: 0.55rem 1.5rem;
-  background: rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(4px);
-  border-radius: 999px;
-  position: relative;
-  z-index: 3;
-}
-.cwf-hero-tabs a {
-  font-family: var(--g-sans);
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.75);
-  text-decoration: none;
-  text-shadow: none;
-  transition: color 0.2s;
-  white-space: nowrap;
-}
-.cwf-hero-tabs a:hover {
-  color: #fff;
 }
 
 /* main title */
@@ -322,54 +281,6 @@
   background: #eb0400;
   border-color: #eb0400;
   color: #fff;
-}
-
-/* status text */
-.cwf-status {
-  font-family: var(--g-sans);
-  font-size: 0.65rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
-  margin: 0 0 2.5rem;
-}
-
-/* scroll more cue */
-.cwf-scroll-more {
-  position: absolute;
-  bottom: clamp(1.5rem, 4vw, 3rem);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
-.cwf-scroll-more span {
-  font-family: var(--g-sans);
-  font-size: 0.6rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
-}
-.cwf-scroll-more i {
-  display: block;
-  width: 1px;
-  height: 2.5rem;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.4), transparent);
-}
-
-/* stats bottom-right */
-.cwf-stats {
-  position: absolute;
-  bottom: clamp(1.5rem, 4vw, 3rem);
-  right: clamp(1.4rem, 4vw, 4.5rem);
-  font-family: var(--g-serif);
-  font-size: clamp(0.75rem, 1.5vw, 1rem);
-  color: rgba(255, 255, 255, 0.7);
-  text-align: right;
-  line-height: 1.4;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
 }
 
 .gallery-journey[data-failed="true"] {
@@ -445,14 +356,7 @@
   .scroll-cue span {
     display: none;
   }
-  .cwf-museum-badges {
-    gap: 0.35rem;
-    margin-bottom: 1.5rem;
-  }
-  .cwf-museum-badges span {
-    font-size: 0.48rem;
-    padding: 0.25em 0.6em;
-  }
+
   .cwf-main-title {
     font-size: clamp(2.8rem, 14vw, 5rem);
     margin-bottom: 0.75rem;
@@ -460,8 +364,5 @@
   .cwf-subtitle {
     font-size: 0.85rem;
     margin-bottom: 1.5rem;
-  }
-  .cwf-stats {
-    display: none;
   }
 }

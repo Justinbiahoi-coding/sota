@@ -2,11 +2,8 @@ import AirAndSpaceMuseum from "@/app/bao-tang/hang-khong-vu-tru/page"
 import NaturalHistoryMuseum from "@/app/bao-tang/lich-su-tu-nhien/page"
 import KhamPhaPage from "@/app/kham-pha/page"
 import Home from "@/app/page"
-import { PfFrontSection } from "@/components/home/pf-front-section"
-import { PfReviewsSection } from "@/components/home/pf-reviews-section"
 import { AirModelGallery } from "@/components/museum/air-space/model-gallery"
 import NaturalHistoryTour from "@/components/museum/natural-history-page"
-import { AuthActions } from "@/components/site/auth-actions"
 import { GalleryMasthead } from "@/components/site/gallery-masthead"
 import { NAV } from "@/components/site/nav"
 import { SiteFooter } from "@/components/site/site-footer"
@@ -27,10 +24,15 @@ const { mockStage } = vi.hoisted(() => ({
     orbit: vi.fn(),
     zoom: vi.fn(),
     dispose: vi.fn(),
+    rake: vi.fn(),
+    clay: vi.fn(),
+    control: vi.fn(),
+    focus: vi.fn(),
+    compare: vi.fn(),
   },
 }))
 
-vi.mock("@/components/museum/air-space/stage", () => ({ createAirStage: () => mockStage }))
+vi.mock("@/components/museum/tour/model-stage", () => ({ createModelStage: () => mockStage }))
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
@@ -116,38 +118,9 @@ describe("Navigation links and SiteHeader visibility", () => {
     expect(container.querySelector("footer")).not.toBeNull()
     expect(screen.getByText(/Smithsonian Open Access/i)).toBeInTheDocument()
   })
-
-  it("switches AuthActions state between guest and local user", async () => {
-    render(<AuthActions />)
-    expect(await screen.findByRole("link", { name: /Đăng nhập/i })).toHaveAttribute(
-      "href",
-      "/dang-nhap"
-    )
-
-    cleanup()
-    localStorage.setItem("sota_user_name", "Minh Khôi")
-    render(<AuthActions />)
-    const logoutBtn = await screen.findByRole("button", { name: /Đăng xuất/i })
-    fireEvent.click(logoutBtn)
-    expect(localStorage.getItem("sota_user_name")).toBeNull()
-  })
 })
 
 describe("Editorial home sections and GalleryMasthead", () => {
-  it("renders PfFrontSection and PfReviewsSection with zero dead # or /hien-vat/ links", () => {
-    const front = render(<PfFrontSection />)
-    const frontHrefs = Array.from(front.container.querySelectorAll("a")).map((a) =>
-      a.getAttribute("href")
-    )
-    expect(frontHrefs.every((h) => h && h !== "#")).toBe(true)
-
-    const reviews = render(<PfReviewsSection />)
-    const reviewHrefs = Array.from(reviews.container.querySelectorAll("a")).map((a) =>
-      a.getAttribute("href")
-    )
-    expect(reviewHrefs.every((h) => h && !h.startsWith("/hien-vat/"))).toBe(true)
-  })
-
   it("renders GalleryMasthead title, description, and optional preview artwork", () => {
     render(
       <GalleryMasthead
@@ -181,7 +154,7 @@ describe("Editorial home sections and GalleryMasthead", () => {
       "/bao-tang/hirshhorn",
       "/bao-tang/nghe-thuat-chau-a",
     ])
-    fireEvent.focus(screen.getByRole("link", { name: /Lịch sử Hoa Kỳ/i }))
+    fireEvent.focus(within(directory).getByRole("link", { name: /Lịch sử Hoa Kỳ/i }))
     expect(screen.getByText("National Museum of American History")).toBeInTheDocument()
     window.history.replaceState({}, "", "/kham-pha#hirshhorn")
     fireEvent(window, new HashChangeEvent("hashchange"))
@@ -218,9 +191,10 @@ describe("Editorial home sections and GalleryMasthead", () => {
     vi.stubGlobal(
       "IntersectionObserver",
       class {
+        observe = observer.observe
+        disconnect = observer.disconnect
         constructor(callback: IntersectionObserverCallback) {
           offscreen = callback
-          return observer
         }
       }
     )

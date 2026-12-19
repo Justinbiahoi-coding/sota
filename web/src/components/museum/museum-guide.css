@@ -1,0 +1,187 @@
+.sota-guide {
+  display: grid;
+  gap: clamp(2.4rem, 5vw, 4.5rem);
+}
+.sota-guide .sota-section-heading {
+  margin-bottom: 0;
+}
+.sota-guide__title {
+  font: 500 clamp(1.7rem, 3vw, 2.5rem) / 1.1 var(--font-display), Georgia, serif;
+  letter-spacing: -.025em;
+  margin-bottom: 1.2rem;
+}
+.sota-guide h4 {
+  font: 600 1.35rem / 1.2 var(--font-display), Georgia, serif;
+}
+.sota-guide__highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem clamp(1.2rem, 2.5vw, 2.2rem);
+}
+.sota-guide__highlights p:not([class]) {
+  margin-top: .6rem;
+  color: var(--sota-muted);
+  line-height: 1.55;
+}
+.sota-guide__highlights .sota-link {
+  min-height: 2.75rem;
+  margin-top: .2rem;
+}
+.sota-guide__photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #1d1a19;
+  margin-bottom: .9rem;
+}
+.sota-guide__photo img {
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.sota-guide__place {
+  color: #a3262a;
+  font-size: .88rem;
+  font-weight: 650;
+  margin-bottom: .35rem;
+}
+.sota-guide__year {
+  color: var(--sota-muted);
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+  margin-top: .15rem;
+}
+.sota-guide__routes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  border-block: 1px solid var(--sota-line);
+}
+.sota-guide__routes > section {
+  padding-block: 1.4rem 1.6rem;
+}
+.sota-guide__routes > section + section {
+  border-inline-start: 1px solid var(--sota-line);
+  padding-inline-start: clamp(1.2rem, 3vw, 3rem);
+}
+.sota-guide__minutes {
+  color: var(--sota-muted);
+}
+.sota-guide__minutes strong {
+  font: 500 clamp(2.6rem, 5vw, 4.2rem) / 1 var(--font-display), Georgia, serif;
+  color: var(--sota-ink);
+  font-variant-numeric: lining-nums;
+}
+.sota-guide__routes ol {
+  counter-reset: stop;
+  margin-top: 1rem;
+}
+.sota-guide__routes li {
+  counter-increment: stop;
+  position: relative;
+  padding: 0 0 1rem 2.4rem;
+  line-height: 1.5;
+}
+.sota-guide__routes li::before {
+  content: counter(stop);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--sota-ink);
+  border-radius: 50%;
+  font-size: .8rem;
+  font-weight: 700;
+  background: #fff;
+}
+.sota-guide__routes li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: .75rem;
+  top: 1.5rem;
+  bottom: 0;
+  border-inline-start: 1px solid var(--sota-ink);
+}
+.sota-guide__practical {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1.6rem clamp(1.4rem, 4vw, 4rem);
+}
+.sota-guide__practical dl {
+  border-top: 1px solid var(--sota-line);
+}
+.sota-guide__practical dl > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, .5fr) minmax(0, 1fr);
+  gap: .3rem 1.2rem;
+  padding-block: .9rem;
+  border-bottom: 1px solid var(--sota-line);
+}
+.sota-guide__practical dt {
+  font-weight: 680;
+}
+.sota-guide__practical dd,
+.sota-guide__practical p,
+.sota-guide__practical li {
+  color: var(--sota-muted);
+  line-height: 1.55;
+}
+.sota-guide__practical h4 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: 1.2rem;
+}
+.sota-guide__practical h4 svg {
+  flex: none;
+  color: #a3262a;
+}
+.sota-guide__practical p {
+  margin-block: .35rem 1.4rem;
+}
+.sota-guide__practical ul {
+  margin-top: .4rem;
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+}
+.sota-guide__practical li + li {
+  margin-top: .35rem;
+}
+.sota-guide__notice {
+  margin-top: 1.4rem;
+  color: var(--sota-muted);
+  font-size: .95rem;
+}
+.sota-guide__notice a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  color: var(--sota-ink);
+}
+@media (max-width: 959px) {
+  .sota-guide__highlights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .sota-guide__routes,
+  .sota-guide__practical {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sota-guide__routes > section + section {
+    border-inline-start: 0;
+    border-top: 1px solid var(--sota-line);
+    padding-inline-start: 0;
+  }
+}
+@media (max-width: 559px) {
+  .sota-guide__highlights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sota-guide__photo {
+    aspect-ratio: 4 / 3;
+  }
+  .sota-guide__practical dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

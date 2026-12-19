@@ -14,17 +14,19 @@ const stories = [
     title: "Phòng Chim Công (The Peacock Room)",
     description:
       "Kiệt tác trang trí nội thất thế kỷ XIX của James McNeill Whistler, kết nối mỹ thuật Âu–Mỹ với truyền thống gốm sứ xanh trắng phương Đông.",
-    image: "/museum-photos/asian-art.webp",
-    alt: "Mặt tiền bằng đá của Phòng trưng bày Freer thuộc Bảo tàng Nghệ thuật châu Á",
+    image: "/museum-photos/highlights/peacock-room.webp",
+    alt: "Cánh cửa vẽ chim công bằng vàng trong Phòng Chim Công",
+    focus: "50% 38%",
     href: "https://asia.si.edu/explore-art-culture/collections/peacock-room/",
   },
   {
     id: "east-asian-prints",
-    title: "Mộc bản Ukiyo-e & gốm sứ triều đại",
+    title: "Hokusai và tranh cuộn Nhật Bản",
     description:
-      "Hơn 46.000 hiện vật từ Trung Hoa, Nhật Bản, Triều Tiên và Đông Nam Á, lưu giữ kỹ nghệ sơn mài, lụa dệt và khắc gỗ truyền thống.",
-    image: "/souvenirs/japanese-fan-print.webp",
-    alt: "Bản in tranh phong cảnh truyền thống Nhật Bản",
+      "Bộ sưu tập của Charles Lang Freer giữ nhiều tranh vẽ tay của Hokusai, trong đó có Thần Sấm năm 1847. Tranh giấy nhạy sáng nên được trưng bày luân phiên.",
+    image: "/museum-photos/highlights/thunder-god.webp",
+    alt: "Tranh cuộn Thần Sấm của Katsushika Hokusai",
+    focus: "50% 44%",
     href: "https://asia.si.edu/whats-on/exhibitions/",
   },
 ]

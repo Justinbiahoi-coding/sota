@@ -1,0 +1,100 @@
+/* Four souvenirs on a shelf at the foot of a museum page. */
+
+.sota-souvenirs__lead {
+  max-width: 44ch;
+  margin: -0.6rem 0 clamp(1.5rem, 3vw, 2.25rem);
+  color: #57534e;
+  font-size: 1.05rem;
+}
+.sota-souvenirs__row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 2.4vw, 2rem);
+}
+.sota-souvenirs__row > li {
+  display: flex;
+  min-width: 0;
+}
+.sota-souvenir {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  text-decoration: none;
+}
+.sota-souvenir__photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #efe8dc;
+}
+.sota-souvenir__photo img {
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Shop photographs sit on white: let the white take the colour of the wall behind them. */
+.sota-souvenir__photo[data-cutout="true"] img {
+  object-fit: contain;
+  padding: 9%;
+  mix-blend-mode: multiply;
+}
+.sota-souvenir:hover .sota-souvenir__photo img {
+  transform: translateY(-3%) scale(1.04);
+}
+.sota-souvenir__ledge {
+  display: block;
+  height: 0.55rem;
+  margin-inline: -0.35rem;
+  background: linear-gradient(#d2b48c, #a9855b 55%, #7b5d3f);
+}
+.sota-souvenir h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 0.95rem;
+  font: 500 clamp(1.15rem, 1.6vw, 1.4rem) / 1.18 var(--font-display), Georgia, serif;
+  letter-spacing: -0.015em;
+}
+.sota-souvenir:hover h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.14em;
+}
+.sota-souvenir p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.75rem;
+  margin-top: auto;
+  padding-top: 0.55rem;
+}
+.sota-souvenir p strong {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.sota-souvenir p span {
+  color: #6b645b;
+  font-size: 0.9rem;
+}
+.sota-souvenir:focus-visible {
+  outline: 2px solid #141414;
+  outline-offset: 4px;
+}
+
+@media (max-width: 899px) {
+  .sota-souvenirs__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sota-souvenir__photo img {
+    transition: none;
+  }
+  .sota-souvenir:hover .sota-souvenir__photo img {
+    transform: none;
+  }
+}

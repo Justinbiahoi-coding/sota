@@ -1,4 +1,5 @@
 import ErrorBoundary from "@/app/error"
+import GlobalError from "@/app/global-error"
 import NotFound from "@/app/not-found"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 // @vitest-environment jsdom
@@ -47,6 +48,20 @@ describe("System 404 and Error recovery pages", () => {
     expect(screen.getByText(/DIGEST-42/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: /Thử tải lại/i }))
     expect(reset).toHaveBeenCalledTimes(1)
+    expect(consoleError).toHaveBeenCalledWith(err)
+  })
+
+  it("renders its own document when the root layout fails and retries on request", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
+    const retry = vi.fn()
+    const err = Object.assign(new Error("layout down"), { digest: "ROOT-7" })
+
+    render(<GlobalError error={err} retry={retry} />)
+    expect(screen.getByRole("alert")).toHaveTextContent("Trang chưa mở được")
+    expect(screen.getByText(/ROOT-7/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Về trang chủ" })).toHaveAttribute("href", "/")
+    fireEvent.click(screen.getByRole("button", { name: "Thử tải lại" }))
+    expect(retry).toHaveBeenCalledTimes(1)
     expect(consoleError).toHaveBeenCalledWith(err)
   })
 })

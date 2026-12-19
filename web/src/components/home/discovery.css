@@ -1,0 +1,607 @@
+/* Discovery pieces shared by the home page, /kham-pha and the museum pages. */
+
+.sota-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.55rem;
+  background: var(--accent-soft, #f1ede6);
+  color: var(--accent, var(--sota-ink));
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+/* ── Today at Sota (home) ───────────────────────────────────────── */
+.sota-today {
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+.sota-daily {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  min-height: clamp(26rem, 46vw, 36rem);
+  border: 1px solid var(--sota-line);
+  border-top: 4px solid var(--accent, var(--sota-ink));
+  background: #fff;
+}
+.sota-daily__photo {
+  position: relative;
+  min-height: 16rem;
+  overflow: hidden;
+  background: var(--accent-soft, #f1ede6);
+}
+.sota-daily__photo img {
+  object-fit: cover;
+  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sota-daily:hover .sota-daily__photo img {
+  transform: scale(1.04);
+}
+.sota-daily__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+}
+.sota-daily__when {
+  color: var(--accent, var(--sota-muted));
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.sota-daily h3 {
+  font: 480 clamp(2.4rem, 5vw, 4.8rem) / 0.96 var(--font-display), Georgia, serif;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.sota-daily__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  color: var(--sota-muted);
+  font-size: 0.9rem;
+}
+.sota-daily__text {
+  max-width: 46ch;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+.sota-daily__place {
+  color: var(--sota-muted);
+  font-size: 0.88rem;
+}
+.sota-daily__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-top: 0.5rem;
+}
+.sota-daily__next {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-top: 1px solid var(--sota-line);
+  padding-top: 0.75rem;
+  color: var(--sota-muted);
+  font-size: 0.88rem;
+}
+
+/* ── 4.54 billion years in a day ────────────────────────────────── */
+.sota-timeline {
+  --night: #10151f;
+  --night-line: rgb(239 231 220 / 0.2);
+  background: var(--night);
+  color: #efe7dc;
+  padding-block: clamp(3.5rem, 8vw, 7rem) clamp(2.5rem, 5vw, 4.5rem);
+  overflow: hidden;
+}
+.sota-timeline__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+.sota-timeline h2 {
+  font: 470 clamp(2.9rem, 6.6vw, 6.6rem) / 0.92 var(--font-display), Georgia, serif;
+  letter-spacing: -0.055em;
+  max-width: 12ch;
+}
+.sota-timeline__head p {
+  max-width: 52ch;
+  margin-top: 1.1rem;
+  color: #c9c0b5;
+  font-size: 1.08rem;
+  line-height: 1.55;
+}
+.sota-timeline__controls {
+  display: flex;
+  gap: 0.5rem;
+}
+.sota-timeline__arrow {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--night-line);
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 160ms, transform 160ms, opacity 160ms;
+}
+.sota-timeline__arrow:hover:not(:disabled) {
+  background: rgb(239 231 220 / 0.1);
+}
+.sota-timeline__arrow:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.sota-timeline__arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.sota-timeline__eras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+.sota-timeline__eras button {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--night-line);
+  border-radius: 2px;
+  color: #d9d0c5;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 200ms, color 200ms;
+}
+.sota-timeline__eras button:hover {
+  color: #fff;
+}
+.sota-timeline__eras button[aria-current] {
+  background: #efe7dc;
+  border-color: #efe7dc;
+  color: var(--night);
+}
+
+.sota-timeline__track {
+  --gutter: calc(max(0px, (100% - 90rem) / 2) + var(--sota-gutter, 1.25rem));
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  padding: 2.25rem var(--gutter) 1.25rem;
+  scrollbar-width: none;
+}
+.sota-timeline__track::-webkit-scrollbar {
+  display: none;
+}
+.sota-timeline__track > li {
+  position: relative;
+  flex: none;
+  width: clamp(15rem, 22vw, 18.5rem);
+  padding-top: 1.75rem;
+  scroll-snap-align: start;
+}
+/* the time axis: one rule running through a dot per object */
+.sota-timeline__track > li::before {
+  content: "";
+  position: absolute;
+  top: 0.4rem;
+  left: 0;
+  right: -1.5rem;
+  height: 1px;
+  background: var(--night-line);
+}
+.sota-timeline__track > li::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--night);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--accent, #efe7dc) 70%, white);
+}
+.sota-timeline__card {
+  display: grid;
+  gap: 0.55rem;
+  color: inherit;
+}
+.sota-timeline__when {
+  font: 480 clamp(1.7rem, 2.4vw, 2.2rem) / 1.02 var(--font-display), Georgia, serif;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  min-height: 2.1em;
+}
+.sota-timeline__clock {
+  min-height: calc(2 * 1.45 * 0.8rem);
+  color: #a99f94;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.sota-timeline__photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  background: #1b2232;
+}
+.sota-timeline__photo img {
+  object-fit: cover;
+  transition: transform 500ms var(--sota-ease-out, ease-out);
+}
+.sota-timeline__photo[data-cutout] img {
+  object-fit: contain;
+  padding: 1.25rem;
+}
+.sota-timeline__card:hover .sota-timeline__photo img {
+  transform: scale(1.04);
+}
+.sota-timeline__title {
+  margin-top: 0.4rem;
+  font: 500 1.5rem / 1.1 var(--font-display), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+.sota-timeline__card:hover .sota-timeline__title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+.sota-timeline__text {
+  color: #cfc6bb;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.sota-timeline__museum {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #e6ddd2;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.sota-timeline__museum::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  background: color-mix(in oklab, var(--accent) 70%, white);
+}
+.sota-timeline__today > div {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  height: 100%;
+  min-height: 22rem;
+  padding: 1.5rem;
+  border: 1px dashed rgb(239 231 220 / 0.35);
+}
+.sota-timeline__today p {
+  color: #d9d0c5;
+  font-size: 1.05rem;
+}
+.sota-timeline__today .gallery-action {
+  justify-self: start;
+  background: #efe7dc;
+  border-color: #efe7dc;
+  color: var(--night);
+}
+.sota-timeline__today .gallery-action:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--night);
+}
+.sota-timeline__progress {
+  position: relative;
+  height: 2px;
+  margin-top: 0.75rem;
+  background: var(--night-line);
+}
+.sota-timeline__progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #efe7dc;
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+.sota-timeline :focus-visible {
+  outline: 2px solid #efe7dc;
+  outline-offset: 3px;
+}
+.sota-timeline__track:focus-visible {
+  outline-offset: -2px;
+}
+
+/* the big clock runs towards midnight as the strip moves */
+.sota-timeline {
+  scroll-margin-top: var(--sota-header-height, 4.5rem);
+}
+.sota-timeline__dial {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  max-width: none;
+  color: #a99f94;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: right;
+}
+.sota-timeline__head .sota-timeline__dial {
+  margin-top: 0;
+  font-size: 0.85rem;
+}
+.sota-timeline__digits {
+  color: #efe7dc;
+  font: 420 clamp(3rem, 7.4vw, 7rem) / 0.9 var(--font-display), Georgia, serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.04em;
+}
+.sota-timeline__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-top: 2rem;
+}
+.sota-timeline__bar .sota-timeline__eras {
+  margin-top: 0;
+}
+
+/* Pinned: the section stays put while the page scroll carries the strip from the Silurian to today. */
+.sota-timeline[data-pinned] {
+  height: calc(100svh - var(--sota-header-height, 4.5rem) + var(--travel, 0px));
+  padding-block: 0;
+  overflow: visible;
+}
+.sota-timeline[data-pinned] .sota-timeline__pin {
+  position: sticky;
+  top: var(--sota-header-height, 4.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: calc(100svh - var(--sota-header-height, 4.5rem));
+  padding-block: 1.5rem;
+  overflow: hidden;
+}
+.sota-timeline[data-pinned] h2 {
+  max-width: none;
+  font-size: clamp(2.6rem, 4.4vw, 4.6rem);
+}
+.sota-timeline[data-pinned] .sota-timeline__head > div > p {
+  max-width: 64ch;
+  margin-top: 0.75rem;
+  font-size: 1rem;
+}
+.sota-timeline[data-pinned] .sota-timeline__bar {
+  margin-top: 1.25rem;
+}
+.sota-timeline[data-pinned] .sota-timeline__track {
+  overflow-x: hidden;
+  scroll-snap-type: none;
+  padding-top: 1.75rem;
+  padding-bottom: 1rem;
+}
+.sota-timeline[data-pinned] .sota-timeline__clock {
+  display: none;
+}
+.sota-timeline[data-pinned] .sota-timeline__photo {
+  aspect-ratio: auto;
+  height: clamp(8rem, 100svh - 43rem, 20rem);
+}
+.sota-timeline[data-pinned] .sota-timeline__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.sota-timeline[data-pinned] .sota-timeline__today > div {
+  min-height: 0;
+}
+
+/* ── Museum pages: busy hours and stories behind the objects ───── */
+.sota-insights {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.sota-crowd {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--sota-line);
+  border-top: 4px solid var(--accent);
+  background: #fff;
+}
+.sota-crowd__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+.sota-crowd h3,
+.sota-facts h3 {
+  font: 500 clamp(1.6rem, 2.6vw, 2.2rem) / 1.05 var(--font-display), Georgia, serif;
+  letter-spacing: -0.03em;
+}
+.sota-segmented {
+  display: inline-flex;
+  border: 1px solid var(--sota-line);
+}
+.sota-segmented button {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms, color 160ms;
+}
+.sota-segmented button[aria-pressed="true"] {
+  background: var(--accent, var(--sota-ink));
+  color: #fff;
+}
+.sota-crowd__bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 0.4rem;
+  height: 11rem;
+  margin-top: 1.5rem;
+  border-bottom: 1px solid var(--sota-ink);
+}
+.sota-crowd__bar {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.sota-crowd__bar > span {
+  width: 100%;
+  height: calc(var(--level) * 1%);
+  background: color-mix(in oklab, var(--accent) 30%, white);
+  transform-origin: bottom;
+  transition: height 320ms var(--sota-ease-out, ease-out), background-color 200ms;
+}
+.sota-crowd__bar[data-now] > span {
+  background: var(--accent);
+}
+.sota-crowd__bar[data-now]::before {
+  content: "Bây giờ";
+  position: absolute;
+  bottom: calc(var(--level) * 1% + 0.3rem);
+  left: 50%;
+  translate: -50% 0;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sota-crowd__labels {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  color: var(--sota-muted);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.sota-crowd__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.sota-crowd__summary div {
+  padding: 0.75rem 0.85rem;
+  background: var(--accent-soft);
+}
+.sota-crowd__summary dt {
+  color: var(--sota-muted);
+  font-size: 0.82rem;
+}
+.sota-crowd__summary dd {
+  margin-top: 0.2rem;
+  font-weight: 650;
+}
+.sota-crowd__note {
+  margin-top: 1rem;
+  color: var(--sota-muted);
+  font-size: 0.82rem;
+}
+
+.sota-facts {
+  display: grid;
+  gap: 0.85rem;
+}
+.sota-facts > p {
+  color: var(--sota-muted);
+}
+.sota-fact {
+  display: block;
+  width: 100%;
+  min-height: 8.5rem;
+  perspective: 1100px;
+  text-align: left;
+  cursor: pointer;
+}
+.sota-fact__inner {
+  position: relative;
+  display: grid;
+  min-height: inherit;
+  transform-style: preserve-3d;
+  transition: transform 520ms var(--sota-ease-out, ease-out);
+}
+.sota-fact[aria-expanded="true"] .sota-fact__inner {
+  transform: rotateY(180deg);
+}
+.sota-fact__face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--sota-line);
+  background: #fff;
+  backface-visibility: hidden;
+}
+.sota-fact__face--front {
+  border-left: 4px solid var(--accent);
+}
+.sota-fact__face--front strong {
+  font: 500 1.3rem / 1.2 var(--font-display), Georgia, serif;
+  letter-spacing: -0.015em;
+}
+.sota-fact__face--back {
+  transform: rotateY(180deg);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  line-height: 1.5;
+}
+.sota-fact__hint {
+  color: var(--sota-muted);
+  font-size: 0.8rem;
+}
+.sota-fact__face--back .sota-fact__hint {
+  color: rgb(255 255 255 / 0.8);
+}
+.sota-fact:hover .sota-fact__face--front {
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sota-fact__inner {
+    transition: none;
+  }
+  .sota-timeline__photo img,
+  .sota-crowd__bar > span {
+    transition: none;
+  }
+}
+
+@media (max-width: 959px) {
+  .sota-insights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 699px) {
+  .sota-daily {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sota-daily__photo {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+  .sota-timeline__track > li {
+    width: min(78vw, 18rem);
+  }
+}

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import fs from "fs"
-import path from "path"
+import fs from "node:fs"
+import path from "node:path"
 import NaturalHistoryPage from "@/components/museum/natural-history-page"
 import { specimens } from "@/lib/natural-history-specimens"
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"

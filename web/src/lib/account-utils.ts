@@ -41,16 +41,3 @@ export function translateCancelError(error: unknown, kind: "ticket" | "order"): 
     ? "Chưa thể hủy vé lúc này. Vui lòng thử lại."
     : "Chưa thể hủy đơn hàng lúc này. Vui lòng thử lại."
 }
-
-export function ticketStatusBadgeClass(status?: string): string {
-  if (status === "cancelled") {
-    return "border-rose-300 bg-rose-50 text-rose-800"
-  }
-  if (status === "used") {
-    return "border-stone-300 bg-stone-100 text-stone-700"
-  }
-  if (status === "pending") {
-    return "border-amber-300 bg-amber-50 text-amber-800"
-  }
-  return "border-emerald-700/30 bg-emerald-50 text-emerald-800"
-}
