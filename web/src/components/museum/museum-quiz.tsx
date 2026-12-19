@@ -3,11 +3,45 @@
 import { museumAccents, museumBySlug, quiz, quizReasons, scoreQuiz } from "@/lib/discovery"
 import { museumGuides } from "@/lib/museum-guides"
 import { museumPhotographs, museumVisits } from "@/lib/museum-visit"
-import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react"
+import {
+  ArrowLeft,
+  ArrowRight,
+  Baby,
+  Clock3,
+  HeartHandshake,
+  Hourglass,
+  RotateCcw,
+  Sun,
+  User,
+  Users,
+} from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from "react"
+import {
+  type CSSProperties,
+  type ComponentType,
+  type KeyboardEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 import "./museum-quiz.css"
+
+const OPTION_META: Record<
+  string,
+  { icon: ComponentType<{ size?: number; "aria-hidden"?: boolean }>; hint: string }
+> = {
+  "Có trẻ nhỏ đi cùng": { icon: Baby, hint: "Không gian rộng, nhiều mô hình lớn và dễ hiểu." },
+  "Nhóm bạn": { icon: Users, hint: "Đa dạng góc chụp đẹp, dễ tách hoặc đi cùng nhau." },
+  "Một mình, muốn yên tĩnh": { icon: User, hint: "Nhịp xem chậm, phòng trưng bày lắng đọng." },
+  "Ông bà, bố mẹ": {
+    icon: HeartHandshake,
+    hint: "Nhiều ghế nghỉ, câu chuyện gần gũi theo thời gian.",
+  },
+  "Dưới một giờ": { icon: Clock3, hint: "Tập trung một vài điểm nhấn tiêu biểu." },
+  "Khoảng hai giờ": { icon: Hourglass, hint: "Đủ đi trọn tuyến tham quan chính." },
+  "Nửa ngày trở lên": { icon: Sun, hint: "Thong thả qua nhiều tầng và các sảnh phụ." },
+}
 
 /** Four quick questions that end in a museum, a one-hour route and a booking link. */
 export function MuseumQuiz() {
@@ -16,9 +50,7 @@ export function MuseumQuiz() {
   const done = answers.length === quiz.length
   const question = quiz[answers.length]
 
-  // after the first answer, keep keyboard and screen-reader focus on the new question or result
   const moved = useRef(false)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per step so focus follows the new card
   useEffect(() => {
     if (moved.current) card.current?.focus({ preventScroll: true })
   }, [answers.length])
@@ -35,7 +67,6 @@ export function MuseumQuiz() {
     moved.current = true
     setAnswers([])
   }
-  // number keys pick an answer while the question has focus
   function pick(event: KeyboardEvent<HTMLDivElement>) {
     const choice = Number(event.key) - 1
     if (Number.isInteger(choice) && choice >= 0 && choice < question.options.length) {
@@ -47,9 +78,9 @@ export function MuseumQuiz() {
   const ranking = done ? scoreQuiz(answers) : []
   const winner = ranking[0] ? museumBySlug(ranking[0].slug) : null
   const runnerUp = ranking[1] ? museumBySlug(ranking[1].slug) : null
-  // the six colours light up as the answers point towards a museum
   const leaning = scoreQuiz(answers)
   const top = leaning[0].score
+  const frontRunner = top > 0 ? museumBySlug(leaning[0].slug) : null
 
   return (
     <section
@@ -62,10 +93,12 @@ export function MuseumQuiz() {
     >
       <div className="gallery-wrap sota-quiz__inner">
         <div className="sota-quiz__intro">
+          <p className="sota-quiz__eyebrow">TRẮC NGHIỆM CHỌN LỘ TRÌNH</p>
           <h2 id="quiz-title">Bạn hợp với bảo tàng nào?</h2>
           <p>
             Bốn câu hỏi, chưa tới một phút. Sota gợi ý nơi nên ghé trước và một lộ trình một giờ.
           </p>
+
           <ul className="sota-quiz__meter" aria-hidden="true">
             {museumVisits.map(({ slug, name }) => {
               const score = leaning.find((entry) => entry.slug === slug)?.score ?? 0
@@ -86,6 +119,28 @@ export function MuseumQuiz() {
               )
             })}
           </ul>
+
+          {!winner && (
+            <div className="sota-quiz__preview" aria-hidden="true">
+              <div className="sota-quiz__preview-photo">
+                <Image
+                  src={
+                    frontRunner
+                      ? museumPhotographs[frontRunner.slug].src
+                      : museumPhotographs["hang-khong-vu-tru"].src
+                  }
+                  alt=""
+                  fill
+                  sizes="(min-width: 960px) 24vw, 1px"
+                />
+              </div>
+              <p>
+                {frontRunner
+                  ? `Đang nghiêng về: ${frontRunner.name}`
+                  : "Sáu bảo tàng trên National Mall đều mở cửa miễn phí."}
+              </p>
+            </div>
+          )}
         </div>
 
         {winner ? (
@@ -130,7 +185,6 @@ export function MuseumQuiz() {
             </div>
           </div>
         ) : (
-          // number keys are only a shortcut: every answer is also a button
           <div
             ref={card}
             tabIndex={-1}
@@ -138,30 +192,56 @@ export function MuseumQuiz() {
             key={question.id}
             onKeyDown={pick}
           >
-            <p className="sota-quiz__count">
-              Câu {answers.length + 1} / {quiz.length}
-            </p>
+            <div className="sota-quiz__stepbar">
+              <p className="sota-quiz__count">
+                Câu {answers.length + 1} / {quiz.length}
+              </p>
+              <div className="sota-quiz__segments" aria-hidden="true">
+                {quiz.map((step, index) => (
+                  <span key={step.id} data-active={index <= answers.length || undefined} />
+                ))}
+              </div>
+            </div>
             <h3>{question.question}</h3>
             <div className="sota-quiz__options" data-count={question.options.length}>
-              {question.options.map((option, index) => (
-                <button
-                  key={option.label}
-                  type="button"
-                  className="sota-quiz__option"
-                  data-photo={option.image ? true : undefined}
-                  onClick={() => answer(index)}
-                >
-                  {option.image && (
-                    <span className="sota-quiz__option-photo">
-                      <Image src={option.image} alt="" fill sizes="(min-width: 960px) 22vw, 46vw" />
+              {question.options.map((option, index) => {
+                const meta = OPTION_META[option.label]
+                const Icon = meta?.icon
+                return (
+                  <button
+                    key={option.label}
+                    type="button"
+                    className="sota-quiz__option"
+                    data-photo={option.image ? true : undefined}
+                    onClick={() => answer(index)}
+                  >
+                    {option.image && (
+                      <span className="sota-quiz__option-photo">
+                        <Image
+                          src={option.image}
+                          alt=""
+                          fill
+                          sizes="(min-width: 960px) 22vw, 46vw"
+                        />
+                      </span>
+                    )}
+                    <span className="sota-quiz__key" aria-hidden="true">
+                      {index + 1}
                     </span>
-                  )}
-                  <span className="sota-quiz__key" aria-hidden="true">
-                    {index + 1}
-                  </span>
-                  <span className="sota-quiz__label">{option.label}</span>
-                </button>
-              ))}
+                    {!option.image && Icon ? (
+                      <span className="sota-quiz__option-body">
+                        <span className="sota-quiz__option-icon" aria-hidden="true">
+                          <Icon size={20} aria-hidden={true} />
+                        </span>
+                        <span className="sota-quiz__label">{option.label}</span>
+                        {meta?.hint && <span className="sota-quiz__hint">{meta.hint}</span>}
+                      </span>
+                    ) : (
+                      <span className="sota-quiz__label">{option.label}</span>
+                    )}
+                  </button>
+                )
+              })}
             </div>
             {answers.length > 0 && (
               <button type="button" className="sota-quiz__link sota-quiz__back" onClick={back}>
