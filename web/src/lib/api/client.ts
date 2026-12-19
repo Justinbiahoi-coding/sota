@@ -43,30 +43,29 @@ export class ApiClientError extends Error {
   }
 }
 
+type PaginationParams = { limit?: number; offset?: number }
+
+function paginationQuery(params?: PaginationParams): string {
+  const query = new URLSearchParams()
+  if (params?.limit) query.set("limit", String(params.limit))
+  if (params?.offset) query.set("offset", String(params.offset))
+  return query.size ? `?${query}` : ""
+}
+
 // ── Public catalog ────────────────────────────────────────────────────────────
 
 export const api = {
   museums: {
-    list: (params?: { limit?: number; offset?: number }) => {
-      const q = new URLSearchParams()
-      if (params?.limit) q.set("limit", String(params.limit))
-      if (params?.offset) q.set("offset", String(params.offset))
-      return request<PaginatedResponse<import("./types").Museum>>(
-        `/museums${q.size ? `?${q}` : ""}`
-      )
-    },
+    list: (params?: PaginationParams) =>
+      request<PaginatedResponse<import("./types").Museum>>(`/museums${paginationQuery(params)}`),
     get: (slug: string) => request<ApiResponse<import("./types").MuseumDetail>>(`/museums/${slug}`),
-    artifacts: (museumId: string, params?: { limit?: number; offset?: number }) => {
-      const q = new URLSearchParams()
-      if (params?.limit) q.set("limit", String(params.limit))
-      if (params?.offset) q.set("offset", String(params.offset))
-      return request<PaginatedResponse<import("./types").Artifact>>(
-        `/museums/${museumId}/artifacts${q.size ? `?${q}` : ""}`
-      )
-    },
-    products: (museumId: string) =>
+    artifacts: (museumId: string, params?: PaginationParams) =>
+      request<PaginatedResponse<import("./types").Artifact>>(
+        `/museums/${museumId}/artifacts${paginationQuery(params)}`
+      ),
+    products: (museumId: string, params?: PaginationParams) =>
       request<PaginatedResponse<import("./types").SouvenirProduct>>(
-        `/museums/${museumId}/products`
+        `/museums/${museumId}/products${paginationQuery(params)}`
       ),
     ticketTypes: (museumId: string) =>
       request<PaginatedResponse<import("./types").TicketType>>(`/museums/${museumId}/ticket-types`),
@@ -158,8 +157,12 @@ export const api = {
   },
 
   ticketOrders: {
-    list: (_params?: { limit?: number; offset?: number }) =>
-      request<PaginatedResponse<import("./types").TicketOrder>>("/ticket-orders", {}, true),
+    list: (params?: PaginationParams) =>
+      request<PaginatedResponse<import("./types").TicketOrder>>(
+        `/ticket-orders${paginationQuery(params)}`,
+        {},
+        true
+      ),
     get: (id: string) =>
       request<ApiResponse<import("./types").TicketOrder>>(`/ticket-orders/${id}`, {}, true),
     create: (body: import("./types").TicketOrderRequest) =>
@@ -180,8 +183,14 @@ export const api = {
   },
 
   shopOrders: {
-    list: (_params?: { limit?: number; offset?: number }) =>
-      request<PaginatedResponse<import("./types").ShopOrder>>("/shop-orders", {}, true),
+    list: (params?: PaginationParams) =>
+      request<PaginatedResponse<import("./types").ShopOrder>>(
+        `/shop-orders${paginationQuery(params)}`,
+        {},
+        true
+      ),
+    vnpayLink: (orderId: string) =>
+      request<ApiResponse<{ payment_url: string }>>(`/shop-orders/${orderId}/vnpay-link`, {}, true),
     get: (id: string) =>
       request<
         ApiResponse<{

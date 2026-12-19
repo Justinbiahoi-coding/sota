@@ -281,7 +281,8 @@ export default function PortraitGallery() {
   const onMouseMove = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
     const r = raycasterRef.current
     if (!r) return
-    const rect = canvasRef.current?.getBoundingClientRect()
+    const rect = e.currentTarget.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
     r.mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1
     r.mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1
   }, [])
@@ -290,7 +291,8 @@ export default function PortraitGallery() {
     const r = raycasterRef.current
     const sc = sceneRef.current
     if (!r || !sc) return
-    const rect = canvasRef.current?.getBoundingClientRect()
+    const rect = e.currentTarget.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
     r.mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1
     r.mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1
     // meshes access via scene — just navigate via scroll index

@@ -236,14 +236,16 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
   })
 }
 
-function buildHitData(img: HTMLImageElement, scale = 0.5): HitData {
+function buildHitData(img: HTMLImageElement, scale = 0.5): HitData | undefined {
   const w = Math.round(img.naturalWidth * scale)
   const h = Math.round(img.naturalHeight * scale)
   const c = document.createElement("canvas")
   c.width = w
   c.height = h
-  c.getContext("2d")?.drawImage(img, 0, 0, w, h)
-  return { data: c.getContext("2d")?.getImageData(0, 0, w, h).data, w, h }
+  const context = c.getContext("2d")
+  if (!context || !w || !h) return
+  context.drawImage(img, 0, 0, w, h)
+  return { data: context.getImageData(0, 0, w, h).data, w, h }
 }
 
 function bindBuffer(gl: WebGLRenderingContext, prog: WebGLProgram, buf: WebGLBuffer) {
@@ -310,7 +312,8 @@ export function MuseumMapGL() {
             tex: makeTexture(gl, img),
             buf: buildQuadBuffer(gl, b.left, b.top, b.w, b.h),
           }
-          hitRef.current[b.slug] = buildHitData(img)
+          const hitData = buildHitData(img)
+          if (hitData) hitRef.current[b.slug] = hitData
         })
       )
 

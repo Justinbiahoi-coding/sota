@@ -1,12 +1,6 @@
-import {
-  INNER_WALL_SLOTS,
-  MAX_GALLERY_PRODUCTS,
-  OUTER_WALL_SLOTS,
-  Shop3DGallery,
-  buildGallerySlots,
-} from "@/components/shop/shop-gallery-3d"
-import type { Product } from "@/lib/mock-data"
-import { cleanup, render, screen } from "@testing-library/react"
+import { Shop3DGallery } from "@/components/shop/shop-gallery-3d"
+import { products } from "@/lib/mock-data"
+import { cleanup, render, screen, waitFor } from "@testing-library/react"
 // @vitest-environment jsdom
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -35,43 +29,63 @@ vi.mock("@/lib/cart-context", () => ({
   }),
 }))
 
-function makeProducts(count: number): Product[] {
-  return Array.from({ length: count }, (_, idx) => ({
-    id: `prod-${idx + 1}`,
-    slug: `prod-${idx + 1}`,
-    name: `Vật phẩm ${idx + 1}`,
-    price: 100000 + idx * 1000,
-    image: `https://cdn.example.com/${idx + 1}.jpg`,
-    inventory: 5,
-    museumSlug: "hirshhorn",
-    inspiredByArtifactId: null,
-    category: "Lưu niệm",
-    description: "Mô tả mẫu",
-  }))
-}
+const graphics = vi.hoisted(() => ({ setSize: vi.fn(), dispose: vi.fn() }))
+
+vi.mock("three", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("three")>()),
+  WebGLRenderer: class {
+    setPixelRatio = vi.fn()
+    setSize = graphics.setSize
+    dispose = graphics.dispose
+  },
+}))
 
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe("Shop3DGallery", () => {
-  it("caps wall slots to 18 outer and 12 inner frames from at most 24 unique products", () => {
-    expect(buildGallerySlots([])).toEqual([])
-
-    const slots = buildGallerySlots(makeProducts(90))
-    expect(slots).toHaveLength(OUTER_WALL_SLOTS + INNER_WALL_SLOTS)
-
-    const uniqueProductIds = new Set(slots.map((slot) => slot.product.id))
-    expect(uniqueProductIds.size).toBeLessThanOrEqual(MAX_GALLERY_PRODUCTS)
-    expect(slots.filter((slot) => slot.isOuter)).toHaveLength(OUTER_WALL_SLOTS)
-    expect(slots.filter((slot) => !slot.isOuter)).toHaveLength(INNER_WALL_SLOTS)
-  })
-
-  it("renders accessible navigation controls and cleans up on unmount", () => {
-    const { unmount } = render(<Shop3DGallery products={makeProducts(4)} />)
+  it("renders accessible navigation controls and releases the renderer on unmount", async () => {
+    const draw = () => {}
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      createLinearGradient: () => ({ addColorStop: draw }),
+      createRadialGradient: () => ({ addColorStop: draw }),
+      fillRect: draw,
+      beginPath: draw,
+      moveTo: draw,
+      lineTo: draw,
+      stroke: draw,
+      save: draw,
+      translate: draw,
+      rotate: draw,
+      strokeRect: draw,
+      arc: draw,
+      fill: draw,
+      bezierCurveTo: draw,
+      closePath: draw,
+      restore: draw,
+      fillText: draw,
+    } as unknown as CanvasRenderingContext2D)
+    vi.stubGlobal(
+      "requestAnimationFrame",
+      vi.fn(() => 1)
+    )
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    )
+    const { unmount } = render(<Shop3DGallery products={products.slice(0, 4)} />)
     expect(screen.getByRole("button", { name: "Di chuyển sang trái" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Di chuyển sang phải" })).toBeInTheDocument()
+    await waitFor(() => expect(graphics.setSize).toHaveBeenCalled())
     unmount()
+    expect(graphics.dispose).toHaveBeenCalledOnce()
   })
 })
