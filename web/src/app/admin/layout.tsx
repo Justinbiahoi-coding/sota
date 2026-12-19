@@ -9,5 +9,9 @@ export const metadata: Metadata = {
 }
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return children
+  return (
+    <div data-admin-layout className="h-dvh overflow-y-auto overscroll-none bg-[#f7f6ef]">
+      {children}
+    </div>
+  )
 }

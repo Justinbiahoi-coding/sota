@@ -60,10 +60,15 @@ afterEach(() => {
 })
 
 describe("AuthShowcase", () => {
-  it("renders the museum photograph beside the account form", () => {
-    render(<AuthShowcase />)
-    expect(screen.getByRole("img", { name: /Sân trong Kogod/i })).toBeInTheDocument()
-    expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  it("renders the selected exhibition and the membership card preview", () => {
+    render(<AuthShowcase mode="register" previewName="Nguyễn An" previewEmail="an@example.com" />)
+    expect(screen.getByRole("button", { name: /Lịch sử Tự nhiên/i })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
+    expect(screen.getByText("Nguyễn An")).toBeInTheDocument()
+    expect(screen.getByText("an@example.com")).toBeInTheDocument()
+    expect(screen.getByText("NEW FOLIO")).toBeInTheDocument()
   })
 })
 

@@ -42,3 +42,23 @@ describe("API client pagination params", () => {
     expect(urls[3]).toMatch(/\/api\/v1\/ticket-orders$/)
   })
 })
+
+it("requests the VNPay Sandbox link for the authenticated order", async () => {
+  const paymentUrl = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
+  const fetchMock = vi
+    .fn()
+    .mockResolvedValue(
+      new Response(JSON.stringify({ data: { payment_url: paymentUrl } }), { status: 200 })
+    )
+  vi.stubGlobal("fetch", fetchMock)
+
+  await expect(api.shopOrders.vnpayLink("order-1")).resolves.toEqual({
+    data: { payment_url: paymentUrl },
+  })
+  expect(fetchMock).toHaveBeenCalledWith(
+    expect.stringMatching(/\/api\/v1\/shop-orders\/order-1\/vnpay-link$/),
+    expect.objectContaining({
+      headers: expect.objectContaining({ Authorization: "Bearer test-token" }),
+    })
+  )
+})

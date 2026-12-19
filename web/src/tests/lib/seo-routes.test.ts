@@ -36,8 +36,10 @@ describe("SEO routes: robots, sitemap, and product metadata", () => {
   })
 
   it("generates dynamic OpenGraph metadata and static params for products", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://sota.example.com")
     const sample = products[0]
     const staticMeta = await generateMetadata({ params: Promise.resolve({ slug: sample.slug }) })
+    expect(staticMeta.metadataBase).toEqual(new URL("https://sota.example.com"))
     expect(staticMeta.title).toBe(sample.name)
     expect(staticMeta.openGraph?.title).toBe(sample.name)
 

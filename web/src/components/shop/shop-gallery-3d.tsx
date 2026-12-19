@@ -525,12 +525,16 @@ export function Shop3DGallery({ products }: { products: Product[] }) {
       {/* nav arrows */}
       <div className="absolute left-4 top-1/2 -translate-y-1/2 flex flex-col gap-2">
         <button
+          type="button"
+          aria-label="Di chuyển sang trái"
           onClick={() => walkRef.current(-1)}
           className="size-10 rounded-full border border-stone-300 bg-white/90 flex items-center justify-center hover:bg-stone-100 shadow-sm"
         >
           <ChevronLeft className="size-4" />
         </button>
         <button
+          type="button"
+          aria-label="Di chuyển sang phải"
           onClick={() => walkRef.current(1)}
           className="size-10 rounded-full border border-stone-300 bg-white/90 flex items-center justify-center hover:bg-stone-100 shadow-sm"
         >

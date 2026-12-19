@@ -1,3 +1,7 @@
+#main-content:has([data-admin-layout]) {
+  padding-top: 0;
+}
+
 .gallery-page {
   --gallery-paper: #ffffff;
   --gallery-surface: #fafafa;

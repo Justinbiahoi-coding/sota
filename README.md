@@ -13,7 +13,7 @@ Dữ liệu hiện vật lấy thật từ [Smithsonian Open Access API](https:/
 🚧 Mới khởi tạo khung dự án.
 
 - [x] Dựng khung Next.js + TypeScript + Tailwind + shadcn/ui
-- [x] Thiết lập Prisma schema (quan hệ: bảo tàng, hiện vật, triển lãm, vé, lưu niệm, đơn hàng, người dùng)
+- [x] Thiết lập schema PostgreSQL trong backend Express
 - [x] Cấu hình client Supabase (Auth + DB) và luồng đặt hàng thử nghiệm
 - [ ] Đồng bộ dữ liệu thật từ Smithsonian API
 - [ ] Các module CRUD + giao diện
@@ -34,7 +34,7 @@ Dữ liệu hiện vật lấy thật từ [Smithsonian Open Access API](https:/
 ## Công nghệ
 
 - **Frontend/Backend**: Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui
-- **Database**: PostgreSQL qua Supabase + Prisma ORM
+- **Database**: PostgreSQL qua Supabase, quản lý bằng Drizzle ORM trong backend Express
 - **Auth**: Supabase Auth
 - **Thanh toán**: SOTA mô phỏng xác nhận đơn và hóa đơn theo mặc định. Đơn lưu niệm dùng dữ liệu VND có thêm tùy chọn VNPay Sandbox khi được cấu hình. Cả hai luồng đều dùng cho thử nghiệm.
 - **Deploy**: Vercel
@@ -56,10 +56,8 @@ Dữ liệu hiện vật lấy thật từ [Smithsonian Open Access API](https:/
 ```bash
 cd web
 npm install
-cp .env.example .env   # điền NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
-                        # DATABASE_URL, STRIPE_SECRET_KEY, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
-npx prisma migrate dev # tạo bảng theo prisma/schema.prisma
-npm run dev
+cp .env.example .env   # điền NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY và NEXT_PUBLIC_API_URL
+npm run dev -- --port 3001
 ```
 
 ## Cấu trúc thư mục
@@ -68,8 +66,6 @@ npm run dev
 sota/
 ├── docs/                   # Tài liệu nhóm (kế hoạch, phân công, nhật ký)
 └── web/                    # Frontend Next.js (chạy mọi lệnh npm trong thư mục này)
-    ├── prisma/
-    │   └── schema.prisma   # Toàn bộ model + quan hệ CSDL
     └── src/
         ├── app/            # Route Next.js (App Router)
         ├── components/ui/  # Component shadcn/ui

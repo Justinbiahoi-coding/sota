@@ -126,9 +126,63 @@ export interface MediaAsset {
   mime_type: string
   sort_order: number
   is_primary: boolean
+  entity_name?: string | null
   created_at: string
   updated_at: string
 }
+
+// ── Admin Stats ───────────────────────────────────────────────────────────────
+
+export interface AdminStatsSummary {
+  tickets_sold: number
+  ticket_revenue: string | number
+  pending_shop_orders: number
+}
+
+export interface AdminStatsDailyPoint {
+  date: string
+  tickets_sold: number
+  ticket_revenue?: string | number
+}
+
+export interface AdminMuseumStats {
+  summary: AdminStatsSummary
+  daily: AdminStatsDailyPoint[]
+}
+
+export type AdminReportKind = "ticket" | "shop"
+
+interface AdminReportPeriod {
+  from: string
+  to: string
+  total: number
+  limit: number
+  offset: number
+  revenue: string
+  daily: { date: string; revenue: string }[]
+}
+
+export type AdminMuseumReport = AdminReportPeriod &
+  (
+    | {
+        kind: "ticket"
+        tickets_sold: number
+        by_type: { id: string; name: string; quantity: number; revenue?: string | number }[]
+        rows: {
+          id: string
+          order_id: string
+          created_at: string
+          ticket_type_name: string
+          quantity: number
+          line_total: string
+        }[]
+      }
+    | {
+        kind: "shop"
+        missing_delivery_date: number
+        rows: { id: string; completed_at: string; subtotal: string; shipping_fee: string }[]
+      }
+  )
 
 // ── Cart ──────────────────────────────────────────────────────────────────────
 

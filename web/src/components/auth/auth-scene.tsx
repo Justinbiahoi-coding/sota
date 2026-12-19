@@ -395,7 +395,7 @@ export function AuthScene({ mode }: { mode: Mode }) {
           </p>
         </div>
       </div>
-      <AuthShowcase />
+      <AuthShowcase mode={mode} previewName={nameValue} previewEmail={emailValue} />
     </section>
   )
 }

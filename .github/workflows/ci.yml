@@ -21,6 +21,8 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -28,7 +30,14 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm run check
+      - name: Biome on pull request changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: npm exec -- biome ci . --changed --since="$BASE_SHA" --vcs-enabled=true --vcs-client-kind=git --vcs-root=..
+      - name: Biome on main
+        if: github.event_name == 'push'
+        run: npm run check
 
   # ── 2. TypeScript type-check (song song với lint) ───────────────────────────
   typecheck:
@@ -75,7 +84,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: next-build
-          path: web/.next
+          path: |
+            web/.next/
+            !web/.next/cache/
+          include-hidden-files: true
+          if-no-files-found: error
           retention-days: 1
 
   # ── 4a. Unit tests + coverage (song song với e2e) ───────────────────────────

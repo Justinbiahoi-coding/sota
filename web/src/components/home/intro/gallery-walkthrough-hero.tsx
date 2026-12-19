@@ -279,7 +279,7 @@ const SESSION_KEY = "sota-gallery-played"
 const FLORAL_COLORS = ["#D9603A", "#EB6F70", "#F28C5B", "#F07A5A", "#C8503A", "#D9C3A0"]
 const SMITHSONIAN_LETTERS = "SMITHSONIAN".split("")
 
-export function GalleryWalkthroughHero() {
+export function GalleryWalkthroughHero({ onExit }: { onExit?: () => void }) {
   const sectionRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -297,6 +297,10 @@ export function GalleryWalkthroughHero() {
   const finaleArt = ARTWORKS[ARTWORKS.length - 1]
 
   function handleSkip() {
+    if (onExit) {
+      onExit()
+      return
+    }
     try {
       sessionStorage.setItem(SESSION_KEY, "1")
     } catch {
@@ -879,7 +883,7 @@ export function GalleryWalkthroughHero() {
       }
     }, 900)
 
-    void Promise.all([
+    const initialization = Promise.all([
       import("three"),
       import("three/examples/jsm/lights/RectAreaLightUniformsLib.js"),
       import("three/examples/jsm/loaders/GLTFLoader.js"),
@@ -1413,6 +1417,11 @@ export function GalleryWalkthroughHero() {
       }
       ;(canvas as unknown as { __gc?: () => void }).__gc = cleanup
     })
+    void initialization.catch(() => {
+      if (disposed) return
+      clearTimeout(failsafeTimer)
+      setSkipGallery(true)
+    })
 
     return () => {
       disposed = true
@@ -1448,7 +1457,7 @@ export function GalleryWalkthroughHero() {
 
           <div className="gallery-exposure" aria-hidden="true" />
 
-          {!skipGallery && !atFinale && (
+          {(onExit || (!skipGallery && !atFinale)) && (
             <button
               type="button"
               onClick={handleSkip}
@@ -1472,9 +1481,9 @@ export function GalleryWalkthroughHero() {
                 cursor: "pointer",
                 pointerEvents: "auto",
               }}
-              aria-label="Bỏ qua giới thiệu 3D"
+              aria-label={onExit ? "Rời phòng triển lãm" : "Bỏ qua giới thiệu 3D"}
             >
-              Bỏ qua giới thiệu →
+              {onExit ? "Rời phòng triển lãm" : "Bỏ qua giới thiệu →"}
             </button>
           )}
 
