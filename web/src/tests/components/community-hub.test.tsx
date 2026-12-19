@@ -32,6 +32,9 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/cong-dong",
   useSearchParams: () => new URLSearchParams(params.current),
 }))
+vi.mock("next/image", () => ({
+  default: ({ alt }: { alt?: string }) => <span role="img" aria-label={alt || "image"} />,
+}))
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
