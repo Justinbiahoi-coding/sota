@@ -40,6 +40,7 @@ export default defineConfig({
         "src/lib/utils.ts",
         "src/lib/discovery.ts",
         "src/lib/guestbook.ts",
+        "src/lib/community-social.ts",
         "src/lib/api/community.ts",
         "src/proxy.ts",
         "src/components/auth/**/*.tsx",

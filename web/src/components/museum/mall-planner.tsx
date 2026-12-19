@@ -1,10 +1,12 @@
 "use client"
 
 import { type DayPlan, MAX_STOPS, museumPlaces, planDay, toMinutes, toTime } from "@/lib/day-plan"
-import { type MuseumVisit, museumVisits } from "@/lib/museum-visit"
-import { ArrowRight, Check, Copy } from "lucide-react"
+import { museumAccents } from "@/lib/discovery"
+import { type MuseumVisit, museumPhotographs, museumVisits } from "@/lib/museum-visit"
+import { ArrowRight, Check, Copy, Footprints } from "lucide-react"
+import Image from "next/image"
 import Link from "next/link"
-import { useState } from "react"
+import { type CSSProperties, useState } from "react"
 import "./mall-planner.css"
 
 type Slug = MuseumVisit["slug"]
@@ -37,7 +39,6 @@ const metros = [
 
 const SCALE = 350
 
-/** Turns latitude and longitude into map units; one kilometre is 350 units. */
 function place([latitude, longitude]: readonly [number, number]) {
   return {
     x: Math.round((longitude + 77.0368) * 86.6 * SCALE),
@@ -81,6 +82,8 @@ export function MallPlanner() {
   const [copied, setCopied] = useState(false)
   const plan = planDay(chosen, { start: toMinutes(start), minutes, date })
   const order = plan?.stops.flatMap((stop) => (stop.kind === "museum" ? [stop.slug] : [])) ?? []
+  const totalWalk =
+    plan?.stops.reduce((sum, stop) => (stop.kind === "museum" ? sum + stop.walk : sum), 0) ?? 0
   const path = order.map((slug) => place(museumPlaces[slug]))
   const christmas = date.endsWith("-12-25")
   const timed = museumVisits.find((museum) => "timedEntry" in museum && order.includes(museum.slug))
@@ -104,117 +107,161 @@ export function MallPlanner() {
       </p>
 
       <div className="sota-planner__layout" data-reveal>
-        <figure className="sota-planner__map">
-          <div className="sota-planner__frame">
-            <svg
-              viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-              role="group"
-              aria-label="Bản đồ sáu bảo tàng quanh National Mall"
-            >
-              {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: decorative map layers have no focusable children */}
-              <g aria-hidden="true">
-                <path className="sota-map__streets" d={streets.join("")} />
-                <rect
-                  className="sota-map__lawn"
-                  x={lawn.from.x}
-                  y={lawn.from.y}
-                  width={lawn.to.x - lawn.from.x}
-                  height={lawn.to.y - lawn.from.y}
-                />
-                <text
-                  className="sota-map__lawn-name"
-                  x={(lawn.from.x + lawn.to.x) / 2 + 90}
-                  y={(lawn.from.y + lawn.to.y) / 2 + 6}
-                  textAnchor="middle"
-                >
-                  National Mall
-                </text>
-                <g
-                  className="sota-map__landmark"
-                  transform={`translate(${place([38.8895, -77.0353]).x} ${place([38.8895, -77.0353]).y})`}
-                >
-                  <path d="M-5 16-3-24 0-31 3-24 5 16Z" />
-                  <text x="-22" y="36">
-                    Đài Washington
+        <div className="sota-planner__map-col">
+          <figure className="sota-planner__map">
+            <div className="sota-planner__map-bar">
+              <span>National Mall · Washington, D.C.</span>
+              <span>M: Ga Metro · Số đỏ: Thứ tự ghé</span>
+            </div>
+            <div className="sota-planner__frame">
+              <svg
+                viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+                role="group"
+                aria-label="Bản đồ sáu bảo tàng quanh National Mall"
+              >
+                {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: decorative map layers have no focusable children */}
+                <g aria-hidden="true">
+                  <path className="sota-map__streets" d={streets.join("")} />
+                  <rect
+                    className="sota-map__lawn"
+                    x={lawn.from.x}
+                    y={lawn.from.y}
+                    width={lawn.to.x - lawn.from.x}
+                    height={lawn.to.y - lawn.from.y}
+                  />
+                  <text
+                    className="sota-map__lawn-name"
+                    x={(lawn.from.x + lawn.to.x) / 2 + 90}
+                    y={(lawn.from.y + lawn.to.y) / 2 + 6}
+                    textAnchor="middle"
+                  >
+                    National Mall
                   </text>
-                </g>
-                <g
-                  className="sota-map__landmark"
-                  transform={`translate(${place([38.8898, -77.0098]).x} ${place([38.8898, -77.0098]).y})`}
-                >
-                  <path d="M-24 14V2h14C-10-8-6-13 0-14c6 1 10 6 10 16h14v12ZM0-14v-8" />
-                  <text x="22" y="36" textAnchor="end">
-                    Điện Capitol
+                  <g
+                    className="sota-map__landmark"
+                    transform={`translate(${place([38.8895, -77.0353]).x} ${place([38.8895, -77.0353]).y})`}
+                  >
+                    <path d="M-5 16-3-24 0-31 3-24 5 16Z" />
+                    <text x="-22" y="36">
+                      Đài Washington
+                    </text>
+                  </g>
+                  <g
+                    className="sota-map__landmark"
+                    transform={`translate(${place([38.8898, -77.0098]).x} ${place([38.8898, -77.0098]).y})`}
+                  >
+                    <path d="M-24 14V2h14C-10-8-6-13 0-14c6 1 10 6 10 16h14v12ZM0-14v-8" />
+                    <text x="22" y="36" textAnchor="end">
+                      Điện Capitol
+                    </text>
+                  </g>
+                  <text className="sota-map__street-name" x="640" y={place([38.892, 0]).y - 8}>
+                    Constitution Ave.
                   </text>
+                  <text className="sota-map__street-name" x="640" y={place([38.8876, 0]).y + 18}>
+                    Independence Ave.
+                  </text>
+                  {metros.map(({ name, at }) => {
+                    const { x, y } = place(at)
+                    return (
+                      <g key={name} className="sota-map__metro" transform={`translate(${x} ${y})`}>
+                        <circle r="10" />
+                        <text y="4.500" textAnchor="middle">
+                          M
+                        </text>
+                        <text className="sota-map__metro-name" x="15" y="4.500">
+                          {name}
+                        </text>
+                      </g>
+                    )
+                  })}
+                  {path.length > 1 && (
+                    <polyline
+                      key={order.join()}
+                      className="sota-map__route"
+                      pathLength={1}
+                      points={path.map(({ x, y }) => `${x},${y}`).join(" ")}
+                    />
+                  )}
                 </g>
-                <text className="sota-map__street-name" x="640" y={place([38.892, 0]).y - 8}>
-                  Constitution Ave.
-                </text>
-                <text className="sota-map__street-name" x="640" y={place([38.8876, 0]).y + 18}>
-                  Independence Ave.
-                </text>
-                {metros.map(({ name, at }) => {
-                  const { x, y } = place(at)
+                {museumVisits.map((museum) => {
+                  const { x, y } = place(museumPlaces[museum.slug])
+                  const stop = order.indexOf(museum.slug)
                   return (
-                    <g key={name} className="sota-map__metro" transform={`translate(${x} ${y})`}>
-                      <circle r="10" />
-                      <text y="4.500" textAnchor="middle">
-                        M
-                      </text>
-                      <text className="sota-map__metro-name" x="15" y="4.500">
-                        {name}
-                      </text>
-                    </g>
+                    <a
+                      key={museum.slug}
+                      href={museum.detail}
+                      className="sota-map__museum"
+                      data-chosen={stop >= 0 ? "" : undefined}
+                      aria-label={museum.name + (stop >= 0 ? `, điểm số ${stop + 1}` : "")}
+                    >
+                      <g transform={`translate(${x} ${y})`}>
+                        <rect className="sota-map__target" x="-46" y="-26" width="92" height="84" />
+                        <path fillRule="evenodd" d={footprints[museum.slug]} />
+                        {shortNames[museum.slug].map((line, index) => (
+                          <text
+                            key={line}
+                            y={(museum.slug === "hirshhorn" ? -20 : 34) + index * 17}
+                            textAnchor="middle"
+                          >
+                            {line}
+                          </text>
+                        ))}
+                        {stop >= 0 && (
+                          <g className="sota-map__number">
+                            <circle cx="24" cy="-17" r="13" />
+                            <text x="24" y="-12" textAnchor="middle">
+                              {stop + 1}
+                            </text>
+                          </g>
+                        )}
+                      </g>
+                    </a>
                   )
                 })}
-                {path.length > 1 && (
-                  <polyline
-                    key={order.join()}
-                    className="sota-map__route"
-                    pathLength={1}
-                    points={path.map(({ x, y }) => `${x},${y}`).join(" ")}
-                  />
-                )}
-              </g>
-              {museumVisits.map((museum) => {
-                const { x, y } = place(museumPlaces[museum.slug])
-                const stop = order.indexOf(museum.slug)
-                return (
-                  <a
-                    key={museum.slug}
-                    href={museum.detail}
-                    className="sota-map__museum"
-                    data-chosen={stop >= 0 ? "" : undefined}
-                    aria-label={museum.name + (stop >= 0 ? `, điểm số ${stop + 1}` : "")}
-                  >
-                    <g transform={`translate(${x} ${y})`}>
-                      <rect className="sota-map__target" x="-46" y="-26" width="92" height="84" />
-                      <path fillRule="evenodd" d={footprints[museum.slug]} />
-                      {shortNames[museum.slug].map((line, index) => (
-                        <text
-                          key={line}
-                          y={(museum.slug === "hirshhorn" ? -20 : 34) + index * 17}
-                          textAnchor="middle"
-                        >
-                          {line}
-                        </text>
-                      ))}
-                      {stop >= 0 && (
-                        <g className="sota-map__number">
-                          <circle cx="24" cy="-17" r="13" />
-                          <text x="24" y="-12" textAnchor="middle">
-                            {stop + 1}
-                          </text>
-                        </g>
-                      )}
-                    </g>
-                  </a>
-                )
-              })}
-            </svg>
+              </svg>
+            </div>
+            <figcaption>Vị trí tương đối. Chọn một tòa nhà để mở trang bảo tàng.</figcaption>
+          </figure>
+
+          <div className="sota-planner__preview" aria-label="Các điểm đã chọn">
+            {order.length > 0 ? (
+              <ul>
+                {order.map((slug, index) => {
+                  const museum = museumVisits.find((item) => item.slug === slug)!
+                  const photo = museumPhotographs[slug]
+                  return (
+                    <li
+                      key={slug}
+                      style={{ "--accent": museumAccents[slug].accent } as CSSProperties}
+                    >
+                      <Link href={museum.detail}>
+                        <span className="sota-planner__preview-thumb">
+                          <Image src={photo.src} alt={photo.alt} fill sizes="84px" />
+                          <span className="sota-planner__preview-num">{index + 1}</span>
+                        </span>
+                        <span className="sota-planner__preview-copy">
+                          <strong>{museum.name}</strong>
+                          <span>{museum.hours}</span>
+                          <span className="sota-planner__preview-entry">
+                            {"timedEntry" in museum && museum.timedEntry
+                              ? "Cần vé theo giờ"
+                              : "Miễn phí"}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : (
+              <p className="sota-planner__preview-tip">
+                Chọn 1–4 bảo tàng ở cột bên để Sota tự sắp lộ trình đi bộ ngắn nhất và hiện ảnh từng
+                điểm dừng.
+              </p>
+            )}
           </div>
-          <figcaption>Vị trí tương đối. Chọn một tòa nhà để mở trang bảo tàng.</figcaption>
-        </figure>
+        </div>
 
         <div className="sota-planner__side">
           <fieldset className="sota-planner__museums">
@@ -226,6 +273,11 @@ export function MallPlanner() {
                   checked={chosen.includes(slug)}
                   disabled={!chosen.includes(slug) && chosen.length >= MAX_STOPS}
                   onChange={() => toggle(slug)}
+                />
+                <span
+                  className="sota-planner__dot"
+                  aria-hidden="true"
+                  style={{ background: museumAccents[slug].accent }}
                 />
                 <span>{name}</span>
               </label>
@@ -281,9 +333,17 @@ export function MallPlanner() {
             </p>
           ) : plan ? (
             <>
-              <h3>
-                {order.length} bảo tàng, xong lúc {toTime(plan.end)}
-              </h3>
+              <div className="sota-planner__plan-head">
+                <h3>
+                  {order.length} bảo tàng, xong lúc {toTime(plan.end)}
+                </h3>
+                {totalWalk > 0 && (
+                  <span className="sota-planner__walk-chip">
+                    <Footprints size={14} aria-hidden="true" />
+                    Tổng đi bộ ~{totalWalk} phút
+                  </span>
+                )}
+              </div>
               <ol>
                 {plan.stops.map((stop) => {
                   if (stop.kind === "lunch")
@@ -301,7 +361,7 @@ export function MallPlanner() {
                     <li key={stop.slug}>
                       <span>{toTime(stop.arrive)}</span>
                       <div>
-                        <Link href={museum.detail + "#cam-nang"}>{museum.name}</Link>
+                        <Link href={`${museum.detail}#cam-nang`}>{museum.name}</Link>
                         <p>
                           {stop.walk > 0 && `Đi bộ khoảng ${stop.walk} phút. `}
                           {stop.wait > 0 && `Chờ mở cửa ${stop.wait} phút. `}Ở lại đến{" "}
@@ -319,7 +379,7 @@ export function MallPlanner() {
               </ol>
               <div className="sota-planner__actions">
                 {timed && (
-                  <Link href={"/dat-ve?museum=" + timed.slug} className="gallery-action">
+                  <Link href={`/dat-ve?museum=${timed.slug}`} className="gallery-action">
                     Đặt vé {timed.name} <ArrowRight size={17} aria-hidden="true" />
                   </Link>
                 )}

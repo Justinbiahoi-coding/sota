@@ -39,6 +39,9 @@ vi.mock("@/lib/api/client", () => ({ ApiClientError, request: vi.fn() }))
 vi.mock("@/lib/api/community", () => ({ community: api }))
 vi.mock("@/components/community/use-viewer", () => ({ useViewer: () => viewer.current }))
 vi.mock("next/navigation", () => ({ usePathname: () => "/bao-tang/hirshhorn" }))
+vi.mock("next/image", () => ({
+  default: ({ alt }: { alt?: string }) => <span role="img" aria-label={alt || "image"} />,
+}))
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
     <a href={href} {...rest}>
@@ -97,6 +100,7 @@ afterEach(() => {
   cleanup()
   resetCommunityMuseums()
   sessionStorage.clear()
+  localStorage.clear()
   vi.resetAllMocks()
 })
 
@@ -645,5 +649,82 @@ describe("Guestbook for a member", () => {
     await waitFor(() => expect(book()).toHaveAttribute("data-status", "open"))
     expect(container.querySelector(".sota-pen--waiting")).not.toBeNull()
     expect(screen.queryByRole("link", { name: "Đăng nhập" })).not.toBeInTheDocument()
+  })
+
+  it("supports social helpful/save/share actions, exhibit reference cards, and filtering", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.assign(navigator, { clipboard: { writeText } })
+    api.comments.mockResolvedValue(
+      page([
+        entry("e1", {
+          content: "Tượng Rodin đứng giữa vườn rất ấn tượng.",
+          author_display_name: "Minh Anh",
+          replies: [entry("r1", { parent_id: "e1", depth: 1, content: "Mình cũng thích!" })],
+        }),
+        entry("e2", {
+          content: "Đi buổi sáng vắng người hơn nhiều.",
+          author_display_name: "Quốc Bảo",
+        }),
+      ])
+    )
+    open()
+    expect(await screen.findByText("Tượng Rodin đứng giữa vườn rất ấn tượng.")).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "Xem hiện vật Những người dân thành Calais" })
+    ).toBeInTheDocument()
+
+    const firstArticle = screen.getByRole("article", { name: "Bình luận của Minh Anh" })
+    fireEvent.click(within(firstArticle).getByRole("button", { name: "Hữu ích" }))
+    expect(within(firstArticle).getByRole("button", { name: "Hữu ích (1)" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
+    fireEvent.click(within(firstArticle).getByRole("button", { name: "Lưu" }))
+    expect(within(firstArticle).getByRole("button", { name: "Đã lưu" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
+    fireEvent.click(within(firstArticle).getByRole("button", { name: "Chia sẻ" }))
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("#binh-luan-e1"))
+
+    // Filter by saved posts
+    const filters = screen.getByLabelText("Lọc thảo luận")
+    fireEvent.click(within(filters).getByRole("button", { name: "Đã lưu (1)" }))
+    expect(screen.getByText("Tượng Rodin đứng giữa vườn rất ấn tượng.")).toBeInTheDocument()
+    expect(screen.queryByText("Đi buổi sáng vắng người hơn nhiều.")).not.toBeInTheDocument()
+
+    // Filter by search query
+    fireEvent.click(within(filters).getByRole("button", { name: "Tất cả" }))
+    fireEvent.change(screen.getByRole("searchbox", { name: "Tìm trong thảo luận" }), {
+      target: { value: "buổi sáng" },
+    })
+    expect(screen.queryByText("Tượng Rodin đứng giữa vườn rất ấn tượng.")).not.toBeInTheDocument()
+    expect(screen.getByText("Đi buổi sáng vắng người hơn nhiều.")).toBeInTheDocument()
+
+    // No matches shows clear filter button
+    fireEvent.change(screen.getByRole("searchbox", { name: "Tìm trong thảo luận" }), {
+      target: { value: "khong-ton-tai" },
+    })
+    expect(screen.getByText("Không có bài viết nào khớp bộ lọc hiện tại.")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Xóa bộ lọc" }))
+    expect(screen.getByText("Tượng Rodin đứng giữa vườn rất ấn tượng.")).toBeInTheDocument()
+  })
+
+  it("inserts an exhibit mention into the composer when clicking sidebar or chip buttons", async () => {
+    open()
+    const field = await screen.findByRole("textbox", { name: "Viết vào sổ lưu bút" })
+    const mentions = screen.getByLabelText("Nhắc đến hiện vật tiêu biểu")
+    fireEvent.click(within(mentions).getByRole("button", { name: /Những người dân thành Calais/ }))
+    expect(field).toHaveValue("Nhắc đến Những người dân thành Calais: ")
+
+    const sidebar = screen.getByRole("region", {
+      name: "Điểm nhấn đáng bàn luận tại Bảo tàng Hirshhorn",
+    })
+    fireEvent.click(within(sidebar).getAllByRole("button", { name: "Nhắc trong bài" })[1])
+    await waitFor(() =>
+      expect(field.getAttribute("value") ?? (field as HTMLTextAreaElement).value).toContain(
+        "Nhắc đến Những người dân thành Calais:"
+      )
+    )
   })
 })

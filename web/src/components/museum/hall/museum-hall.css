@@ -532,25 +532,97 @@
 
 /* the same wall as an invitation on other pages */
 .sota-hall-invite .sota-hall-intro__wall {
-  height: clamp(11rem, 26vw, 18rem);
+  height: clamp(11rem, 24vw, 17rem);
 }
 .sota-hall-invite__copy {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.85fr);
   align-items: end;
-  justify-content: space-between;
-  gap: 1.25rem 3rem;
-  padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4.5rem);
+  gap: 1.75rem clamp(2rem, 5vw, 4.5rem);
+  padding-block: clamp(2rem, 4.5vw, 3.5rem) clamp(2.5rem, 5vw, 4.25rem);
+}
+.sota-hall-invite__eyebrow {
+  color: #6b645b;
+  font: 600 0.74rem / 1.2 var(--font-label), monospace;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.7rem;
 }
 .sota-hall-invite h2 {
-  font: 470 clamp(2.2rem, 5vw, 4.4rem) / 0.95 var(--font-display), Georgia, serif;
+  font: 470 clamp(2.2rem, 4.6vw, 4rem) / 0.95 var(--font-display), Georgia, serif;
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
-.sota-hall-invite p {
-  max-width: 46ch;
-  margin-top: 0.9rem;
+.sota-hall-invite__lead > p:not(.sota-hall-invite__eyebrow) {
+  max-width: 48ch;
+  margin-top: 0.85rem;
   color: #44403c;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   line-height: 1.5;
+}
+.sota-hall-invite__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-top: 1.25rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid rgb(28 25 23 / 0.14);
+}
+.sota-hall-invite__facts dt {
+  color: #6b645b;
+  font: 600 0.72rem / 1.2 var(--font-label), monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sota-hall-invite__facts dd {
+  margin-top: 0.2rem;
+  color: #141414;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.sota-hall-invite__side {
+  display: grid;
+  gap: 1.1rem;
+  justify-items: start;
+}
+.sota-hall-invite__thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: 100%;
+  max-width: 22rem;
+}
+.sota-hall-invite__thumbs li {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid #2b2622;
+  background: #d8d0c2;
+}
+.sota-hall-invite__thumbs img {
+  object-fit: cover;
+}
+.sota-hall-invite__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.4rem;
+}
+.sota-hall-invite__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #141414;
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.26em;
+  text-decoration-color: rgb(28 25 23 / 0.35);
+}
+.sota-hall-invite__link:hover {
+  text-decoration-color: currentColor;
+}
+@media (max-width: 899px) {
+  .sota-hall-invite__copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

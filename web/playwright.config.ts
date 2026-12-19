@@ -22,6 +22,7 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
+      testIgnore: "**/auth.spec.ts",
     },
     {
       name: "chromium-auth",
